@@ -1,0 +1,47 @@
+[project]
+name = "transport-resilience-backend"
+version = "0.0.1"
+description = "Backend for urban flood-related transport resilience analysis (WFEO 2027, Challenge 4)."
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "pydantic",
+    "pydantic-settings",
+    "networkx",
+    "osmnx",
+    "geopandas",
+    "shapely",
+    "pyproj",
+    "rasterio",
+    "xarray",
+    "numpy",
+    "pandas",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "httpx",
+    "ruff",
+    "httpx2>=2.16.2",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "network: test needs live internet access to an external data provider (excluded by default)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
