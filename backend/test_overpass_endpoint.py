@@ -1,4 +1,3 @@
-
 import requests
 
 url = "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
