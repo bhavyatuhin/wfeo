@@ -286,6 +286,9 @@ def main() -> None:
                     "outlet_col": int(col),
                     "outlet_x_m": x,
                     "outlet_y_m": y,
+                    "snap_distance_m": outlet["snap_distance_m"],
+                    "scenario_frequency_ge_10ha": outlet["frequency_ge_10ha"],
+                    "scenario_frequency_ge_100ha": outlet["frequency_ge_100ha"],
                     "outlet_accumulation_ha": outlet_accumulation_ha,
                     "cell_count": cell_count,
                     "cell_area_ha": pixel_area_ha,
@@ -298,7 +301,7 @@ def main() -> None:
                     "touches_processing_grid_edge": edge_truncated,
                     "outlet_accumulation_ge_10ha": outlet_accumulation_ha >= 10.0,
                     "outlet_accumulation_ge_100ha": outlet_accumulation_ha >= 100.0,
-                    "delineation_method": "PyFlwDir D8 upstream basin at exact candidate raster cell; no outlet snapping",
+                    "delineation_method": "PyFlwDir D8 upstream basin at nearest robust road/flow-overlap cell",
                 })
 
                 basin_geom = polygonize_basin(basin_mask, flow_ds.transform)
@@ -319,7 +322,8 @@ def main() -> None:
                     "scenario": scenario_name,
                     "fill_limit_m": fill_limit_m,
                     "outlet_accumulation_ha": outlet_accumulation_ha,
-                    "geometry": __import__("shapely.geometry", fromlist=["Point"]).Point(x, y),
+                    "snap_distance_m": outlet["snap_distance_m"],
+                    "geometry": Point(x, y),
                 })
 
     # Compare catchment footprints across the four conditioning assumptions.
@@ -355,6 +359,11 @@ def main() -> None:
             "road_ids": str(candidates_by_id[candidate_id].get("osm_road_ids", "")),
             "candidate_longitude": float(candidates_by_id[candidate_id].geometry.x),
             "candidate_latitude": float(candidates_by_id[candidate_id].geometry.y),
+            "snapped_outlet_row": outlet_info[candidate_id]["row"],
+            "snapped_outlet_col": outlet_info[candidate_id]["col"],
+            "snap_distance_m": outlet_info[candidate_id]["snap_distance_m"],
+            "scenario_frequency_ge_10ha": outlet_info[candidate_id]["frequency_ge_10ha"],
+            "scenario_frequency_ge_100ha": outlet_info[candidate_id]["frequency_ge_100ha"],
             "area_by_scenario_ha": areas,
             "minimum_area_ha": min(area_values),
             "median_area_ha": float(np.median(area_values)),
@@ -410,6 +419,11 @@ def main() -> None:
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "method": "PyFlwDir D8 upstream basin delineation at the exact candidate raster cell",
         "flow_direction_source": "Four existing D8 flow-direction rasters from the conditioning sensitivity analysis",
+        "outlet_screening_source": str(ROAD_FLOW_CELLS_FILE.relative_to(ROOT)),
+        "scenario_frequency_sources": [
+            str(FREQUENCY_10HA_FILE.relative_to(ROOT)),
+            str(FREQUENCY_100HA_FILE.relative_to(ROOT)),
+        ],
         "accumulation_source": "Matching flow accumulation rasters, used for independent area consistency checks",
         "crs": str(reference["crs"]),
         "resolution_m": [float(reference["resolution"][0]), float(reference["resolution"][1])],
@@ -419,9 +433,11 @@ def main() -> None:
             "transform": list(reference["transform"])[:6],
         },
         "outlet_method": (
-            "Candidate representative point is transformed into the common raster CRS and "
-            "assigned to its containing raster cell. No automatic snapping is performed; "
-            "invalid candidate cells stop the run for review."
+            "Each representative road-screening point is snapped to the nearest cell in the "
+            "mapped road/flow-overlap layer that also meets the candidate's cross-scenario "
+            "persistence rule (10 ha in all four scenarios or 100 ha in at least three). "
+            "Maximum snap distance is 90 m; selected row/column is held fixed across all "
+            "four D8 conditioning scenarios."
         ),
         "vector_simplification_tolerance_m": VECTOR_SIMPLIFY_M,
         "area_consistency_tolerance_pct": AREA_MATCH_TOLERANCE_PCT,
