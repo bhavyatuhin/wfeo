@@ -178,3 +178,22 @@ The N5 location is now the first road-specific, in-boundary event lead. It shoul
 4. independent event records or field observations.
 
 Do not label every terrain-sensitive road as flooded. Keep observed/report-derived event points, terrain-derived screening corridors, mapped waterway proximity and hypothetical closure impacts as distinct evidence layers.
+
+
+### Spatial cross-check of the reported N5 event against existing Savar screening
+
+The mapped N5 road-reference point was compared with the project's existing road/corridor intersection outputs and mapped OSM waterways. Distances below are from the N5 reference coordinate (the nearest road-centreline proxy), not from an exact event GPS point.
+
+| Existing screening feature | Nearest distance from N5 event-road proxy | Interpretation |
+|---|---:|---|
+| Conditioning-sensitive 10 ha terrain corridor intersecting a road | 278.5 m | Nearby terrain-derived contributing-area corridor; the event road point itself is not on the extracted corridor-road geometry |
+| Stable 10 ha corridor intersecting a road | 1,830.1 m | No close stable corridor intersection |
+| Conditioning-sensitive 100 ha corridor intersecting a road | 925.0 m | No direct intersection at the event location |
+| Stable 100 ha corridor intersecting a road | 1,830.1 m | No close stable corridor intersection |
+| Mapped OSM waterway | 1,163.2 m | No nearby mapped waterway in the incomplete seven-feature line inventory |
+
+**Interpretation:** the media-reported N5 waterlogging point does not coincide with the current DEM-derived road-corridor intersections or mapped OSM waterways. This does not disprove the reported event. It suggests that local surface runoff, roadside drainage, an unmapped/undersized drain, or local low-point storage may be more relevant than the larger terrain-derived corridors at this location. These are hypotheses to test, not established causes.
+
+This cross-check is particularly important because the Savar OSM hydrology inventory contains only seven mapped waterway line features (4 rivers, 2 drains and 1 canal), and its own metadata warns that it is incomplete. Absence of a mapped waterway cannot be used as evidence that no drain exists.
+
+Reproducible distances and source geometry are attached to the N5 road-reference features in the reported-event GeoJSON and shown in the map inspector. The distances are screening context only; they are not hydraulic connectivity, flood depth or event-extent measurements.
