@@ -90,7 +90,9 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 
 ## CI status (2026-12-07)
 
-- Frontend: typecheck, tests and production build passed.
-- Backend: dependency sync passed; Ruff lint/format check failed with 13 existing code-quality findings; pytest was skipped by workflow after lint failure.
-- The workflow currently uses actions/checkout with LFS disabled. CI therefore does not validate retrieval of LFS binary objects.
-- Next engineering task: resolve lint findings, run backend tests, and decide whether a separate opt-in LFS data-integrity workflow is justified (avoid downloading the full 2 GB research archive on every CI run).
+- [x] Latest GitHub Actions run 47840569972 passed on commit `be3e022`.
+- [x] Frontend typecheck, tests and production build passed.
+- [x] Backend Ruff lint and format checks passed.
+- [x] Backend pytest: 117 passed, 2 opt-in live-network tests deselected.
+- [x] Default pytest configuration now excludes `network`-marked tests; run them deliberately with `uv run pytest -m network` when external OSM services are available.
+- [x] Dataset catalog recognises unhydrated Git LFS pointers as unavailable rather than malformed. CI does not download the full 2 GB archive; local data workflows require `git lfs pull`.
