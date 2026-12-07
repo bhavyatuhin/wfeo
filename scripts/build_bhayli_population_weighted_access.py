@@ -20,9 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BOUNDARY_PATH = ROOT / "data/boundaries/bhayli_study_area.geojson"
 ROADS_PATH = ROOT / "data/processed/bhayli/transport_network/bhayli_roads.geojson"
 FACILITIES_PATH = (
-    ROOT
-    / "data/processed/bhayli/engineering/ford_service_access_screening_v1/"
-    / "nearest_healthcare_facilities.geojson"
+    ROOT / "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities.geojson"
 )
 POPULATION_PATH = ROOT / "data/raw/population/worldpop/bhayli_2025_100m.tif"
 OUTPUT_DIR = (
@@ -235,6 +233,11 @@ def weighted_access_metrics(
     population_detour_gt_1000m = 0.0
     snapped_population = 0.0
     maximum_snap_distance = 0.0
+    snap_distances: list[float] = []
+    snap_weights: list[float] = []
+    population_snap_gt_50m = 0.0
+    population_snap_gt_100m = 0.0
+    population_snap_gt_250m = 0.0
     population_cell_count = 0
 
     for cell in cells:
@@ -247,6 +250,14 @@ def weighted_access_metrics(
         node_id = str(node_ids[node_index])
         snap_distance = float(math.sqrt(squared[node_index]))
         maximum_snap_distance = max(maximum_snap_distance, snap_distance)
+        snap_distances.append(snap_distance)
+        snap_weights.append(population)
+        if snap_distance > 50:
+            population_snap_gt_50m += population
+        if snap_distance > 100:
+            population_snap_gt_100m += population
+        if snap_distance > 250:
+            population_snap_gt_250m += population
         population_cell_count += 1
         snapped_population += population
 
@@ -326,6 +337,15 @@ def weighted_access_metrics(
         "population_weighted_median_detour_m": weighted_quantile(detours, weights, 0.5),
         "population_weighted_p90_detour_m": weighted_quantile(detours, weights, 0.9),
         "population_with_route_comparison": accessible_weight,
+        "population_with_nearest_road_snap_over_50m": float(population_snap_gt_50m),
+        "population_with_nearest_road_snap_over_100m": float(population_snap_gt_100m),
+        "population_with_nearest_road_snap_over_250m": float(population_snap_gt_250m),
+        "population_weighted_median_nearest_road_snap_m": weighted_quantile(
+            snap_distances, snap_weights, 0.5
+        ),
+        "population_weighted_p90_nearest_road_snap_m": weighted_quantile(
+            snap_distances, snap_weights, 0.9
+        ),
         "maximum_population_cell_snap_distance_m": float(maximum_snap_distance),
         "limitations": [
             "WorldPop is a modelled population estimate, not a census count or household register.",
