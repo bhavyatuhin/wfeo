@@ -2197,3 +2197,5 @@ input.select {
   text-underline-offset: 3px;
 }
 .ops-source-link:hover { color: var(--text); }
+
+.ops-log-note { margin-top: 3px; color: var(--text-faint); font: 10px var(--font-data); }
