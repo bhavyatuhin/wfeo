@@ -100,7 +100,7 @@ The prototype bill of materials in [FEASIBILITY_STUDY.md](FEASIBILITY_STUDY.md) 
 ### Sampling and quality control
 Initial design assumption for a prototype: sample every 60 seconds, retain a short rolling window and transmit a filtered reading every 2–5 minutes. These intervals are configurable and require field power/radio testing.
 
-For each reading, store:
+Do not assign Normal, Watch or Warning until at least three valid samples are available in the rolling window. With fewer than three valid samples, or with a stale/invalid feed, the operational state is UNKNOWN. For each reading, store:
 - node ID and sensor ID;
 - observation timestamp and ingestion timestamp;
 - measured distance and derived stage (only when surveyed reference elevation exists);
