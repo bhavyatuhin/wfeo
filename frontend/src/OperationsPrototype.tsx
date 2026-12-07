@@ -53,7 +53,8 @@ export default function OperationsPrototype({ studyName, isBhayli }: Props) {
   const lastReading = samples.length ? samples[samples.length - 1] : null;
 
   function addLog(message: string) {
-    setLog((current) => [message, ...current].slice(0, 8));
+    const actionTime = new Date().toLocaleTimeString();
+    setLog((current) => [`${actionTime} · ${message}`, ...current].slice(0, 8));
   }
 
   function addSample() {
@@ -272,6 +273,7 @@ export default function OperationsPrototype({ studyName, isBhayli }: Props) {
             <div>
               <span className="ops-step">AUDIT TRAIL</span>
               <h3>Session event log</h3>
+              <p className="ops-log-note">Local browser action time · synthetic session</p>
             </div>
             <button className="ops-text-button" type="button" onClick={() => { setSamples([]); setReviewed(false); setFieldChecked(false); setClosureRun(false); setLog(["Prototype session reset · no live device connected"]); }}>
               Reset session
