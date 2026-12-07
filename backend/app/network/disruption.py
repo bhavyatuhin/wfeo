@@ -79,13 +79,15 @@ def build_graph(
         way_id = normalize_id(row.get("id"))
         direction = oneway_direction(row.get("oneway"))
         segment_key = f"{way_id}:{u}:{v}:{index}"
+        highway_value = row.get("highway")
+        highway = "" if highway_value is None or pd.isna(highway_value) else str(highway_value)
         edge = {
             "length_m": length_m,
             "way_id": way_id,
             "source_u": u,
             "source_v": v,
             "segment_key": segment_key,
-            "highway": str(row.get("highway") or ""),
+            "highway": highway,
         }
         if direction in {"forward", "both"}:
             graph.add_edge(u, v, **edge)
@@ -229,6 +231,7 @@ def list_scenarios(data_dir: Path) -> dict[str, Any]:
 
 
 def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
+    data_dir = Path(data_dir).resolve()
     if scenario_id not in SCENARIOS:
         raise KeyError(scenario_id)
     config = SCENARIOS[scenario_id]
@@ -341,7 +344,10 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
             facility[f"{direction}_effect"] = effect
         results.append(facility)
 
-    target_length = sum(data["length_m"] for _, _, _, data in closure_edges)
+    unique_closed_segments = {
+        data["segment_key"]: data["length_m"] for _, _, _, data in closure_edges
+    }
+    target_length = sum(unique_closed_segments.values())
     closure_oneway = sorted({oneway_direction(row.get("oneway")) for _, row in roads_m.iterrows()
                              if normalize_id(row.get("id")) == str(closure["way_id"])})
     return {
