@@ -1,14 +1,15 @@
 
 from pathlib import Path
+
 from shapely.geometry import shape
 
-from tests.phase1_test_fixtures import square_geojson
-from app.core.config import get_settings
 from app.acquisition.osm import (
-    OsmnxFetcher,
     DEFAULT_CATEGORIES,
+    OsmnxFetcher,
     overpass_tag_filter,
 )
+from app.core.config import get_settings
+from tests.phase1_test_fixtures import square_geojson
 
 settings = get_settings()
 
