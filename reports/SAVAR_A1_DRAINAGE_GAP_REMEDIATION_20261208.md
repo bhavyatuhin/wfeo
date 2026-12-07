@@ -106,3 +106,19 @@ Two request specifications are now committed:
 - `docs/requests/BWDB_SW69_DATA_REQUEST.md` — request historical river-stage observations with datum, timestamps and QA flags
 
 The LGED portal is publicly viewable, but bulk geometry export, exact data dates, accuracy and reuse terms still need verification. A selected-road Excel report is not equivalent to a full GIS layer. The project will not claim that these agency datasets are acquired until actual files, metadata and spatial coverage are received and audited.
+
+
+## 9. Population-weighted essential-service access pipeline
+
+A Savar-specific population-access workflow is now committed to close the gap between a road-closure scenario and the people potentially affected:
+
+- A 2 km OSM road-network buffer is built around the project boundary, using a 3 km PBF acquisition bounding box.
+- Complete OSM road geometries and original endpoint IDs are retained. This avoids clipping line geometries while leaving their original graph node IDs attached to the clipped endpoints.
+- The buffered package includes road segments, road nodes, mapped healthcare facilities, waterways, waterbodies and a separate explicit-tag drainage-candidate layer.
+- WorldPop Global2 R2025A constrained population (2025, 100 m, CC BY 4.0) is requested through the public API for the project polygon. Population cells are allocated by areal intersection fraction and normalized to the API's exact polygon total.
+- Population cell centres are snapped to the nearest road node and shortest network distance to mapped healthcare facilities is compared before and after a hypothetical removal of the N5 event segment, OSM way 384957857.
+- The analysis records network component diagnostics, facility snapping, population cell snapping, route reachability and detour distributions.
+
+The workflow is .github/workflows/savar-population-weighted-access.yml. Tests cover weighted quantiles, removal of only the configured closure way, reverse multi-source routing, OSM node-coordinate discrepancies and explicit drainage-candidate classification.
+
+**Execution is pending.** No Savar population total, raster, buffered network count or weighted access metric is reported as a result until the workflow succeeds. The 5 m node-coordinate quality gate and configured-way presence check are deliberate fail-closed safeguards. The closure remains hypothetical, and the resulting measure is network distance rather than travel time or verified healthcare service availability.
