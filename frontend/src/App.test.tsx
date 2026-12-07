@@ -496,7 +496,9 @@ describe("App", () => {
     render(<App />);
 
     const select = await screen.findByLabelText("Study region");
+    await waitFor(() => expect(Array.from((select as HTMLSelectElement).options).map((option) => option.text)).toContain("Bhayli, Vadodara, India"));
     fireEvent.change(select, { target: { value: "bhayli" } });
+    expect(await screen.findByText("India")).toBeInTheDocument();
 
     const layerLabel = await screen.findByText("Bhayli TP-3/TP-4 waterlogging context (2019)");
     const row = layerLabel.closest("label") as HTMLElement;
