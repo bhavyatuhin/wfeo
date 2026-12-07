@@ -25,7 +25,7 @@ The repository contains the raw and processed inputs currently used by the proje
 - IIT Madras IDF portal CSV captures and a normalized 54-record Bhayli IDF table.
 - Processed terrain, slope, hydrology, flow accumulation, flow direction, fill-depth, sensitivity, road/facility context, candidate-site, network-accessibility and audit outputs for the two study areas.
 
-Large files are tracked through Git LFS. The successful local push reported 133 LFS objects (2.0 GB) uploaded. GitHub's repository tree and file API show the committed LFS pointers. The GitHub Actions workflow currently checks out with LFS disabled, so CI is not yet a remote binary-integrity test.
+Large assets are tracked through Git LFS. The full-data workflow hydrates the archive and verifies each working-tree object against the SHA-256 and declared size in its committed pointer. The successful full audit on 2026-12-07 verified 139/139 LFS objects (1,980,495,504 declared bytes) and hashed all ordinary data files in that audit snapshot with zero missing files or integrity mismatches. The current inventory and duplicate report are committed under reports/data_audit/; a refresh is running after the latest Savar v2 outputs.
 
 ## 3. Bhayli — strongest current engineering evidence
 
@@ -81,7 +81,15 @@ These remain terrain-derived D8 contributing areas, not surveyed watersheds, mea
 
 Savar has a project-defined candidate boundary, Copernicus DEM input, terrain/slope products, hydrology outputs, hydrology-conditioning sensitivity outputs and robustness rasters. Regional Bangladesh OSM data is stored in the repository.
 
-The current committed analysis set is less developed than Bhayli's engineering investigation. Do not imply that Savar has the same level of road-candidate, service-access or rainfall validation. The next Savar work should establish a reproducible local road/facility network, validate its boundary and drainage context, and document comparable screening outputs.
+Savar now has a first reproducible road-access stress test anchored to the 6 October 2023 N5 media-reported waterlogging location. The project inventory contains 5,930 road records, 5,467 network nodes, 95 mapped healthcare features, 118 essential features and seven mapped OSM waterway lines. These are mapped context layers, not a surveyed road/drainage register.
+
+An official BWDB station-availability record identifies tidal Dhaleswari gauge SW69 (23.8403 N, 90.2439 E), about 1.55 km from the project centre and inside the project-defined circle. The availability report lists water-level observations from 1945-04-01 through 2026-09-30. Station metadata is committed at data/raw/savar/bwdb_sw69_savar_station.geojson and displayed on the map. The actual time series has not yet been acquired; river stage is boundary context, not local drain depth.
+
+The Savar N5 network scenario removes one 111.08 m one-way OSM road segment (way 384957857) nearest the reported event landmark. The graph contains 5,537 nodes and 11,583 directed edges; one directed edge is removed. The landmark is 57.24 m from the selected segment and 59.88 m from its nearest endpoint. From the event-side endpoint, all 95 mapped healthcare features remain reachable and 30 routes become longer; median detour among affected routes is 322.77 m. In the reverse direction, 93 facilities can reach the event endpoint in the baseline graph and two are already unreachable; the closure causes no additional loss. The asymmetry follows the mapped one-way direction. This is a hypothetical full-segment closure, not an observed closure.
+
+Facility snapping is a known uncertainty: median snap distance is 18.99 m, maximum 102.94 m, seven features are snapped over 50 m and one over 100 m. Polygon facilities use representative points, not verified public entrances. The event location is a landmark proxy, not event GPS. The route outputs are in data/processed/savar/network_resilience/n5_event_accessibility_v2/.
+
+Savar still lacks an authoritative drain/culvert inventory, actual SW69 time series, georeferenced flood extent, verified road/bridge levels and population-weighted service-access analysis. Do not present the N5 scenario as field validation.
 
 ## 5. What is not established
 
@@ -96,7 +104,7 @@ The current committed analysis set is less developed than Bhayli's engineering i
 
 Baseline GitHub Actions validation for the research-results revision: [47854419075](https://github.com/bhavyatuhin/wfeo/actions/runs/47854419075) — **success** on commit `f51d39f`. Subsequent WP01 documentation-only commits also triggered CI; the audit record links the run for the WP01 commit. CI runs the backend and frontend code-quality/test/build checks defined in `.github/workflows/ci.yml`.
 
-The CI checkout does not hydrate the Git LFS archive. A successful CI run is therefore evidence that the code checks passed, not proof that every remote LFS object is downloadable or that its hydrated bytes match the pointer's SHA-256. The repository tree contains LFS pointer stubs for representative GeoTIFF, CSV, PBF and ZIP assets; their pointer metadata can be read through GitHub, but the underlying binary objects were not downloaded and independently re-hashed during this audit. Local users should run `git lfs pull` and verify required assets before data-dependent workflows.
+Code CI and the separate data-integrity workflow serve different purposes. The code workflow runs backend lint/tests and frontend typecheck/tests/build. The data-integrity workflow performs a full LFS pull, hashes all tracked data files, compares LFS payload bytes with committed pointer metadata, and uploads/commits the resulting inventory report. Successful LFS verification does not validate the scientific suitability of a dataset or its processing assumptions.
 
 
 ## 7. Immediate next research priorities
@@ -105,9 +113,9 @@ The CI checkout does not hydrate the Git LFS archive. A successful CI run is the
 2. Verify the three snapped road/flow-overlap locations against higher-resolution imagery, mapped waterways and field or authoritative drainage evidence.
 3. Treat C694 and C370 as potentially overlapping sites in the 1–2 m scenarios; establish whether they are two road crossings on one drainage corridor before counting independent catchments or impacts.
 4. Only after outlet and catchment assumptions are defensible, run bounded rainfall–runoff sensitivity using the regional IDF data, explicit runoff coefficients and time-of-concentration assumptions. Do not label outputs as design discharge without applicable standards and validation.
-5. Build comparable road/facility graph baselines and terrain-screening outputs for Savar, keeping its case study separate from Bhayli.
-6. Validate the two project-defined study boundaries and produce a checksum-backed source manifest with retrieval dates, licences and extraction extents.
-7. Integrate the verified catchment and road evidence into the map with scenario controls, provenance, uncertainty and clear distinctions between screening, observations and hypothetical scenarios.
+5. Extend the Savar N5 graph stress test into the shared dynamic disruption engine, then run the same metric definitions for the Bhayli ford scenario without merging the case-study data.
+6. Obtain BWDB SW69 historical water-level series for the 2023 and 2026 monsoon periods; verify station datum, sampling interval and quality flags. Obtain the Savar DWASA zone maps/annexes and authorised LGED road/structure extracts.
+7. Request VMC's current stormwater GIS/as-built layers and authorised road/bridge data for Bhayli; confirm VMC rainfall/water-level sensor station IDs, coordinates and data export. Integrate only layers whose location and time coverage are verified.
 
 ## 8. Evidence language
 
@@ -229,8 +237,10 @@ Reproducible GIS context: `data/processed/bhayli/observed_flood_evidence/bhayli_
 
 ## Data and LFS integrity review (2026-12-07)
 
-- A full GitHub Actions LFS hydration and SHA-256 audit was introduced in `.github/workflows/data-integrity-audit.yml`; its generated CSV/JSON/Markdown inventory is uploaded as a workflow artifact.
-- The first full run hydrated the archive and verified 139 LFS objects with zero hash or size mismatches. One small 509-byte Savar evidence CSV was matched by the global `*.csv` LFS attribute despite being stored as an ordinary Git blob. It has been explicitly exempted from LFS in `.gitattributes`; the corrected full audit is rerunning.
-- The previous statement that no derived layers existed has been corrected in `DATA_SOURCES.md`. Current products include both-study-area terrain/hydrology and road screening, plus Bhayli catchment and route stress-test outputs.
-- Official acquisition leads and ranked evidence gaps are recorded in [DATA_GAP_ASSESSMENT_20261207.md](DATA_GAP_ASSESSMENT_20261207.md). The highest-priority missing assets are authoritative drain/culvert geometry and levels, comparable Savar network disruption analysis, dated event flood evidence, rainfall/water-level observations and population-weighted accessibility.
-- This section records a repository review, not proof that the official source datasets have already been acquired or that any hydraulic model is calibrated.
+- The full-data workflow is .github/workflows/data-integrity-audit.yml. It hydrates Git LFS, hashes the working-tree files and compares each LFS payload with its committed pointer SHA-256 and declared size.
+- The successful full audit verified 139 LFS objects (1,980,495,504 declared bytes) and hashed 157 non-LFS data files in the audited snapshot; there were zero missing files, unhydrated pointers, hash mismatches or size mismatches.
+- The audit found seven exact duplicate-content groups (15 file paths), including v1/v2 Bhayli catchment outputs, a duplicated DEM mosaic, a raw/processed IDF copy and three empty GeoJSON outputs. No files were deleted; see reports/DATA_DUPLICATE_REVIEW_20261207.md.
+- The audit inventory and exact duplicate groups are generated by scripts/audit_data_inventory.py and committed under reports/data_audit/. The inventory is refreshed after new case-study outputs are added.
+- A small 509-byte Savar evidence CSV and the submission evidence tables are explicitly excluded from LFS because they are ordinary human-readable Git text files.
+- Official source leads and ranked evidence gaps are in DATA_SOURCES.md and docs/DATA_GAP_ASSESSMENT_20261207.md. The major remaining engineering gaps are actual drainage/culvert geometry and levels, official road/asset extracts, dated local rainfall/water-level observations, event-specific flood extent and population-weighted accessibility.
+- This repository review verifies files and code; it does not establish hydraulic calibration, field truth or engineering certification.
