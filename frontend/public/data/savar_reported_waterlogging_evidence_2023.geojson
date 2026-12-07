@@ -45,7 +45,13 @@
         "source_url": "https://www.dhakatribune.com/bangladesh/327241/waterlogging",
         "event_date": "2023-10-06",
         "reported_location": "In front of the Mushroom Development Institute near Savar bus stand, Dhaka-Aricha Highway",
-        "reported_condition": "Waterlogging disrupted vehicular movement; exact depth at this N5 location not reported"
+        "reported_condition": "Waterlogging disrupted vehicular movement; exact depth at this N5 location not reported",
+        "nearest_sensitive_10ha_road_corridor_m": 278.5,
+        "nearest_stable_10ha_road_corridor_m": 1830.1,
+        "nearest_sensitive_100ha_road_corridor_m": 925,
+        "nearest_stable_100ha_road_corridor_m": 1830.1,
+        "nearest_mapped_osm_waterway_m": 1163.2,
+        "terrain_context_note": "Distances are to existing DEM-derived road/corridor intersections and mapped OSM waterways; these are screening context, not observed flood extent or hydraulic connectivity."
       },
       "geometry": {
         "type": "Point",
@@ -70,7 +76,13 @@
         "source_url": "https://www.dhakatribune.com/bangladesh/327241/waterlogging",
         "event_date": "2023-10-06",
         "reported_location": "In front of the Mushroom Development Institute near Savar bus stand, Dhaka-Aricha Highway",
-        "reported_condition": "Waterlogging disrupted vehicular movement; exact depth at this N5 location not reported"
+        "reported_condition": "Waterlogging disrupted vehicular movement; exact depth at this N5 location not reported",
+        "nearest_sensitive_10ha_road_corridor_m": 278.5,
+        "nearest_stable_10ha_road_corridor_m": 1830.1,
+        "nearest_sensitive_100ha_road_corridor_m": 925,
+        "nearest_stable_100ha_road_corridor_m": 1830.1,
+        "nearest_mapped_osm_waterway_m": 1163.2,
+        "terrain_context_note": "Distances are to existing DEM-derived road/corridor intersections and mapped OSM waterways; these are screening context, not observed flood extent or hydraulic connectivity."
       },
       "geometry": {
         "type": "LineString",
