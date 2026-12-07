@@ -51,6 +51,9 @@ jobs:
           for location in data["locations"].values():
               assert location["hourly"]["time"]
               assert location["daily_totals"]
+              assert location["returned_grid_cell"]["latitude"] is not None
+              assert location["returned_grid_cell"]["longitude"] is not None
+              assert any(day["rain_valid_hours"] > 0 for day in location["daily_totals"])
           print(json.dumps({
               "model": data["model"],
               "unique_model_grid_cells": data["unique_returned_model_grid_cell_count"],
