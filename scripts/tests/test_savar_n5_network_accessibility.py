@@ -10,6 +10,7 @@ from run_savar_n5_network_accessibility import (
     compare_routes,
     oneway_direction,
     route_result,
+    facility_access_point,
 )
 
 
@@ -42,3 +43,17 @@ def test_closure_comparison_distinguishes_longer_and_unreachable():
     delta, pct, effect = compare_routes(baseline, unavailable)
     assert delta is None and pct is None
     assert effect == "newly_unreachable"
+
+from shapely.geometry import Point, box
+
+
+def test_polygon_facility_uses_representative_point():
+    polygon = box(0, 0, 10, 10)
+    point = facility_access_point(polygon)
+    assert point.geom_type == "Point"
+    assert polygon.contains(point)
+
+
+def test_point_facility_location_is_preserved():
+    point = Point(1, 2)
+    assert facility_access_point(point).equals(point)
