@@ -49,7 +49,7 @@ The current Git tree contains 421 tracked file blobs, including 21 raw-data file
 - One 6 October 2023 media-reported waterlogging incident near the Mushroom Development Institute / Savar bus stand on N5. The point is a landmark proxy, not event GPS; no depth or surveyed flood polygon is available.
 
 **Important limitation**
-The Savar transport network is a geometry inventory; the repository does not yet contain a comparable, validated Savar road-closure accessibility experiment. The existing 30 m terrain outputs do not resolve roadside drains, culverts, kerbs, embankment levels or drain capacity. OSM waterway lines are not a drainage-asset survey.
+The Savar transport network now has a first reproducible N5 event-location stress test: a single 111.08 m OSM segment is removed, 30 of 95 event-side healthcare routes become longer, and none become newly unreachable. The event landmark is about 57 m from the selected road segment, and the closure is hypothetical. This is not a field-validated closure or yet a shared dynamic API/UI engine. The existing 30 m terrain outputs do not resolve roadside drains, culverts, kerbs, embankment levels or drain capacity. OSM waterway lines are not a drainage-asset survey.
 
 **Authoritative acquisition leads**
 - LGED's public GIS map exposes a Savar Upazila selector and layers including LGED roads, national roads, railways, embankments, waterbodies and health centres. Compare those with the current OSM inventory and record any access/export constraints.
@@ -89,7 +89,7 @@ The candidate catchments are strongly dependent on depression conditioning. At t
 | P0 | Verified LFS hydration and SHA-256 inventory | Cannot claim reproducibility or trust that the full research archive is present locally | New GitHub Actions data-integrity workflow; inspect artifact and failure logs |
 | P0 | Current authoritative road inventory cross-check | OSM may omit/ misclassify important roads and structures | LGED GIS/RSDMS for Savar; VMC GIS for Bhayli |
 | P0 | Actual drain, khal/kaan, culvert and outfall assets | Terrain flow lines do not represent engineered drainage or hydraulic connectivity | DWASA zone maps/annexes for Savar; VMC stormwater GIS/as-built drawings for Bhayli |
-| P0 | Savar network-disruption/accessibility analysis | Current case studies are not yet comparable in functional transport resilience | Build dynamic graph closure and facility-access service for Savar and Bhayli |
+| P0 | Shared dynamic route engine and comparable scenario semantics | Savar N5 and Bhayli ford stress tests now exist as separate research scripts; they are not yet one reusable backend service or a dynamic UI workflow, and neither validates an observed closure | Unify graph loading, edge-closure/penalty scenarios, route recomputation, provenance and accessibility metrics; test both case studies separately |
 | P1 | Dated, georeferenced flood/waterlogging events | Needed to test susceptibility and road-screening claims | Local authority incident records, NRSC/ISRO, Sentinel-1 catalogue, geotagged field evidence |
 | P1 | Rainfall and water-level time series | Needed to connect a disruption to forcing and timing | Request BWDB SW69 for Savar; confirm VMC rainfall/water-level sensor station IDs, coordinates and downloadable time series for Bhayli; IMERG only as coarse event context |
 | P1 | Road/bridge/culvert elevations and condition | Road exposure depends on local low points and structure geometry | LGED/RHD/VMC asset records and field survey |
@@ -126,7 +126,7 @@ Do not fill unknown attributes with assumed values. An unknown drain invert is n
 
 ### WP03 — Comparable dynamic road-access engine
 - Use the existing road geometries and facility records to build separate Savar and Bhayli routable graphs.
-- Implement edge closure/penalty scenarios on a temporary graph, recompute shortest paths and compare reachable facilities, detour distances and disconnected destinations.
+- Implement edge closure/penalty scenarios on a temporary graph, recompute shortest paths and compare reachable facilities, detour distances and disconnected destinations. The research scripts already demonstrate one closure case in each study area; move the shared logic into the backend and expose it to the UI.
 - Record edge IDs, closure basis, graph date, snap distances and routing assumptions.
 - Test against hand-solvable graphs; never silently fall back to a hardcoded result.
 - Keep observed incident replay, terrain-screening scenario and arbitrary hypothetical closure as distinct scenario types.
