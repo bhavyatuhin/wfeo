@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ROADS_PATH = ROOT / "data/processed/transport_network/savar_roads_enriched.geojson"
 FACILITIES_PATH = ROOT / "data/processed/essential_facilities/savar_healthcare_facilities_enriched.geojson"
 EVENT_PATH = ROOT / "data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson"
-OUT = ROOT / "data/processed/savar/network_resilience/n5_event_accessibility_v1"
+OUT = ROOT / "data/processed/savar/network_resilience/n5_event_accessibility_v2"
 
 TARGET_CRS = "EPSG:32646"
 TARGET_WAY_ID = "384957857"
@@ -54,6 +54,13 @@ def oneway_direction(value: Any) -> str:
     if normalized in {"no", "false", "0"}:
         return "both"
     return "both"
+
+
+def format_date_only(value: Any) -> str:
+    """Format a date-like source field without inventing a time of day."""
+    if hasattr(value, "date"):
+        return value.date().isoformat()
+    return str(value).split("T", 1)[0].split(" ", 1)[0]
 
 
 def sha256_file(path: Path) -> str:
@@ -112,6 +119,8 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
         y = float(pd.Series(ys).median())
         graph.add_node(node_id, x=x, y=y)
         spread = max(math.hypot(px - x, py - y) for px, py in samples)
+        graph.nodes[node_id]["coordinate_spread_m"] = spread
+        graph.nodes[node_id]["coordinate_sample_count"] = len(samples)
         spreads.append(spread)
 
     spread_summary = {
@@ -122,6 +131,12 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
         "nodes_spread_over_30m": sum(value > 30 for value in spreads),
         "maximum_node_coordinate_spread_m": max(spreads, default=0.0),
         "skipped_road_features": skipped,
+        "nodes_with_spread_over_1m": [
+            {"node_id": node_id, "spread_m": graph.nodes[node_id]["coordinate_spread_m"],
+             "sample_count": graph.nodes[node_id]["coordinate_sample_count"]}
+            for node_id in graph.nodes
+            if graph.nodes[node_id]["coordinate_spread_m"] > 1.0
+        ],
     }
     if graph.number_of_nodes() == 0 or graph.number_of_edges() == 0:
         raise RuntimeError("The Savar road dataset did not produce a routable graph.")
@@ -384,7 +399,7 @@ def main() -> int:
     summary = {
         "analysis": "Savar reported N5 waterlogging location: OSM baseline versus hypothetical single-segment closure",
         "event_id": EVENT_ID,
-        "event_date": str(landmark.iloc[0].get("event_date")),
+        "event_date": format_date_only(landmark.iloc[0].get("event_date")),
         "event_source_url": str(landmark.iloc[0].get("source_url")),
         "event_evidence_class": str(landmark.iloc[0].get("evidence_class")),
         "event_location_basis": str(landmark.iloc[0].get("location_source")),
@@ -400,10 +415,31 @@ def main() -> int:
         "event_segment_nearest_endpoint": event_endpoint,
         "event_landmark_to_nearest_segment_endpoint_m": event_snap_m,
         "event_landmark_to_target_segment_m": event_to_segment_m,
+        "event_endpoint_node_coordinate_spread_m": float(
+            graph.nodes[event_node].get("coordinate_spread_m", 0.0)
+        ),
+        "target_u_node_coordinate_spread_m": float(
+            graph.nodes[target_u].get("coordinate_spread_m", 0.0)
+        ),
+        "target_v_node_coordinate_spread_m": float(
+            graph.nodes[target_v].get("coordinate_spread_m", 0.0)
+        ),
         "graph_nodes": graph.number_of_nodes(),
         "graph_directed_edges_before_closure": graph.number_of_edges(),
         "directed_edges_removed": len(removed_edges),
         "healthcare_facility_count": len(df),
+        "facility_snap_quality": {
+            "median_snap_distance_m": float(df["facility_snap_distance_m"].median()),
+            "maximum_snap_distance_m": float(df["facility_snap_distance_m"].max()),
+            "facilities_snapped_over_50m": int((df["facility_snap_distance_m"] > 50).sum()),
+            "facilities_snapped_over_100m": int((df["facility_snap_distance_m"] > 100).sum()),
+        },
+        "event_to_facility_baseline_unreachable_ids": df.loc[
+            df["event_to_facility_baseline_status"] == "unreachable", "facility_id"
+        ].astype(str).tolist(),
+        "facility_to_event_baseline_unreachable_ids": df.loc[
+            df["facility_to_event_baseline_status"] == "unreachable", "facility_id"
+        ].astype(str).tolist(),
         "event_to_facility": event_to_facility,
         "facility_to_event": facility_to_event,
         "node_coordinate_quality": node_spread,
