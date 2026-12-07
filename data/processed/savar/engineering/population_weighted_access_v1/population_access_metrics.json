@@ -328,7 +328,7 @@
   "coordinate_reference_system_for_network": "EPSG:32646",
   "population_raster": "data/raw/population/worldpop/savar_2025_100m.tif",
   "network_inventory": "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json",
-  "network_inventory_sha256": "3f3edf5888546305ab5944f2404742efe8b692501d4318ab150f62e03a45921a",
+  "network_inventory_sha256": "bde15edfd788e5c13569076805131658b9bb92f2697b2fd927c5ad5d8302b929",
   "population_raster_metadata": {
     "crs": "EPSG:4326",
     "resolution_degrees": [
@@ -340,7 +340,7 @@
     "nodata": -99999.0,
     "raster_population_sum_before_boundary_fraction": 362679.8657748252
   },
-  "generated_utc": "2026-12-07T20:02:33.312761+00:00",
+  "generated_utc": "2026-12-07T20:05:13.813044+00:00",
   "method": "For each non-zero WorldPop 100 m cell intersecting the project boundary, allocate population by the cell's areal intersection fraction, proportionally normalize the raster weights to WorldPop's exact boundary total, snap the cell centre to the nearest directed OSM road node, and compare shortest network distance to the nearest mapped healthcare-related OSM feature before/after the hypothetical removal of only the 111.4 m N5 segment between OSM nodes 5619406354 and 2987573545 on way 384957857.",
   "interpretation": "Population-weighted network-distance stress test only. It is not travel time, healthcare capacity, flood exposure, observed closure impact or a validated estimate of residents who lose access.",
   "healthcare_feature_snap_diagnostics_file": "data/processed/savar/engineering/population_weighted_access_v1/healthcare_feature_snap_diagnostics.csv"

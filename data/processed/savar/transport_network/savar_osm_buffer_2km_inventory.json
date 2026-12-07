@@ -6,7 +6,7 @@
   "source_file_sha256": "b77e291ff8491f1d6f067c49d1c91f9cba2d333ab0a832ec39f10379e539b2ff",
   "source_license": "Open Database License (ODbL) 1.0",
   "attribution": "© OpenStreetMap contributors",
-  "processed_utc": "2026-12-07T20:02:28.072385+00:00",
+  "processed_utc": "2026-12-07T20:05:08.586857+00:00",
   "network_type": "driving",
   "project_boundary": "data/boundaries/savar_study_area.geojson",
   "project_boundary_crs": "EPSG:4326",
@@ -28,7 +28,9 @@
   "waterbody_feature_count": 308,
   "drainage_candidate_count": 13,
   "drainage_candidate_type_counts": {
-    "mapped_open_drain_or_ditch": 13
+    "mapped_drain_candidate": 8,
+    "mapped_culvert_candidate": 3,
+    "mapped_ditch_candidate": 2
   },
   "waterbody_tag_counts": {
     "pond": 166,
