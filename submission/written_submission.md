@@ -82,3 +82,7 @@ R-ACCESS turns location-specific monitoring into an accountable transport respon
 - UNDRR, Words into Action: Multi-hazard early warning systems: https://www.undrr.org/words-into-action/guide-multi-hazard-early-warning
 - Bangladesh LoRa flood-monitoring study (2026): https://doi.org/10.1016/j.procs.2026.06.403
 - FLOODLINK (IEEE, 2026): https://doi.org/10.1109/I-SMAC70384.2026.11747927
+- Government of Gujarat, Vadodara District Disaster Management Plan 2024–25: https://gsdma.org/uploads/Assets/ddmp2024/vadodara-ddmp-202406202024042349171.pdf
+- Savar Municipality, Climate Action Plan (2024): https://wasteconcern.org/wp-content/uploads/2026/01/Savar-Climate-Action-Plan-Book_compressed.pdf
+- Times of India, reported Bhayli/Vadodara waterlogging and stranded vehicles (25 July 2024): https://timesofindia.indiatimes.com/city/vadodara/kids-stranded-on-waterlogged-roads-due-to-heavy-rain/articleshow/111999460.cms
+- Dhaka Tribune, reported Savar/Ashulia waterlogging and transport disruption (6 October 2023): https://www.dhakatribune.com/bangladesh/327241/waterlogging
