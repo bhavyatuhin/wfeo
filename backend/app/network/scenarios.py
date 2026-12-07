@@ -1,4 +1,5 @@
 """Versioned, evidence-bounded network disruption scenarios."""
+
 from __future__ import annotations
 
 SCENARIOS: dict[str, dict] = {
@@ -12,8 +13,7 @@ SCENARIOS: dict[str, dict] = {
         ),
         "roads_path": "processed/transport_network/savar_roads_enriched.geojson",
         "facilities_path": (
-            "processed/essential_facilities/"
-            "savar_healthcare_facilities_enriched.geojson"
+            "processed/essential_facilities/savar_healthcare_facilities_enriched.geojson"
         ),
         "origin_node_id": "5619406354",
         "origin_snap_distance_m": 59.88,
