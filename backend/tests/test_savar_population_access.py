@@ -80,3 +80,25 @@ def test_buffered_osm_node_audit_reports_endpoint_disagreement():
     assert audit["unique_graph_nodes"] == 3
     assert audit["nodes_with_spread_over_1m"] == 1
     assert audit["maximum_pairwise_spread_m"] == 1.5
+
+
+
+def test_buffered_drainage_candidates_require_explicit_osm_tags():
+    source = gpd.GeoDataFrame(
+        [
+            {"id": 1, "waterway": "drain"},
+            {"id": 2, "culvert": "yes"},
+            {"id": 3, "waterway": "stream"},
+            {"id": 4, "culvert": "no"},
+        ],
+        geometry=[LineString([(0, 0), (1, 0)]) for _ in range(4)],
+        crs="EPSG:4326",
+    )
+
+    result = EXTRACT.classify_drainage_candidates(source)
+
+    assert result["id"].tolist() == [1, 2]
+    assert result["drainage_candidate_type"].tolist() == [
+        "mapped_open_drain_or_ditch",
+        "mapped_culvert_tag",
+    ]
