@@ -161,7 +161,13 @@ A road-level event was geolocated within the project-defined Savar candidate stu
 
 Reproducible GIS output: `data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson`. The feature collection stores the reported landmark, nearest N5 centerline reference and the corresponding OSM road edge separately, with explicit location-proxy caveats. Evidence register: E-016.
 
-### Additional reported Savar locations — outside / not yet boundary-checked
+### Additional reported Savar locations — outside the candidate circle
+
+The same 6 October 2023 report records knee-deep water on the Tongi–Ashulia–EPZ corridor from Baipail towards Jamgora–Narsinghpur. Geocoded locality anchors place Baipail at approximately 23.93835 N, 90.27123 E (10.24 km from the Savar project-circle centre) and Jamgora at approximately 23.93685 N, 90.29048 E (10.54 km from the centre). Both are well outside the 2.111 km-radius candidate circle. They should not be counted as in-boundary event sites.
+
+The Roads and Highways Department identifies N302 as Tongi–Ashulia–Zerabo–EPZ Road and lists its terminal intersection at Baipail with N540. Therefore the report's onward Baipail–Jamgora–Narsinghpur stretch needs its own road-ID/geometry match; do not automatically label the entire reported corridor as N302. Source: RHD N302 road record and LRP table: https://rhd.gov.bd/RoadDatabase/roaddetail.asp?RoadID=1620 and https://rhd.gov.bd/OnlineRoadNetwork/roadlrp.asp?RoadID=2001&RoadName=Tongi-Ashulia-Zerabo-EPZ+Road&RoadNo=N302.
+
+
 
 The same Dhaka Tribune report records knee-deep water on Tongi–Ashulia–EPZ Road from Baipail intersection towards Jamgora–Narsinghpur, and waterlogging in Baipail. These are valuable corroborating road locations, but they must be geocoded and tested against the project circle before they are counted as in-study sites.
 
