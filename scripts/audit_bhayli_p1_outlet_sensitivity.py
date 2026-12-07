@@ -282,7 +282,7 @@ def main() -> None:
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "study_area": "Bhayli, Vadodara, India",
         "priority_candidates": list(CANDIDATE_IDS),
-        "method": "Compare D8 direction codes, contributing-area values, local conditioned elevation and fill-depth distributions in a 500 m radius window around each fixed outlet across the four existing conditioning scenarios.",
+        "method": "Compare D8 direction codes, contributing-area values, local conditioned elevation and fill-depth distributions in a square window extending 500 m from each fixed outlet in each cardinal direction across the four existing conditioning scenarios.",
         "grid": {"crs": grid["crs"], "resolution_m": 30, "window_half_width_m": WINDOW_HALF_WIDTH_M},
         "context_layers": {
             "mapped_waterways": str(WATERWAYS.relative_to(ROOT)),
