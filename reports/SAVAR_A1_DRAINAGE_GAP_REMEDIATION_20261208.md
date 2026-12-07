@@ -122,3 +122,16 @@ A Savar-specific population-access workflow is now committed to close the gap be
 The workflow is .github/workflows/savar-population-weighted-access.yml. Tests cover weighted quantiles, removal of only the configured closure way, reverse multi-source routing, OSM node-coordinate discrepancies and explicit drainage-candidate classification.
 
 **Execution is pending.** No Savar population total, raster, buffered network count or weighted access metric is reported as a result until the workflow succeeds. The 5 m node-coordinate quality gate and configured-way presence check are deliberate fail-closed safeguards. The closure remains hypothetical, and the resulting measure is network distance rather than travel time or verified healthcare service availability.
+
+
+## 10. Sentinel-1 scene-catalogue inventory
+
+A reproducible ASF DAAC query is committed in scripts/query_savar_sentinel1_catalog.py. It searches Sentinel-1 IW GRD scenes intersecting the Savar project polygon in three non-overlapping windows:
+
+- Pre-event reference: 1 September–3 October 2023
+- Event window: 4–9 October 2023
+- Post-event reference: 10 October–9 November 2023
+
+The script records scene names, acquisition start/stop, platform, beam mode, processing level, polarisation, orbit direction/path, footprint, file size, MD5 and catalogue URL when supplied. It preserves the exact simplified query WKT and source boundary metadata. Tests check polygon validity/closure and non-overlapping time windows. A workflow at .github/workflows/savar-sentinel1-catalog.yml runs the search and commits the inventory.
+
+**No scene count is claimed yet.** The catalogue query must complete before selecting event/reference imagery. Scene footprint overlap does not guarantee useful coverage at the N5 event location. A scene's acquisition time must be compared with the reported event chronology, and any later flood mapping must address urban SAR layover, shadow, vegetation and smooth-surface ambiguity. The catalogue is not a flood map. ASF image download requires a free NASA Earthdata Login account and acceptance of its end-user licence.
