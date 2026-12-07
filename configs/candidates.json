@@ -1,0 +1,34 @@
+{
+  "_comment": "Candidate study areas for Phase 1 screening. Boundaries are resolved at run time from OpenStreetMap (never typed in here) and recorded in each run's manifest. Published areas are cross-checks only; they are not used in any calculation. NO candidate has been selected (D-013).",
+  "candidates": [
+    {
+      "id": "savar_municipality",
+      "name": "Savar Municipality (Paurashava)",
+      "boundary": {"type": "nominatim", "query": "Savar Municipality, Dhaka, Bangladesh"},
+      "selection_basis": "Only Savar administrative unit found whose published area falls in the 5-15 km2 target range. Dense urban core of the upazila.",
+      "published_area_km2": [
+        {"value": 14.08, "source": "Wikipedia, 'Savar' (checked 2026-11-21)"},
+        {"value": 13.54, "source": "Banglapedia, 'Savar Upazila' municipality table (checked 2026-11-21)"}
+      ],
+      "notes": "Sources conflict: an older text gives 24.1 km2 for 'the town'. The OSM-derived area decides whether the boundary meets the target range. Flood exposure is not asserted."
+    },
+    {
+      "id": "dhamsona_union",
+      "name": "Dhamsona (Dhamsana) Union - REFERENCE, exceeds target range",
+      "boundary": {"type": "nominatim", "query": "Dhamsona Union, Savar, Dhaka, Bangladesh"},
+      "selection_basis": "Real administrative unit; densely populated peri-urban area adjoining the Savar urban core. Included as a comparison reference only.",
+      "published_area_km2": [
+        {"value": 32.77, "source": "Wikipedia, 'Dhamsana Union' (checked 2026-11-21)"}
+      ],
+      "notes": "Published area is about twice the 15 km2 maximum. Usable only if the target range is relaxed or a sub-area is approved (human decision)."
+    },
+    {
+      "id": "ashulia_union",
+      "name": "Ashulia Union - REFERENCE, area unverified",
+      "boundary": {"type": "nominatim", "query": "Ashulia Union, Savar, Dhaka, Bangladesh"},
+      "selection_basis": "Real administrative unit with industrial and fast-urbanising land use; included as a comparison reference.",
+      "published_area_km2": [],
+      "notes": "No published area was found during Phase 1 setup; likely larger than 15 km2 (unverified). The geocoder may return a place point or a different object; the manifest records what it returned."
+    }
+  ]
+}

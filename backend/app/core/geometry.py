@@ -1,7 +1,7 @@
-"""Study-area geometry checks.
+﻿"""Study-area geometry checks.
 
-Conventions (PROJECT_DECISIONS.md D-004): GeoJSON/exchange in EPSG:4326 (lon, lat);
-metric computation in EPSG:32646 (WGS 84 / UTM zone 46N, valid for 90E-96E, covers Savar).
+GeoJSON uses EPSG:4326 (longitude, latitude).
+Metric calculations use the appropriate local UTM zone.
 """
 
 from dataclasses import dataclass, field
@@ -14,11 +14,7 @@ from shapely.geometry.base import BaseGeometry
 from shapely.validation import explain_validity
 
 STORAGE_CRS = "EPSG:4326"
-METRIC_CRS = "EPSG:32646"
-TARGET_AREA_KM2 = (5.0, 15.0)  # inclusive study-area range set by the research brief
-UTM46_LON_RANGE = (90.0, 96.0)
-
-_TO_METRIC = Transformer.from_crs(STORAGE_CRS, METRIC_CRS, always_xy=True)
+TARGET_AREA_KM2 = (5.0, 15.0)
 
 
 @dataclass(frozen=True)
@@ -28,47 +24,100 @@ class StudyAreaCheck:
     within_target_range: bool
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    metric_crs: str = "unknown"
 
 
-def polygon_area_km2(geom_wgs84: BaseGeometry) -> float:
-    """Planar area in km^2 after projecting a lon/lat geometry to the metric CRS."""
+def metric_crs_for_geometry(geom: BaseGeometry) -> str:
+    centre = geom.representative_point()
+    longitude = centre.x
+    latitude = centre.y
 
-    def _project(coords: np.ndarray) -> np.ndarray:
-        x, y = _TO_METRIC.transform(coords[:, 0], coords[:, 1])
+    if not (-80 <= latitude <= 84):
+        raise ValueError("UTM is not suitable outside latitudes 80S to 84N")
+
+    zone = max(1, min(60, int((longitude + 180) // 6) + 1))
+
+    if latitude >= 0:
+        return f"EPSG:{32600 + zone}"
+    return f"EPSG:{32700 + zone}"
+
+
+def polygon_area_km2(
+    geom_wgs84: BaseGeometry, metric_crs: str | None = None
+) -> float:
+    if metric_crs is None:
+        metric_crs = metric_crs_for_geometry(geom_wgs84)
+
+    transformer = Transformer.from_crs(
+        STORAGE_CRS, metric_crs, always_xy=True
+    )
+
+    def project(coords: np.ndarray) -> np.ndarray:
+        x, y = transformer.transform(coords[:, 0], coords[:, 1])
         return np.column_stack([x, y])
 
-    projected = shapely.transform(geom_wgs84, _project)
+    projected = shapely.transform(geom_wgs84, project)
     return projected.area / 1_000_000.0
 
 
 def check_study_area(geojson_geometry: dict) -> StudyAreaCheck:
-    """Validate a GeoJSON (lon, lat) polygon against the study-area brief."""
     try:
         geom = shape(geojson_geometry)
-    except Exception as exc:  # shapely raises various types for malformed GeoJSON
-        return StudyAreaCheck(False, None, False, errors=[f"unreadable geometry: {exc}"])
+    except Exception as exc:
+        return StudyAreaCheck(
+            False, None, False,
+            errors=[f"unreadable geometry: {exc}"],
+        )
 
     if not isinstance(geom, Polygon):
-        return StudyAreaCheck(False, None, False, errors=["geometry must be a single Polygon"])
+        return StudyAreaCheck(
+            False, None, False,
+            errors=["geometry must be a single Polygon"],
+        )
 
     min_x, min_y, max_x, max_y = geom.bounds
-    if not (-180 <= min_x and max_x <= 180 and -90 <= min_y and max_y <= 90):
+
+    if not (
+        -180 <= min_x and max_x <= 180
+        and -90 <= min_y and max_y <= 90
+    ):
         return StudyAreaCheck(
-            False,
-            None,
-            False,
+            False, None, False,
             errors=["coordinates outside lon/lat range; GeoJSON order is [longitude, latitude]"],
         )
 
     if not geom.is_valid:
         return StudyAreaCheck(
-            False, None, False, errors=[f"invalid polygon: {explain_validity(geom)}"]
+            False, None, False,
+            errors=[f"invalid polygon: {explain_validity(geom)}"],
         )
 
-    warnings: list[str] = []
-    if not (UTM46_LON_RANGE[0] <= min_x and max_x <= UTM46_LON_RANGE[1]):
-        warnings.append(f"polygon extends outside UTM zone 46N; {METRIC_CRS} distortion increases")
+    try:
+        metric_crs = metric_crs_for_geometry(geom)
+        area = polygon_area_km2(geom, metric_crs)
+    except Exception as exc:
+        return StudyAreaCheck(
+            False, None, False,
+            errors=[f"metric area calculation failed: {exc}"],
+        )
 
-    area = polygon_area_km2(geom)
+    zone = int(metric_crs[-2:])
+    zone_west = -180 + (zone - 1) * 6
+    zone_east = zone_west + 6
+
+    warnings = []
+    if min_x < zone_west or max_x > zone_east:
+        warnings.append(
+            f"polygon extends outside its selected UTM zone; "
+            f"{metric_crs} distortion may increase"
+        )
+
     lo, hi = TARGET_AREA_KM2
-    return StudyAreaCheck(True, area, lo <= area <= hi, warnings=warnings)
+
+    return StudyAreaCheck(
+        is_valid=True,
+        area_km2=area,
+        within_target_range=lo <= area <= hi,
+        warnings=warnings,
+        metric_crs=metric_crs,
+    )

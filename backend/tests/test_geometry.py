@@ -4,7 +4,11 @@ import pytest
 from pyproj import Geod
 from shapely.geometry import shape
 
-from app.core.geometry import check_study_area, polygon_area_km2
+from app.core.geometry import (
+    check_study_area,
+    metric_crs_for_geometry,
+    polygon_area_km2,
+)
 from tests.conftest import square_geojson
 
 
@@ -71,11 +75,15 @@ def test_garbage_input_is_rejected_not_raised():
     assert not check_study_area({"nonsense": True}).is_valid
 
 
-def test_outside_utm46_warns():
+def test_selects_local_utm_zone_for_longitude_89():
     result = check_study_area(square_geojson(3000, lon=89.0, lat=23.85))
     assert result.is_valid
-    assert any("UTM zone 46N" in w for w in result.warnings)
+    assert result.metric_crs == "EPSG:32645"
+    assert result.warnings == []
 
 
-def test_inside_utm46_has_no_warning():
-    assert check_study_area(square_geojson(3000)).warnings == []
+def test_selects_utm_zone_46_for_longitude_90():
+    result = check_study_area(square_geojson(3000))
+    assert result.is_valid
+    assert result.metric_crs == "EPSG:32646"
+    assert result.warnings == []

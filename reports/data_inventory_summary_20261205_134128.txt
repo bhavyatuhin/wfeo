@@ -1,0 +1,69 @@
+﻿Bhayli WFEO project inventory
+Generated: 2026-12-05 13:41:29
+Project: C:\Users\User\Downloads\wfeo2027-challenge4
+
+TOTAL FILES: 430
+TOTAL SIZE: 0.802 GB
+
+FILES BY EXTENSION:
+.tif: 80 files
+.geojson: 72 files
+.py: 65 files
+.json: 42 files
+.csv: 31 files
+.woff: 28 files
+.woff2: 28 files
+.png: 20 files
+.md: 13 files
+[no extension]: 8 files
+.gitignore: 5 files
+.before_crs_repair: 5 files
+.tag: 4 files
+.tsx: 4 files
+.gitkeep: 4 files
+.ts: 3 files
+.txt: 2 files
+.html: 2 files
+.xml: 2 files
+.pbf: 2 files
+.css: 2 files
+.pdf: 1 files
+.js: 1 files
+.toml: 1 files
+.env: 1 files
+.yml: 1 files
+.example: 1 files
+.before_dynamic_crs: 1 files
+.lock: 1 files
+
+TOP 30 LARGEST FILES:
+339.751 MB | data\raw\osm_extracts\bangladesh-latest.osm.pbf
+212.665 MB | data\raw\osm_extracts\western-zone-latest.osm.pbf
+47.662 MB | data\raw\elevation\copernicus\savar_dem_30m.tif
+43.977 MB | data\raw\elevation\copernicus\bhayli_dem_30m.tif
+43.38 MB | data\raw\elevation\copernicus\Copernicus_DSM_COG_10_N22_00_E072_00_DEM.tif
+9.383 MB | data\processed\bhayli\road_exposure\direction_corrected_screening\bhayli_direction_corrected_all_roads.geojson
+6.644 MB | data\processed\bhayli\road_exposure\overlap_analysis\bhayli_all_road_sections_with_three_indicators.geojson
+5.252 MB | data\processed\bhayli\transport_network\bhayli_roads.geojson
+4.905 MB | data\processed\transport_network\savar_roads_enriched.geojson
+4.905 MB | data\processed\transport_network\savar_roads.geojson
+4.201 MB | data\processed\bhayli\road_exposure\direction_corrected_screening\bhayli_extended_two_or_more.geojson
+4.09 MB | data\processed\bhayli\road_exposure\maps\bhayli_relative_elevation_classified_roads.geojson
+4.09 MB | data\processed\bhayli\road_exposure\maps\bhayli_water_distance_classified_roads.geojson
+4.09 MB | data\processed\bhayli\road_exposure\maps\bhayli_slope_classified_roads.geojson
+3.509 MB | data\processed\bhayli\engineering\drainage_catchment_15km_mosaic_v1\dem_utm_30m.tif
+3.509 MB | data\processed\bhayli\engineering\dem_mosaic_15km_v1\bhayli_dem_mosaic_30m_utm.tif
+3.406 MB | data\processed\bhayli\engineering\conditioning_sensitivity_15km_v1\fill_0_5m\conditioned_dem.tif
+3.304 MB | data\processed\bhayli\engineering\conditioning_sensitivity_15km_v1\fill_1_0m\conditioned_dem.tif
+3.195 MB | data\processed\bhayli\engineering\conditioning_sensitivity_15km_v1\fill_2_0m\conditioned_dem.tif
+3.074 MB | data\processed\bhayli\engineering\drainage_catchment_15km_mosaic_v1\dem_conditioned_30m.tif
+3.074 MB | data\processed\bhayli\engineering\conditioning_sensitivity_15km_v1\fill_unlimited\conditioned_dem.tif
+2.504 MB | data\processed\bhayli\engineering\drainage_catchment_15km_mosaic_v1\flow_accumulation_ha.tif
+2.504 MB | data\processed\bhayli\engineering\conditioning_sensitivity_15km_v1\fill_unlimited\flow_accumulation_ha.tif
+2.436 MB | data\processed\bhayli\engineering\conditioning_sensitivity_15km_v1\fill_2_0m\flow_accumulation_ha.tif
+2.336 MB | data\processed\bhayli\engineering\conditioning_sensitivity_15km_v1\fill_1_0m\flow_accumulation_ha.tif
+2.189 MB | data\processed\bhayli\engineering\conditioning_sensitivity_15km_v1\fill_0_5m\flow_accumulation_ha.tif
+2.008 MB | data\processed\bhayli\engineering\drainage_catchment_15km_mosaic_v1\fill_depth_m.tif
+2.008 MB | data\processed\bhayli\engineering\conditioning_sensitivity_15km_v1\fill_unlimited\fill_depth_m.tif
+1.785 MB | data\processed\bhayli\engineering\conditioning_sensitivity_15km_v1\fill_2_0m\fill_depth_m.tif
+1.589 MB | data\processed\bhayli\road_exposure\maps\bhayli_three_indicator_road_exposure.png

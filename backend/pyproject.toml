@@ -17,6 +17,9 @@ dependencies = [
     "xarray",
     "numpy",
     "pandas",
+    "pyrosm>=0.29.1",
+    "pyflwdir>=0.6.0",
+    "matplotlib>=3.11.2",
 ]
 
 [dependency-groups]

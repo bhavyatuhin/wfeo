@@ -1,0 +1,28 @@
+{
+  "method": "Equal-area circular candidate study boundaries",
+  "target_area_km2": 14.0,
+  "radius_m": 2111.004,
+  "status": "candidate_pending_validation_and_visual_review",
+  "studies": [
+    {
+      "id": "savar",
+      "name": "Savar, Bangladesh",
+      "center": [
+        90.25718,
+        23.84713
+      ],
+      "crs": "EPSG:32646",
+      "file": "savar_study_area.geojson"
+    },
+    {
+      "id": "bhayli",
+      "name": "Bhayli, Vadodara, India",
+      "center": [
+        73.12697,
+        22.29052
+      ],
+      "crs": "EPSG:32643",
+      "file": "bhayli_study_area.geojson"
+    }
+  ]
+}
