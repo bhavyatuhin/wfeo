@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import csv
 import hashlib
 import json
 import math
@@ -438,13 +437,6 @@ def main() -> None:
     (OUTPUT_DIR / "population_access_metrics.json").write_text(
         json.dumps(metrics, indent=2), encoding="utf-8"
     )
-    with (OUTPUT_DIR / "population_access_metrics.csv").open(
-        "w", newline="", encoding="utf-8"
-    ) as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(metrics))
-        writer.writeheader()
-        writer.writerow(metrics)
-
     manifest = {
         "dataset_id": "worldpop_bhayli_2025_100m",
         "provider": "WorldPop, University of Southampton",
