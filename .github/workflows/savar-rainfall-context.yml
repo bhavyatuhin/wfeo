@@ -1,0 +1,91 @@
+name: Savar rainfall context acquisition
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/acquire_savar_rainfall_context.py"
+      - "backend/tests/test_savar_rainfall_context.py"
+      - "data/boundaries/savar_study_area.geojson"
+      - ".github/workflows/savar-rainfall-context.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wfeo-savar-rainfall-context
+  cancel-in-progress: false
+
+jobs:
+  rainfall:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - name: Install locked project dependencies
+        run: uv sync --locked
+        working-directory: backend
+      - name: Test boundary sampling and rainfall aggregation
+        run: uv run pytest tests/test_savar_rainfall_context.py -q
+        working-directory: backend
+      - name: Acquire hourly ECMWF IFS rainfall context
+        run: uv run python ../scripts/acquire_savar_rainfall_context.py
+        working-directory: backend
+      - name: Validate rainfall context inventory
+        run: |
+          uv run python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("../data/raw/savar/open_meteo_ecmwf_ifs_rainfall_2023-10.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          assert data["study_id"] == "savar"
+          assert data["model"] == "ecmwf_ifs"
+          assert data["period_local"]["start_date"] == "2023-10-01"
+          assert data["period_local"]["end_date"] == "2023-10-10"
+          assert len(data["locations"]) == 5
+          assert data["unique_returned_model_grid_cell_count"] >= 1
+          for location in data["locations"].values():
+              assert location["hourly"]["time"]
+              assert location["daily_totals"]
+          print(json.dumps({
+              "model": data["model"],
+              "unique_model_grid_cells": data["unique_returned_model_grid_cell_count"],
+              "sample_locations": len(data["locations"]),
+              "daily_records_per_location": {
+                  key: len(value["daily_totals"])
+                  for key, value in data["locations"].items()
+              },
+          }, indent=2))
+          PY
+        working-directory: backend
+      - name: Upload rainfall context
+        uses: actions/upload-artifact@v4
+        with:
+          name: savar-ecmwf-ifs-rainfall-context-2023
+          path: data/raw/savar/open_meteo_ecmwf_ifs_rainfall_2023-10.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Commit rainfall context
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/raw/savar/open_meteo_ecmwf_ifs_rainfall_2023-10.json
+          if git diff --cached --quiet; then
+            echo "Rainfall context is unchanged."
+            exit 0
+          fi
+          git commit -m "data: add Savar ECMWF IFS rainfall context for October 2023"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another main update; retrying ($attempt/5)."
+          done
+          echo "Could not publish after five rebases."
+          exit 1
