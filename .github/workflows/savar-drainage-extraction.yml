@@ -97,3 +97,5 @@ jobs:
           done
           echo "Could not publish after five rebases."
           exit 1
+        env:
+          STUDY: ${{ github.event.inputs.study || 'savar' }}
