@@ -50,7 +50,7 @@ Extraction policy:
 6. Extract mapped healthcare/emergency features from the same 2 km buffer.
 7. Audit every repeated `u/v` endpoint coordinate in the retained road graph.
 
-<badge color="success">Validated</badge> **Corrected network inventory**
+**Corrected network inventory — validated**
 
 | Measure | Result |
 |---|---:|
