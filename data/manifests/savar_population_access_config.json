@@ -1,0 +1,10 @@
+{
+  "analysis_id": "savar_population_weighted_access_v1",
+  "analysis_revision": 1,
+  "population_year": 2025,
+  "population_resolution": "100m",
+  "network_buffer_m": 2000,
+  "closure_way_id": "384957857",
+  "metric_crs": "EPSG:32646",
+  "revision_reason": "First Savar population-weighted healthcare access baseline using complete 2 km buffered OSM road segments, mapped hydrography, healthcare facilities and the existing hypothetical N5 event-segment closure. This is not an observed flood closure."
+}
