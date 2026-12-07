@@ -238,17 +238,17 @@ export default function OperationsPrototype({ studyName, isBhayli }: Props) {
           {isBhayli ? (
             <>
               <p className="ops-muted">
-                Run the existing Bhayli mapped-ford stress test as a separate hypothetical scenario. It is not automatically inferred from the synthetic water reading.
+                Reveal the precomputed Bhayli mapped-ford stress-test result as a separate hypothetical scenario. The browser prototype does not recalculate the road graph, and the result is not inferred from the synthetic water reading.
               </p>
               <button className="ops-primary" type="button" onClick={runClosureScenario} disabled={!fieldChecked || closureRun}>
-                Run hypothetical closure analysis
+                Show precomputed closure result
               </button>
               {closureRun ? (
                 <div className="ops-results" aria-live="polite">
                   <div><strong>{BHAYLI_STRESS_TEST.reachable}</strong><span>healthcare destinations remain reachable</span></div>
                   <div><strong>{BHAYLI_STRESS_TEST.unreachable}</strong><span>destinations become unreachable in this graph</span></div>
                   <div><strong>+{BHAYLI_STRESS_TEST.minDetourM}–{BHAYLI_STRESS_TEST.maxDetourM} m</strong><span>shortest-route distance increase across tested destinations</span></div>
-                  <p>Mapped OSM ford closure · hypothetical graph test · not observed flood evidence or emergency travel-time validation.</p>
+                  <p>Precomputed OSM road-graph result · hypothetical closure · no dynamic route recalculation in this browser demo · not observed flood evidence or emergency travel-time validation.</p>
                 </div>
               ) : (
                 <div className="ops-placeholder">Complete the review and demo field-check steps to unlock the route-impact demonstration.</div>
