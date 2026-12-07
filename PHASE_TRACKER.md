@@ -22,7 +22,7 @@ See [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) for the evidence register
 - [x] Evidence/provenance model with validation (observed vs susceptibility vs simulated vs synthetic)
 - [x] React + TypeScript + Leaflet foundation (status panel + base map)
 - [x] Backend tests (30) and frontend tests (4) passing; typecheck and production build pass
-- [~] GitHub Actions CI executed on 2026-12-07; frontend passed, backend lint failed (see CI status below)
+- [x] GitHub Actions CI passed on 2026-12-07: frontend typecheck/tests/build and backend Ruff/117 pytest tests
 - [x] Connect to GitHub remote; data commit a597038 pushed to main with 133 Git LFS objects (2.0 GB)
 - [ ] Verify provider facts in DATA_SOURCES.md / API_INVENTORY.md (scheduled in Phase 1-2)
 
@@ -55,15 +55,15 @@ Candidates and cost sources (D-018); budget-constrained solver; sensitivity.
 ## Phase 7 - Integration, validation, reporting
 UI for layers/scenarios/results with evidence labels; validation and sensitivity; reproducibility audit; write-up.
 
-## Next work package — evidence validation and comparable network baselines
+## Next work package — Bhayli catchment interpretation and engineering validation
 
-1. Visually validate both project-defined study boundaries and document the rationale; do not describe them as official administrative boundaries.
-2. Build a reproducible study-area-specific road/facility graph baseline for Savar and Bhayli from the stored OSM extracts, recording extraction date, filter, clipping/buffer, CRS, topology repairs and source licence.
-3. Complete topology and completeness audits, including mapped healthcare facilities, road classes, bridges/fords and missing-tag rates.
-4. For Bhayli, field-check or corroborate the highest-priority candidate crossings before assigning engineering significance.
-5. Source dated flood-event observations and defensible rainfall inputs; do not infer observed flooding from DEM-derived proxies.
-6. Integrate validated data layers into the UI with evidence labels and provenance. Keep population impact and intervention optimisation out of claims until their required inputs are available.
-7. Resolve backend Ruff findings, run backend tests, and confirm the frontend build remains green.
+1. [x] Delineate the three leading Bhayli candidate upstream basins across four D8 depression-conditioning scenarios; outputs are committed in candidate_catchment_delineation_v2.
+2. Investigate the large catchment-area and boundary sensitivity for C694/C370; unlimited-fill areas are extreme and must not be selected as design catchments.
+3. Verify whether C694 and C370 are two road sites on one drainage corridor; their basins are 99.6–100% overlapping in the 1 m, 2 m and unlimited scenarios, but separate under 0.5 m fill.
+4. Corroborate the snapped road/flow locations using high-resolution imagery, authoritative drainage records or field observations before assigning engineering significance.
+5. After catchment/outlet review, conduct bounded IDF-based runoff sensitivity with explicit assumptions; no design discharge claims without validation and local standards.
+6. Build comparable road/facility graph and terrain-screening baselines for Savar, keeping the two case studies separate.
+7. Integrate the defensible catchment and road layers into the map with scenario comparison, evidence labels and provenance.
 
 These tasks replace the original single-Savar Phase 1 acquisition plan. The two study areas remain separate analytical case studies.
 
@@ -72,6 +72,7 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 | Date | Event |
 |---|---|
 | 2026-11-21 | Phase 0 foundation built and tested; awaiting review |
+| 2026-12-07 | Three Bhayli P1 candidate catchments delineated under four conditioning scenarios; strong sensitivity and shared-catchment relationship recorded |
 
 
 ## Research work already completed outside the original phase sequence
@@ -81,6 +82,7 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 - [x] Bhayli 15 km DEM mosaic and drainage-conditioning sensitivity scenarios
 - [x] Bhayli robust terrain-derived road-investigation screening and candidate-site grouping sensitivity
 - [x] Bhayli mapped-ford geometry review and hypothetical healthcare-route closure comparison
+- [x] Bhayli three-candidate upstream D8 catchment delineation across four conditioning scenarios, with cross-scenario and cross-candidate overlap audit
 - [x] Gujarat rainfall telemetry quality audit; problematic telemetry rejected for design use
 - [x] Bhayli IIT Madras regional IDF portal capture normalized to a 54-record table
 - [x] Raw and processed research data committed using Git LFS
@@ -90,7 +92,8 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 
 ## CI status (2026-12-07)
 
-- [x] Latest GitHub Actions run 47840569972 passed on commit `be3e022`.
+- [x] Backend/frontend CI run 47840569972 passed on commit `be3e022` (117 backend tests; frontend typecheck, tests and build passed).
+- [x] Dedicated Bhayli catchment workflow 47842678217 passed and committed v2 polygons and overlap results.
 - [x] Frontend typecheck, tests and production build passed.
 - [x] Backend Ruff lint and format checks passed.
 - [x] Backend pytest: 117 passed, 2 opt-in live-network tests deselected.
