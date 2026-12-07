@@ -1,6 +1,6 @@
 # Research status and evidence register
 
-Last updated: 2026-12-07  
+Last updated: 2026-12-08  
 Research-results revision audited: f51d39f (WP01 documentation corrections are recorded separately).
 
 ## 1. Scope and geography
@@ -70,6 +70,24 @@ The result exposes strong conditioning sensitivity rather than establishing vali
 Reproducible outputs are in data/processed/bhayli/engineering/candidate_catchment_delineation_v2/: 12 scenario polygons, outlet points, per-scenario area checks, pairwise scenario IoU and cross-candidate overlap. The workflow is https://github.com/bhavyatuhin/wfeo/actions/runs/47842678217.
 
 These remain terrain-derived D8 contributing areas, not surveyed watersheds, measured discharge, observed flood extent, confirmed drains or culverts, or evidence that a road floods. The next step is to investigate why the outlet routing changes so sharply with fill depth and verify the physical road/flow intersections before any runoff or design-discharge calculation.
+
+### P1 outlet-local sensitivity diagnostic (2026-12-08)
+
+A reproducible local diagnostic now runs against the actual four conditioning-scenario raster sets for the three priority Bhayli candidate outlets. The GitHub Actions workflow hydrates only the required LFS rasters, rejects unhydrated pointer stubs, compares the 30 m EPSG:32643 grids, runs the analysis and validates the exported three-feature GeoJSON.
+
+The analysis compares D8 direction codes, contributing-area values, conditioned elevation and fill-depth distributions in a roughly 1 km × 1 km square window (500 m half-width) around each fixed outlet. It measures distances from each representative candidate point to the current OSM mapped waterway and waterbody context layers.
+
+| Candidate | Outlet D8 code stable in all four scenarios? | Local valid-cell D8 code agreement across all four | Nearest mapped OSM waterway | Nearest mapped OSM waterbody |
+|---|---:|---:|---:|---:|
+| BHY-30M-C29FA48608 | No | 72.9% | 2,161.6 m | 790.8 m |
+| BHY-30M-C6941365ED | No | 54.7% | 2,765.6 m | 448.7 m |
+| BHY-30M-37070D13C7 | Yes | 56.0% | 2,978.3 m | 660.1 m |
+
+The local agreement percentage is the fraction of valid cells whose D8 code is identical in all four conditioning scenarios. It is a numerical stability diagnostic, not a probability or validation of real flow. The single outlet code is not a sufficient stability test: 37070D13C7 has a stable outlet code but only 56.0% local agreement and a contributing-area range from 1.53 ha to about 6,237.1 ha. C6941365ED has an unstable outlet code, 54.7% local agreement and a contributing-area range from 0.63 ha to about 6,239.6 ha. C29FA48608 has the highest local agreement (72.9%) but its outlet code also changes; its contributing area ranges from 11.16 to 179.82 ha.
+
+The OSM waterway context layer contains only one line feature; nearest mapped line distances exceed 2.1 km. Six mapped waterbody features are present in the 1 km context layer, with nearest distances of about 449–791 m. This indicates sparse mapped hydrography around the candidates; it does not establish absence of physical drains, buried channels or municipal assets.
+
+The diagnostic outputs are committed in `data/processed/bhayli/engineering/p1_outlet_sensitivity_audit_v1/`; the method is `scripts/audit_bhayli_p1_outlet_sensitivity.py`, workflow `.github/workflows/bhayli-p1-outlet-sensitivity.yml`, and site-specific field protocol `docs/BHAYLI_P1_FIELD_VALIDATION_PROTOCOL.md`. These findings strengthen the case for a site survey and do not justify choosing a catchment area or calculating runoff yet.
 
 ### Rainfall evidence
 
