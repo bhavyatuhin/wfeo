@@ -1,0 +1,68 @@
+name: Savar N5 network accessibility
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/run_savar_n5_network_accessibility.py"
+      - "scripts/tests/test_savar_n5_network_accessibility.py"
+      - ".github/workflows/savar-n5-network-accessibility.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wfeo-savar-n5-accessibility
+  cancel-in-progress: false
+
+jobs:
+  analysis:
+    name: Run Savar reported-event road disruption analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install backend research dependencies
+        run: uv sync --locked
+        working-directory: backend
+
+      - name: Test routing logic
+        run: uv run python -m unittest discover -s ../scripts/tests -p "test_savar_n5_network_accessibility.py" -v
+        working-directory: backend
+
+      - name: Run Savar N5 disruption analysis
+        run: uv run python ../scripts/run_savar_n5_network_accessibility.py
+        working-directory: backend
+
+      - name: Upload Savar analysis package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: savar-n5-network-accessibility
+          path: data/processed/savar/network_resilience/n5_event_accessibility_v1/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit reproducible analysis outputs
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/savar/network_resilience/n5_event_accessibility_v1/
+          if git diff --cached --quiet; then
+            echo "No analysis output changes."
+            exit 0
+          fi
+          git commit -m "research: add Savar N5 network accessibility results"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
