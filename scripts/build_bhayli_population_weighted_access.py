@@ -224,6 +224,18 @@ def weighted_access_metrics(
         component_by_node[node_id] for node_id, _ in facility_seeds
         if node_id in component_by_node
     }
+    component_nodes: dict[int, list[str]] = {}
+    for component_node, component_id in component_by_node.items():
+        component_nodes.setdefault(component_id, []).append(component_node)
+    facility_node_ids = [node_id for node_id, _ in facility_seeds]
+    facility_node_xy = np.asarray(
+        [[graph.nodes[node]["x"], graph.nodes[node]["y"]] for node in facility_node_ids],
+        dtype=float,
+    )
+    component_population: dict[int, float] = {}
+    component_cell_counts: dict[int, int] = {}
+    component_snap_weighted_sum: dict[int, float] = {}
+    component_snap_max: dict[int, float] = {}
     node_xy = np.asarray(
         [[graph.nodes[node]["x"], graph.nodes[node]["y"]] for node in node_ids],
         dtype=float,
@@ -263,6 +275,17 @@ def weighted_access_metrics(
         node_index = int(np.argmin(squared))
         node_id = str(node_ids[node_index])
         snap_distance = float(math.sqrt(squared[node_index]))
+        component_id = component_by_node[node_id]
+        component_population[component_id] = (
+            component_population.get(component_id, 0.0) + population
+        )
+        component_cell_counts[component_id] = component_cell_counts.get(component_id, 0) + 1
+        component_snap_weighted_sum[component_id] = (
+            component_snap_weighted_sum.get(component_id, 0.0) + population * snap_distance
+        )
+        component_snap_max[component_id] = max(
+            component_snap_max.get(component_id, 0.0), snap_distance
+        )
         maximum_snap_distance = max(maximum_snap_distance, snap_distance)
         snap_distances.append(snap_distance)
         snap_weights.append(population)
@@ -319,6 +342,52 @@ def weighted_access_metrics(
             return None
         return float(np.average(np.asarray(values), weights=np.asarray(route_weights)))
 
+    component_edge_counts: dict[int, int] = {}
+    for source, _target in graph.edges():
+        component_id = component_by_node[str(source)]
+        component_edge_counts[component_id] = component_edge_counts.get(component_id, 0) + 1
+
+    component_diagnostics = []
+    for component_id, component_pop in component_population.items():
+        component_node_ids = component_nodes[component_id]
+        has_healthcare = component_id in facility_component_ids
+        if has_healthcare:
+            nearest_healthcare_component_m = 0.0
+        else:
+            component_xy = np.asarray(
+                [
+                    [graph.nodes[node]["x"], graph.nodes[node]["y"]]
+                    for node in component_node_ids
+                ],
+                dtype=float,
+            )
+            nearest_healthcare_component_m = float(
+                np.sqrt(
+                    np.sum(
+                        (component_xy[:, None, :] - facility_node_xy[None, :, :]) ** 2,
+                        axis=2,
+                    )
+                ).min()
+            )
+        component_diagnostics.append({
+            "component_id": component_id,
+            "population_weight": float(component_pop),
+            "population_cell_count": component_cell_counts[component_id],
+            "road_graph_node_count": len(component_node_ids),
+            "road_graph_directed_edge_count": component_edge_counts.get(component_id, 0),
+            "contains_mapped_healthcare_node": has_healthcare,
+            "nearest_healthcare_component_straight_line_distance_m": (
+                nearest_healthcare_component_m
+            ),
+            "population_weighted_mean_cell_to_road_snap_m": (
+                component_snap_weighted_sum[component_id] / component_pop
+            ),
+            "maximum_cell_to_road_snap_m": component_snap_max[component_id],
+        })
+    component_diagnostics.sort(
+        key=lambda row: row["population_weight"], reverse=True
+    )
+
     accessible_weight = float(sum(weights))
     return {
         "population_cell_count": population_cell_count,
@@ -348,6 +417,7 @@ def weighted_access_metrics(
         ),
         "weakly_connected_component_count": len(set(component_by_node.values())),
         "weakly_connected_components_containing_healthcare": len(facility_component_ids),
+        "population_component_diagnostics": component_diagnostics,
         "population_weighted_mean_nearest_healthcare_distance_baseline_m": weighted_mean(
             baseline_values, baseline_weights
         ),
