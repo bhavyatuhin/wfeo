@@ -10,14 +10,19 @@
   "population_with_detour_over_1000m": 0.0,
   "baseline_unreachable_population": 2035.0976719856153,
   "closure_unreachable_population": 2035.0976719856153,
-  "population_weighted_mean_nearest_healthcare_distance_baseline_m": 1052.1053347799434,
-  "population_weighted_mean_nearest_healthcare_distance_closure_m": 1052.1930649052676,
-  "population_weighted_mean_nearest_healthcare_distance_baseline_both_reachable_m": 1052.1053347799434,
-  "population_weighted_mean_nearest_healthcare_distance_closure_both_reachable_m": 1052.1930649052676,
+  "population_weighted_mean_nearest_healthcare_distance_baseline_m": 1025.837383873638,
+  "population_weighted_mean_nearest_healthcare_distance_closure_m": 1025.925113998962,
+  "population_weighted_mean_nearest_healthcare_distance_baseline_both_reachable_m": 1025.837383873638,
+  "population_weighted_mean_nearest_healthcare_distance_closure_both_reachable_m": 1025.925113998962,
   "population_weighted_mean_detour_m": 0.08773012532435162,
   "population_weighted_median_detour_m": 0.0,
   "population_weighted_p90_detour_m": 0.0,
   "population_with_route_comparison": 71088.42232801436,
+  "population_with_nearest_road_snap_over_50m": 15761.51869745426,
+  "population_with_nearest_road_snap_over_100m": 2401.3092381563847,
+  "population_with_nearest_road_snap_over_250m": 63.52421781566313,
+  "population_weighted_median_nearest_road_snap_m": 25.69032804114637,
+  "population_weighted_p90_nearest_road_snap_m": 67.858774501686,
   "maximum_population_cell_snap_distance_m": 404.1261365023561,
   "limitations": [
     "WorldPop is a modelled population estimate, not a census count or household register.",
@@ -36,8 +41,8 @@
   "population_raster_sum_before_scaling": 72423.97261877847,
   "population_raster_to_api_scale_factor": 1.0096590584018883,
   "study_area_km2_api": 13.998,
-  "healthcare_facility_count": 10,
-  "snapped_healthcare_facility_count": 10,
+  "healthcare_facility_count": 12,
+  "snapped_healthcare_facility_count": 12,
   "road_graph": {
     "nodes": 5435,
     "directed_edges": 10830,
@@ -122,7 +127,7 @@
     "nodata": -99999.0,
     "raster_population_sum_before_boundary_fraction": 73123.5199428387
   },
-  "generated_utc": "2026-12-07T18:45:55.129166+00:00",
+  "generated_utc": "2026-12-07T18:46:57.959863+00:00",
   "method": "For each non-zero WorldPop 100 m cell intersecting the project boundary, allocate population by the cell's areal intersection fraction, proportionally normalize the raster weights to WorldPop's exact boundary total, snap the cell centre to the nearest directed OSM road node, and compare shortest network distance to the nearest mapped healthcare facility before/after the hypothetical removal of the mapped ford way.",
   "interpretation": "Population-weighted network-distance stress test only. It is not travel time, healthcare capacity, flood exposure, observed closure impact or a validated estimate of residents who lose access."
 }
