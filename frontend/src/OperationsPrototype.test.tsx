@@ -63,7 +63,7 @@ describe("OperationsPrototype", () => {
     fireEvent.click(screen.getByRole("button", { name: "Record demo field check" }));
     fireEvent.change(screen.getByLabelText("Warning threshold (cm)"), { target: { value: "55" } });
     expect(screen.getByRole("button", { name: "Record demo field check" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Run hypothetical closure analysis" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Show precomputed closure result" })).toBeDisabled();
   });
 
 });
