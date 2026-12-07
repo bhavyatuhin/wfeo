@@ -111,7 +111,27 @@ Do **not** calculate site design discharge from these terrain-derived areas yet.
 
 The IIT Madras IDF capture is a regional gridded estimate approximately 3.8 km from the Bhayli project centre, not a site gauge or sub-hourly local IDF. Do not combine it with unstable catchment polygons to produce a precise peak discharge.
 
-## 8. Reproducibility
+## 8. Additional municipal design-document lead — not yet linked to P1
+
+A public mirror of VMC tender 590/2026-27 contains drawings for **Bhayali TP 04, Final Plot 157**. Its separate storm-water layout drawing states:
+
+- One 300 mm diameter RCC NP2 stormwater pipe, 245.47 running metres.
+- Twelve catch pits.
+- One percolation well.
+
+These quantities are transcribed into `data/processed/bhayli/engineering/documentary_drainage_design_evidence_v1.csv` with a documentary-only evidence class. The tender document identifies VMC as client and Dhaval Engineers as consultant. The stormwater drawing title block is undated, says purpose **REVIEW**, gives scale NTS, and does not provide georeferenced coordinates. Construction/completion is not verified.
+
+The official VUDA register lists Bhayli TP Scheme 4 as a final scheme, but the available public map page does not locate FP 157 in the coordinate system of this project. Therefore:
+
+- Do not add these assets to the P1 candidate map.
+- Do not infer that this development's drainage connects to any of the three P1 outlets.
+- Do not use the design quantities as as-built inventory, capacity or evidence of hydraulic adequacy.
+- Request the approved, georeferenced layout and as-built survey from VMC; verify the parcel location against the P1 candidates and the project boundary before spatial integration.
+- The drawing is marked as the consultant's property. Obtain permission and an authoritative copy before reproducing its geometry.
+
+Sources: [VMC tender record 590/2026-27](https://tenders.infralens.in/tender/590-2026-27-366110), [drawing PDF](https://tenders.infralens.in/dl/2026_VMCVadodar_366110_1/001_DWGs_BHAYALI_TP_4_FP_157.pdf), [official VUDA TP scheme register](https://www.vuda.co.in/tpscheme.htm).
+
+## 9. Reproducibility
 
 - Script: `scripts/audit_bhayli_p1_outlet_sensitivity.py`
 - Workflow: `.github/workflows/bhayli-p1-outlet-sensitivity.yml`
