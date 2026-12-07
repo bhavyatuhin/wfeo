@@ -16,6 +16,8 @@ from pyproj import Transformer
 from shapely.geometry import box
 
 ROOT = Path(__file__).resolve().parents[1]
+CONFIG_PATH = ROOT / "data/manifests/bhayli_population_access_config.json"
+ANALYSIS_CONFIG = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
 BOUNDARY_PATH = ROOT / "data/boundaries/bhayli_study_area.geojson"
 ROADS_PATH = ROOT / "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson"
 FACILITIES_PATH = (
@@ -30,10 +32,12 @@ OUTPUT_DIR = (
 )
 MANIFEST_PATH = ROOT / "data/manifests/worldpop_bhayli_2025_100m.json"
 WORLDPOP_RASTER_ENDPOINT = "https://api.worldpop.org/v3/raster"
-WORLDPOP_YEAR = 2025
-WORLDPOP_RESOLUTION = "100m"
+WORLDPOP_YEAR = int(ANALYSIS_CONFIG["population_year"])
+WORLDPOP_RESOLUTION = str(ANALYSIS_CONFIG["population_resolution"])
+NETWORK_BUFFER_M = int(ANALYSIS_CONFIG["network_buffer_m"])
+ANALYSIS_REVISION = int(ANALYSIS_CONFIG["analysis_revision"])
 METRIC_CRS = "EPSG:32643"
-CLOSURE_WAY_ID = "929704234"
+CLOSURE_WAY_ID = str(ANALYSIS_CONFIG["closure_way_id"])
 SUPER_SOURCE = "__worldpop_healthcare_super_source__"
 
 
@@ -497,7 +501,13 @@ def weighted_access_metrics(
 def main() -> None:
     if not all(
         path.is_file()
-        for path in (BOUNDARY_PATH, ROADS_PATH, FACILITIES_PATH, NETWORK_INVENTORY_PATH)
+        for path in (
+            CONFIG_PATH,
+            BOUNDARY_PATH,
+            ROADS_PATH,
+            FACILITIES_PATH,
+            NETWORK_INVENTORY_PATH,
+        )
     ):
         raise FileNotFoundError(
             "Required Bhayli boundary, buffered OSM network, healthcare layer or network inventory is missing."
@@ -505,7 +515,7 @@ def main() -> None:
     network_inventory = json.loads(NETWORK_INVENTORY_PATH.read_text(encoding="utf-8"))
     if network_inventory["road_node_coordinate_audit"]["maximum_pairwise_spread_m"] >= 1.0:
         raise ValueError("Buffered OSM network has unresolved endpoint-coordinate discrepancies.")
-    if network_inventory["network_buffer_m"] != 2000:
+    if network_inventory["network_buffer_m"] != NETWORK_BUFFER_M:
         raise ValueError("Expected the validated 2 km buffered Bhayli road network.")
     boundary_data = json.loads(BOUNDARY_PATH.read_text(encoding="utf-8"))
     if len(boundary_data.get("features", [])) != 1:
@@ -558,6 +568,8 @@ def main() -> None:
         "healthcare_facility_count": int(len(facilities_m)),
         "snapped_healthcare_facility_count": int(len(seeds)),
         "road_graph": graph_quality,
+        "analysis_revision": ANALYSIS_REVISION,
+        "analysis_config": str(CONFIG_PATH.relative_to(ROOT)),
         "road_network_buffer_m": network_inventory["network_buffer_m"],
         "road_network_segment_count": network_inventory["road_segment_count"],
         "road_network_unique_osm_ways": network_inventory["unique_osm_way_count"],
@@ -604,6 +616,9 @@ def main() -> None:
         "api": api_metadata,
         "study_boundary": str(BOUNDARY_PATH.relative_to(ROOT)),
         "study_boundary_sha256": sha256_file(BOUNDARY_PATH),
+        "analysis_config": str(CONFIG_PATH.relative_to(ROOT)),
+        "analysis_config_sha256": sha256_file(CONFIG_PATH),
+        "analysis_revision": ANALYSIS_REVISION,
         "population_raster": str(POPULATION_PATH.relative_to(ROOT)),
         "population_raster_sha256": sha256_file(POPULATION_PATH),
         "population_raster_bytes": POPULATION_PATH.stat().st_size,
