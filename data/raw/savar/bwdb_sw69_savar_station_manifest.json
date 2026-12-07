@@ -33,6 +33,5 @@
     "The station is tidal on the Dhaleswari River and must not be treated as a local storm-drain sensor.",
     "The project study boundary is a project-defined circle, not an official administrative boundary.",
     "Data availability does not guarantee every date has a valid observation."
-  ],
-  "sha256_of_geojson": "to_be_generated_by_repository_inventory"
+  ]
 }
