@@ -1920,7 +1920,11 @@ ro?.observe(host);
                           <dl className="kv">
                             {featureRows.map(([k, label]) => (
                               <Row key={k} k={label}>
-                                <span className="num">{fmtProp(k, feature.props[k])}</span>
+                                {k === 'source_url' && typeof feature.props[k] === 'string' ? (
+                                  <a className="feature-source-link" href={String(feature.props[k])} target="_blank" rel="noreferrer">Open original report ↗</a>
+                                ) : (
+                                  <span className="num">{fmtProp(k, feature.props[k])}</span>
+                                )}
                               </Row>
                             ))}
                           </dl>
