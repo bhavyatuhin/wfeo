@@ -60,9 +60,13 @@ jobs:
           inventory = json.loads((base / "transport_network/bhayli_osm_buffer_2km_inventory.json").read_text())
           assert len(roads) > 0 and len(nodes) > 0 and len(facilities) > 0
           assert {"u", "v", "id", "oneway"}.issubset(roads.columns)
+          waterways = json.loads((base / "transport_network/bhayli_waterways_buffer_2km.geojson").read_text())
+          waterbodies = json.loads((base / "transport_network/bhayli_waterbodies_buffer_2km.geojson").read_text())
           audit = inventory["road_node_coordinate_audit"]
           assert audit["maximum_pairwise_spread_m"] < 1.0, audit
           assert inventory["network_buffer_m"] == 2000
+          assert len(waterways["features"]) == inventory["waterway_feature_count"]
+          assert len(waterbodies["features"]) == inventory["waterbody_feature_count"]
           print({
               "roads": len(roads),
               "nodes": len(nodes),
@@ -78,6 +82,8 @@ jobs:
             data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson
             data/processed/bhayli/transport_network/bhayli_road_nodes_buffer_2km.geojson
             data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json
+            data/processed/bhayli/transport_network/bhayli_waterways_buffer_2km.geojson
+            data/processed/bhayli/transport_network/bhayli_waterbodies_buffer_2km.geojson
             data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson
           if-no-files-found: error
           retention-days: 30
@@ -89,6 +95,8 @@ jobs:
           git add -f data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson
           git add -f data/processed/bhayli/transport_network/bhayli_road_nodes_buffer_2km.geojson
           git add -f data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json
+          git add -f data/processed/bhayli/transport_network/bhayli_waterways_buffer_2km.geojson
+          git add -f data/processed/bhayli/transport_network/bhayli_waterbodies_buffer_2km.geojson
           git add -f data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson
           git commit -m "data: add buffered Bhayli OSM network and healthcare layers"
           for attempt in 1 2 3 4 5; do
