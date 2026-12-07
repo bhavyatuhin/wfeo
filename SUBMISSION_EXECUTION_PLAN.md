@@ -28,6 +28,17 @@ It combines:
 
 The differentiator is not another flood map or an unverified AI prediction. It is the connection between local monitoring, transparent incident verification, network consequences and practical response actions.
 
+### Challenge 4 resilience framing — the 4Rs
+
+The official brief highlights robustness, redundancy, resourcefulness and rapidity as a useful resilience lens. The submission must explicitly show how R-ACCESS addresses each dimension:
+
+- **Robustness:** quality-checked repeated measurements, surveyed reference datum and human verification.
+- **Redundancy:** alternate road access, alternate communications where approved, store-and-forward and manual reporting.
+- **Resourcefulness:** modular repairable components, local caretaker/operator roles and a staged low-cost pilot.
+- **Rapidity:** timestamped monitoring, clear alert states, fast route-impact analysis and documented reopening.
+
+These are design contributions. Do not claim measured performance until a pilot provides uptime, latency, repair-time and route-availability evidence.
+
 ### Demonstration boundary
 
 The current digital prototype can demonstrate the workflow using clearly labelled synthetic/manual test readings and hypothetical closures. It must never label those values as live sensor data, a field deployment, an observed flood or a calibrated forecast. A physical sensor is a proposed deployable component unless an actual unit is built and tested before submission.
