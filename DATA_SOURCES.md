@@ -1,6 +1,6 @@
 # Data sources
 
-**Phase 0 status: no dataset has been acquired.** Nothing below describes data held by this project.
+**Current status (2026-12-07):** raw and processed datasets are present under data/ and are versioned in Git LFS where appropriate. The source register distinguishes acquired inputs from sources that remain planned or unverified. A committed file is not automatically a quality-approved analytical input.
 
 > **Verification status.** Provider facts below (licence, resolution, latency, versions) were written
 > from general knowledge during Phase 0 and have **not** been checked against provider documentation
@@ -22,11 +22,14 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 
 | Dataset | Used for | Evidence class | Credentials | Acquired | Verified |
 |---|---|---|---|---|---|
-| OpenStreetMap | Roads, mapped facilities | context | none | No | No |
-| Copernicus DEM | Terrain -> susceptibility | context (input); derived index is `environmental_susceptibility` | none expected | No | No |
+| OpenStreetMap | Roads, mapped facilities | context | none | Yes — regional extracts | Partial; extract metadata/licence review pending |
+| Copernicus DEM | Terrain -> susceptibility | context (input); derived index is `environmental_susceptibility` | none expected | Yes — Savar/Bhayli DEMs and Bhayli mosaic | Product/source metadata review pending |
 | NASA GPM IMERG | Rainfall forcing | context | Earthdata login | No | No |
 | Sentinel-1 (CDSE) | SAR-detected flood extent | `observed_flood` (after classification) | CDSE account | No | No |
 | WorldPop | Population distribution | context | none expected | No | No |
+| ESA WorldCover 2021 | Land-cover context | context | none | Yes — Bhayli tile and clip | Source/licence attribution review pending |
+| Gujarat SW-GW telemetry | Rainfall context / quality audit | context | none | Yes — 1991–2020 and 2021–2025 CSVs | Quality concerns; rejected for design rainfall |
+| IIT Madras IDF portal | Regional design-rainfall context | context | portal capture | Yes — Bhayli point capture, 54 normalized records | Regional estimate; baseline period and site transferability unresolved |
 | Open-Meteo (optional) | Weather context | context | none (free tier) | No | No |
 
 ## 1. OpenStreetMap (roads, facilities)
@@ -109,3 +112,24 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 | Rainfall event accumulations | context | IMERG | section 5.3 |
 | Gridded population | context | WorldPop | section 6 |
 | Disrupted edge sets | `simulated_disruption` | road graph + a hazard layer + a rule | section 7 |
+
+
+## Acquired data and analytical status (2026-12-07)
+
+### OpenStreetMap
+Regional OSM extracts are stored under data/raw/osm_extracts/, including bangladesh-latest.osm.pbf, western-zone-latest.osm.pbf, ZIP source packages and boundary-audit material. OSM is context data, not authoritative evidence of road passability, drainage or flood exposure. Record the exact extract timestamp and attribution/ODbL obligations before publication.
+
+### Copernicus DEM
+Savar and Bhayli DEM inputs are stored under data/raw/elevation/copernicus/. Derived terrain and hydrology rasters are under data/processed/{savar,bhayli}/. Bhayli also has a 15 km mosaic in EPSG:32643 at 30 m. Treat the DEM as a surface model with limitations for urban microtopography, drains, culverts and road levels.
+
+### ESA WorldCover
+The ESA WorldCover 2021 10 m source tile is stored under data/raw/land_cover/; a Bhayli clip is under data/processed/bhayli/engineering/land_cover_worldcover_2021_v1/. It is land-cover context, not a calibrated runoff coefficient map. Confirm product attribution and licence wording from the official release before external distribution.
+
+### Gujarat rainfall telemetry
+The Gujarat SW-GW hourly telemetry files are under data/raw/rainfall/gujarat_sw_gw/. The project quality audit identified serious temporal and value anomalies, including a high share of repeated/extreme values at the nearest Padra_1 station and sparse coverage. Do not use these records as design rainfall or silently repair/scale them. The manual daily dataset pages were identified but are not yet integrated/verified.
+
+### IIT Madras IDF portal capture
+The three portal tables (historical, lower confidence interval, upper confidence interval) are stored under data/raw/bhayli/idf_iitm_portal_capture/; normalized output and source notes are under data/processed/bhayli/engineering/idf_design_rainfall_v1/. The selected portal point is approximately 3.8 km southeast of the Bhayli project centre. It is regional gridded/model output, not a local gauge record. The captured source does not state the baseline period; do not invent one. Derived rainfall depths are portal intensity multiplied by duration, not observed storm totals.
+
+### Not acquired / not established
+NASA GPM IMERG, dated Sentinel-1/GFM flood-event classifications and WorldPop population grids are not established as committed project datasets. Therefore no observed flood-event record or validated population-impact estimate is currently claimed.
