@@ -1,0 +1,87 @@
+{
+  "generated_utc": "2026-12-07T18:13:22.878887+00:00",
+  "repository_commit": "ed3c719a85075ea8afe2a656e75c2cf5b0f8abb6",
+  "tracked_data_files": 291,
+  "files_by_area": {
+    "boundaries": 3,
+    "interim": 1,
+    "other": 4,
+    "processed": 263,
+    "raw": 20
+  },
+  "git_lfs_tracked_files": 139,
+  "status_counts": {
+    "verified_lfs": 139,
+    "verified_non_lfs": 152
+  },
+  "lfs_verified": 139,
+  "lfs_not_hydrated": 0,
+  "lfs_hash_mismatches": 0,
+  "lfs_size_mismatches": 0,
+  "lfs_metadata_missing": 0,
+  "missing_from_worktree": 0,
+  "non_lfs_files_hashed": 152,
+  "exact_duplicate_groups": 7,
+  "files_in_exact_duplicate_groups": 15,
+  "exact_duplicates": [
+    {
+      "sha256": "265a5adac34acc0045e4ce770c5deaa6bebe10e39679e62523e8dbb53309cf31",
+      "size_bytes": 3679378,
+      "paths": [
+        "data/processed/bhayli/engineering/dem_mosaic_15km_v1/bhayli_dem_mosaic_30m_utm.tif",
+        "data/processed/bhayli/engineering/drainage_catchment_15km_mosaic_v1/dem_utm_30m.tif"
+      ]
+    },
+    {
+      "sha256": "4a213dafe84f6f41613ffb2005c6892b4e1147a2b402eb6dd44dc825e780e6e7",
+      "size_bytes": 3236,
+      "paths": [
+        "data/processed/bhayli/engineering/candidate_catchment_delineation_v1/scenario_metrics.csv",
+        "data/processed/bhayli/engineering/candidate_catchment_delineation_v2/scenario_metrics.csv"
+      ]
+    },
+    {
+      "sha256": "660b86abb6c16697b5e705731bf86a01c25847331ab2a41a58a6c39da445920e",
+      "size_bytes": 1382,
+      "paths": [
+        "data/processed/bhayli/engineering/candidate_catchment_delineation_v1/scenario_comparison.csv",
+        "data/processed/bhayli/engineering/candidate_catchment_delineation_v2/scenario_comparison.csv"
+      ]
+    },
+    {
+      "sha256": "7d09e532fc380630caac6b4b1b5174a7a9f7a308f6544bcb79eefb97b1e12306",
+      "size_bytes": 45,
+      "paths": [
+        "data/processed/bhayli/hydrology_robustness/transport_evidence/roads_mapped_waterway_intersections.geojson",
+        "data/processed/bhayli/hydrology_robustness/transport_evidence/roads_stable_100ha.geojson",
+        "data/processed/bhayli/hydrology_robustness/transport_evidence/roads_within_30m_mapped_waterways.geojson"
+      ]
+    },
+    {
+      "sha256": "99f0c7559abef61473cf65217e26867313dbf37d2ff689bb9e1ddd50770cad81",
+      "size_bytes": 3405,
+      "paths": [
+        "data/processed/bhayli/engineering/idf_design_rainfall_v1/idf_source_input_as_provided.csv",
+        "data/raw/bhayli/idf_iitm_portal_capture/historical_idf_combined.csv"
+      ]
+    },
+    {
+      "sha256": "9ba5ad784f9016bce273365ba7c672c4ca58b670e9c11f06e0c29faa2d52eef5",
+      "size_bytes": 3811,
+      "paths": [
+        "data/processed/bhayli/engineering/candidate_catchment_delineation_v1/candidate_outlets_by_scenario.geojson",
+        "data/processed/bhayli/engineering/candidate_catchment_delineation_v2/candidate_outlets_by_scenario.geojson"
+      ]
+    },
+    {
+      "sha256": "f0355171ddaa6ebcc716567a196ad0f1b4e6ed545c65fe10492afd477615f426",
+      "size_bytes": 177187,
+      "paths": [
+        "data/processed/bhayli/engineering/candidate_catchment_delineation_v1/candidate_catchments_by_scenario.geojson",
+        "data/processed/bhayli/engineering/candidate_catchment_delineation_v2/candidate_catchments_by_scenario.geojson"
+      ]
+    }
+  ],
+  "strict_pass": true,
+  "verification_note": "An LFS object is verified only when hydrated working-tree bytes match both the Git pointer's declared size and SHA-256. A pointer stub is not verified."
+}
