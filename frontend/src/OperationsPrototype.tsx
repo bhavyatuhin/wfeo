@@ -9,10 +9,28 @@ type Props = {
 
 const BHAYLI_STRESS_TEST = {
   name: "Mapped-ford closure stress test",
+  tested: 10,
   reachable: 10,
   unreachable: 0,
+  longer: 10,
   minDetourM: 109,
   maxDetourM: 275,
+  detourLabel: "shortest-route distance increase",
+  sourceUrl: "https://github.com/bhavyatuhin/wfeo/blob/main/data/processed/bhayli/engineering/ford_network_accessibility_v1/analysis_summary.json",
+  note: "Precomputed OSM road-graph result · hypothetical mapped-ford closure · not observed flood evidence or emergency travel-time validation.",
+};
+
+const SAVAR_STRESS_TEST = {
+  name: "N5 reported-event segment stress test",
+  tested: 95,
+  reachable: 95,
+  unreachable: 0,
+  longer: 30,
+  minDetourM: 322.77,
+  maxDetourM: 322.77,
+  detourLabel: "median detour among affected routes",
+  sourceUrl: "https://github.com/bhavyatuhin/wfeo/blob/main/data/processed/savar/network_resilience/n5_event_accessibility_v2/analysis_summary.json",
+  note: "Precomputed directed OSM graph result · one hypothetical 111.08 m N5 segment removed · event landmark is 57.24 m from the selected segment · not an observed road closure.",
 };
 
 function classify(samples: number[], watch: number, warning: number): AlertState {
@@ -78,7 +96,11 @@ export default function OperationsPrototype({ studyName, isBhayli }: Props) {
 
   function runClosureScenario() {
     setClosureRun(true);
-    addLog("Precomputed hypothetical mapped-ford result revealed");
+    addLog(
+      isBhayli
+        ? "Precomputed hypothetical Bhayli mapped-ford result revealed"
+        : "Precomputed hypothetical Savar N5 segment result revealed",
+    );
   }
 
   function completeRecovery() {
@@ -236,34 +258,37 @@ export default function OperationsPrototype({ studyName, isBhayli }: Props) {
             </div>
             <span className="ops-tag">SCENARIO MODEL</span>
           </div>
-          {isBhayli ? (
-            <>
-              <p className="ops-muted">
-                Reveal the precomputed Bhayli mapped-ford stress-test result as a separate hypothetical scenario. The browser prototype does not recalculate the road graph, and the result is not inferred from the synthetic water reading.
-              </p>
-              <button className="ops-primary" type="button" onClick={runClosureScenario} disabled={!fieldChecked || closureRun}>
-                Show precomputed closure result
-              </button>
-              {closureRun ? (
-                <div className="ops-results" aria-live="polite">
-                  <div><strong>{BHAYLI_STRESS_TEST.reachable}</strong><span>healthcare destinations remain reachable</span></div>
-                  <div><strong>{BHAYLI_STRESS_TEST.unreachable}</strong><span>destinations become unreachable in this graph</span></div>
-                  <div><strong>+{BHAYLI_STRESS_TEST.minDetourM}–{BHAYLI_STRESS_TEST.maxDetourM} m</strong><span>shortest-route distance increase across tested destinations</span></div>
-                  <p>Precomputed OSM road-graph result · hypothetical closure · no dynamic route recalculation in this browser demo · not observed flood evidence or emergency travel-time validation.</p>
-                  <a className="ops-source-link" href="https://github.com/bhavyatuhin/wfeo/blob/main/data/processed/bhayli/engineering/ford_network_accessibility_v1/analysis_summary.json" target="_blank" rel="noreferrer">Open source analysis summary ↗</a>
-                </div>
-              ) : (
-                <div className="ops-placeholder">Complete the review and demo field-check steps to unlock the route-impact demonstration.</div>
-              )}
-              <button className="ops-secondary" type="button" onClick={completeRecovery} disabled={!closureRun}>
-                Complete reopening drill
-              </button>
-            </>
-          ) : (
-            <div className="ops-placeholder">
-              The Savar study is kept separate. Its comparable validated closure/access scenario is not yet available; no Bhayli result is copied into this region.
-            </div>
-          )}
+          {(() => {
+            const scenario = isBhayli ? BHAYLI_STRESS_TEST : SAVAR_STRESS_TEST;
+            return (
+              <>
+                <p className="ops-muted">
+                  {isBhayli
+                    ? "Reveal the precomputed Bhayli mapped-ford stress test. It is a hypothetical scenario and is not inferred from the synthetic water reading."
+                    : "Reveal the precomputed Savar N5 event-location stress test. It removes one mapped road segment near the reported 2023 waterlogging landmark; it is not an observed closure."}
+                  {" "}The browser prototype does not recalculate the road graph.
+                </p>
+                <button className="ops-primary" type="button" onClick={runClosureScenario} disabled={!fieldChecked || closureRun}>
+                  Show precomputed {isBhayli ? "mapped-ford" : "N5 segment"} result
+                </button>
+                {closureRun ? (
+                  <div className="ops-results" aria-live="polite">
+                    <div><strong>{scenario.reachable} / {scenario.tested}</strong><span>destinations remain reachable in the tested graph</span></div>
+                    <div><strong>{scenario.unreachable}</strong><span>destinations become newly unreachable in this scenario</span></div>
+                    <div><strong>{scenario.longer} / {scenario.tested}</strong><span>routes become longer after the hypothetical closure</span></div>
+                    <div><strong>+{scenario.minDetourM === scenario.maxDetourM ? scenario.minDetourM.toFixed(2) : `${scenario.minDetourM}–${scenario.maxDetourM}`} m</strong><span>{scenario.detourLabel}</span></div>
+                    <p>{scenario.note} No live sensor data or dynamic browser-side recalculation is involved.</p>
+                    <a className="ops-source-link" href={scenario.sourceUrl} target="_blank" rel="noreferrer">Open source analysis summary ↗</a>
+                  </div>
+                ) : (
+                  <div className="ops-placeholder">Complete the review and demo field-check steps to unlock this precomputed route-impact demonstration.</div>
+                )}
+                <button className="ops-secondary" type="button" onClick={completeRecovery} disabled={!closureRun}>
+                  Complete reopening drill
+                </button>
+              </>
+            );
+          })()}
         </article>
       </div>
 
