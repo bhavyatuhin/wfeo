@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import type { CSSProperties, ReactNode } from 'react';
 import L from 'leaflet';
 import type { FeatureCollection, GeoJsonObject } from 'geojson';
+import OperationsPrototype from './OperationsPrototype';
 
 /* ──────────────────────────────────────────────────────────────
    Configuration
@@ -192,7 +193,7 @@ const TABS: { id: TabId; label: string; title: string; sub: string }[] = [
   { id: 'layers', label: 'Layers', title: 'Layers', sub: 'Data layers and connection status' },
   { id: 'measure', label: 'Measure', title: 'Measure', sub: 'Distance, area and radius on the map' },
   { id: 'analysis', label: 'Analysis', title: 'Analysis', sub: 'Spatial analysis of the study area' },
-  { id: 'scenarios', label: 'Scenarios', title: 'Scenarios', sub: 'Simulated flood disruption scenarios' },
+  { id: 'scenarios', label: 'Operations', title: 'Incident operations', sub: 'Demonstrate a human-supervised alert and access-continuity workflow' },
   { id: 'export', label: 'Export', title: 'Export', sub: 'Maps, tables and reports' },
 ];
 
@@ -1714,6 +1715,10 @@ ro?.observe(host);
             </button>
           </div>
 
+          {tab === 'scenarios' ? (
+            <OperationsPrototype studyName={studyName} isBhayli={cid === 'bhayli'} />
+          ) : (
+            <>
           <div className="map-frame">
             <div ref={hostRef} className="map-host" data-tool={tool} role="application" aria-label={hasStudy ? `Map of ${studyName} study area` : `Map centred near ${FALLBACK.name}, orientation only`} />
             <div className="map-progress" data-busy={busy} aria-hidden="true"><i /></div>
@@ -1785,6 +1790,8 @@ ro?.observe(host);
             <span>Active tool: {TOOL_META[tool].label}</span>
             <span>{TOOL_META[tool].hint}</span>
           </div>
+            </>
+          )}
         </main>
 
         {/* ───────────── Inspector ───────────── */}
