@@ -213,14 +213,16 @@ Code CI and the separate data-integrity workflow serve different purposes. The c
 
 ## 7. Immediate next research priorities
 
-1. Complete and validate the Savar drainage-candidate extraction run; inspect every candidate against the OSM source tags and preserve an explicit empty result if no objects are mapped. Then obtain LGED road, small-river/khal, bridge/culvert and health-facility GIS exports for an independent cross-check.
-2. Complete the Sentinel-1 catalogue and Open-Meteo rainfall-context workflows. Inspect the scene acquisition times and rainfall grid-cell identity before deciding whether event SAR classification or a rainfall comparison is feasible.
-3. Acquire or formally request SW69 3-hourly observations for 1–10 October 2023; verify datum, timezone, sampling, missingness and quality flags before using river-stage context.
-4. Obtain the separate DWASA Annex-B/Annex-K Savar maps and Annex-J project status, plus authorised LGED road/structure extracts. Digitise only assets with traceable source geometry and distinguish proposed from as-built infrastructure.
-5. Compare Savar Copernicus GLO-30 against FABDEM V1-2 on a common grid; quantify elevation differences and D8 corridor sensitivity. Review FABDEM's CC BY-NC-SA 4.0 terms before use.
-6. Complete the committed Savar WorldPop workflow; inspect the population total, raster footprint, road-node diagnostics, facility snaps, disconnected components and hypothetical N5 closure effect before interpreting the population-weighted access metrics.
-7. After A1's drainage, event and network evidence is strengthened, continue Bhayli's outlet/catchment sensitivity investigation and verify the candidate road/flow intersections. Do not choose design catchments from the current conditioning range.
-8. Request VMC's current stormwater GIS/as-built layers and authorised road/bridge data for Bhayli; confirm sensor station IDs, coordinates and export before integrating them.
+1. Complete and validate the Savar OSM drainage-candidate extraction run. Cross-check the 2 km buffered road, small-river/khal, bridge/culvert and healthcare layers against LGED GIS/RSDMS; do not treat the public map as an as-built drain inventory.
+2. Complete the Sentinel-1 catalogue and Open-Meteo rainfall-context workflows. Inspect acquisition times and returned rainfall grid-cell identity before deciding whether event SAR classification or a rainfall comparison is feasible.
+3. Use the WARPO/NWRD and BDP2100 request to obtain native drainage, river/khal, catchment, embankment, rainfall/water-level station, flood-zone and historical inundation layers. Ask for the fee estimate and data-quality metadata; for a student project, confirm whether supervisor recommendation is required.
+4. Obtain DWASA Annex-B/Annex-K Savar maps and Annex-J project implementation status, plus LGED road/structure extracts. Digitise only traceable geometry and distinguish proposed from as-built infrastructure.
+5. Request SW69 3-hourly observations for 1–10 October 2023 if WARPO/NWRD cannot provide the same station series; verify datum, timezone, sampling, missingness and quality flags before using river-stage context.
+6. Compare Savar Copernicus GLO-30 against FABDEM V1-2 on a common grid; quantify elevation differences and D8 corridor sensitivity. Review FABDEM's CC BY-NC-SA 4.0 terms before use.
+7. Complete the committed Savar WorldPop workflow; inspect the population total, raster footprint, road-node diagnostics, facility snaps, disconnected components and hypothetical N5 closure effect before interpreting the population-weighted access metrics.
+8. Conduct the A1 field validation round using docs/SAVAR_A1_FIELD_VALIDATION_PROTOCOL.md. Keep present-day observations separate from retrospective 2023 event claims.
+9. After A1's drainage, event and network evidence is strengthened, continue Bhayli's outlet/catchment sensitivity investigation and verify the candidate road/flow intersections. Do not choose design catchments from the current conditioning range.
+10. Request VMC's current stormwater GIS/as-built layers and authorised road/bridge data for Bhayli; confirm sensor station IDs, coordinates and export before integrating them.
 
 ## 8. Evidence language
 
