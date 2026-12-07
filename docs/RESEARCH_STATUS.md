@@ -119,3 +119,28 @@ Use:
 - “mapped facility context”
 
 Do not use “observed flood hotspot”, “confirmed flood-prone road”, “validated catchment”, “culvert failure”, “flood prediction” or “design discharge” unless new evidence and validation support those claims.
+
+
+## Documentary hazard and transport-disruption context (2026-12-07)
+
+A targeted review found locally relevant documentary evidence for both candidate study areas. This strengthens the problem context, but it does **not** replace georeferenced event observations or field verification.
+
+### Bhayli / Vadodara
+
+- The Government of Gujarat's **Vadodara District Disaster Management Plan 2024–25** identifies the district as flood- and heavy-rainfall-prone and lists major flood years including 1978, 1994, 2005, 2006, 2013, 2014, 2019 and 2023. The plan also documents institutional response roles and district emergency coordination. This is district-level context, not a Bhayli-specific road inventory. Source: https://gsdma.org/uploads/Assets/ddmp2024/vadodara-ddmp-202406202024042349171.pdf
+- A 25 July 2024 local report describes waterlogging and stranded school buses/vehicles in Bhayli and other Vadodara localities after heavy rain. It is useful as reported local event context, but it does not geolocate a particular candidate road or establish a measured water depth. Source: https://timesofindia.indiatimes.com/city/vadodara/kids-stranded-on-waterlogged-roads-due-to-heavy-rain/articleshow/111999460.cms
+
+### Savar
+
+- The 2024 **Savar Municipality Climate Action Plan** identifies heavy rainfall and waterlogging as important municipal hazards. It reports that low-lying or poorly drained areas, including Wards 5, 6 and 9, are prone to prolonged waterlogging and associated transport disruption. Its ward-level findings are municipal context; they have not yet been spatially joined to the project's candidate circular boundary. Source: https://wasteconcern.org/wp-content/uploads/2026/01/Savar-Climate-Action-Plan-Book_compressed.pdf
+- A 6 October 2023 report describes waterlogging in Savar and Ashulia, including disruption along the Tongi–Ashulia–EPZ Road and near the Savar bus stand / Dhaka–Aricha Highway. This is reported event context without a georeferenced flood polygon or measured road depth. Source: https://www.dhakatribune.com/bangladesh/327241/waterlogging
+
+### Evidence interpretation
+
+These sources establish that water-related transport disruption is a locally relevant problem in both municipalities/areas. They do **not** establish that any one of the project's three Bhayli candidate road sites flooded, that the mapped ford was closed, that a candidate D8 basin is a surveyed watershed, or that a specific road segment lies within a documented event footprint. Do not convert these sources into observed-flood GeoJSON or site-calibrated thresholds. Their appropriate role is problem justification and local institutional context.
+
+### Research consequence
+
+- Keep Bhayli as the primary worked engineering case because its network analysis is more developed, while using the local report and district plan only for context.
+- Use the Savar Climate Action Plan as the strongest local context source for heavy-rainfall/waterlogging and transport vulnerability; do not claim ward overlap with the project boundary until the boundary/ward overlay is checked.
+- Prioritise obtaining the official ward boundary and the plan's hazard/transport layers, plus a georeferenced local event source, before making site-specific claims.
