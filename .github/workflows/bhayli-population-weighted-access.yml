@@ -79,6 +79,7 @@ jobs:
           path: |
             data/raw/population/worldpop/bhayli_2025_100m.tif
             data/processed/bhayli/engineering/population_weighted_access_v1/
+            data/manifests/worldpop_bhayli_2025_100m.json
           if-no-files-found: error
           retention-days: 30
 
@@ -90,6 +91,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f data/raw/population/worldpop/bhayli_2025_100m.tif
           git add -f data/processed/bhayli/engineering/population_weighted_access_v1
+          git add -f data/manifests/worldpop_bhayli_2025_100m.json
           git commit -m "data: add Bhayli WorldPop population-weighted access analysis"
           for attempt in 1 2 3 4 5; do
             git fetch origin main
