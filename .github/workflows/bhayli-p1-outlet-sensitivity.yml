@@ -1,0 +1,73 @@
+name: Bhayli P1 outlet sensitivity audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit_bhayli_p1_outlet_sensitivity.py"
+      - ".github/workflows/bhayli-p1-outlet-sensitivity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wfeo-bhayli-p1-outlet-sensitivity-main
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Diagnose the three priority Bhayli outlets
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository without hydrating the full LFS archive
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Set up Python and uv
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Install locked project dependencies
+        run: uv sync --project backend --locked
+
+      - name: Hydrate only the required Bhayli P1 inputs
+        shell: bash
+        run: |
+          git lfs install
+          git lfs pull --include="data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_0_5m/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_0_5m/flow_accumulation_ha.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_0_5m/fill_depth_m.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_0_5m/conditioned_dem.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_1_0m/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_1_0m/flow_accumulation_ha.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_1_0m/fill_depth_m.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_1_0m/conditioned_dem.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_2_0m/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_2_0m/flow_accumulation_ha.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_2_0m/fill_depth_m.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_2_0m/conditioned_dem.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_unlimited/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_unlimited/flow_accumulation_ha.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_unlimited/fill_depth_m.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_unlimited/conditioned_dem.tif"
+
+      - name: Verify hydrated inputs are real files, not LFS pointer stubs
+        shell: bash
+        run: |
+          for file in data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_{0_5m,1_0m,2_0m,unlimited}/{flow_direction_d8,flow_accumulation_ha,fill_depth_m,conditioned_dem}.tif; do
+            test -s "$file"
+            if head -c 80 "$file" | grep -q "version https://git-lfs.github.com/spec"; then
+              echo "LFS pointer was not hydrated: $file"
+              exit 1
+            fi
+          done
+
+      - name: Run P1 outlet sensitivity diagnostic
+        run: uv run --project backend python scripts/audit_bhayli_p1_outlet_sensitivity.py
+
+      - name: Upload diagnostic outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: bhayli-p1-outlet-sensitivity-audit
+          path: data/processed/bhayli/engineering/p1_outlet_sensitivity_audit_v1/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit reproducible diagnostic outputs
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/processed/bhayli/engineering/p1_outlet_sensitivity_audit_v1
+          git commit -m "data: add Bhayli P1 outlet sensitivity audit"
+          git push
