@@ -1,0 +1,142 @@
+{
+  "project": "WFEO 2027 Challenge 4",
+  "study_area": "Bhayli, Vadodara, India",
+  "created_utc": "2026-12-07T14:28:50.082788+00:00",
+  "method": "PyFlwDir D8 upstream basin delineation at the exact candidate raster cell",
+  "flow_direction_source": "Four existing D8 flow-direction rasters from the conditioning sensitivity analysis",
+  "outlet_screening_source": "data/processed/bhayli/engineering/drainage_catchment_15km_mosaic_v1/candidate_road_flow_intersection_cells.geojson",
+  "scenario_frequency_sources": [
+    "data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/scenario_frequency_ge_10ha.tif",
+    "data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/scenario_frequency_ge_100ha.tif"
+  ],
+  "accumulation_source": "Matching flow accumulation rasters, used for independent area consistency checks",
+  "crs": "EPSG:32643",
+  "resolution_m": [
+    30.0,
+    30.0
+  ],
+  "grid": {
+    "width": 1141,
+    "height": 1142,
+    "transform": [
+      30.0,
+      0.0,
+      289920.0,
+      0.0,
+      -30.0,
+      2483310.0
+    ]
+  },
+  "outlet_method": "Each representative road-screening point is snapped to the nearest cell in the mapped road/flow-overlap layer that also meets the candidate's cross-scenario persistence rule (10 ha in all four scenarios or 100 ha in at least three). Maximum snap distance is 90 m; selected row/column is held fixed across all four D8 conditioning scenarios.",
+  "vector_simplification_tolerance_m": 15.0,
+  "area_consistency_tolerance_pct": 5.0,
+  "scenarios": {
+    "fill_0_5m": {
+      "maximum_fill_depth_m": 0.5
+    },
+    "fill_1_0m": {
+      "maximum_fill_depth_m": 1.0
+    },
+    "fill_2_0m": {
+      "maximum_fill_depth_m": 2.0
+    },
+    "fill_unlimited": {
+      "maximum_fill_depth_m": -1.0
+    }
+  },
+  "candidates": {
+    "BHY-30M-C29FA48608": {
+      "priority_tier": "P1",
+      "road_ids": "way:918117103",
+      "candidate_longitude": 73.13355416586546,
+      "candidate_latitude": 22.28732736521498,
+      "snapped_outlet_row": 583,
+      "snapped_outlet_col": 592,
+      "snap_distance_m": 20.332091317292477,
+      "scenario_frequency_ge_10ha": 4,
+      "scenario_frequency_ge_100ha": 3,
+      "area_by_scenario_ha": {
+        "fill_0_5m": 11.16,
+        "fill_1_0m": 101.61,
+        "fill_2_0m": 148.95,
+        "fill_unlimited": 179.82
+      },
+      "minimum_area_ha": 11.16,
+      "median_area_ha": 125.28,
+      "maximum_area_ha": 179.82,
+      "area_range_ha": 168.66,
+      "minimum_pairwise_iou": 0.061530765382691345,
+      "median_pairwise_iou": 0.33705692527397446,
+      "maximum_pairwise_iou": 0.8283283283283284,
+      "edge_truncated_scenarios": [],
+      "interpretation": "Terrain-derived D8 contributing area at a candidate road-screening point. Not a surveyed watershed, measured discharge, observed flood extent, or proof of a culvert or hydraulic crossing."
+    },
+    "BHY-30M-C6941365ED": {
+      "priority_tier": "P1",
+      "road_ids": "way:371443349",
+      "candidate_longitude": 73.1216593,
+      "candidate_latitude": 22.2866798,
+      "snapped_outlet_row": 584,
+      "snapped_outlet_col": 552,
+      "snap_distance_m": 17.309517026015826,
+      "scenario_frequency_ge_10ha": 3,
+      "scenario_frequency_ge_100ha": 3,
+      "area_by_scenario_ha": {
+        "fill_0_5m": 0.63,
+        "fill_1_0m": 540.36,
+        "fill_2_0m": 719.91,
+        "fill_unlimited": 6239.61
+      },
+      "minimum_area_ha": 0.63,
+      "median_area_ha": 630.135,
+      "maximum_area_ha": 6239.61,
+      "area_range_ha": 6238.98,
+      "minimum_pairwise_iou": 0.00010096784895209796,
+      "median_pairwise_iou": 0.04388372792555928,
+      "maximum_pairwise_iou": 0.750375,
+      "edge_truncated_scenarios": [],
+      "interpretation": "Terrain-derived D8 contributing area at a candidate road-screening point. Not a surveyed watershed, measured discharge, observed flood extent, or proof of a culvert or hydraulic crossing."
+    },
+    "BHY-30M-37070D13C7": {
+      "priority_tier": "P1",
+      "road_ids": "way:927080317",
+      "candidate_longitude": 73.1201983,
+      "candidate_latitude": 22.2880372,
+      "snapped_outlet_row": 579,
+      "snapped_outlet_col": 547,
+      "snap_distance_m": 14.822044975283637,
+      "scenario_frequency_ge_10ha": 3,
+      "scenario_frequency_ge_100ha": 3,
+      "area_by_scenario_ha": {
+        "fill_0_5m": 1.53,
+        "fill_1_0m": 538.1999999999999,
+        "fill_2_0m": 717.75,
+        "fill_unlimited": 6237.09
+      },
+      "minimum_area_ha": 1.53,
+      "median_area_ha": 627.9749999999999,
+      "maximum_area_ha": 6237.09,
+      "area_range_ha": 6235.56,
+      "minimum_pairwise_iou": 0.00024530670553094474,
+      "median_pairwise_iou": 0.04456652524330511,
+      "maximum_pairwise_iou": 0.7496238716148446,
+      "edge_truncated_scenarios": [],
+      "interpretation": "Terrain-derived D8 contributing area at a candidate road-screening point. Not a surveyed watershed, measured discharge, observed flood extent, or proof of a culvert or hydraulic crossing."
+    }
+  },
+  "limitations": [
+    "Catchments are terrain-derived D8 upstream areas, not field-surveyed watersheds.",
+    "The 30 m DEM cannot resolve roadside drains, culverts, kerbs or road embankment levels.",
+    "Depression-conditioning assumptions can materially alter flow paths and catchment boundaries.",
+    "Any basin touching the processing-grid edge may be truncated by the finite DEM extent.",
+    "The analysis does not simulate rainfall, infiltration, runoff generation, water depth or discharge.",
+    "A candidate point is a representative road-screening coordinate, not a surveyed drainage structure.",
+    "Catchment polygons are simplified for vector display; reported areas are calculated from original raster cells."
+  ],
+  "outputs": [
+    "candidate_catchments_by_scenario.geojson",
+    "candidate_outlets_by_scenario.geojson",
+    "scenario_metrics.csv",
+    "scenario_comparison.csv"
+  ]
+}

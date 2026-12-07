@@ -1,0 +1,19 @@
+{
+"type": "FeatureCollection",
+"name": "candidate_outlets_by_scenario",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "candidate_id": "BHY-30M-C29FA48608", "scenario": "fill_0_5m", "fill_limit_m": 0.5, "outlet_accumulation_ha": 11.160001754760742, "snap_distance_m": 20.332091317292477 }, "geometry": { "type": "Point", "coordinates": [ 73.133410274843897, 22.287201756272399 ] } },
+{ "type": "Feature", "properties": { "candidate_id": "BHY-30M-C6941365ED", "scenario": "fill_0_5m", "fill_limit_m": 0.5, "outlet_accumulation_ha": 0.62999999523162842, "snap_distance_m": 17.309517026015826 }, "geometry": { "type": "Point", "coordinates": [ 73.121770990044894, 22.286796536886321 ] } },
+{ "type": "Feature", "properties": { "candidate_id": "BHY-30M-37070D13C7", "scenario": "fill_0_5m", "fill_limit_m": 0.5, "outlet_accumulation_ha": 1.5300002098083496, "snap_distance_m": 14.822044975283637 }, "geometry": { "type": "Point", "coordinates": [ 73.120297521654336, 22.288134090834614 ] } },
+{ "type": "Feature", "properties": { "candidate_id": "BHY-30M-C29FA48608", "scenario": "fill_1_0m", "fill_limit_m": 1.0, "outlet_accumulation_ha": 101.60997009277344, "snap_distance_m": 20.332091317292477 }, "geometry": { "type": "Point", "coordinates": [ 73.133410274843897, 22.287201756272399 ] } },
+{ "type": "Feature", "properties": { "candidate_id": "BHY-30M-C6941365ED", "scenario": "fill_1_0m", "fill_limit_m": 1.0, "outlet_accumulation_ha": 540.35980224609375, "snap_distance_m": 17.309517026015826 }, "geometry": { "type": "Point", "coordinates": [ 73.121770990044894, 22.286796536886321 ] } },
+{ "type": "Feature", "properties": { "candidate_id": "BHY-30M-37070D13C7", "scenario": "fill_1_0m", "fill_limit_m": 1.0, "outlet_accumulation_ha": 538.19976806640625, "snap_distance_m": 14.822044975283637 }, "geometry": { "type": "Point", "coordinates": [ 73.120297521654336, 22.288134090834614 ] } },
+{ "type": "Feature", "properties": { "candidate_id": "BHY-30M-C29FA48608", "scenario": "fill_2_0m", "fill_limit_m": 2.0, "outlet_accumulation_ha": 148.94992065429688, "snap_distance_m": 20.332091317292477 }, "geometry": { "type": "Point", "coordinates": [ 73.133410274843897, 22.287201756272399 ] } },
+{ "type": "Feature", "properties": { "candidate_id": "BHY-30M-C6941365ED", "scenario": "fill_2_0m", "fill_limit_m": 2.0, "outlet_accumulation_ha": 719.9097900390625, "snap_distance_m": 17.309517026015826 }, "geometry": { "type": "Point", "coordinates": [ 73.121770990044894, 22.286796536886321 ] } },
+{ "type": "Feature", "properties": { "candidate_id": "BHY-30M-37070D13C7", "scenario": "fill_2_0m", "fill_limit_m": 2.0, "outlet_accumulation_ha": 717.749755859375, "snap_distance_m": 14.822044975283637 }, "geometry": { "type": "Point", "coordinates": [ 73.120297521654336, 22.288134090834614 ] } },
+{ "type": "Feature", "properties": { "candidate_id": "BHY-30M-C29FA48608", "scenario": "fill_unlimited", "fill_limit_m": -1.0, "outlet_accumulation_ha": 179.81985473632812, "snap_distance_m": 20.332091317292477 }, "geometry": { "type": "Point", "coordinates": [ 73.133410274843897, 22.287201756272399 ] } },
+{ "type": "Feature", "properties": { "candidate_id": "BHY-30M-C6941365ED", "scenario": "fill_unlimited", "fill_limit_m": -1.0, "outlet_accumulation_ha": 6239.59912109375, "snap_distance_m": 17.309517026015826 }, "geometry": { "type": "Point", "coordinates": [ 73.121770990044894, 22.286796536886321 ] } },
+{ "type": "Feature", "properties": { "candidate_id": "BHY-30M-37070D13C7", "scenario": "fill_unlimited", "fill_limit_m": -1.0, "outlet_accumulation_ha": 6237.07861328125, "snap_distance_m": 14.822044975283637 }, "geometry": { "type": "Point", "coordinates": [ 73.120297521654336, 22.288134090834614 ] } }
+]
+}
