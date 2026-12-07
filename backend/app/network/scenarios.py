@@ -65,10 +65,10 @@ SCENARIOS: dict[str, dict] = {
             "929704234, tagged as a ford in the mapped road network. The mapped "
             "tag does not prove a flooded or hydraulically significant crossing."
         ),
-        "roads_path": "processed/bhayli/transport_network/bhayli_roads.geojson",
+        "roads_path": "processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson",
         "facilities_path": (
-            "processed/bhayli/engineering/ford_service_access_screening_v1/"
-            "nearest_healthcare_facilities.geojson"
+            "processed/bhayli/essential_facilities/"
+            "bhayli_healthcare_facilities_buffer_2km.geojson"
         ),
         "origin_path": (
             "processed/bhayli/engineering/ford_service_access_screening_v1/"
@@ -83,10 +83,11 @@ SCENARIOS: dict[str, dict] = {
         "limitations": [
             "The mapped ford tag does not prove a watercourse or hydraulic crossing.",
             "The closure is hypothetical, not evidence of an observed flood closure.",
-            "OSM road geometry, facility locations and graph connectivity are not field verified.",
+            "The 2 km buffered OSM driving network has consistent source-node coordinates but is not field verified.",
+            "The 88 mapped healthcare/emergency features include objects outside the study boundary; completeness and service status are unverified.",
             "Routes are network distances, not travel times.",
             "Nearest-node snapping introduces positional uncertainty.",
-            "Roads outside the downloaded study network are not represented.",
+            "Roads beyond the 2 km analysis buffer are not represented.",
         ],
     },
 }
