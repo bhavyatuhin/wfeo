@@ -1,0 +1,157 @@
+name: Savar population-weighted healthcare access
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/manifests/savar_population_access_config.json"
+      - "data/boundaries/savar_study_area.geojson"
+      - "data/raw/osm_extracts/bangladesh-latest.osm.pbf"
+      - "scripts/extract_savar_buffered_osm_network.py"
+      - "scripts/build_savar_population_weighted_access.py"
+      - ".github/workflows/savar-population-weighted-access.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wfeo-savar-population-access-main
+  cancel-in-progress: false
+
+jobs:
+  population-access:
+    name: Build buffered Savar network, acquire WorldPop and measure access
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository without hydrating the full LFS archive
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+
+      - name: Set up Python and uv
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Install locked project dependencies
+        run: uv sync --project backend --locked
+
+      - name: Hydrate the Bangladesh OSM source extract
+        run: |
+          git lfs install
+          git lfs pull --include="data/raw/osm_extracts/bangladesh-latest.osm.pbf"
+          test -s data/raw/osm_extracts/bangladesh-latest.osm.pbf
+          if head -c 80 data/raw/osm_extracts/bangladesh-latest.osm.pbf | grep -q "version https://git-lfs.github.com/spec"; then
+            echo "Bangladesh PBF was not hydrated."
+            exit 1
+          fi
+
+      - name: Rebuild complete 2 km buffered OSM roads, facilities and hydrography
+        shell: bash
+        run: |
+          rm -f data/processed/savar/transport_network/savar_roads_buffer_2km.geojson
+          rm -f data/processed/savar/transport_network/savar_road_nodes_buffer_2km.geojson
+          rm -f data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json
+          rm -f data/processed/savar/transport_network/savar_waterways_buffer_2km.geojson
+          rm -f data/processed/savar/transport_network/savar_waterbodies_buffer_2km.geojson
+          rm -f data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson
+          uv run --project backend python scripts/extract_savar_buffered_osm_network.py
+
+      - name: Rebuild WorldPop raster and population-weighted access outputs
+        shell: bash
+        run: |
+          rm -f data/raw/population/worldpop/savar_2025_100m.tif
+          rm -rf data/processed/savar/engineering/population_weighted_access_v1
+          rm -f data/manifests/worldpop_savar_2025_100m.json
+          uv run --project backend python scripts/build_savar_population_weighted_access.py
+
+      - name: Validate the raster, buffered network and access outputs
+        run: |
+          uv run --project backend python - <<'PY'
+          import json
+          from pathlib import Path
+          import rasterio
+
+          raster = Path("data/raw/population/worldpop/savar_2025_100m.tif")
+          metrics_path = Path("data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json")
+          manifest_path = Path("data/processed/savar/engineering/population_weighted_access_v1/worldpop_manifest.json")
+          inventory_path = Path("data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json")
+          assert raster.is_file() and raster.stat().st_size > 0
+          with rasterio.open(raster) as src:
+              assert src.crs.to_epsg() == 4326
+              assert src.width > 0 and src.height > 0
+          metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
+          base = Path("data/processed/savar")
+          roads = json.loads((base / "transport_network/savar_roads_buffer_2km.geojson").read_text(encoding="utf-8"))
+          facilities = json.loads((base / "essential_facilities/savar_healthcare_facilities_buffer_2km.geojson").read_text(encoding="utf-8"))
+          waterways = json.loads((base / "transport_network/savar_waterways_buffer_2km.geojson").read_text(encoding="utf-8"))
+          waterbodies = json.loads((base / "transport_network/savar_waterbodies_buffer_2km.geojson").read_text(encoding="utf-8"))
+          assert len(roads["features"]) == inventory["road_segment_count"]
+          assert len(facilities["features"]) == inventory["healthcare_feature_count"]
+          assert len(waterways["features"]) == inventory["waterway_feature_count"]
+          assert len(waterbodies["features"]) == inventory["waterbody_feature_count"]
+          assert inventory["network_buffer_m"] == 2000
+          assert inventory["road_node_coordinate_audit"]["maximum_pairwise_spread_m"] <= 5
+          assert metrics["study_area_id"] == "savar"
+          assert metrics["population_year"] == 2025
+          assert metrics["population_estimate_exact_boundary"] > 0
+          assert metrics["population_cell_count"] > 0
+          assert metrics["healthcare_facility_count"] > 0
+          assert metrics["road_network_buffer_m"] == 2000
+          assert metrics["directed_edges_removed_for_hypothetical_n5_segment_closure"] > 0
+          assert metrics["closure_way_id"] == "384957857"
+          assert manifest["license"] == "CC BY 4.0"
+          assert len(manifest["population_raster_sha256"]) == 64
+          assert len(inventory["source_file_sha256"]) == 64
+          print("Savar WorldPop raster, buffered network and population-weighted access validated.")
+          PY
+
+      - name: Upload reproducible Savar population-access package
+        uses: actions/upload-artifact@v4
+        with:
+          name: savar-worldpop-population-weighted-access
+          path: |
+            data/raw/population/worldpop/savar_2025_100m.tif
+            data/processed/savar/engineering/population_weighted_access_v1/
+            data/manifests/worldpop_savar_2025_100m.json
+            data/processed/savar/transport_network/savar_roads_buffer_2km.geojson
+            data/processed/savar/transport_network/savar_road_nodes_buffer_2km.geojson
+            data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json
+            data/processed/savar/transport_network/savar_waterways_buffer_2km.geojson
+            data/processed/savar/transport_network/savar_waterbodies_buffer_2km.geojson
+            data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit reproducible data and derived outputs
+        shell: bash
+        run: |
+          git lfs install
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/raw/population/worldpop/savar_2025_100m.tif
+          git add -f data/processed/savar/engineering/population_weighted_access_v1
+          git add -f data/manifests/worldpop_savar_2025_100m.json
+          git add -f data/processed/savar/transport_network/savar_roads_buffer_2km.geojson
+          git add -f data/processed/savar/transport_network/savar_road_nodes_buffer_2km.geojson
+          git add -f data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json
+          git add -f data/processed/savar/transport_network/savar_waterways_buffer_2km.geojson
+          git add -f data/processed/savar/transport_network/savar_waterbodies_buffer_2km.geojson
+          git add -f data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson
+          git commit -m "data: add Savar WorldPop population-weighted access analysis"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another main update; retrying ($attempt/5)."
+          done
+          echo "Could not publish after five rebases."
+          exit 1
