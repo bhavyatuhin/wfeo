@@ -157,3 +157,8 @@ A safe and reproducible A1 field protocol is committed at docs/SAVAR_A1_FIELD_VA
 - Safe survey rules: no entry into drains/culverts/confined spaces, no walking through floodwater, no unsafe traffic exposure and no collection of personal identifiers.
 
 The existing data/templates/drainage_asset_register_template.csv remains the drainage-asset schema. The protocol and templates are not observations. No field survey, measured depth, verified culvert or observed road closure is claimed.
+
+
+## 13. CI execution blocker
+
+The Savar population workflow run 47901067305 was marked completed/startup_failure before a runner job was created. GitHub's run-jobs endpoint returned an empty job list, so there are no build/test logs to diagnose as code failures. A retry was rejected because the run cannot be retried. The Savar drainage workflow run 47900218047 remains queued. Therefore none of the new extraction, WorldPop, Sentinel-1 catalogue or rainfall-context outputs are claimed as generated. They remain committed reproducible pipelines pending GitHub Actions runner availability.
