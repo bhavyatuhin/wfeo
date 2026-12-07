@@ -22,7 +22,7 @@ See [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) for the evidence register
 - [x] Evidence/provenance model with validation (observed vs susceptibility vs simulated vs synthetic)
 - [x] React + TypeScript + Leaflet foundation (status panel + base map)
 - [x] Backend tests (30) and frontend tests (4) passing; typecheck and production build pass
-- [~] GitHub CI workflow written but **never run** on GitHub
+- [~] GitHub Actions CI executed on 2026-12-07; frontend passed, backend lint failed (see CI status below)
 - [x] Connect to GitHub remote; data commit a597038 pushed to main with 133 Git LFS objects (2.0 GB)
 - [ ] Verify provider facts in DATA_SOURCES.md / API_INVENTORY.md (scheduled in Phase 1-2)
 
@@ -55,23 +55,17 @@ Candidates and cost sources (D-018); budget-constrained solver; sensitivity.
 ## Phase 7 - Integration, validation, reporting
 UI for layers/scenarios/results with evidence labels; validation and sensitivity; reproducibility audit; write-up.
 
-## Next task - Phase 1, P1-T1 (do not start before Phase 0 is approved)
+## Next work package — evidence validation and comparable network baselines
 
-**Candidate-area screening and a reproducible OSM acquisition tool.**
+1. Visually validate both project-defined study boundaries and document the rationale; do not describe them as official administrative boundaries.
+2. Build a reproducible study-area-specific road/facility graph baseline for Savar and Bhayli from the stored OSM extracts, recording extraction date, filter, clipping/buffer, CRS, topology repairs and source licence.
+3. Complete topology and completeness audits, including mapped healthcare facilities, road classes, bridges/fords and missing-tag rates.
+4. For Bhayli, field-check or corroborate the highest-priority candidate crossings before assigning engineering significance.
+5. Source dated flood-event observations and defensible rainfall inputs; do not infer observed flooding from DEM-derived proxies.
+6. Integrate validated data layers into the UI with evidence labels and provenance. Keep population impact and intervention optimisation out of claims until their required inputs are available.
+7. Resolve backend Ruff findings, run backend tests, and confirm the frontend build remains green.
 
-1. Write the screening criteria in SCIENTIFIC_METHOD.md section 2 (proposed: mixed built-up fabric; low-lying
-   or water-adjacent ground; at least a few mapped essential facilities; adequate OSM tag completeness;
-   5-15 km2; within UTM 46N).
-2. Implement `backend/app/acquisition/osm.py`: polygon (+ buffer) -> OSMnx drivable graph -> saved file + manifest
-   (query, UTC time, osmnx/networkx versions, simplification settings, SHA-256), plus a command-line entry point.
-   Unit-test everything except the live Overpass call using a SYNTHETIC toy graph; add one `@pytest.mark.network` test.
-3. With 2-3 candidate polygons drawn by the researcher, validate each through `/api/study-area/validate`, and run the tool **on a
-   machine that can reach Overpass** (the Phase 0 sandbox could not).
-4. Produce a screening table per candidate (area, road km, intersections, graph components, mapped hospitals/clinics/
-   schools/fire stations, share of roads with `maxspeed`).
-5. **Stop.** Study-area choice (D-013) and facility types (D-016) are decided by a human.
-
-Inputs needed from the researcher: candidate polygons (or permission to propose them on the map) and a machine/network that can reach Overpass.
+These tasks replace the original single-Savar Phase 1 acquisition plan. The two study areas remain separate analytical case studies.
 
 ## Log
 
