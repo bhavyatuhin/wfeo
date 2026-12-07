@@ -77,7 +77,7 @@ export default function OperationsPrototype({ studyName, isBhayli }: Props) {
 
   function runClosureScenario() {
     setClosureRun(true);
-    addLog("Hypothetical mapped-ford closure analysis executed");
+    addLog("Precomputed hypothetical mapped-ford result revealed");
   }
 
   function completeRecovery() {
