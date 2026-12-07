@@ -6,6 +6,7 @@ on:
     paths:
       - "scripts/audit_data_inventory.py"
       - "scripts/tests/test_audit_data_inventory.py"
+      - ".gitattributes"
       - ".github/workflows/data-integrity-audit.yml"
   workflow_dispatch:
 
