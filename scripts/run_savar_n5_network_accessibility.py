@@ -262,12 +262,31 @@ def main() -> int:
     target_length_m = float(target_row.geometry.length)
 
     graph, node_spread = build_graph(roads_m)
-    event_node, event_snap_m = nearest_node(landmark_m, graph)
+    target_coords = list(target_row.geometry.coords)
+    target_start_point = gpd.points_from_xy(
+        [target_coords[0][0]], [target_coords[0][1]], crs=TARGET_CRS
+    )[0]
+    target_end_point = gpd.points_from_xy(
+        [target_coords[-1][0]], [target_coords[-1][1]], crs=TARGET_CRS
+    )[0]
+    start_snap_m = float(landmark_m.distance(target_start_point))
+    end_snap_m = float(landmark_m.distance(target_end_point))
+    if start_snap_m <= end_snap_m:
+        event_node = target_u
+        event_snap_m = start_snap_m
+        event_endpoint = "u"
+    else:
+        event_node = target_v
+        event_snap_m = end_snap_m
+        event_endpoint = "v"
+    event_to_segment_m = float(landmark_m.distance(event_line_m))
     if event_snap_m > MAX_EVENT_SNAP_M:
         raise RuntimeError(
-            f"Reported event landmark snaps {event_snap_m:.1f} m from the road graph, "
-            f"exceeding the {MAX_EVENT_SNAP_M:.0f} m review threshold."
+            f"Reported event landmark is {event_snap_m:.1f} m from the nearest endpoint "
+            f"of the matched N5 segment, exceeding the {MAX_EVENT_SNAP_M:.0f} m review threshold."
         )
+    if event_node not in graph:
+        raise RuntimeError("The selected N5 segment endpoint is absent from the routable graph.")
 
     graph_closed = graph.copy()
     removed_edges = []
@@ -347,12 +366,16 @@ def main() -> int:
         )
         longer = int((df[effect] == "longer").sum())
         detours = df.loc[df[detour_column].notna(), detour_column]
+        affected_detours = df.loc[df[effect] == "longer", detour_column]
         return {
             "baseline_reachable": reachable_base,
             "closure_reachable": reachable_after,
             "newly_unreachable": newly_unreachable,
             "facilities_with_longer_routes": longer,
-            "median_detour_m": float(detours.median()) if len(detours) else None,
+            "median_detour_m_all_routes": float(detours.median()) if len(detours) else None,
+            "median_detour_m_affected_routes": (
+                float(affected_detours.median()) if len(affected_detours) else None
+            ),
             "maximum_detour_m": float(detours.max()) if len(detours) else None,
         }
 
@@ -373,8 +396,10 @@ def main() -> int:
         "target_segment_u": target_u,
         "target_segment_v": target_v,
         "target_edge_hausdorff_match_m": edge_match_distance,
-        "event_landmark_snap_node": event_node,
-        "event_landmark_snap_distance_m": event_snap_m,
+        "event_segment_nearest_endpoint_node": event_node,
+        "event_segment_nearest_endpoint": event_endpoint,
+        "event_landmark_to_nearest_segment_endpoint_m": event_snap_m,
+        "event_landmark_to_target_segment_m": event_to_segment_m,
         "graph_nodes": graph.number_of_nodes(),
         "graph_directed_edges_before_closure": graph.number_of_edges(),
         "directed_edges_removed": len(removed_edges),
