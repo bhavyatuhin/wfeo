@@ -1,0 +1,99 @@
+name: Bhayli population-weighted healthcare access
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build_bhayli_population_weighted_access.py"
+      - ".github/workflows/bhayli-population-weighted-access.yml"
+      - "data/boundaries/bhayli_study_area.geojson"
+      - "data/processed/bhayli/transport_network/bhayli_roads.geojson"
+      - "data/processed/bhayli/engineering/ford_service_access_screening_v1/nearest_healthcare_facilities.geojson"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wfeo-bhayli-population-access-main
+  cancel-in-progress: false
+
+jobs:
+  population-access:
+    name: Acquire WorldPop 2025 and measure weighted healthcare access
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository without hydrating the full LFS archive
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Set up Python and uv
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Install locked project dependencies
+        run: uv sync --project backend --locked
+
+      - name: Regenerate WorldPop raster and access outputs
+        shell: bash
+        run: |
+          rm -f data/raw/population/worldpop/bhayli_2025_100m.tif
+          rm -rf data/processed/bhayli/engineering/population_weighted_access_v1
+          uv run --project backend python scripts/build_bhayli_population_weighted_access.py
+
+      - name: Validate the raster, population totals and access outputs
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import rasterio
+          raster = Path("data/raw/population/worldpop/bhayli_2025_100m.tif")
+          metrics_path = Path("data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json")
+          manifest_path = Path("data/processed/bhayli/engineering/population_weighted_access_v1/worldpop_manifest.json")
+          assert raster.is_file() and raster.stat().st_size > 0
+          with rasterio.open(raster) as src:
+              assert src.crs.to_epsg() == 4326
+              assert src.width > 0 and src.height > 0
+          metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          assert metrics["population_year"] == 2025
+          assert metrics["population_estimate_exact_boundary"] > 0
+          assert metrics["population_cell_count"] > 0
+          assert manifest["license"] == "CC BY 4.0"
+          assert len(manifest["population_raster_sha256"]) == 64
+          print("WorldPop raster, boundary population and access metrics validated.")
+          PY
+
+      - name: Upload reproducible population-access outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: bhayli-worldpop-population-weighted-access
+          path: |
+            data/raw/population/worldpop/bhayli_2025_100m.tif
+            data/processed/bhayli/engineering/population_weighted_access_v1/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit data and derived outputs
+        shell: bash
+        run: |
+          git lfs install
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/raw/population/worldpop/bhayli_2025_100m.tif
+          git add -f data/processed/bhayli/engineering/population_weighted_access_v1
+          git commit -m "data: add Bhayli WorldPop population-weighted access analysis"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another main update; retrying ($attempt/5)."
+          done
+          echo "Could not publish after five rebases."
+          exit 1
