@@ -122,7 +122,9 @@ jobs:
           assert metrics["closure_way_id"] == "384957857"
           assert metrics["closure_from_node_id"] == "5619406354"
           assert metrics["closure_to_node_id"] == "2987573545"
-          assert metrics["analysis_revision"] == 3
+          assert metrics["analysis_revision"] == 4
+          assert metrics["service_type_access_metrics"]["hospital_and_clinic"]["feature_count"] > 0
+          assert metrics["service_type_access_metrics"]["pharmacy"]["feature_count"] > 0
           assert manifest["license"] == "CC BY 4.0"
           assert len(manifest["population_raster_sha256"]) == 64
           assert len(inventory["source_file_sha256"]) == 64
