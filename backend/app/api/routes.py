@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from app.core.config import get_settings
 from app.core.evidence import EVIDENCE_CLASS_DEFINITIONS
 from app.core.geometry import TARGET_AREA_KM2, check_study_area
+from app.network.disruption import list_scenarios, run_scenario
 from app.datasets.catalog import (
     DEFAULT_DATA_DIR,
     DatasetCatalogError,
@@ -106,3 +107,28 @@ def dataset_layer(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except DatasetCatalogError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/network/scenarios")
+def network_scenarios(data_dir: Path = Depends(get_data_dir)) -> dict[str, Any]:  # noqa: B008
+    """List versioned, evidence-bounded network closure scenarios and input availability."""
+    return list_scenarios(data_dir)
+
+
+@router.post("/network/scenarios/{scenario_id}/run")
+def run_network_scenario(
+    scenario_id: str,
+    data_dir: Path = Depends(get_data_dir),  # noqa: B008
+) -> dict[str, Any]:
+    """Rebuild the directed road graph and recompute baseline/closure routes."""
+    try:
+        return run_scenario(scenario_id, data_dir=data_dir)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Unknown network scenario.") from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Required network scenario input is not available in this deployment.",
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
