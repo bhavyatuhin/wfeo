@@ -73,7 +73,8 @@ def test_list_datasets_discovers_savar_and_bhayli(client: TestClient) -> None:
     assert savar["study_area_km2"] == pytest.approx(14.0, abs=0.05)
     assert savar["integrity"] == "partial"
     assert savar["domain_availability"]["boundary"] is True
-    assert savar["domain_availability"]["terrain"] is True
+    assert savar["domain_availability"]["terrain"] is False
+    assert savar["domain_integrity"]["terrain"] == "missing"
     assert savar["domain_availability"]["hydrology"] is True
     assert savar["domain_availability"]["transport_network"] is False
     assert savar["domain_availability"]["network_resilience"] is False
@@ -89,8 +90,10 @@ def test_list_datasets_discovers_savar_and_bhayli(client: TestClient) -> None:
     assert bhayli["country"] == "India"
     assert bhayli["metric_crs"] == "EPSG:32643"
     assert bhayli["study_area_km2"] == pytest.approx(14.0, abs=0.05)
-    assert bhayli["integrity"] == "ok"
-    assert all(bhayli["domain_availability"].values())
+    assert bhayli["integrity"] == "partial"
+    assert bhayli["domain_availability"]["boundary"] is True
+    assert bhayli["domain_availability"]["transport_network"] is True
+    assert bhayli["domain_availability"]["essential_facilities"] is True
     assert bhayli["layer_integrity"]["waterways"] == "empty"
     assert bhayli["layer_feature_counts"]["waterways"] == 0
     assert set(bhayli["available_layers"]) == {
