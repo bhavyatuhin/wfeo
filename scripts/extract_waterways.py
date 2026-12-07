@@ -10,7 +10,7 @@ from shapely.geometry import box
 from pyproj import CRS
 
 
-ROOT = Path(r"C:\Users\User\Downloads\wfeo2027-challenge4")
+ROOT = Path(__file__).resolve().parents[1]
 
 STUDIES = [
     {
@@ -31,7 +31,7 @@ STUDIES = [
 
 WATERWAY_VALUES = {
     "river", "stream", "canal", "drain", "ditch",
-    "tidal_channel", "fairway", " pressurised",
+    "tidal_channel", "fairway",
     "pressurised", "wadi", "brook", "culvert",
     "riverbank", "dock", "dam",
 }
@@ -107,6 +107,69 @@ def tag_values(frame, column, allowed):
     return frame[values.isin(allowed)].copy()
 
 
+
+DRAINAGE_WATERWAY_VALUES = {"drain", "ditch"}
+POSITIVE_TAG_VALUES = {"yes", "true", "1", "culvert", "pipe", "box", "arch"}
+WATER_PIPE_SUBSTANCES = {"water", "stormwater", "rainwater"}
+
+
+def _tag_text(value):
+    if value is None or pd.isna(value):
+        return ""
+    return str(value).strip().lower()
+
+
+def classify_drainage_candidates(frame):
+    """Select explicitly tagged drainage-related OSM objects only."""
+    if frame.empty:
+        result = frame.copy()
+        result["drainage_candidate_type"] = pd.Series(dtype="string")
+        result["drainage_evidence_tags"] = pd.Series(dtype="string")
+        return result
+    selected = []
+    candidate_types = []
+    evidence_tags = []
+    for _, row in frame.iterrows():
+        waterway = _tag_text(row.get("waterway"))
+        culvert = _tag_text(row.get("culvert"))
+        tunnel = _tag_text(row.get("tunnel"))
+        man_made = _tag_text(row.get("man_made"))
+        substance = _tag_text(row.get("substance"))
+        covered = _tag_text(row.get("covered"))
+        tags = []
+        candidate_type = None
+        if waterway in DRAINAGE_WATERWAY_VALUES:
+            candidate_type = "mapped_open_drain_or_ditch"
+            tags.append(f"waterway={waterway}")
+        elif culvert in POSITIVE_TAG_VALUES:
+            candidate_type = "mapped_culvert_tag"
+            tags.append(f"culvert={culvert}")
+        elif tunnel == "culvert":
+            candidate_type = "mapped_culvert_tunnel"
+            tags.append("tunnel=culvert")
+        elif man_made == "pipeline" and substance in WATER_PIPE_SUBSTANCES:
+            candidate_type = "mapped_water_or_stormwater_pipeline"
+            tags.extend(["man_made=pipeline", f"substance={substance}"])
+        if candidate_type:
+            if covered in POSITIVE_TAG_VALUES:
+                tags.append(f"covered={covered}")
+            selected.append(row)
+            candidate_types.append(candidate_type)
+            evidence_tags.append(";".join(tags))
+    if not selected:
+        result = frame.iloc[0:0].copy()
+        result["drainage_candidate_type"] = pd.Series(dtype="string")
+        result["drainage_evidence_tags"] = pd.Series(dtype="string")
+        return result
+    result = gpd.GeoDataFrame(selected, geometry=frame.geometry.name, crs=frame.crs)
+    result["drainage_candidate_type"] = candidate_types
+    result["drainage_evidence_tags"] = evidence_tags
+    identity = [c for c in ["osm_type", "id", "version"] if c in result.columns]
+    if identity:
+        result = result.drop_duplicates(subset=identity)
+    return result
+
+
 def main():
     for study in STUDIES:
         print("\n" + "=" * 65)
@@ -172,6 +235,11 @@ def main():
                 "natural",
                 "landuse",
                 "water",
+                "culvert",
+                "tunnel",
+                "man_made",
+                "substance",
+                "covered",
             ],
             keep_nodes=True,
             keep_ways=True,
@@ -187,6 +255,7 @@ def main():
             print("No matching OSM features returned.")
             waterways = raw.copy()
             waterbodies = raw.copy()
+            drainage_assets = classify_drainage_candidates(raw)
         else:
             # Retain only relevant tagged objects.
             waterway_features = tag_values(
@@ -246,6 +315,8 @@ def main():
                 ignore_index=True,
             )
 
+            drainage_assets = classify_drainage_candidates(raw)
+
             waterbodies = gpd.GeoDataFrame(
                 waterbodies,
                 geometry="geometry",
@@ -264,6 +335,9 @@ def main():
         )
         waterbodies = intersect_boundary(
             waterbodies, boundary_frame
+        )
+        drainage_assets = intersect_boundary(
+            drainage_assets, boundary_frame
         )
 
         # Calculate clipped geometry lengths in the local metric CRS.
@@ -285,6 +359,7 @@ def main():
 
         waterways_path = output_dir / "waterways.geojson"
         waterbodies_path = output_dir / "waterbodies.geojson"
+        drainage_assets_path = output_dir / "drainage_assets.geojson"
 
         waterways.to_file(
             waterways_path,
@@ -292,6 +367,10 @@ def main():
         )
         waterbodies.to_file(
             waterbodies_path,
+            driver="GeoJSON",
+        )
+        drainage_assets.to_file(
+            drainage_assets_path,
             driver="GeoJSON",
         )
 
@@ -325,9 +404,15 @@ def main():
             ).isoformat(),
             "metric_crs": study["metric_crs"],
             "buffer_used_for_pbf_loading_m": 500,
-            "raw_water_related_feature_count": int(len(raw)),
+            "raw_hydrology_feature_count": int(len(raw)),
             "clipped_waterway_feature_count": int(len(waterways)),
             "clipped_waterbody_feature_count": int(len(waterbodies)),
+            "clipped_drainage_candidate_count": int(len(drainage_assets)),
+            "drainage_candidate_types": (
+                {str(key): int(value) for key, value in
+                 drainage_assets["drainage_candidate_type"].value_counts().items()}
+                if "drainage_candidate_type" in drainage_assets.columns else {}
+            ),
             "waterway_tags": counts(waterways, "waterway"),
             "waterbody_natural_tags": counts(waterbodies, "natural"),
             "waterbody_landuse_tags": counts(waterbodies, "landuse"),
@@ -339,7 +424,9 @@ def main():
             "limitations": [
                 "OSM features are volunteered mapped records and may be incomplete.",
                 "Absence of a mapped drain does not establish absence of a physical drain.",
-                "This extraction is not a complete stormwater drainage inventory.",
+                "The drainage_assets layer contains only explicitly tagged OSM drains, ditches, culverts, or water/stormwater pipelines.",
+                "Mapped drainage candidates are not field-verified and have no verified dimensions, invert, capacity, condition, connectivity, or ownership.",
+                "This extraction is not a complete stormwater drainage inventory; missing OSM objects do not establish missing physical assets.",
                 "Mapped water features are not observed flood extents or flood depths.",
                 "Features are clipped to the approved candidate study polygon.",
                 "Point-only water features are not included in the line and polygon outputs.",
@@ -347,6 +434,7 @@ def main():
             "outputs": {
                 "waterways": str(waterways_path.relative_to(ROOT)),
                 "waterbodies": str(waterbodies_path.relative_to(ROOT)),
+                "drainage_assets": str(drainage_assets_path.relative_to(ROOT)),
             },
         }
 
@@ -393,6 +481,7 @@ def main():
         print("\nRESULTS")
         print("Waterway features:", len(waterways))
         print("Waterbody features:", len(waterbodies))
+        print("Mapped drainage candidates:", len(drainage_assets))
         print(
             "Clipped waterway length:",
             summary["total_clipped_waterway_length_km"],
