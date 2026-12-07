@@ -164,7 +164,6 @@ def test_healthcare_feature_snap_audit_distinguishes_features_from_unique_nodes(
         "no_access_point",
     ]
 
-
 def test_drainage_candidate_priority_uses_boundary_and_landmark_distance():
     candidates = gpd.GeoDataFrame(
         [
