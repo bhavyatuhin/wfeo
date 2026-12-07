@@ -25,7 +25,7 @@ The repository contains the raw and processed inputs currently used by the proje
 - IIT Madras IDF portal CSV captures and a normalized 54-record Bhayli IDF table.
 - Processed terrain, slope, hydrology, flow accumulation, flow direction, fill-depth, sensitivity, road/facility context, candidate-site, network-accessibility and audit outputs for the two study areas.
 
-Large assets are tracked through Git LFS. The full-data workflow hydrates the archive and verifies each working-tree object against the SHA-256 and declared size in its committed pointer. The successful full audit on 2026-12-07 verified 139/139 LFS objects (1,980,495,504 declared bytes) and hashed all ordinary data files in that audit snapshot with zero missing files or integrity mismatches. The current inventory and duplicate report are committed under reports/data_audit/; a refresh is running after the latest Savar v2 outputs.
+Large assets are tracked through Git LFS. The full-data workflow hydrates the archive and verifies each working-tree object against the SHA-256 and declared size in its committed pointer. The successful full audit [47889302180](https://github.com/bhavyatuhin/wfeo/actions/runs/47889302180) verified 139/139 LFS objects (1,980,495,504 declared bytes) and hashed 160 ordinary data files across 299 tracked data files, with zero missing files or integrity mismatches. The current inventory and duplicate report are committed under reports/data_audit/.
 
 ## 3. Bhayli — strongest current engineering evidence
 
