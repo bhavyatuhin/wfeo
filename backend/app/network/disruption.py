@@ -306,11 +306,17 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
                     if name is not None and not pd.isna(name) and str(name).strip()
                     else "Unnamed facility"
                 ),
-                "facility_category": str(category) if category is not None and not pd.isna(category) else "unspecified",
+                "facility_category": (
+                    str(category)
+                    if category is not None and not pd.isna(category)
+                    else "unspecified"
+                ),
                 "facility_node": facility_node,
                 "facility_snap_distance_m": snap_m,
                 "facility_snap_method": (
-                    "mapped_point" if row.geometry.geom_type == "Point" else "polygon_representative_point"
+                    "mapped_point"
+                    if row.geometry.geom_type == "Point"
+                    else "polygon_representative_point"
                 ),
             }
         )
@@ -336,7 +342,9 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
             delta, pct, effect = compare_routes(baseline, disrupted)
             facility[f"{direction}_baseline_status"] = baseline["status"]
             facility[f"{direction}_baseline_distance_m"] = baseline["distance_m"]
-            facility[f"{direction}_baseline_uses_closure_segment"] = baseline["uses_closure_segment"]
+            facility[f"{direction}_baseline_uses_closure_segment"] = (
+                baseline["uses_closure_segment"]
+            )
             facility[f"{direction}_closure_status"] = disrupted["status"]
             facility[f"{direction}_closure_distance_m"] = disrupted["distance_m"]
             facility[f"{direction}_detour_m"] = delta
