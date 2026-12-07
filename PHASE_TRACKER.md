@@ -14,6 +14,7 @@ The controlling deadline and judging-aligned work packages are in [SUBMISSION_EX
 - [x] Preliminary India retail-based BOM and feasibility study documented in `docs/FEASIBILITY_STUDY.md` and `submission/bill_of_materials.csv`; installation and recurring costs remain unquoted.
 - [x] Human-supervised synthetic incident workflow implemented in the Operations tab with alert thresholds, outage/unknown handling, operator review, demo field-check and Bhayli hypothetical closure result; frontend tests pass.
 - [x] English submission draft, evidence register, five-minute script and storyboard committed under `submission/`.
+- [x] Local documentary context reviewed: Savar Municipality Climate Action Plan 2024, Savar/Ashulia 2023 waterlogging report, Bhayli 2024 waterlogging report and Vadodara District Disaster Management Plan 2024–25. These remain non-georeferenced context, not candidate-site flood evidence.
 - [ ] Record final five-minute video, add registered team photo, verify team eligibility and upload/confirm the Zealous submission.
 
 Do not mark a work package complete until the corresponding output is committed and verified. The challenge deadline is 2026-12-12 23:59 UTC (2026-12-13 05:59 Bangladesh time).
