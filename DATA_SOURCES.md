@@ -2,12 +2,12 @@
 
 **Current status (2026-12-07):** raw and processed datasets are present under data/ and are versioned in Git LFS where appropriate. The source register distinguishes acquired inputs from sources that remain planned or unverified. A committed file is not automatically a quality-approved analytical input.
 
-> **Verification status.** Provider facts below (licence, resolution, latency, versions) were written
-> from general knowledge during Phase 0 and have **not** been checked against provider documentation
-> (the setup sandbox could not reach the providers). Every entry is therefore **UNVERIFIED**. Before a
-> dataset is first used, Phase 1/2 must open the provider's official documentation, correct this file,
-> record the URL and the date checked, and change the status to VERIFIED. Newer product versions or
-> licence changes may exist; do not assume these notes are current.
+> **Verification status (reviewed 2026-12-07).** The official provider portals and selected
+> product documentation linked below were checked on 2026-12-07. This verifies that the source and
+> access route exist; it does not automatically verify that a particular file is complete, current,
+> licensed for redistribution, geographically suitable, or fit for engineering design. Each acquired
+> asset still needs its own retrieval date, version, licence/attribution review, checksum and limitations.
+> Do not upgrade a source to engineering-grade evidence merely because it is an official source.
 
 ## Record format (required for every dataset)
 
@@ -102,16 +102,25 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 - **Limitations:** model output, not station observation; rainfall is not a substitute for IMERG evidence.
 - **Credentials:** none for the free tier.
 
-## Derived layers register (planned; none exist)
+## Derived layers and analyses register (reviewed 2026-12-07)
 
-| Layer | Evidence class | Inputs | Method reference |
+The earlier "planned; none exist" register was stale. The following derived products are already committed. Their existence does not imply validation or operational readiness.
+
+| Layer / analysis | Evidence class | Current status | Coverage and qualification |
 |---|---|---|---|
-| Road graph | context | OSM | SCIENTIFIC_METHOD.md section 3 |
-| Terrain susceptibility index | `environmental_susceptibility` | Copernicus DEM | section 5.2 |
-| SAR-detected flood extent (per acquisition) | `observed_flood` | Sentinel-1 | section 5.1 |
-| Rainfall event accumulations | context | IMERG | section 5.3 |
-| Gridded population | context | WorldPop | section 6 |
-| Disrupted edge sets | `simulated_disruption` | road graph + a hazard layer + a rule | section 7 |
+| OSM road geometry and nodes | context | Implemented | Savar and Bhayli; mapped geometry, not verified road condition/passability |
+| Mapped waterways and waterbodies | context | Implemented | Both study areas; OSM coverage is incomplete and does not represent a surveyed drain inventory |
+| DEM, slope, fill depth, D8 flow direction and accumulation | environmental susceptibility / terrain context | Implemented | Both areas; 30 m surface DEM and conditioning scenarios; not hydraulic simulation |
+| Terrain susceptibility proxies | environmental susceptibility | Implemented | Bhayli slope, relative elevation and distance-to-mapped-water proxies; not flood probability |
+| Terrain-derived road screening and waterway proximity | environmental susceptibility / context | Implemented | Both areas; corridor overlaps and proximity are investigation screens, not confirmed exposed links |
+| Candidate catchment delineation | terrain-derived screening | Implemented | Bhayli only; highly sensitive to depression-conditioning assumptions and not surveyed watersheds |
+| Field-investigation register | field-priority screening | Implemented | Bhayli only; candidate road overlaps, not confirmed culverts or drain structures |
+| Hypothetical road-closure accessibility comparison | simulated_disruption | Implemented | Bhayli mapped-ford scenario; 10 healthcare routes remain reachable but become longer; not an observed closure |
+| Event-specific SAR flood extent | observed_flood | Not established | No georeferenced Sentinel-1/GFM event classification is committed for either study area |
+| Population-weighted service access | context / impact analysis | Not implemented | WorldPop or equivalent population grid is not acquired |
+| Verified drain/culvert inventory and hydraulic capacity | infrastructure context | Not established | No complete surveyed drain geometry, invert levels, sections, condition, outfalls or pump-operation dataset |
+
+Method references: SCIENTIFIC_METHOD.md sections 3, 5, 6 and 7. Keep observed, susceptibility and simulated evidence separate.
 
 
 ## Acquired data and analytical status (2026-12-07)
@@ -133,3 +142,40 @@ The three portal tables (historical, lower confidence interval, upper confidence
 
 ### Not acquired / not established
 NASA GPM IMERG, dated Sentinel-1/GFM flood-event classifications and WorldPop population grids are not established as committed project datasets. Therefore no observed flood-event record or validated population-impact estimate is currently claimed.
+
+
+## Official regional data sources identified (checked 2026-12-07)
+
+These are acquisition leads, not claims that the datasets have already been downloaded or integrated.
+
+### Savar, Bangladesh
+
+| Source | Relevant content | Status and intended use |
+|---|---|---|
+| [LGED GIS public map](https://gis.lged.gov.bd/Map/Public/published-map) | Savar Upazila selector; LGED and national roads, railway, embankment, waterbodies, health centres and other infrastructure | High-priority comparison against OSM. Check export and attribution conditions; capture date and exact coverage |
+| [LGED Road and Structure Database Management System](https://rsdms.lged.gov.bd/home/landingpage) | Road location, condition, IRI, AADT, construction/maintenance history, bridges, culverts and socio-economic facilities | High-priority request/export candidate; access and study-area coverage still need confirmation |
+| [BWDB Hydrology / FFWC](https://www.hydrology.bwdb.gov.bd/) and [FFWC API](https://api.ffwc.gov.bd/) | Surface-water levels, rainfall, discharge, flood warnings and forecasts | Use only stations and catchments hydrologically relevant to Savar; river levels are not local roadside-drain levels |
+| [DWASA Stormwater Drainage Master Plan, May 2016](https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-dwasa/2024/12/aa79c87dbcba401fa98d6350b9f8041e.pdf) | Savar is a designated drainage zone; the report describes a 218.31 km² zone with 50 sub-catchments and includes Savar Paurashava, Ashulia, Kashimpur and Banagram; 20 proposed projects are listed for the zone | Important planning context. Much larger than this project's candidate study circle and dated 2016; not an as-built drain survey. Obtain the Savar zone map and relevant Annex-B/Annex-K volumes before digitising |
+| [RHD Digital Mapping Tool](https://eservices.rthd.gov.bd/live_rhd_road_distance.php) | National, regional and zilla road mapping and road information | Use to cross-check N5 and other higher-order roads; downloadable layer availability not confirmed |
+
+### Bhayli, Vadodara, India
+
+| Source | Relevant content | Status and intended use |
+|---|---|---|
+| [VMC Storm Water Drainage Project PDF](https://vmc.gov.in/pdf/StromWaterDrainage.pdf) | Official VMC description of pipe/rectangular drains, rehabilitated natural kaans and ponds; lists a rehabilitation project from Gotri Talav to Bhayli Kaans and Bhayli-related kaans work | High-priority historic asset/context source. The document is dated 2013; it is not proof of current completion or condition. Request current GIS/as-built drawings, chainages, cross-sections and outfall details |
+| [NITI Aayog account of Vadodara GIS](https://frontiertech.niti.gov.in/story/security-on-the-map-how-vadodaras-gis-system-is-reinventing-urban-safety/) | Reports a municipal GIS with roads, properties, stormwater lines, utilities and sensor feeds | High-priority official access lead. The underlying municipal GIS layers are not openly downloadable from this article; request an authorised study-area extract from VMC |
+| [VMC Drainage Department](https://vmc.gov.in/DrainageProject.aspx) | Municipal drainage/sewerage department and infrastructure information | Distinguish sewerage from stormwater; sewer network is not a substitute for the storm-drain layer |
+| [GSDMA Vadodara District Disaster Management Plan 2024-25](https://gsdma.org/uploads/Assets/ddmp2024/vadodara-ddmp-202406202024042349171.pdf) | District hazard context, flood history, response roles and preparedness | Use for institutional and regional context; extract only study-area-relevant facts |
+| [NRSC/ISRO rain-affected areas map, 28 Aug 2024](https://bhuvan-app1.nrsc.gov.in/disaster/usrtasks/flood/doc/GJ_2024_28_08_VAP.pdf) | Sentinel-1A rapid mapping for parts of Vadodara district, comparing RISAT-1A 20 May 2024 and Sentinel-1A 28 Aug 2024 | Potential event-validation lead, not yet a Bhayli flood polygon. The map includes standing water / very high moisture, is preliminary, has no ground verification and needs geospatial overlap assessment |
+| [NRSC National Flood Vulnerability portal](https://bhuvan-app1.nrsc.gov.in/nfvas/) and [Bhuvan thematic services](https://www.nrsc.gov.in/nrscnew/Dataproducts_Thematic_overview.php?lang_code=en) | Topography, slope, drainage density, rainfall, waterbodies, flood vulnerability and historic waterlogging themes | Useful cross-checks; scale, dates, service terms and native download access must be checked before use |
+| [NRSC CartoDEM product information](https://www.nrsc.gov.in/nrscnew/Dataproducts_Thematic_cartodem.php?lang_code=en) | CartoDEM 30 m and higher-resolution products subject to access policy | Potential independent terrain comparison; higher-resolution access may require eligibility/clearance. Do not assume it is openly downloadable |
+
+### Cross-study rainfall and population
+
+- [NASA GPM IMERG](https://gpm.nasa.gov/data/imerg): not yet acquired for this project. Use Final Run for retrospective event context and Early/Late only when their latency/quality is appropriate. Its roughly 0.1-degree grid is too coarse to resolve street-scale rainfall differences inside either study circle.
+- [WorldPop](https://www.worldpop.org/): not yet acquired. Population grids would enable population-weighted access analysis, but are modelled estimates and need year/variant/licence selection.
+- Sentinel-1 acquisition search and processing remain outstanding. A map or event bulletin is not a substitute for a locally clipped, date-stamped classification with reference imagery, permanent-water masking and uncertainty notes.
+
+### Engineering-grade data still required
+
+For a credible drainage and road-resilience assessment, prioritise: (1) drain/culvert centreline and asset ID; (2) inlet/outfall coordinates and receiving waterbody; (3) invert levels and vertical datum; (4) cross-section, material and condition; (5) pump/sluice/gate capacity and operating rules; (6) road and bridge deck levels, culvert openings and approach elevations; (7) dated rainfall and water-level observations; (8) geotagged flood depth/duration and road closure/opening times; and (9) facility operating status and population distribution. OSM tags and 30 m DEMs cannot supply these measurements by themselves.
