@@ -257,17 +257,14 @@ def main() -> None:
             grid["transform"], outlet_row, outlet_col, offset="center"
         )
         features.append({
-            "type": "Feature",
-            "properties": {
-                "candidate_id": candidate_id,
-                "road_ids": metric["osm_road_ids"],
-                "snap_distance_m": metric["candidate_to_outlet_snap_m"],
-                "d8_direction_stable_all_four": metric["outlet_direction_stable_all_four"],
-                "local_d8_stable_fraction": metric["d8_direction_stable_fraction_all_four"],
-                "nearest_waterway_distance_m": metric["nearest_mapped_waterway_distance_m"],
-                "nearest_waterbody_distance_m": metric["nearest_mapped_waterbody_distance_m"],
-                "evidence_class": "terrain_screening",
-            },
+            "candidate_id": candidate_id,
+            "road_ids": metric["osm_road_ids"],
+            "snap_distance_m": metric["candidate_to_outlet_snap_m"],
+            "d8_direction_stable_all_four": metric["outlet_direction_stable_all_four"],
+            "local_d8_stable_fraction": metric["d8_direction_stable_fraction_all_four"],
+            "nearest_waterway_distance_m": metric["nearest_mapped_waterway_distance_m"],
+            "nearest_waterbody_distance_m": metric["nearest_mapped_waterbody_distance_m"],
+            "evidence_class": "terrain_screening",
             "geometry": Point(snapped_x, snapped_y),
         })
 
