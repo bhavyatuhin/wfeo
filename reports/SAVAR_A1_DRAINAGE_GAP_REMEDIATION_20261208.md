@@ -188,3 +188,32 @@ The latest completed code CI run available during this audit is 47901719047 on c
 The reported formatting differences were corrected in commits 6cdc749, f410698, 3002a14 and b7a424e. The later Savar Sentinel-1, rainfall and WARPO documentation changes are also committed, but there is no subsequent completed CI run on the current HEAD. Do not call the backend test suite green yet.
 
 Separately, Savar population workflow run 47901067305 ended at startup_failure before a job was created, and the Savar drainage extraction run 47900218047 remained queued at the time of the check. No data-acquisition output from these workflows is claimed as generated.
+
+
+## 16. Critical correction: N5 closure scope and healthcare feature semantics
+
+Inspection of the first successful population workflow artifact exposed a modelling defect that must be corrected before any impact number is used.
+
+### The original closure was too broad
+
+The first workflow run (47903376279, analysis revision 1) removed every graph edge with OSM way ID 384957857. In the current 2 km buffered Bangladesh OSM extract, that way spans approximately 5,244.95 m and is represented by many graph edges. The run removed 82 directed edges. It did **not** simulate the previously documented single 111.4 m N5 segment.
+
+The resulting revision-1 values—including approximately 4,640 people newly disconnected in the graph—are withdrawn. They are not valid project findings and must not appear in competition claims.
+
+The correct hypothetical closure is the exact edge:
+- OSM way: 384957857
+- From node: 5619406354
+- To node: 2987573545
+- Road reference: N5
+- Current buffered-extract length: 111.4 m
+- OSM tag: one-way yes
+
+The backend disruption engine already identifies this segment using way ID plus the unordered endpoint pair. The population-access script is now aligned to the same exact-edge rule. Analysis revision 2 audits the segment before routing and the workflow requires exactly one directed edge and one physical segment to be removed, with a length within 1 m of 111.4 m.
+
+### Healthcare feature count is not the same as network seed-node count
+
+The revision-1 metrics also labelled 71 unique road-node seeds as 71 snapped healthcare facilities. That label was misleading: the buffered extraction contains 98 healthcare-related OSM features, and multiple features can snap to the same network node. The feature set includes pharmacies as well as hospitals, clinics, dentists and a laboratory.
+
+Revision 2 now records each feature separately, classifies its OSM service type, records the nearest road-node ID and snap distance, and writes healthcare_feature_snap_diagnostics.csv. It distinguishes the number of healthcare-related features from the number of unique network seed nodes and reports snap-distance bands. The main nearest-service metric is explicitly described as access to healthcare-related OSM features, not guaranteed hospital access or healthcare capacity.
+
+**Status:** the revision-2 code, config, tests and workflow validation are committed. The corrected population results are pending a new successful workflow run. The earlier revision-1 artifact remains available for provenance but is superseded and must not be used.
