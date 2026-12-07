@@ -5,6 +5,7 @@ import networkx as nx
 import pytest
 from shapely.geometry import LineString
 
+from app.api.routes import get_data_dir
 from app.network.disruption import (
     build_graph,
     compare_routes,
@@ -13,7 +14,6 @@ from app.network.disruption import (
     run_scenario,
 )
 from app.network.scenarios import SCENARIOS
-from app.api.routes import get_data_dir
 
 
 def test_oneway_direction():
