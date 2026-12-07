@@ -43,7 +43,9 @@ The current Git tree contains 421 tracked file blobs, including 21 raw-data file
 - OSM-derived driving network: 5,930 road records, 5,467 network nodes and 168.683 km of clipped road geometry.
 - OSM-derived mapped facilities: 95 healthcare features and 118 essential features.
 - Seven mapped OSM waterway features in the current screening summary.
+- Official BWDB tidal gauge SW69 (Savar, Dhaleswari) metadata is now georeferenced at 23.8403 N, 90.2439 E. The station is about 1.55 km from the project centre and inside the project-defined circle; the availability report lists observations from 1945-04-01 to 2026-09-30. The station is a river-stage boundary/context source, not a local storm-drain level sensor. The actual time series has not yet been acquired.
 - Terrain-derived corridor intersections and road/waterway proximity screening.
+- A reproducible N5 road-network stress test is now committed: removing the single 111.08 m OSM segment nearest the media-reported 2023 event landmark increases event-to-healthcare route distance for 30 of 95 mapped healthcare features; all 95 remain reachable. Median detour among affected routes is 322.77 m. This is a hypothetical full-segment closure, not an observed closure.
 - One 6 October 2023 media-reported waterlogging incident near the Mushroom Development Institute / Savar bus stand on N5. The point is a landmark proxy, not event GPS; no depth or surveyed flood polygon is available.
 
 **Important limitation**
@@ -52,7 +54,7 @@ The Savar transport network is a geometry inventory; the repository does not yet
 **Authoritative acquisition leads**
 - LGED's public GIS map exposes a Savar Upazila selector and layers including LGED roads, national roads, railways, embankments, waterbodies and health centres. Compare those with the current OSM inventory and record any access/export constraints.
 - LGED's Road and Structure Database Management System describes road attributes such as condition, IRI, AADT, construction/maintenance history, bridges, culverts and socio-economic facilities. Seek an authorised study-area extract.
-- BWDB Hydrology and FFWC provide water-level, rainfall, discharge, warning and forecast pathways. Use only stations with a defensible hydrological relationship to the Savar study area; river stage is not a local storm-drain water level.
+- BWDB Hydrology and FFWC provide water-level, rainfall, discharge, warning and forecast pathways. The official station availability report identifies SW69 Savar on the tidal Dhaleswari, with data availability from 1945-04-01 to 2026-09-30. Its station point is within the project-defined circle. Obtain the actual SW69 time series, verify datum and sampling interval, and use it as river-stage boundary context only; it is not a local storm-drain water level.
 - The DWASA Stormwater Drainage Master Plan (May 2016) identifies Savar as a 218.31 km² drainage management zone with 50 sub-catchments, including Savar Paurashava, Ashulia, Kashimpur and Banagram, and lists 20 proposed zone projects. This is valuable planning context but is much larger than the project circle, is dated, and is not an as-built asset inventory. The Savar-specific zone map and relevant Annex-B / Annex-K materials should be obtained before digitising.
 
 ### Bhayli, Vadodara, India
@@ -67,6 +69,7 @@ The Savar transport network is a geometry inventory; the repository does not yet
 - A field-investigation register and mapped-ford evidence review.
 - Hypothetical removal of the mapped OSM ford changes ten healthcare routes; all ten remain reachable, with detours of roughly 109–275 m. This is a network stress test, not an observed closure.
 - 2019 TP-3/TP-4 waterlogging context, represented with area-level media evidence and representative anchors, not surveyed flood polygons.
+- Two recent 2026 area-level media reports: 24 people were reportedly evacuated from waterlogged areas in Bhayli (25 July publication), and VMC later deployed pumps in Bhayli and Bil where stormwater infrastructure was reported incomplete (1 August publication). These are not geocoded event points, measured depths or surveyed drain records.
 
 **Critical sensitivity**
 The candidate catchments are strongly dependent on depression conditioning. At two nearby candidate points, contributing areas range from around 1 ha in the shallow-fill scenario to more than 6,200 ha in the unlimited-fill scenario, with near-identical basins in several deeper-fill scenarios. Those values cannot be used as validated design watersheds or discharge inputs. Preserve the complete sensitivity results and use them only to prioritize inspection.
@@ -116,6 +119,7 @@ Do not fill unknown attributes with assumed values. An unknown drain invert is n
 - Finish the automated LFS inventory and SHA-256 verification.
 - Compare LGED road/waterbody layers against Savar OSM; request VMC road/stormwater GIS extract for Bhayli.
 - Obtain the Savar zone maps/annexes from the DWASA 2016 plan and VMC as-built drawings for Gotri–Bhayli kaans.
+- Request BWDB SW69 historical water-level observations for 2023 and 2026 monsoon periods, including quality flags, time zone, vertical datum and missing-data notes.
 - Create a source-specific manifest for each downloaded file; record whether the asset is official, historic, OSM, remote-sensing, media-reported or field-surveyed.
 - Keep all data in its own case-study directory and preserve raw source files.
 
