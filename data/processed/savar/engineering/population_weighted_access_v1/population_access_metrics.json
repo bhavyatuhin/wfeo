@@ -285,8 +285,23 @@
   "population_raster_sum_before_scaling": 361028.75267097785,
   "population_raster_to_api_scale_factor": 1.0045733679570028,
   "study_area_km2_api": 13.9839,
-  "healthcare_facility_count": 98,
-  "snapped_healthcare_facility_count": 71,
+  "healthcare_related_osm_feature_count": 98,
+  "healthcare_feature_type_counts": {
+    "hospital": 18,
+    "pharmacy": 72,
+    "clinic": 3,
+    "emergency_tagged_unclassified": 1,
+    "laboratory": 1,
+    "dentist": 3
+  },
+  "healthcare_feature_snap_status_counts": {
+    "50_to_100m": 6,
+    "within_50m": 91,
+    "100_to_250m": 1
+  },
+  "healthcare_features_with_access_point": 98,
+  "healthcare_features_within_250m_of_road_network": 98,
+  "unique_healthcare_network_seed_node_count": 71,
   "road_graph": {
     "nodes": 13137,
     "directed_edges": 27492,
@@ -295,7 +310,7 @@
     "maximum_node_coordinate_spread_m": 2.9103830456733704e-11,
     "node_coordinate_outliers": []
   },
-  "analysis_revision": 2,
+  "analysis_revision": 3,
   "analysis_config": "data/manifests/savar_population_access_config.json",
   "road_network_buffer_m": 2000,
   "road_network_segment_count": 13993,
@@ -313,7 +328,7 @@
   "coordinate_reference_system_for_network": "EPSG:32646",
   "population_raster": "data/raw/population/worldpop/savar_2025_100m.tif",
   "network_inventory": "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json",
-  "network_inventory_sha256": "07638643633d6d063a2f4dddbaed464da8c20148715ff2cceaa595373e23ce7f",
+  "network_inventory_sha256": "3f3edf5888546305ab5944f2404742efe8b692501d4318ab150f62e03a45921a",
   "population_raster_metadata": {
     "crs": "EPSG:4326",
     "resolution_degrees": [
@@ -325,7 +340,8 @@
     "nodata": -99999.0,
     "raster_population_sum_before_boundary_fraction": 362679.8657748252
   },
-  "generated_utc": "2026-12-07T19:56:10.775519+00:00",
-  "method": "For each non-zero WorldPop 100 m cell intersecting the project boundary, allocate population by the cell's areal intersection fraction, proportionally normalize the raster weights to WorldPop's exact boundary total, snap the cell centre to the nearest directed OSM road node, and compare shortest network distance to the nearest mapped healthcare facility before/after the hypothetical removal of the mapped N5 event-segment way.",
-  "interpretation": "Population-weighted network-distance stress test only. It is not travel time, healthcare capacity, flood exposure, observed closure impact or a validated estimate of residents who lose access."
+  "generated_utc": "2026-12-07T20:02:33.312761+00:00",
+  "method": "For each non-zero WorldPop 100 m cell intersecting the project boundary, allocate population by the cell's areal intersection fraction, proportionally normalize the raster weights to WorldPop's exact boundary total, snap the cell centre to the nearest directed OSM road node, and compare shortest network distance to the nearest mapped healthcare-related OSM feature before/after the hypothetical removal of only the 111.4 m N5 segment between OSM nodes 5619406354 and 2987573545 on way 384957857.",
+  "interpretation": "Population-weighted network-distance stress test only. It is not travel time, healthcare capacity, flood exposure, observed closure impact or a validated estimate of residents who lose access.",
+  "healthcare_feature_snap_diagnostics_file": "data/processed/savar/engineering/population_weighted_access_v1/healthcare_feature_snap_diagnostics.csv"
 }
