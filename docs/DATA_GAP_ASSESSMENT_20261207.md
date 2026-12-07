@@ -74,6 +74,9 @@ The Savar transport network now has a first reproducible N5 event-location stres
 
 ### Bhayli, Vadodara, India
 
+**Additional documentary drainage evidence (not an as-built asset layer)**
+- A public mirror of VMC tender 590/2026-27 for Bhayali TP 04, FP 157 includes a separate storm-water layout drawing. The legend states one 300 mm RCC NP2 pipe (245.47 running metres), 12 catch pits and one percolation well. The drawing is undated, purpose REVIEW, scale NTS and has no georeferenced coordinates. It is not confirmed as constructed and is not yet spatially linked to any P1 candidate. A documentary register is committed at `data/processed/bhayli/engineering/documentary_drainage_design_evidence_v1.csv`; see `docs/BHAYLI_P1_FIELD_VALIDATION_PROTOCOL.md`. The actual P1 drain/culvert geometry and levels remain missing.
+
 **Available**
 - Project-defined candidate boundary and Copernicus DEM terrain inputs.
 - A 15 km, 30 m DEM mosaic in EPSG:32643; D8 hydrology and four depression-conditioning scenarios.
