@@ -169,12 +169,12 @@ This is a deadline-driven sequence. A work package is not complete until its out
 - Add a dedicated incident operations view to the existing React application.
 - Support an explicitly synthetic/manual test water-level reading and timestamp.
 - Show stale/invalid data, alert states and configurable illustrative thresholds.
-- Let the operator review and confirm a hypothetical road closure.
-- Show affected essential facilities, before/after routes or detour metrics where the data supports them.
+- Let the operator review and record the demonstration field-check step.
+- Reveal the precomputed Bhayli hypothetical closure result with clear source and limitation labels; do not imply the browser prototype dynamically recalculates the road graph.
 - Provide a clear event log and recovery/reopen workflow.
 - Include an always-visible DEMO / SYNTHETIC DATA label when using test values.
 
-**Exit gate:** a fresh user can complete one end-to-end scenario without developer tools; automated tests cover thresholds, stale data, unknown states and route-impact calculations.
+**Exit gate:** a fresh user can complete the synthetic alert → human review → precomputed network-result demonstration without developer tools; automated tests cover thresholds, minimum samples, stale/outage unknown states and approval invalidation. Dynamic graph recalculation is a separate future implementation, not a claimed current capability.
 
 ### WP4 — Case-study analysis
 - Complete the defensible Bhayli access-continuity worked example.
