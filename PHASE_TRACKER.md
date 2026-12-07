@@ -138,6 +138,6 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 
 - [x] Savar N5 reported waterlogging point and nearest mapped road centreline added to `data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson`.
 - [x] Static frontend assets and selectable map layers added for Savar N5 reported road waterlogging and Bhayli TP-3/TP-4 area-level context, with distinct symbols, candidate road segments and source links.
-- [x] Frontend typecheck, 15 frontend tests, production build and backend CI (117 tests) passed on [run 47854017450](https://github.com/bhavyatuhin/wfeo/actions/runs/47854017450).
+- [x] Frontend typecheck, 14 frontend tests, production build and backend CI (117 tests) passed on [run 47854017450](https://github.com/bhavyatuhin/wfeo/actions/runs/47854017450).
 - [ ] Validate the event location against satellite imagery and an independent official/municipal source before treating it as a surveyed site coordinate.
 - [ ] Expand event inventory to additional Savar and Bhayli road segments; do not assign unreported depths or extents.
