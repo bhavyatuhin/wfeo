@@ -1,0 +1,38 @@
+{
+  "asset_id": "SAV-BWDB-SW69-STA-001",
+  "asset_type": "river_gauge_station_metadata",
+  "study_id": "savar",
+  "source_agency": "Bangladesh Water Development Board",
+  "source_title": "Water Level Data Availability Report Summary (All River)",
+  "source_url": "https://www.hydrology.bwdb.gov.bd/includes/water_level_data_available_print.php?dist=&river=#page=3",
+  "source_report_print_date": "2026-11-09",
+  "record_retrieved_utc": "2026-12-07",
+  "station_id": "SW69",
+  "station_name": "Savar",
+  "river": "Dhaleswari",
+  "tidal_status": "Tidal",
+  "coordinates": {
+    "latitude": 23.8403,
+    "longitude": 90.2439,
+    "crs": "EPSG:4326"
+  },
+  "data_availability": {
+    "first_date": "1945-04-01",
+    "last_date": "2026-09-30"
+  },
+  "derived_spatial_checks": {
+    "distance_from_project_center_m": 1549.5,
+    "distance_from_n5_event_landmark_m": 1853,
+    "project_defined_circle_radius_m": 2111.004,
+    "inside_project_defined_circle": true
+  },
+  "actual_observation_data_acquired": false,
+  "acquisition_next_step": "Request or obtain historical water-level time series for station SW69, prioritising 2023-10-01 to 2023-10-10 and 2026 monsoon periods. Confirm datum, sampling interval, quality flags and tidal interpretation.",
+  "limitations": [
+    "This is a station metadata point, not a water-level observation.",
+    "The station is tidal on the Dhaleswari River and must not be treated as a local storm-drain sensor.",
+    "The project study boundary is a project-defined circle, not an official administrative boundary.",
+    "Data availability does not guarantee every date has a valid observation."
+  ],
+  "sha256_of_geojson": "to_be_generated_by_repository_inventory"
+}
