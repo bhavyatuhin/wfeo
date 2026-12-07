@@ -7,11 +7,14 @@ SCENARIOS: dict[str, dict] = {
         "study_id": "savar",
         "description": (
             "Hypothetical removal of one 111.08 m one-way N5 segment nearest the "
-            "6 October 2023 media-reported waterlogging landmark. Origin is the segment's "
-            "upstream endpoint; this is not an observed road closure."
+            "6 October 2023 media-reported waterlogging landmark. Origin is the "
+            "segment's upstream endpoint; this is not an observed road closure."
         ),
         "roads_path": "processed/transport_network/savar_roads_enriched.geojson",
-        "facilities_path": "processed/essential_facilities/savar_healthcare_facilities_enriched.geojson",
+        "facilities_path": (
+            "processed/essential_facilities/"
+            "savar_healthcare_facilities_enriched.geojson"
+        ),
         "origin_node_id": "5619406354",
         "origin_snap_distance_m": 59.88,
         "origin_basis": "reported landmark's nearest endpoint on matched OSM N5 segment",
@@ -24,26 +27,53 @@ SCENARIOS: dict[str, dict] = {
             "segment_length_m": 111.08,
         },
         "limitations": [
-            "The media-reported landmark is a location proxy, not event GPS; it is 57.24 m from the selected road segment.",
-            "The one-segment full closure is hypothetical; no source confirms a full road closure.",
-            "The OSM road graph, one-way tags and healthcare feature locations are not field verified.",
-            "Polygon healthcare features use representative points, not verified public entrances.",
-            "Seven facility snaps exceed 50 m and one exceeds 100 m; maximum snap distance is 102.94 m.",
-            "Routes are network distances, not travel times; traffic and emergency-vehicle rules are not modelled.",
-            "The graph is clipped to the project-defined study area and does not represent roads outside it.",
+            (
+                "The media-reported landmark is a location proxy, not event GPS; "
+                "it is 57.24 m from the selected road segment."
+            ),
+            (
+                "The one-segment full closure is hypothetical; no source confirms "
+                "a full road closure."
+            ),
+            (
+                "The OSM road graph, one-way tags and healthcare feature locations "
+                "are not field verified."
+            ),
+            (
+                "Polygon healthcare features use representative points, not "
+                "verified public entrances."
+            ),
+            (
+                "Seven facility snaps exceed 50 m and one exceeds 100 m; maximum "
+                "snap distance is 102.94 m."
+            ),
+            (
+                "Routes are network distances, not travel times; traffic and "
+                "emergency-vehicle rules are not modelled."
+            ),
+            (
+                "The graph is clipped to the project-defined study area and does "
+                "not represent roads outside it."
+            ),
         ],
     },
     "bhayli_ford": {
         "name": "Bhayli mapped-ford closure stress test",
         "study_id": "bhayli",
         "description": (
-            "Hypothetical removal of all directed edges carrying OSM way ID 929704234, "
-            "tagged as a ford in the mapped road network. The mapped tag does not prove "
-            "a flooded or hydraulically significant crossing."
+            "Hypothetical removal of all directed edges carrying OSM way ID "
+            "929704234, tagged as a ford in the mapped road network. The mapped "
+            "tag does not prove a flooded or hydraulically significant crossing."
         ),
         "roads_path": "processed/bhayli/transport_network/bhayli_roads.geojson",
-        "facilities_path": "processed/bhayli/engineering/ford_service_access_screening_v1/nearest_healthcare_facilities.geojson",
-        "origin_path": "processed/bhayli/engineering/ford_service_access_screening_v1/ford_crossing_point.geojson",
+        "facilities_path": (
+            "processed/bhayli/engineering/ford_service_access_screening_v1/"
+            "nearest_healthcare_facilities.geojson"
+        ),
+        "origin_path": (
+            "processed/bhayli/engineering/ford_service_access_screening_v1/"
+            "ford_crossing_point.geojson"
+        ),
         "origin_basis": "candidate ford point snapped to nearest road-network node",
         "metric_crs": "EPSG:32643",
         "node_coordinate_method": "mean",
@@ -52,7 +82,7 @@ SCENARIOS: dict[str, dict] = {
         },
         "limitations": [
             "The mapped ford tag does not prove a watercourse or hydraulic crossing.",
-            "The closure is hypothetical and is not evidence of an observed flood closure.",
+            "The closure is hypothetical, not evidence of an observed flood closure.",
             "OSM road geometry, facility locations and graph connectivity are not field verified.",
             "Routes are network distances, not travel times.",
             "Nearest-node snapping introduces positional uncertainty.",
