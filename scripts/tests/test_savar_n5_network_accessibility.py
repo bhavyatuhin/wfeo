@@ -1,0 +1,40 @@
+from __future__ import annotations
+
+import networkx as nx
+
+from run_savar_n5_network_accessibility import (
+    compare_routes,
+    oneway_direction,
+    route_result,
+)
+
+
+def test_oneway_direction_normalization():
+    assert oneway_direction("yes") == "forward"
+    assert oneway_direction("-1") == "reverse"
+    assert oneway_direction("no") == "both"
+    assert oneway_direction(None) == "both"
+
+
+def test_route_result_detects_target_segment_usage():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("a", "b", length_m=10.0, segment_id="event")
+    graph.add_edge("b", "c", length_m=20.0, segment_id="other")
+    result = route_result(graph, "a", "c", "event")
+    assert result["status"] == "reachable"
+    assert result["distance_m"] == 30.0
+    assert result["uses_event_segment"] is True
+
+
+def test_closure_comparison_distinguishes_longer_and_unreachable():
+    baseline = {"status": "reachable", "distance_m": 100.0}
+    longer = {"status": "reachable", "distance_m": 150.0}
+    delta, pct, effect = compare_routes(baseline, longer)
+    assert delta == 50.0
+    assert pct == 50.0
+    assert effect == "longer"
+
+    unavailable = {"status": "unreachable", "distance_m": None}
+    delta, pct, effect = compare_routes(baseline, unavailable)
+    assert delta is None and pct is None
+    assert effect == "newly_unreachable"
