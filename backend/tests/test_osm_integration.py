@@ -9,14 +9,9 @@ import json
 
 import pytest
 
-from app.acquisition.osm import OsmnxFetcher, acquire_osm
+from app.acquisition.osm import AcquisitionError, OsmnxFetcher, acquire_osm
 from app.acquisition.screening import CandidateSpec, resolve_boundary
 from app.core.config import get_settings
-from tests.phase1_test_fixtures import square_geojson
-
-pytestmark = pytest.mark.network
-
-
 from tests.phase1_test_fixtures import square_geojson
 
 pytestmark = pytest.mark.network
