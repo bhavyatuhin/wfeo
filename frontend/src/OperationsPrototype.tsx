@@ -181,17 +181,17 @@ export default function OperationsPrototype({ studyName, isBhayli }: Props) {
           <div className="ops-thresholds">
             <label className="ops-field">
               <span>Watch threshold (cm)</span>
-              <input type="number" min="0" max="99" value={watchThreshold} onChange={(event) => setWatchThreshold(Number(event.target.value))} />
+              <input type="number" min="0" max="99" value={watchThreshold} onChange={(event) => { setWatchThreshold(Number(event.target.value)); setReviewed(false); setFieldChecked(false); setClosureRun(false); }} />
             </label>
             <label className="ops-field">
               <span>Warning threshold (cm)</span>
-              <input type="number" min="1" max="100" value={warningThreshold} onChange={(event) => setWarningThreshold(Number(event.target.value))} />
+              <input type="number" min="1" max="100" value={warningThreshold} onChange={(event) => { setWarningThreshold(Number(event.target.value)); setReviewed(false); setFieldChecked(false); setClosureRun(false); }} />
             </label>
           </div>
           {!thresholdsValid && <p className="ops-error" role="alert">Warning threshold must be greater than the watch threshold. Alert state is UNKNOWN.</p>}
           <div className="ops-rule">
-            <strong>3 of the last 5 valid samples</strong>
-            <span>are required to enter Watch or Warning. Missing/stale data never means safe.</span>
+            <strong>Minimum 3 valid samples · 3 of the last 5</strong>
+            <span>are required to classify Watch or Warning. Fewer samples or stale data means UNKNOWN, never safe.</span>
           </div>
           <div className="ops-sample-strip" aria-label="Recent synthetic samples">
             {samples.slice(-5).map((sample, index) => (
