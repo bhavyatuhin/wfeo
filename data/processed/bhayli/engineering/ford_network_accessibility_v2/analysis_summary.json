@@ -1,0 +1,85 @@
+{
+  "scenario_id": "bhayli_ford",
+  "scenario_name": "Bhayli mapped-ford closure stress test",
+  "study_id": "bhayli",
+  "generated_utc": "2026-12-07T19:02:05.425429+00:00",
+  "scenario_assumption": "Hypothetical removal of all directed edges carrying OSM way ID 929704234, tagged as a ford in the mapped road network. The mapped tag does not prove a flooded or hydraulically significant crossing.",
+  "origin": {
+    "node_id": "3750038385",
+    "snap_distance_m": 0.0,
+    "location_basis": "candidate ford point snapped to nearest road-network node"
+  },
+  "closure": {
+    "way_id": "929704234",
+    "directed_edges_removed": 2,
+    "physical_segments_removed": 1,
+    "total_removed_edge_length_m": 72.23301619916565,
+    "oneway_tags": [
+      "both"
+    ]
+  },
+  "graph": {
+    "nodes": 20749,
+    "directed_edges": 41828,
+    "skipped_road_features": 0,
+    "nodes_spread_over_1m": 0,
+    "maximum_node_coordinate_spread_m": 0.0,
+    "node_coordinate_outliers": [],
+    "directed_edges_after_closure": 41826
+  },
+  "facility_count": 88,
+  "directions": {
+    "origin_to_facility": {
+      "baseline_reachable": 87,
+      "closure_reachable": 87,
+      "newly_unreachable": 0,
+      "facilities_with_longer_routes": 87,
+      "median_detour_m_all_routes": 274.50536645836246,
+      "median_detour_m_affected_routes": 274.50536645836246,
+      "maximum_detour_m": 274.5053664583643
+    },
+    "facility_to_origin": {
+      "baseline_reachable": 88,
+      "closure_reachable": 88,
+      "newly_unreachable": 0,
+      "facilities_with_longer_routes": 88,
+      "median_detour_m_all_routes": 274.505366458362,
+      "median_detour_m_affected_routes": 274.505366458362,
+      "maximum_detour_m": 274.5053664583638
+    }
+  },
+  "detour_extremes": {
+    "origin_to_facility": {
+      "affected_route_count": 87,
+      "minimum_detour_m": 105.47384888451597,
+      "median_detour_m": 274.50536645836246,
+      "maximum_detour_m": 274.5053664583643
+    },
+    "facility_to_origin": {
+      "affected_route_count": 88,
+      "minimum_detour_m": 108.80167350053307,
+      "median_detour_m": 274.505366458362,
+      "maximum_detour_m": 274.5053664583638
+    }
+  },
+  "facility_snap_distance_m": {
+    "minimum": 9.085001198110033,
+    "median": 24.16494195080356,
+    "maximum": 124.68625486719867
+  },
+  "input_paths": {
+    "roads": "processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson",
+    "facilities": "processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson",
+    "origin": "processed/bhayli/engineering/ford_service_access_screening_v1/ford_crossing_point.geojson"
+  },
+  "limitations": [
+    "The mapped ford tag does not prove a watercourse or hydraulic crossing.",
+    "The closure is hypothetical, not evidence of an observed flood closure.",
+    "The 2 km buffered OSM driving network has consistent source-node coordinates but is not field verified.",
+    "The mapped healthcare/emergency features include objects outside the study boundary; completeness and service status are unverified.",
+    "Routes are network distances, not travel times.",
+    "Nearest-node snapping introduces positional uncertainty.",
+    "Roads beyond the 2 km analysis buffer are not represented."
+  ],
+  "interpretation": "Recomputed network-distance stress test using a 2 km buffered OSM road graph with full, un-clipped road segments and mapped healthcare/emergency features. The ford closure is hypothetical; no flood depth, observed closure, travel time, facility capacity or field-verified access is inferred."
+}
