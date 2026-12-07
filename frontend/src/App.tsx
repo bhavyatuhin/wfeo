@@ -189,7 +189,7 @@ const FEATURE_TITLE: Record<ApiLayer, string> = {
 };
 
 const TABS: { id: TabId; label: string; title: string; sub: string }[] = [
-  { id: 'project', label: 'Project', title: 'Project workspace', sub: 'Study overview and workspace configuration' },
+  { id: 'project', label: 'Map', title: 'Study-area map', sub: 'Separate case-study boundaries and mapped infrastructure context' },
   { id: 'layers', label: 'Layers', title: 'Layers', sub: 'Data layers and connection status' },
   { id: 'measure', label: 'Measure', title: 'Measure', sub: 'Distance, area and radius on the map' },
   { id: 'scenarios', label: 'Operations', title: 'Incident operations', sub: 'Demonstrate a human-supervised alert and access-continuity workflow' },
@@ -1456,6 +1456,10 @@ ro?.observe(host);
     setTab(id);
     if (id === 'measure' && (tool === 'pointer' || tool === 'pan')) setTool('distance');
     if (id === 'layers') setLeftOpen(true);
+    if (id === 'scenarios') {
+      setLeftOpen(false);
+      setRightOpen(false);
+    }
   };
 
   const selectStudy = (id: string) => {
@@ -1548,7 +1552,7 @@ ro?.observe(host);
       <header className="topbar">
         <div className="brand">
           <GaugeMark />
-          <span>Engineering workspace</span>
+          <span>R-ACCESS · Transport resilience</span>
         </div>
         <nav className="tabs" aria-label="Workspace sections">
           {TABS.map((t) => (
