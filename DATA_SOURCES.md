@@ -26,13 +26,13 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 | Copernicus DEM | Terrain -> susceptibility | context (input); derived index is `environmental_susceptibility` | none expected | Yes — Savar/Bhayli DEMs and Bhayli mosaic | Product/source metadata review pending |
 | NASA GPM IMERG V07B | Regional/event rainfall context | context | Earthdata login | No | Official product/access route verified; no local time series acquired |
 | Sentinel-1 (CDSE) | SAR-detected flood extent | `observed_flood` (after classification) | CDSE account | No | Catalogue/product access verified; no event-specific scenes queried or classified |
-| NASA OPERA DSWx-S1 | Open-water event context | `observed_flood` only after local QA | NASA Earthdata / PO.DAAC | No | Product verified; not suitable for narrow street flooding and not available for 2019 events |
-| BWDB SW69 Savar | Dhaleswari river-stage boundary context | context | BWDB data request / FFWC API registration | Station metadata only | Official availability verified; actual time series not acquired |
-| WorldPop Global2 R2025A (Bhayli) | Population-weighted access | context | none | Yes — 2025 100 m Bhayli raster via API | Modelled constrained estimate; Savar acquisition pending |
+| NASA OPERA DSWx-S1 | Open-water event context | `observed_flood` only after local QA | NASA Earthdata / PO.DAAC | No | Product starts September 2024; minimum mapping target is broad open water, not narrow urban street flooding |
+| BWDB SW69 Savar | Dhaleswari river-stage boundary context | context | BWDB account/data request; listed fees apply | Station metadata only | Tidal station and availability verified; historical readings not acquired; 3-hourly tariff is BDT 500/station-year plus BDT 200 account registration fee listed by BWDB |
+| WorldPop Global2 R2025A | Population-weighted access | context | none | Yes — 2025 100 m Bhayli raster via API | Modelled constrained estimate; Bhayli analysis implemented; Savar acquisition pending |
 | ESA WorldCover 2021 | Land-cover context | context | none | Yes — Bhayli tile and clip | Source/licence attribution review pending |
 | Gujarat SW-GW telemetry | Rainfall context / quality audit | context | none | Yes — 1991–2020 and 2021–2025 CSVs | Quality concerns; rejected for design rainfall |
 | IIT Madras IDF portal | Regional design-rainfall context | context | portal capture | Yes — Bhayli point capture, 54 normalized records | Regional estimate; baseline period and site transferability unresolved |
-| Open-Meteo (optional) | Weather context | context | none (free tier) | No | No |
+| Savar 2023 event evidence | Event chronology and reported road/drain impacts | media-reported context | none | Yes — source register committed | No surveyed footprint or N5 depth; Dhaka rainfall figures remain regional context only |\n| FABDEM V1-2 | Independent bare-earth terrain comparison | context | public research download | No | University of Bristol product identified; CC BY-NC-SA 4.0 terms need project-use review |\n| Open-Meteo (optional) | Weather context | context | none (free tier) | No | No |
 
 ## 1. OpenStreetMap (roads, facilities)
 
@@ -53,7 +53,7 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 - **Licence (preliminary):** Copernicus DEM licence, free to use with a required attribution statement.
   Copy the exact wording from the provider when verifying.
 - **Resolution:** ~30 m (1 arc-second) posting.
-- **Temporal:** a static product built from satellite data from roughly the early-to-mid 2010s (to verify).
+- **Accuracy statement:** provider reports GLO-30 absolute vertical accuracy below 4 m (90% linear error), relative vertical accuracy below 2 m on slopes at or below 20% and below 4 m on steeper slopes, and absolute horizontal accuracy below 6 m (90% circular error). These are product-level specifications, not a local Savar validation result.
 - **Limitations:** a **surface** model: buildings and vegetation are included, so it is not bare earth;
   rapid land-filling or construction after the acquisition epoch is not represented; ~30 m cells cannot represent
   narrow drains, culverts, or road embankment heights; stated vertical accuracy (to verify) may be comparable
@@ -62,7 +62,7 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 
 ## 3. NASA GPM IMERG
 
-- **Provider/access:** NASA GES DISC via Earthdata (e.g. `earthaccess` or direct HTTPS). Version to fix when verifying (likely V07).
+- **Provider/access:** NASA GES DISC via free Earthdata Login (e.g. `earthaccess` or direct HTTPS). Current product directory lists V07B, January 1998–present.
 - **Licence (preliminary):** NASA open data; cite the dataset DOI.
 - **Resolution:** ~0.1 deg (~10 km) grid, 30-minute precipitation estimates. Early/Late/Final runs differ in
   latency and quality (Final uses gauge calibration and is available months later, to verify).
@@ -98,9 +98,9 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 
 - **Provider/access:** Bangladesh Water Development Board (BWDB), Hydroinformatics & Flood Forecasting Circle. Official availability report: https://www.hydrology.bwdb.gov.bd/includes/water_level_data_available_print.php; data view and request pathways: https://hydrology.bwdb.gov.bd/.
 - **Station:** SW69, Savar, Dhaleswari River; tidal; 23.8403 N, 90.2439 E. The official availability report lists 1 April 1945 through 30 September 2026.
-- **Current project status:** station metadata is georeferenced in `data/raw/savar/bwdb_sw69_savar_station.geojson`; the actual time series is not in the repository.
+- **Current project status:** station metadata is georeferenced in `data/raw/savar/bwdb_sw69_savar_station.geojson`; the actual time series is not in the repository. A precise request specification is committed at `docs/requests/BWDB_SW69_DATA_REQUEST.md`.
 - **Use:** river-stage boundary/context for Savar, not local storm-drain water depth. Obtain actual observations with time step, datum, missing-data and quality flags before using them.
-- **Access:** BWDB provides online data request and viewing pathways. The FFWC API overview is https://api.ffwc.gov.bd/; developer documentation is described as registration-dependent. Do not represent the API as integrated until credentials, endpoints, station mapping and historical payloads are verified.
+- **Access/cost:** BWDB's published rate chart lists 3-hourly water-level data at BDT 500 per station-year and tidal daily high-low data at BDT 400 per station-year. Its registration page lists a BDT 200 registration fee and requires identity documentation for Bangladesh residents. These are published tariffs, not a final quote; confirm charges, format and reuse terms before any payment. No account or purchase has been made. The FFWC API overview is https://api.ffwc.gov.bd/; developer documentation is registration-dependent.
 
 ## 7. WorldPop
 
@@ -127,7 +127,7 @@ The earlier "planned; none exist" register was stale. The following derived prod
 | Layer / analysis | Evidence class | Current status | Coverage and qualification |
 |---|---|---|---|
 | OSM road geometry and nodes | context | Implemented | Savar and Bhayli; mapped geometry, not verified road condition/passability |
-| Mapped waterways and waterbodies | context | Implemented | Both study areas; OSM coverage is incomplete and does not represent a surveyed drain inventory |
+| Mapped waterways and waterbodies | context | Implemented | Both study areas; OSM coverage is incomplete and does not represent a surveyed drain inventory |\n| Explicit-tag OSM drainage candidates | infrastructure context | Extraction code committed; output pending workflow | Separate layer for tagged drains, ditches, culverts and water/stormwater pipelines; not field-verified or capacity-rated |
 | DEM, slope, fill depth, D8 flow direction and accumulation | environmental susceptibility / terrain context | Implemented | Both areas; 30 m surface DEM and conditioning scenarios; not hydraulic simulation |
 | Terrain susceptibility proxies | environmental susceptibility | Implemented | Bhayli slope, relative elevation and distance-to-mapped-water proxies; not flood probability |
 | Terrain-derived road screening and waterway proximity | environmental susceptibility / context | Implemented | Both areas; corridor overlaps and proximity are investigation screens, not confirmed exposed links |
@@ -136,7 +136,7 @@ The earlier "planned; none exist" register was stale. The following derived prod
 | Field-investigation register | field-priority screening | Implemented | Bhayli only; candidate road overlaps, not confirmed culverts or drain structures |
 | Hypothetical road-closure accessibility comparison | simulated_disruption | Implemented | Bhayli mapped-ford scenario and Savar N5 reported-event segment scenario; separate closure assumptions, not observed full closures |
 | Event-specific SAR flood extent | observed_flood | Not established | No georeferenced Sentinel-1/GFM event classification is committed for either study area |
-| Population-weighted service access | context / impact analysis | Not implemented | WorldPop or equivalent population grid is not acquired |
+| Population-weighted service access | context / impact analysis | Partially implemented | Bhayli uses WorldPop Global2 R2025A; Savar population grid and population-weighted service analysis remain outstanding |
 | Verified drain/culvert inventory and hydraulic capacity | infrastructure context | Not established | No complete surveyed drain geometry, invert levels, sections, condition, outfalls or pump-operation dataset |
 
 Method references: SCIENTIFIC_METHOD.md sections 3, 5, 6 and 7. Keep observed, susceptibility and simulated evidence separate.
@@ -148,7 +148,7 @@ Method references: SCIENTIFIC_METHOD.md sections 3, 5, 6 and 7. Keep observed, s
 Regional OSM extracts are stored under data/raw/osm_extracts/, including bangladesh-latest.osm.pbf, western-zone-latest.osm.pbf, ZIP source packages and boundary-audit material. OSM is context data, not authoritative evidence of road passability, drainage or flood exposure. Record the exact extract timestamp and attribution/ODbL obligations before publication.
 
 ### Copernicus DEM
-Savar and Bhayli DEM inputs are stored under data/raw/elevation/copernicus/. Derived terrain and hydrology rasters are under data/processed/{savar,bhayli}/. Bhayli also has a 15 km mosaic in EPSG:32643 at 30 m. Treat the DEM as a surface model with limitations for urban microtopography, drains, culverts and road levels.
+Savar and Bhayli DEM inputs are stored under data/raw/elevation/copernicus/. Derived terrain and hydrology rasters are under data/processed/{savar,bhayli}/. Bhayli also has a 15 km mosaic in EPSG:32643 at 30 m. Treat the DEM as a surface model with limitations for urban microtopography, drains, culverts and road levels. Product-level vertical accuracy is not local accuracy validation. FABDEM V1-2 is identified as a candidate comparison, not acquired; its CC BY-NC-SA 4.0 licence is non-commercial and must be reviewed before reuse.
 
 ### ESA WorldCover
 The ESA WorldCover 2021 10 m source tile is stored under data/raw/land_cover/; a Bhayli clip is under data/processed/bhayli/engineering/land_cover_worldcover_2021_v1/. It is land-cover context, not a calibrated runoff coefficient map. Confirm product attribution and licence wording from the official release before external distribution.
@@ -160,7 +160,7 @@ The Gujarat SW-GW hourly telemetry files are under data/raw/rainfall/gujarat_sw_
 The three portal tables (historical, lower confidence interval, upper confidence interval) are stored under data/raw/bhayli/idf_iitm_portal_capture/; normalized output and source notes are under data/processed/bhayli/engineering/idf_design_rainfall_v1/. The selected portal point is approximately 3.8 km southeast of the Bhayli project centre. It is regional gridded/model output, not a local gauge record. The captured source does not state the baseline period; do not invent one. Derived rainfall depths are portal intensity multiplied by duration, not observed storm totals.
 
 ### Not acquired / not established
-NASA GPM IMERG, dated Sentinel-1/GFM flood-event classifications and WorldPop population grids are not established as committed project datasets. Therefore no observed flood-event record or validated population-impact estimate is currently claimed.
+NASA GPM IMERG and dated Sentinel-1/GFM flood-event classifications are not yet committed as local event datasets. WorldPop is acquired and analysed for Bhayli only; Savar population data and population-weighted access remain outstanding. Savar's 2023 media-reported event is registered as contextual evidence, not as a surveyed flood footprint.
 
 
 ## Official regional data sources identified (checked 2026-12-07)
@@ -174,7 +174,7 @@ These are acquisition leads, not claims that the datasets have already been down
 | [LGED GIS public map](https://gis.lged.gov.bd/Map/Public/published-map) | Savar Upazila selector; LGED and national roads, railway, embankment, waterbodies, health centres and other infrastructure | High-priority comparison against OSM. Check export and attribution conditions; capture date and exact coverage |
 | [LGED Road and Structure Database Management System](https://rsdms.lged.gov.bd/home/landingpage) | Road location, condition, IRI, AADT, construction/maintenance history, bridges, culverts and socio-economic facilities | High-priority request/export candidate; access and study-area coverage still need confirmation |
 | [BWDB Hydrology / FFWC](https://www.hydrology.bwdb.gov.bd/) and [FFWC API](https://api.ffwc.gov.bd/) | Surface-water levels, rainfall, discharge, flood warnings and forecasts | Use only stations and catchments hydrologically relevant to Savar; river levels are not local roadside-drain levels. FFWC developer documentation is provided upon registration |
-| [BWDB SW69 Savar gauge availability record](https://www.hydrology.bwdb.gov.bd/includes/water_level_data_available_print.php?dist=&river=#page=3) | Tidal Dhaleswari gauge SW69 at 23.8403 N, 90.2439 E; listed water-level data from 1945-04-01 through 2026-09-30 in the report printed 2026-11-09 | Station metadata point is now committed at data/raw/savar/bwdb_sw69_savar_station.geojson; it lies about 1.55 km from the project centre, inside the project-defined circle. Actual observations have not yet been acquired; request historical series and verify datum/sampling/quality. It is river-stage context, not local drain depth |
+| [BWDB SW69 Savar gauge availability record](https://www.hydrology.bwdb.gov.bd/includes/water_level_data_available_print.php?dist=&river=#page=3) | Tidal Dhaleswari gauge SW69 at 23.8403 N, 90.2439 E; listed water-level data from 1945-04-01 through 2026-09-30 | Station metadata is committed at data/raw/savar/bwdb_sw69_savar_station.geojson; about 1.55 km from project centre. Actual observations have not been acquired. Published tariff: 3-hourly BDT 500/station-year; tidal daily high-low BDT 400/station-year; registration BDT 200. Request specification is in docs/requests/BWDB_SW69_DATA_REQUEST.md. River-stage context only, not local drain depth |\n| [Savar 6 October 2023 waterlogging report](https://www.dhakatribune.com/bangladesh/327241/waterlogging) | Reports drain overflow, N5 traffic disruption near Savar bus stand, and knee-deep water on Tongi–Ashulia–EPZ Road | Source facts are registered in data/raw/savar/event_evidence_2023.json. No surveyed flood footprint or measured depth at the N5 landmark; the knee-deep statement applies to the other named road |\n| [Regional Dhaka rainfall reports](https://www.tbsnews.net/bangladesh/dhaka-residents-suffer-constant-rain-causes-waterlogging-traffic-jams-713502) | BMD-attributed 65 mm and 80 mm reports for overlapping 24-hour windows in Dhaka | Registered as secondary regional observations; not Savar gauge data and not summed or spatially assigned to the N5 point |
 | [DWASA Stormwater Drainage Master Plan, May 2016](https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-dwasa/2024/12/aa79c87dbcba401fa98d6350b9f8041e.pdf) | Savar is a designated drainage zone; the report describes a 218.31 km² zone with 50 sub-catchments and includes Savar Paurashava, Ashulia, Kashimpur and Banagram; 20 proposed projects are listed for the zone | Important planning context. Much larger than this project's candidate study circle and dated 2016; not an as-built drain survey. Obtain the Savar zone map and relevant Annex-B/Annex-K volumes before digitising |
 | [RHD Digital Mapping Tool](https://eservices.rthd.gov.bd/live_rhd_road_distance.php) | National, regional and zilla road mapping and road information | Use to cross-check N5 and other higher-order roads; downloadable layer availability not confirmed |
 
