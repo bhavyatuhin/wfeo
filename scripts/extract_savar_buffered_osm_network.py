@@ -469,6 +469,8 @@ def main() -> None:
         ],
         "limitations": [
             "OSM completeness varies; this is not an official road or healthcare register.",
+            "The Bangladesh latest PBF is a current snapshot, not a historical October 2023 network reconstruction.",
+            "OSM element timestamps describe database edits, not construction dates, asset installation dates or verified operating dates.",
             "The 2 km buffer is an analytical context extent, not an administrative boundary.",
             "The driving network excludes pedestrian-only links and may not represent every emergency access mode.",
             "Facility locations are mapped OSM objects, not verified entrances or service availability.",
