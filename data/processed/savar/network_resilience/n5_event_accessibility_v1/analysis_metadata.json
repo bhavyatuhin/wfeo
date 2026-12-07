@@ -1,0 +1,18 @@
+{
+  "generated_utc": "2026-12-07T18:12:14.358970+00:00",
+  "target_crs": "EPSG:32646",
+  "road_source": "data/processed/transport_network/savar_roads_enriched.geojson",
+  "facility_source": "data/processed/essential_facilities/savar_healthcare_facilities_enriched.geojson",
+  "event_source": "data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson",
+  "road_source_sha256": "728f872cf20720b2834b702362e1ba51bd82531755cdd3b8dd667a7d910a02f8",
+  "facility_source_sha256": "38a7b780e27c2f8942f6fbe5931f5a858df231e49ca849e7e02c911e47652f04",
+  "event_source_sha256": "88c56f9f8e7ecffd2772e5f0d92abc0c410923fe75f4e04457a081b14499d422",
+  "network_method": "OSM u/v endpoint-node MultiDiGraph; oneway tags respected",
+  "distance_method": "Projected LineString geometry length in metres",
+  "closure_method": "Remove only the matched road feature segment, not every segment in the parent OSM way",
+  "target_segment_match": "Minimum Hausdorff distance to the event evidence road-edge geometry; must be <= 1 m",
+  "route_directions": [
+    "reported event location to healthcare facility",
+    "healthcare facility to reported event location"
+  ]
+}
