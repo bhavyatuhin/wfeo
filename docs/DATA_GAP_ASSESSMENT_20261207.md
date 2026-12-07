@@ -126,7 +126,7 @@ Do not fill unknown attributes with assumed values. An unknown drain invert is n
 
 ### WP03 — Comparable dynamic road-access engine
 - Use the existing road geometries and facility records to build separate Savar and Bhayli routable graphs.
-- Implement edge closure/penalty scenarios on a temporary graph, recompute shortest paths and compare reachable facilities, detour distances and disconnected destinations. The research scripts already demonstrate one closure case in each study area; move the shared logic into the backend and expose it to the UI.
+- Implement edge closure/penalty scenarios on a temporary graph, recompute shortest paths and compare reachable facilities, detour distances and disconnected destinations. The research scripts already demonstrate one closure case in each study area; connect the typed frontend client to a deployed backend, preserve the explicit precomputed fallback, and validate both case studies separately.
 - Record edge IDs, closure basis, graph date, snap distances and routing assumptions.
 - Test against hand-solvable graphs; never silently fall back to a hardcoded result.
 - Keep observed incident replay, terrain-screening scenario and arbitrary hypothetical closure as distinct scenario types.
