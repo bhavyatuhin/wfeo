@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "scripts/build_bhayli_population_weighted_access.py"
+      - "data/manifests/bhayli_population_access_config.json"
       - "data/boundaries/bhayli_study_area.geojson"
       - "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson"
       - "data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json"
