@@ -147,7 +147,7 @@ The earlier "planned; none exist" register was stale. The following derived prod
 Method references: SCIENTIFIC_METHOD.md sections 3, 5, 6 and 7. Keep observed, susceptibility and simulated evidence separate.
 
 
-## Acquired data and analytical status (2026-12-07)
+## Acquired data and analytical status (2026-12-08)
 
 ### OpenStreetMap
 Regional OSM extracts are stored under data/raw/osm_extracts/, including bangladesh-latest.osm.pbf, western-zone-latest.osm.pbf, ZIP source packages and boundary-audit material. OSM is context data, not authoritative evidence of road passability, drainage or flood exposure. Record the exact extract timestamp and attribution/ODbL obligations before publication.
@@ -168,7 +168,7 @@ The three portal tables (historical, lower confidence interval, upper confidence
 NASA GPM IMERG and dated Sentinel-1/GFM flood-event classifications are not yet committed as local event datasets. Open-Meteo ECMWF IFS hourly rainfall context is scripted for 1–10 October 2023 and pending acquisition. An ASF Sentinel-1 GRD catalogue query for the Savar 2023 pre-event/event/post-event windows is now scripted; its inventory is pending workflow execution. WorldPop is acquired and analysed for Bhayli; a Savar acquisition and population-weighted access workflow is committed but has not yet completed. Savar's output is not claimed until CI succeeds. Savar's 2023 media-reported event is registered as contextual evidence, not as a surveyed flood footprint.
 
 
-## Official regional data sources identified (checked 2026-12-07)
+## Official regional data sources identified (checked 2026-12-08)
 
 These are acquisition leads, not claims that the datasets have already been downloaded or integrated.
 
@@ -176,7 +176,7 @@ These are acquisition leads, not claims that the datasets have already been down
 
 | Source | Relevant content | Status and intended use |
 |---|---|---|
-| [LGED GIS public map](https://gis.lged.gov.bd/Map/Public/published-map) | Savar Upazila selector; LGED and national roads, railway, embankment, waterbodies, health centres and other infrastructure | High-priority comparison against OSM. Check export and attribution conditions; capture date and exact coverage |
+| [LGED GIS public map](https://gis.lged.gov.bd/Map/Public/published-map) | Savar Upazila selector; LGED/national roads, railway, embankments, waterbodies, health centres, small rivers/khal and community clinics; road inventory exposes ID/type, paved/unpaved length, construction/maintenance year, AADT and IRI | Highest-priority A1 comparison against OSM. Portal supports map export and selected-road inventory reports; bulk geometry export, data dates, accuracy and reuse terms still need confirmation. Request specification: docs/requests/LGED_SAVAR_GIS_DATA_REQUEST.md |
 | [LGED Road and Structure Database Management System](https://rsdms.lged.gov.bd/home/landingpage) | Road location, condition, IRI, AADT, construction/maintenance history, bridges, culverts and socio-economic facilities | High-priority request/export candidate; access and study-area coverage still need confirmation |
 | [BWDB Hydrology / FFWC](https://www.hydrology.bwdb.gov.bd/) and [FFWC API](https://api.ffwc.gov.bd/) | Surface-water levels, rainfall, discharge, flood warnings and forecasts | Use only stations and catchments hydrologically relevant to Savar; river levels are not local roadside-drain levels. FFWC developer documentation is provided upon registration |
 | [BWDB SW69 Savar gauge availability record](https://www.hydrology.bwdb.gov.bd/includes/water_level_data_available_print.php?dist=&river=#page=3) | Tidal Dhaleswari gauge SW69 at 23.8403 N, 90.2439 E; listed water-level data from 1945-04-01 through 2026-09-30 | Station metadata is committed at data/raw/savar/bwdb_sw69_savar_station.geojson; about 1.55 km from project centre. Actual observations have not been acquired. Published tariff: 3-hourly BDT 500/station-year; tidal daily high-low BDT 400/station-year; registration BDT 200. Request specification is in docs/requests/BWDB_SW69_DATA_REQUEST.md. River-stage context only, not local drain depth |
