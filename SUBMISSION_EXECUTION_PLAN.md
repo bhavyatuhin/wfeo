@@ -61,7 +61,7 @@ The official Challenge 4 page requires a response to disruption from shocks and 
 - Team must have 3–5 members and be led by an engineering student or young engineer under 30. Cross-country and cross-institution teams are permitted.
 - AI assistance is permitted, but generated material must not misrepresent feasibility or evidence. Use original or properly licensed media.
 
-**Administrative gate:** verify the registered team has 3–5 members, the required eligible team lead, correct participant details and any required guardian consent before final upload. This repository cannot verify the Zealous registration.
+**Administrative gate (not yet verified):** no final registered roster or eligible team lead is recorded in the project files. Lock a 3–5-person team and confirm the lead is an engineering student or young engineer under 30 by **9 December**; confirm individual registration and participant details. Any participant under 18 needs the required parent/guardian consent. The team photo must be ready by 10 December. This repository cannot verify Zealous registration or participant identity.
 
 ---
 
@@ -196,9 +196,9 @@ This is a deadline-driven sequence. A work package is not complete until its out
 | Date (Bangladesh time) | Required state |
 |---|---|
 | 7 Dec | Freeze the solution concept, judging matrix, evidence rules and execution plan |
-| 8 Dec | Research audit closed; technical design and sourced cost framework drafted; prototype workflow implemented |
-| 9 Dec | End-to-end digital prototype functional; Bhayli case-study results integrated |
-| 10 Dec | Feasibility study, Savar transferability note, visuals and full written draft complete |
+| 8 Dec | Research audit closed; technical design and sourced cost framework drafted; team roster/lead eligibility checked; prototype workflow implemented |
+| 9 Dec | End-to-end digital prototype functional; Bhayli case-study results integrated; final team roster locked |
+| 10 Dec | Feasibility study, Savar transferability note, visuals, full written draft and team photo complete |
 | 11 Dec | Video recorded/edited, subtitles checked, team photo and submission files prepared; full regression |
 | 12 Dec | Final review, upload and confirmation well before 05:59 on 13 Dec Bangladesh time |
 
