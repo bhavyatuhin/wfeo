@@ -30,7 +30,7 @@ jobs:
       - name: Install project dependencies
         run: uv sync --project backend --locked
 
-      - name: Hydrate only the eight required scenario rasters
+      - name: Hydrate the required scenario rasters and persistence masks
         shell: bash
         run: |
           git lfs install
@@ -44,7 +44,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f data/processed/bhayli/engineering/candidate_catchment_delineation_v1
+          git add -f data/processed/bhayli/engineering/candidate_catchment_delineation_v2
           git commit -m "Add four-scenario Bhayli candidate catchment delineation"
           git push
 
@@ -52,6 +52,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: bhayli-candidate-catchment-delineation
-          path: data/processed/bhayli/engineering/candidate_catchment_delineation_v1/
+          path: data/processed/bhayli/engineering/candidate_catchment_delineation_v2/
           if-no-files-found: error
           retention-days: 30
