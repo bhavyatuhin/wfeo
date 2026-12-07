@@ -26,10 +26,22 @@ def test_oneway_direction():
 def test_build_graph_respects_oneway_and_reverse_only():
     frame = gpd.GeoDataFrame(
         [
-            {"u": "1", "v": "2", "id": 100, "oneway": "yes", "highway": "primary",
-             "geometry": LineString([(0, 0), (10, 0)])},
-            {"u": "2", "v": "3", "id": 101, "oneway": "-1", "highway": "residential",
-             "geometry": LineString([(10, 0), (20, 0)])},
+            {
+                "u": "1",
+                "v": "2",
+                "id": 100,
+                "oneway": "yes",
+                "highway": "primary",
+                "geometry": LineString([(0, 0), (10, 0)]),
+            },
+            {
+                "u": "2",
+                "v": "3",
+                "id": 101,
+                "oneway": "-1",
+                "highway": "residential",
+                "geometry": LineString([(10, 0), (20, 0)]),
+            },
         ],
         crs="EPSG:32646",
     )
