@@ -90,7 +90,8 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
             continue
 
         way_id = normalize_id(row.get("id"))
-        highway = str(row.get("highway") or "")
+        highway_value = row.get("highway")
+        highway = "" if highway_value is None or pd.isna(highway_value) else str(highway_value)
         direction = oneway_direction(row.get("oneway"))
         edge = {
             "length_m": length_m,
@@ -276,7 +277,12 @@ def main() -> int:
         facility_name = getattr(row, "name", None)
         amenity = getattr(row, "amenity", None)
         healthcare = getattr(row, "healthcare", None)
-        category = str(healthcare or amenity or "unspecified")
+        if healthcare is not None and not pd.isna(healthcare) and str(healthcare).strip():
+            category = str(healthcare)
+        elif amenity is not None and not pd.isna(amenity) and str(amenity).strip():
+            category = str(amenity)
+        else:
+            category = "unspecified"
         forward_base = route_result(graph, event_node, facility_node, target_segment_id)
         forward_closed = route_result(graph_closed, event_node, facility_node)
         reverse_base = route_result(graph, facility_node, event_node, target_segment_id)
@@ -285,7 +291,11 @@ def main() -> int:
         r_delta, r_pct, r_effect = compare_routes(reverse_base, reverse_closed)
         facility_rows.append({
             "facility_id": facility_id,
-            "facility_name": str(facility_name) if facility_name and not pd.isna(facility_name) else "Unnamed facility",
+            "facility_name": (
+                str(facility_name)
+                if facility_name is not None and not pd.isna(facility_name) and str(facility_name).strip()
+                else "Unnamed facility"
+            ),
             "facility_category": category,
             "facility_node": facility_node,
             "facility_snap_distance_m": snap_m,
@@ -311,18 +321,18 @@ def main() -> int:
     if df.empty:
         raise RuntimeError("No healthcare facilities were available for route analysis.")
 
-    def direction_summary(prefix: str) -> dict[str, Any]:
-        base_status = f"{prefix}_baseline_status"
-        closure_status = f"{prefix}_closure_status"
-        delta = f"{prefix.replace('_baseline', '')}_detour_m"
+    def direction_summary(direction: str) -> dict[str, Any]:
+        base_status = f"{direction}_baseline_status"
+        closure_status = f"{direction}_closure_status"
+        effect = f"{direction}_effect"
+        detour_column = f"{direction}_detour_m"
         reachable_base = int((df[base_status] == "reachable").sum())
         reachable_after = int((df[closure_status] == "reachable").sum())
         newly_unreachable = int(
             ((df[base_status] == "reachable") & (df[closure_status] == "unreachable")).sum()
         )
-        longer = int((df[f"{prefix.replace('_baseline', '')}_effect"] == "longer").sum())
-        detours = df.loc[df[f"{prefix.replace('_baseline', '')}_detour_m"].notna(),
-                         f"{prefix.replace('_baseline', '')}_detour_m"]
+        longer = int((df[effect] == "longer").sum())
+        detours = df.loc[df[detour_column].notna(), detour_column]
         return {
             "baseline_reachable": reachable_base,
             "closure_reachable": reachable_after,
@@ -332,8 +342,8 @@ def main() -> int:
             "maximum_detour_m": float(detours.max()) if len(detours) else None,
         }
 
-    event_to_facility = direction_summary("event_to_facility_baseline")
-    facility_to_event = direction_summary("facility_to_event_baseline")
+    event_to_facility = direction_summary("event_to_facility")
+    facility_to_event = direction_summary("facility_to_event")
     summary = {
         "analysis": "Savar reported N5 waterlogging location: OSM baseline versus hypothetical single-segment closure",
         "event_id": EVENT_ID,
