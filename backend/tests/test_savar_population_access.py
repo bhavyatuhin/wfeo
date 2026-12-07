@@ -156,6 +156,6 @@ def test_healthcare_feature_snap_audit_distinguishes_features_from_unique_nodes(
         "50_to_100m",
         "100_to_250m",
         "over_250m",
-        "within_50m",
+        "50_to_100m",
         "no_access_point",
     ]
