@@ -17,9 +17,12 @@ from shapely.geometry import box
 
 ROOT = Path(__file__).resolve().parents[1]
 BOUNDARY_PATH = ROOT / "data/boundaries/bhayli_study_area.geojson"
-ROADS_PATH = ROOT / "data/processed/bhayli/transport_network/bhayli_roads.geojson"
+ROADS_PATH = ROOT / "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson"
 FACILITIES_PATH = (
-    ROOT / "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities.geojson"
+    ROOT / "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson"
+)
+NETWORK_INVENTORY_PATH = (
+    ROOT / "data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json"
 )
 POPULATION_PATH = ROOT / "data/raw/population/worldpop/bhayli_2025_100m.tif"
 OUTPUT_DIR = (
@@ -359,8 +362,18 @@ def weighted_access_metrics(
 
 
 def main() -> None:
-    if not all(path.is_file() for path in (BOUNDARY_PATH, ROADS_PATH, FACILITIES_PATH)):
-        raise FileNotFoundError("Required Bhayli boundary, road graph or healthcare layer is missing.")
+    if not all(
+        path.is_file()
+        for path in (BOUNDARY_PATH, ROADS_PATH, FACILITIES_PATH, NETWORK_INVENTORY_PATH)
+    ):
+        raise FileNotFoundError(
+            "Required Bhayli boundary, buffered OSM network, healthcare layer or network inventory is missing."
+        )
+    network_inventory = json.loads(NETWORK_INVENTORY_PATH.read_text(encoding="utf-8"))
+    if network_inventory["road_node_coordinate_audit"]["maximum_pairwise_spread_m"] >= 1.0:
+        raise ValueError("Buffered OSM network has unresolved endpoint-coordinate discrepancies.")
+    if network_inventory["network_buffer_m"] != 2000:
+        raise ValueError("Expected the validated 2 km buffered Bhayli road network.")
     boundary_data = json.loads(BOUNDARY_PATH.read_text(encoding="utf-8"))
     if len(boundary_data.get("features", [])) != 1:
         raise ValueError("Expected exactly one project-defined Bhayli study-area polygon.")
@@ -412,10 +425,18 @@ def main() -> None:
         "healthcare_facility_count": int(len(facilities_m)),
         "snapped_healthcare_facility_count": int(len(seeds)),
         "road_graph": graph_quality,
+        "road_network_buffer_m": network_inventory["network_buffer_m"],
+        "road_network_segment_count": network_inventory["road_segment_count"],
+        "road_network_unique_osm_ways": network_inventory["unique_osm_way_count"],
+        "road_network_node_coordinate_max_spread_m": network_inventory[
+            "road_node_coordinate_audit"
+        ]["maximum_pairwise_spread_m"],
+        "healthcare_facility_buffer_m": network_inventory["network_buffer_m"],
         "directed_edges_removed_for_hypothetical_ford_closure": removed_edges,
         "closure_way_id": CLOSURE_WAY_ID,
         "coordinate_reference_system_for_network": METRIC_CRS,
         "population_raster": str(POPULATION_PATH.relative_to(ROOT)),
+        "network_inventory": str(NETWORK_INVENTORY_PATH.relative_to(ROOT)),
         "population_raster_metadata": raster_metadata,
         "generated_utc": datetime.now(UTC).isoformat(),
         "method": (
