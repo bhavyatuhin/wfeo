@@ -17,7 +17,7 @@ const BHAYLI_STRESS_TEST = {
 
 function classify(samples: number[], watch: number, warning: number): AlertState {
   const recent = samples.slice(-5);
-  if (recent.length === 0) return "unknown";
+  if (recent.length < 3) return "unknown";
   const warningHits = recent.filter((value) => value >= warning).length;
   const watchHits = recent.filter((value) => value >= watch).length;
   if (warningHits >= 3) return "warning";
