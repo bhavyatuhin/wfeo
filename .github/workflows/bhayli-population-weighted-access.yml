@@ -8,7 +8,7 @@ on:
       - ".github/workflows/bhayli-population-weighted-access.yml"
       - "data/boundaries/bhayli_study_area.geojson"
       - "data/processed/bhayli/transport_network/bhayli_roads.geojson"
-      - "data/processed/bhayli/engineering/ford_service_access_screening_v1/nearest_healthcare_facilities.geojson"
+      - "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities.geojson"
   workflow_dispatch:
 
 permissions:
@@ -63,6 +63,8 @@ jobs:
           assert metrics["population_year"] == 2025
           assert metrics["population_estimate_exact_boundary"] > 0
           assert metrics["population_cell_count"] > 0
+          assert metrics["healthcare_facility_count"] == 12
+          assert metrics["population_with_nearest_road_snap_over_100m"] >= 0
           assert manifest["license"] == "CC BY 4.0"
           assert len(manifest["population_raster_sha256"]) == 64
           print("WorldPop raster, boundary population and access metrics validated.")
