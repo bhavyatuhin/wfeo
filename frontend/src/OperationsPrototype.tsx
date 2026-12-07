@@ -249,6 +249,7 @@ export default function OperationsPrototype({ studyName, isBhayli }: Props) {
                   <div><strong>{BHAYLI_STRESS_TEST.unreachable}</strong><span>destinations become unreachable in this graph</span></div>
                   <div><strong>+{BHAYLI_STRESS_TEST.minDetourM}–{BHAYLI_STRESS_TEST.maxDetourM} m</strong><span>shortest-route distance increase across tested destinations</span></div>
                   <p>Precomputed OSM road-graph result · hypothetical closure · no dynamic route recalculation in this browser demo · not observed flood evidence or emergency travel-time validation.</p>
+                  <a className="ops-source-link" href="https://github.com/bhavyatuhin/wfeo/blob/main/data/processed/bhayli/engineering/ford_network_accessibility_v1/analysis_summary.json" target="_blank" rel="noreferrer">Open source analysis summary ↗</a>
                 </div>
               ) : (
                 <div className="ops-placeholder">Complete the review and demo field-check steps to unlock the route-impact demonstration.</div>
