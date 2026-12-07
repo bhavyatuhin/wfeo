@@ -282,6 +282,7 @@ const FEATURE_LABELS: [string, string][] = [
   ['terrain_context_note', 'Terrain-context limitation'],
   ['reported_area', 'Reported area'],
   ['location_source', 'Location source'],
+  ['location_reference_url', 'Parcel coordinate reference'],
   ['distance_from_area_anchor_m', 'Distance from area anchor (m)'],
   ['screening_relation', 'Screening relation'],
   ['not_confirmed_flooded', 'Confirmed flooded road?'],
