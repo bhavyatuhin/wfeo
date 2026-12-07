@@ -8,7 +8,6 @@ from pydantic import BaseModel
 from app.core.config import get_settings
 from app.core.evidence import EVIDENCE_CLASS_DEFINITIONS
 from app.core.geometry import TARGET_AREA_KM2, check_study_area
-from app.network.disruption import list_scenarios, run_scenario
 from app.datasets.catalog import (
     DEFAULT_DATA_DIR,
     DatasetCatalogError,
@@ -17,6 +16,7 @@ from app.datasets.catalog import (
     get_dataset_layer,
     get_dataset_summary,
 )
+from app.network.disruption import list_scenarios, run_scenario
 
 router = APIRouter(prefix="/api")
 
