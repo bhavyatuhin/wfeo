@@ -2,7 +2,7 @@
   "source": "R-ACCESS network disruption engine",
   "script": "scripts/export_bhayli_ford_scenario_v2.py",
   "scenario_config": "backend/app/network/scenarios.py",
-  "processed_utc": "2026-12-07T19:02:05.425429+00:00",
+  "processed_utc": "2026-12-07T19:05:03.343305+00:00",
   "input_sha256": {
     "roads": "48fce5db05c45948f0b5ef6c2846e0ddc094b804cbf81244ee5ca851b0439bcd",
     "facilities": "c9560fc43fde279ed10c6dd305b820fdc261241609bdb27bb1cd57a7e405967d",
