@@ -1,0 +1,2 @@
+evidence_id,event_road,reference_lat,reference_lon,nearest_sensitive_10ha_road_corridor_m,nearest_stable_10ha_road_corridor_m,nearest_sensitive_100ha_road_corridor_m,nearest_stable_100ha_road_corridor_m,nearest_mapped_osm_waterway_m,interpretation
+SAV-FLOOD-2023-001,Dhaka-Aricha Highway (N5),23.8503983434,90.2583934087,278.5,1830.1,925.0,1830.1,1163.2,"Landmark-based road proxy; terrain corridors and mapped waterways are incomplete screening layers, not observed flood extents or hydraulic connectivity."
