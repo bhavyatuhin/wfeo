@@ -2083,9 +2083,9 @@
   "study_boundary": "data/boundaries/bhayli_study_area.geojson",
   "study_boundary_sha256": "d533900afa1cd6feef7aa709d7efdfd7092ea44914b8c1f6fab60cbade1f94fd",
   "population_raster": "data/raw/population/worldpop/bhayli_2025_100m.tif",
-  "population_raster_sha256": "f386e61696db91d5df5ed136bd87632a4a70fb4c78e77161b72cee6998d61a43",
+  "population_raster_sha256": "81400115a7629033e3bb3d667116188f02a159c01699d940a4682140cdfdd750",
   "population_raster_bytes": 14079,
-  "generated_utc": "2026-12-07T19:02:38.179798+00:00",
+  "generated_utc": "2026-12-07T19:05:30.390028+00:00",
   "attribution": "WorldPop Global2 R2025A, University of Southampton, DOI: 10.5258/SOTON/WP00839, CC BY 4.0.",
   "limitations": [
     "Modelled estimates, not census enumeration.",
