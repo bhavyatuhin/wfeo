@@ -60,6 +60,7 @@ def test_real_overpass_acquisition_small_area(tmp_path, fetcher):
         },
     )
 
+
 def test_real_boundary_geocoding_savar_municipality(fetcher):
     try:
         geom, info = resolve_boundary(
@@ -75,9 +76,7 @@ def test_real_boundary_geocoding_savar_municipality(fetcher):
         )
     except AcquisitionError as exc:
         if "did not geocode query" in str(exc) and "Polygon" in str(exc):
-            pytest.skip(
-                "Nominatim returned no polygon geometry for Savar Municipality."
-            )
+            pytest.skip("Nominatim returned no polygon geometry for Savar Municipality.")
         raise
 
     assert geom["type"] in {"Polygon", "MultiPolygon"}
