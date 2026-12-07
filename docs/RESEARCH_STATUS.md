@@ -183,6 +183,12 @@ The script and tests are scripts/acquire_savar_rainfall_context.py and backend/t
 
 **Execution status:** code, tests and workflow are committed; no rainfall value is reported until the API workflow succeeds. These values are model-based regional context, not BMD/Savar gauge observations, design rainfall or a substitute for the unavailable SW69 time series. Daily sums are not claimed to match the BMD 24-hour accumulation windows without verifying hourly interval semantics.
 
+### A1 field-validation protocol and templates (2026-12-08)
+
+A safe, evidence-classified field protocol is committed at docs/SAVAR_A1_FIELD_VALIDATION_PROTOCOL.md. It defines separate survey targets for the N5 and Tongi–Ashulia–EPZ corridors, OSM drainage candidates, road crossings and healthcare entrances; it distinguishes field observations, agency records, media reports, OSM tags and model-derived outputs; and it includes location accuracy, measurement uncertainty, photo provenance, safety and quality-control requirements. A blank flood incident template is committed at data/templates/flood_incident_template.csv, and the existing drainage asset register template remains the asset schema.
+
+**No field survey has been conducted or claimed.** The protocol requires current observations to remain separate from retrospective 2023 claims, and it prohibits inferring drain connectivity, depth, closure duration or asset capacity from proximity or map appearance.
+
 This work improves mapped drainage-candidate discovery and evidence traceability. It does not create a municipal drainage inventory, establish hydraulic connectivity, provide asset capacities, or produce an observed flood extent.
 
 ## 5. What is not established
