@@ -10,3 +10,6 @@
 data/processed/savar/observed_flood_evidence/n5_event_terrain_context.csv -filter -diff -merge text
 # Small blank survey templates are human-readable source files, not LFS assets.
 data/templates/*.csv -filter -diff -merge text
+# Generated small analysis/report tables are reviewable text, not LFS payloads.
+reports/data_audit/*.csv -filter -diff -merge text
+data/processed/savar/network_resilience/n5_event_accessibility_v1/*.csv -filter -diff -merge text
