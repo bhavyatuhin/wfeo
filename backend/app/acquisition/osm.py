@@ -36,6 +36,7 @@ from datetime import UTC, datetime
 from importlib import metadata
 from pathlib import Path
 from typing import Any, Protocol
+
 import geopandas as gpd
 import networkx as nx
 import numpy as np
