@@ -171,6 +171,8 @@ A Savar-specific buffered network and population-access pipeline is now committe
 
 **CI execution blocker:** the Savar population workflow run 47901067305 was marked completed/startup_failure at runner startup (2026-12-07T19:32:48Z). GitHub returned no job records for the run, so there are no code/test logs to inspect; GitHub also rejected a retry because the run cannot be retried. The Savar drainage workflow run 47900218047 remains queued. This is not a passing or failing code test result. The derived data remain ungenerated until GitHub Actions can start jobs.
 
+**Latest code CI audit:** run 47901719047 on commit eeeb6692 did start. Backend Ruff lint passed, but Ruff format check failed on backend/tests/test_savar_population_access.py; pytest was skipped because the lint/format step failed. The frontend typecheck, tests and build passed. The reported formatting differences have since been corrected in commits 6cdc749, f410698, 3002a14 and b7a424e, but no new CI run has yet confirmed the current HEAD. Therefore backend tests and all new A1 acquisition workflows remain unverified.
+
 ### A1 Sentinel-1 event-scene catalogue (2026-12-08)
 
 A public ASF DAAC catalogue query is now scripted for three non-overlapping windows around the 6 October 2023 Savar event: 1 September–3 October (pre-event reference), 4–9 October (event window), and 10 October–9 November (post-event reference). It filters Sentinel-1 IW GRD products intersecting the Savar project polygon and records scene name, acquisition times, platform, polarisation, orbit direction/path, processing level, footprint, file size and checksums/URLs when supplied by the catalogue.
