@@ -1,0 +1,387 @@
+from __future__ import annotations
+
+import csv
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+import geopandas as gpd
+import numpy as np
+import pyflwdir
+import rasterio
+from pyproj import Transformer
+from rasterio.features import shapes
+from shapely.geometry import shape
+from shapely.ops import unary_union
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ENGINEERING = ROOT / "data/processed/bhayli/engineering"
+SCENARIO_ROOT = ENGINEERING / "conditioning_sensitivity_15km_v1"
+CANDIDATES_FILE = (
+    ENGINEERING / "candidate_site_prioritisation_v1" / "candidate_sites_30m.geojson"
+)
+OUTPUT_DIR = ENGINEERING / "candidate_catchment_delineation_v1"
+
+SCENARIOS = {
+    "fill_0_5m": 0.5,
+    "fill_1_0m": 1.0,
+    "fill_2_0m": 2.0,
+    "fill_unlimited": -1.0,
+}
+CANDIDATE_IDS = [
+    "BHY-30M-C29FA48608",
+    "BHY-30M-C6941365ED",
+    "BHY-30M-37070D13C7",
+]
+VECTOR_SIMPLIFY_M = 15.0
+AREA_MATCH_TOLERANCE_PCT = 5.0
+
+
+def write_json(path: Path, payload: dict) -> None:
+    path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+
+def raster_valid_mask(flow_dir: np.ndarray, flow_nodata: float | int | None) -> np.ndarray:
+    valid = np.ones(flow_dir.shape, dtype=bool)
+    if flow_nodata is not None:
+        valid &= flow_dir != flow_nodata
+    # PyFlwDir validates the D8 direction codes; zero is retained as a possible pit code.
+    return valid
+
+
+def polygonize_basin(mask: np.ndarray, transform):
+    parts = [
+        shape(geometry)
+        for geometry, value in shapes(
+            mask.astype(np.uint8),
+            mask=mask,
+            transform=transform,
+            connectivity=8,
+        )
+        if int(value) == 1
+    ]
+    if not parts:
+        raise ValueError("Basin mask could not be polygonized.")
+    geom = unary_union(parts)
+    simplified = geom.simplify(VECTOR_SIMPLIFY_M, preserve_topology=True)
+    return simplified if not simplified.is_empty and simplified.is_valid else geom
+
+
+def touches_grid_edge(mask: np.ndarray) -> bool:
+    return bool(
+        mask[0, :].any()
+        or mask[-1, :].any()
+        or mask[:, 0].any()
+        or mask[:, -1].any()
+    )
+
+
+def main() -> None:
+    if OUTPUT_DIR.exists():
+        raise FileExistsError(
+            f"Output already exists; refusing to overwrite: {OUTPUT_DIR}"
+        )
+    if not CANDIDATES_FILE.is_file():
+        raise FileNotFoundError(CANDIDATES_FILE)
+
+    candidates = gpd.read_file(CANDIDATES_FILE)
+    if candidates.empty or candidates.crs is None:
+        raise ValueError("Candidate GeoJSON is empty or has no CRS.")
+    candidates = candidates[candidates["candidate_id"].isin(CANDIDATE_IDS)].copy()
+    candidates_by_id = {row["candidate_id"]: row for _, row in candidates.iterrows()}
+    missing = [candidate_id for candidate_id in CANDIDATE_IDS if candidate_id not in candidates_by_id]
+    if missing:
+        raise ValueError(f"Required priority candidates missing: {missing}")
+
+    # Use one common grid for every scenario; never resample D8 flow directions.
+    reference_path = SCENARIO_ROOT / "fill_0_5m" / "flow_direction_d8.tif"
+    with rasterio.open(reference_path) as ref:
+        if ref.crs is None:
+            raise ValueError("Reference flow-direction raster has no CRS.")
+        reference = {
+            "crs": ref.crs,
+            "transform": ref.transform,
+            "width": ref.width,
+            "height": ref.height,
+            "resolution": ref.res,
+            "nodata": ref.nodata,
+        }
+    if not reference["crs"].is_projected:
+        raise ValueError(f"Expected projected metric CRS, got {reference['crs']}")
+    if abs(reference["resolution"][0] - 30) > 0.01 or abs(reference["resolution"][1] - 30) > 0.01:
+        raise ValueError(f"Expected 30 m grid, got {reference['resolution']}")
+
+    transformer = Transformer.from_crs(candidates.crs, reference["crs"], always_xy=True)
+    projected_points = {}
+    for candidate_id, feature in candidates_by_id.items():
+        point = feature.geometry
+        if point is None or point.is_empty or point.geom_type != "Point":
+            raise ValueError(f"{candidate_id} does not have a point geometry.")
+        x, y = transformer.transform(point.x, point.y)
+        projected_points[candidate_id] = (float(x), float(y))
+
+    scenario_masks: dict[str, dict[str, np.ndarray]] = {
+        candidate_id: {} for candidate_id in CANDIDATE_IDS
+    }
+    scenario_rows: list[dict] = []
+    polygon_features: list[dict] = []
+    outlet_features: list[dict] = []
+
+    for scenario_name, fill_limit_m in SCENARIOS.items():
+        scenario_dir = SCENARIO_ROOT / scenario_name
+        flow_path = scenario_dir / "flow_direction_d8.tif"
+        accumulation_path = scenario_dir / "flow_accumulation_ha.tif"
+        for path in (flow_path, accumulation_path):
+            if not path.is_file():
+                raise FileNotFoundError(path)
+
+        with rasterio.open(flow_path) as flow_ds, rasterio.open(accumulation_path) as acc_ds:
+            for label, ds in (("flow direction", flow_ds), ("accumulation", acc_ds)):
+                if (
+                    ds.crs != reference["crs"]
+                    or ds.transform != reference["transform"]
+                    or ds.width != reference["width"]
+                    or ds.height != reference["height"]
+                ):
+                    raise ValueError(f"{scenario_name} {label} grid does not match the reference grid.")
+
+            flow_dir = flow_ds.read(1)
+            accumulation = acc_ds.read(1).astype(np.float64)
+            valid = raster_valid_mask(flow_dir, flow_ds.nodata)
+            if acc_ds.nodata is not None:
+                valid &= accumulation != acc_ds.nodata
+            valid &= np.isfinite(accumulation)
+            if not valid.any():
+                raise ValueError(f"No valid D8 cells in {scenario_name}.")
+
+            flw = pyflwdir.from_array(
+                flow_dir,
+                ftype="d8",
+                transform=flow_ds.transform,
+                latlon=False,
+                mask=valid,
+                check_ftype=True,
+            )
+
+            pixel_area_ha = abs(
+                flow_ds.transform.a * flow_ds.transform.e
+                - flow_ds.transform.b * flow_ds.transform.d
+            ) / 10000.0
+
+            for candidate_id in CANDIDATE_IDS:
+                x, y = projected_points[candidate_id]
+                row, col = flow_ds.index(x, y)
+                if not (0 <= row < flow_ds.height and 0 <= col < flow_ds.width):
+                    raise ValueError(f"{candidate_id} falls outside the processing grid.")
+                if not valid[row, col]:
+                    raise ValueError(
+                        f"{candidate_id} falls on a nodata/invalid D8 cell in {scenario_name}; "
+                        "no automatic snapping was applied."
+                    )
+
+                outlet_idx = int(row * flow_ds.width + col)
+                basin_ids = flw.basins(
+                    idxs=np.asarray([outlet_idx], dtype=np.int64),
+                    ids=np.asarray([1], dtype=np.uint32),
+                )
+                basin_mask = basin_ids == 1
+                cell_count = int(basin_mask.sum())
+                if cell_count == 0 or not basin_mask[row, col]:
+                    raise ValueError(f"Empty or invalid basin for {candidate_id} in {scenario_name}.")
+
+                delineated_area_ha = cell_count * pixel_area_ha
+                outlet_accumulation_ha = float(accumulation[row, col])
+                area_difference_pct = (
+                    abs(delineated_area_ha - outlet_accumulation_ha)
+                    / outlet_accumulation_ha * 100.0
+                    if outlet_accumulation_ha > 0
+                    else None
+                )
+                edge_truncated = touches_grid_edge(basin_mask)
+
+                scenario_masks[candidate_id][scenario_name] = basin_mask
+                scenario_rows.append({
+                    "candidate_id": candidate_id,
+                    "priority_tier": str(candidates_by_id[candidate_id]["priority_tier"]),
+                    "scenario": scenario_name,
+                    "fill_limit_m": fill_limit_m,
+                    "outlet_row": int(row),
+                    "outlet_col": int(col),
+                    "outlet_x_m": x,
+                    "outlet_y_m": y,
+                    "outlet_accumulation_ha": outlet_accumulation_ha,
+                    "cell_count": cell_count,
+                    "cell_area_ha": pixel_area_ha,
+                    "delineated_area_ha": delineated_area_ha,
+                    "area_accumulation_difference_pct": area_difference_pct,
+                    "area_accumulation_match_within_5pct": (
+                        area_difference_pct is not None
+                        and area_difference_pct <= AREA_MATCH_TOLERANCE_PCT
+                    ),
+                    "touches_processing_grid_edge": edge_truncated,
+                    "outlet_accumulation_ge_10ha": outlet_accumulation_ha >= 10.0,
+                    "outlet_accumulation_ge_100ha": outlet_accumulation_ha >= 100.0,
+                    "delineation_method": "PyFlwDir D8 upstream basin at exact candidate raster cell; no outlet snapping",
+                })
+
+                basin_geom = polygonize_basin(basin_mask, flow_ds.transform)
+                polygon_features.append({
+                    "candidate_id": candidate_id,
+                    "priority_tier": str(candidates_by_id[candidate_id]["priority_tier"]),
+                    "scenario": scenario_name,
+                    "fill_limit_m": fill_limit_m,
+                    "delineated_area_ha": delineated_area_ha,
+                    "outlet_accumulation_ha": outlet_accumulation_ha,
+                    "area_accumulation_difference_pct": area_difference_pct,
+                    "touches_processing_grid_edge": edge_truncated,
+                    "geometry": basin_geom,
+                })
+
+                outlet_features.append({
+                    "candidate_id": candidate_id,
+                    "scenario": scenario_name,
+                    "fill_limit_m": fill_limit_m,
+                    "outlet_accumulation_ha": outlet_accumulation_ha,
+                    "geometry": __import__("shapely.geometry", fromlist=["Point"]).Point(x, y),
+                })
+
+    # Compare catchment footprints across the four conditioning assumptions.
+    comparison_rows: list[dict] = []
+    candidate_summaries: dict[str, dict] = {}
+    for candidate_id in CANDIDATE_IDS:
+        masks = scenario_masks[candidate_id]
+        areas = {
+            scenario: float(mask.sum()) * pixel_area_ha
+            for scenario, mask in masks.items()
+        }
+        ious = []
+        for i, scenario_a in enumerate(SCENARIOS):
+            for scenario_b in list(SCENARIOS)[i + 1:]:
+                a = masks[scenario_a]
+                b = masks[scenario_b]
+                union_count = int(np.logical_or(a, b).sum())
+                intersection_count = int(np.logical_and(a, b).sum())
+                iou = intersection_count / union_count if union_count else 0.0
+                ious.append(iou)
+                comparison_rows.append({
+                    "candidate_id": candidate_id,
+                    "scenario_a": scenario_a,
+                    "scenario_b": scenario_b,
+                    "intersection_over_union": iou,
+                    "intersection_cells": intersection_count,
+                    "union_cells": union_count,
+                })
+
+        area_values = list(areas.values())
+        candidate_summaries[candidate_id] = {
+            "priority_tier": str(candidates_by_id[candidate_id]["priority_tier"]),
+            "road_ids": str(candidates_by_id[candidate_id].get("osm_road_ids", "")),
+            "candidate_longitude": float(candidates_by_id[candidate_id].geometry.x),
+            "candidate_latitude": float(candidates_by_id[candidate_id].geometry.y),
+            "area_by_scenario_ha": areas,
+            "minimum_area_ha": min(area_values),
+            "median_area_ha": float(np.median(area_values)),
+            "maximum_area_ha": max(area_values),
+            "area_range_ha": max(area_values) - min(area_values),
+            "minimum_pairwise_iou": min(ious),
+            "median_pairwise_iou": float(np.median(ious)),
+            "maximum_pairwise_iou": max(ious),
+            "edge_truncated_scenarios": [
+                row["scenario"] for row in scenario_rows
+                if row["candidate_id"] == candidate_id
+                and row["touches_processing_grid_edge"]
+            ],
+            "interpretation": (
+                "Terrain-derived D8 contributing area at a candidate road-screening point. "
+                "Not a surveyed watershed, measured discharge, observed flood extent, "
+                "or proof of a culvert or hydraulic crossing."
+            ),
+        }
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=False)
+    crs_wgs84 = "EPSG:4326"
+    gpd.GeoDataFrame(
+        polygon_features,
+        geometry="geometry",
+        crs=reference["crs"],
+    ).to_crs(crs_wgs84).to_file(
+        OUTPUT_DIR / "candidate_catchments_by_scenario.geojson",
+        driver="GeoJSON",
+    )
+    gpd.GeoDataFrame(
+        outlet_features,
+        geometry="geometry",
+        crs=reference["crs"],
+    ).to_crs(crs_wgs84).to_file(
+        OUTPUT_DIR / "candidate_outlets_by_scenario.geojson",
+        driver="GeoJSON",
+    )
+
+    with (OUTPUT_DIR / "scenario_metrics.csv").open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=list(scenario_rows[0]))
+        writer.writeheader()
+        writer.writerows(scenario_rows)
+
+    with (OUTPUT_DIR / "scenario_comparison.csv").open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=list(comparison_rows[0]))
+        writer.writeheader()
+        writer.writerows(comparison_rows)
+
+    summary = {
+        "project": "WFEO 2027 Challenge 4",
+        "study_area": "Bhayli, Vadodara, India",
+        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "method": "PyFlwDir D8 upstream basin delineation at the exact candidate raster cell",
+        "flow_direction_source": "Four existing D8 flow-direction rasters from the conditioning sensitivity analysis",
+        "accumulation_source": "Matching flow accumulation rasters, used for independent area consistency checks",
+        "crs": str(reference["crs"]),
+        "resolution_m": [float(reference["resolution"][0]), float(reference["resolution"][1])],
+        "grid": {
+            "width": reference["width"],
+            "height": reference["height"],
+            "transform": list(reference["transform"])[:6],
+        },
+        "outlet_method": (
+            "Candidate representative point is transformed into the common raster CRS and "
+            "assigned to its containing raster cell. No automatic snapping is performed; "
+            "invalid candidate cells stop the run for review."
+        ),
+        "vector_simplification_tolerance_m": VECTOR_SIMPLIFY_M,
+        "area_consistency_tolerance_pct": AREA_MATCH_TOLERANCE_PCT,
+        "scenarios": {
+            name: {"maximum_fill_depth_m": limit}
+            for name, limit in SCENARIOS.items()
+        },
+        "candidates": candidate_summaries,
+        "limitations": [
+            "Catchments are terrain-derived D8 upstream areas, not field-surveyed watersheds.",
+            "The 30 m DEM cannot resolve roadside drains, culverts, kerbs or road embankment levels.",
+            "Depression-conditioning assumptions can materially alter flow paths and catchment boundaries.",
+            "Any basin touching the processing-grid edge may be truncated by the finite DEM extent.",
+            "The analysis does not simulate rainfall, infiltration, runoff generation, water depth or discharge.",
+            "A candidate point is a representative road-screening coordinate, not a surveyed drainage structure.",
+            "Catchment polygons are simplified for vector display; reported areas are calculated from original raster cells.",
+        ],
+        "outputs": [
+            "candidate_catchments_by_scenario.geojson",
+            "candidate_outlets_by_scenario.geojson",
+            "scenario_metrics.csv",
+            "scenario_comparison.csv",
+        ],
+    }
+    write_json(OUTPUT_DIR / "delineation_summary.json", summary)
+
+    print("Bhayli candidate catchment delineation completed.")
+    print(f"Output directory: {OUTPUT_DIR}")
+    for candidate_id, result in candidate_summaries.items():
+        print(
+            f"{candidate_id}: area range {result['minimum_area_ha']:.2f}–"
+            f"{result['maximum_area_ha']:.2f} ha; "
+            f"median pairwise IoU {result['median_pairwise_iou']:.3f}; "
+            f"edge-truncated scenarios: {result['edge_truncated_scenarios']}"
+        )
+
+
+if __name__ == "__main__":
+    main()
