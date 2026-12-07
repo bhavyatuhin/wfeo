@@ -573,6 +573,8 @@ def main() -> None:
         "road_network_buffer_m": network_inventory["network_buffer_m"],
         "road_network_segment_count": network_inventory["road_segment_count"],
         "road_network_unique_osm_ways": network_inventory["unique_osm_way_count"],
+        "mapped_waterway_feature_count": network_inventory["waterway_feature_count"],
+        "mapped_waterbody_feature_count": network_inventory["waterbody_feature_count"],
         "road_network_node_coordinate_max_spread_m": network_inventory[
             "road_node_coordinate_audit"
         ]["maximum_pairwise_spread_m"],
@@ -582,6 +584,7 @@ def main() -> None:
         "coordinate_reference_system_for_network": METRIC_CRS,
         "population_raster": str(POPULATION_PATH.relative_to(ROOT)),
         "network_inventory": str(NETWORK_INVENTORY_PATH.relative_to(ROOT)),
+        "network_inventory_sha256": sha256_file(NETWORK_INVENTORY_PATH),
         "population_raster_metadata": raster_metadata,
         "generated_utc": datetime.now(UTC).isoformat(),
         "method": (
