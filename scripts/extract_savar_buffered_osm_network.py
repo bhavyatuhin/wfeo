@@ -165,22 +165,34 @@ def classify_drainage_candidates(frame: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
         tags = []
         candidate_type = None
 
-        if waterway in DRAINAGE_WATERWAY_VALUES:
-            candidate_type = "mapped_open_drain_or_ditch"
-            tags.append(f"waterway={waterway}")
-        elif culvert in POSITIVE_TAG_VALUES:
-            candidate_type = "mapped_culvert_tag"
-            tags.append(f"culvert={culvert}")
-        elif tunnel == "culvert":
-            candidate_type = "mapped_culvert_tunnel"
-            tags.append("tunnel=culvert")
+        if tunnel == "culvert" or culvert in POSITIVE_TAG_VALUES or man_made == "culvert":
+            candidate_type = "mapped_culvert_candidate"
+        elif waterway == "drain" and covered in POSITIVE_TAG_VALUES:
+            candidate_type = "mapped_covered_drain_candidate"
+        elif waterway == "drain":
+            candidate_type = "mapped_drain_candidate"
+        elif waterway == "ditch":
+            candidate_type = "mapped_ditch_candidate"
+        elif man_made == "drain":
+            candidate_type = "mapped_man_made_drain_candidate"
+        elif man_made == "outfall":
+            candidate_type = "mapped_outfall_candidate"
+        elif man_made == "pumping_station":
+            candidate_type = "mapped_pumping_station_candidate"
         elif man_made == "pipeline" and substance in WATER_PIPE_SUBSTANCES:
             candidate_type = "mapped_water_or_stormwater_pipeline"
-            tags.extend(["man_made=pipeline", f"substance={substance}"])
 
         if candidate_type:
-            if covered in POSITIVE_TAG_VALUES:
-                tags.append(f"covered={covered}")
+            for tag_name, tag_value in (
+                ("waterway", waterway),
+                ("culvert", culvert),
+                ("tunnel", tunnel),
+                ("man_made", man_made),
+                ("substance", substance),
+                ("covered", covered),
+            ):
+                if tag_value:
+                    tags.append(f"{tag_name}={tag_value}")
             selected.append(row)
             candidate_types.append(candidate_type)
             evidence_tags.append(";".join(tags))
