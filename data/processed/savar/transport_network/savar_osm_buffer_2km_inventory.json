@@ -6,7 +6,7 @@
   "source_file_sha256": "b77e291ff8491f1d6f067c49d1c91f9cba2d333ab0a832ec39f10379e539b2ff",
   "source_license": "Open Database License (ODbL) 1.0",
   "attribution": "© OpenStreetMap contributors",
-  "processed_utc": "2026-12-07T20:08:34.870742+00:00",
+  "processed_utc": "2026-12-07T20:12:42.970355+00:00",
   "network_type": "driving",
   "project_boundary": "data/boundaries/savar_study_area.geojson",
   "project_boundary_crs": "EPSG:4326",
@@ -82,7 +82,8 @@
     "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson",
     "data/processed/savar/transport_network/savar_waterways_buffer_2km.geojson",
     "data/processed/savar/transport_network/savar_waterbodies_buffer_2km.geojson",
-    "data/processed/savar/transport_network/savar_drainage_assets_buffer_2km.geojson"
+    "data/processed/savar/transport_network/savar_drainage_assets_buffer_2km.geojson",
+    "data/processed/savar/transport_network/savar_drainage_candidate_field_priority_2km.csv"
   ],
   "limitations": [
     "OSM completeness varies; this is not an official road or healthcare register.",

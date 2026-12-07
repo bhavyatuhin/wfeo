@@ -2096,7 +2096,7 @@
     "observed_flood_closure": false
   },
   "network_inventory": "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json",
-  "network_inventory_sha256": "015d8e36fa89b87da08b90050b9d0a7a063e8a124c8ed758bc4ec40f586cacb1",
+  "network_inventory_sha256": "bbb008201f3f6f77b1772c6e43aa2f5b8e87ab7c70a34d5be5320c722fdd64bd",
   "roads": "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson",
   "roads_sha256": "5e32a4996d1309937063ebc591fa5044dd7ac0ce8df6154b23d10a3bfe557742",
   "healthcare_facilities": "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson",
@@ -2109,9 +2109,9 @@
   "waterbodies_sha256": "c0acd1276be96f05a73bd6f8fd9dadfdadf24331217e3f3371b5f3c65890c4fc",
   "osm_pbf_sha256": "b77e291ff8491f1d6f067c49d1c91f9cba2d333ab0a832ec39f10379e539b2ff",
   "population_raster": "data/raw/population/worldpop/savar_2025_100m.tif",
-  "population_raster_sha256": "1253b544c41319e2669f6f4512a30024e324c4d72b125265751423cd41271098",
+  "population_raster_sha256": "75d96b752f682144d4fc5049b773089a25dfe4a43916b0564ed9bb03119840a4",
   "population_raster_bytes": 14312,
-  "generated_utc": "2026-12-07T20:08:39.384895+00:00",
+  "generated_utc": "2026-12-07T20:12:50.140870+00:00",
   "attribution": "WorldPop Global2 R2025A, University of Southampton, DOI: 10.5258/SOTON/WP00839, CC BY 4.0.",
   "limitations": [
     "Modelled estimates, not census enumeration.",
