@@ -225,3 +225,12 @@ Both parcel anchors lie inside the project-defined 14 km² candidate circle. The
 
 Reproducible GIS context: `data/processed/bhayli/observed_flood_evidence/bhayli_tp3_tp4_waterlogging_context_2019.geojson`. A separate selectable map layer displays the two area anchors and nearby candidate roads, clearly distinguished from the Savar road-specific 2023 event. Evidence register: E-017.
 
+
+
+## Data and LFS integrity review (2026-12-07)
+
+- A full GitHub Actions LFS hydration and SHA-256 audit was introduced in `.github/workflows/data-integrity-audit.yml`; its generated CSV/JSON/Markdown inventory is uploaded as a workflow artifact.
+- The first full run hydrated the archive and verified 139 LFS objects with zero hash or size mismatches. One small 509-byte Savar evidence CSV was matched by the global `*.csv` LFS attribute despite being stored as an ordinary Git blob. It has been explicitly exempted from LFS in `.gitattributes`; the corrected full audit is rerunning.
+- The previous statement that no derived layers existed has been corrected in `DATA_SOURCES.md`. Current products include both-study-area terrain/hydrology and road screening, plus Bhayli catchment and route stress-test outputs.
+- Official acquisition leads and ranked evidence gaps are recorded in [DATA_GAP_ASSESSMENT_20261207.md](DATA_GAP_ASSESSMENT_20261207.md). The highest-priority missing assets are authoritative drain/culvert geometry and levels, comparable Savar network disruption analysis, dated event flood evidence, rainfall/water-level observations and population-weighted accessibility.
+- This section records a repository review, not proof that the official source datasets have already been acquired or that any hydraulic model is calibrated.
