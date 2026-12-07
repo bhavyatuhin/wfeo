@@ -1,0 +1,93 @@
+# Savar A1 — drainage and event-evidence remediation
+
+**Updated:** 2026-12-08  
+**Priority:** A1 — Savar, Bangladesh  
+**Scope:** Improve the mapped drainage evidence pipeline and make the 6 October 2023 event evidence usable without overstating what it proves.
+
+## 1. What the existing evidence actually says
+
+The Savar hydrology extraction currently records 7 clipped OSM waterways (4 tagged river, 2 drain, 1 canal) and 84 waterbody features. The project has already documented that this is incomplete volunteered mapping, not a municipal stormwater asset register.
+
+The terrain-derived Savar flow products use a 30 m Copernicus DEM and D8 routing. The four depression-conditioning scenarios are highly sensitive: at the 10 ha threshold, the number of contributing-area cells ranges from 181 (0.5 m fill) to 999 (unlimited fill). At 100 ha, the range is 99 to 383. The unlimited-fill maximum accumulation reaches 6,853 ha. These are model sensitivity diagnostics, not measured catchments or flood extents.
+
+The transport-evidence summary reports 6 road features intersecting mapped waterways and 54 within 30 m of a mapped waterway. The direct intersection geometry length is 0 km. This is not evidence that 54 roads flood; the 30 m buffer is only a screening threshold. The 2023 reported N5 event landmark is about 1.16 km from the nearest mapped OSM waterway, so the existing OSM hydrography does not establish hydraulic connectivity to the reported event.
+
+## 2. Engineering change committed
+
+### Explicit drainage-candidate extraction
+
+Updated `scripts/extract_waterways.py` to request additional OSM tags:
+
+- `culvert`
+- `tunnel`
+- `man_made`
+- `substance`
+- `covered`
+
+It now creates a separate `drainage_assets.geojson` layer for objects carrying explicit mapped evidence of:
+
+- `waterway=drain` or `waterway=ditch`
+- a positive `culvert=*` tag
+- `tunnel=culvert`
+- `man_made=pipeline` with a water, stormwater or rainwater substance
+
+Each candidate receives a machine-readable candidate type and the exact OSM tags used for inclusion. This prevents an ordinary stream or canal from being silently relabelled as a storm drain.
+
+The output is deliberately named **drainage candidates**, not a verified drainage inventory. It contains no assumed capacity, dimensions, invert, condition, ownership, blockage or connectivity. A missing feature still does not prove a physical drain is absent.
+
+### Reproducibility and execution
+
+- Removed the hard-coded Windows checkout path. The script now resolves the repository root from its own location.
+- Added `--study savar|bhayli|both`, allowing A1 to run independently without forcing the Bhayli case to run first.
+- Added unit tests for explicit drain, ditch, culvert, covered ditch, tunnel culvert, water pipeline, negative culvert tags and unrelated stream/gas-pipeline exclusions.
+- Added `.github/workflows/savar-drainage-extraction.yml`. It hydrates Git LFS, installs the locked geospatial environment, runs Savar by default, and commits refreshed derived hydrography outputs. It can also be manually dispatched for either study or both.
+
+**Execution status:** the code, tests and workflow are committed. The refreshed Savar `drainage_assets.geojson` and counts are not yet claimed as generated until the workflow completes successfully.
+
+## 3. Event evidence made more precise
+
+Added `data/raw/savar/event_evidence_2023.json` with three separately classified source records:
+
+1. Dhaka Tribune's 6 October 2023 report: Savar/Ashulia waterlogging, drain overflow, N5 traffic disruption near the Mushroom Development Institute, and knee-deep water on Tongi–Ashulia–EPZ Road.
+2. The Business Standard's report of 65 mm in Dhaka over the 24 hours ending 06:00 on 6 October, attributed to BMD.
+3. The Business Standard's report of 80 mm in Dhaka over 18:00 on 5 October to 18:00 on 6 October, attributed to BMD.
+
+The two rainfall accumulation windows overlap. They are not added together and neither value is assigned to Savar or to the N5 landmark. The knee-deep description applies to the Tongi–Ashulia–EPZ Road, not automatically to the N5 event point. These reports support event context, not a calibrated flood-depth model.
+
+## 4. Remaining A1 blockers
+
+| Gap | What is now available | What is still required |
+|---|---|---|
+| Municipal drainage assets | OSM explicit-tag candidate extraction | Municipal/as-built drain, culvert, outfall and pump records; field verification |
+| Drainage connectivity | Mapped OSM lines and candidate culvert tags | Surveyed upstream/downstream links, invert levels, dimensions and outfall destination |
+| River boundary condition | BWDB SW69 Savar metadata; tidal Dhaleswari station | Actual time-series readings for the event window, datum and quality flags |
+| Event rainfall | Secondary reports of BMD Dhaka rainfall | Primary BMD station identity, coordinates and hourly/daily observations for Savar vicinity |
+| Observed inundation | Media-reported event locations and road impacts | Event-date Sentinel-1 scenes and defensible change classification; local validation |
+| Terrain | Copernicus GLO-30 and four conditioning sensitivities | FABDEM V1-2 comparison, plus survey/benchmark control for vertical accuracy |
+| Road impact | OSM N5 stress test and 95 healthcare destinations | Verified road entrances, facility entrances, field-observed passability and network extension beyond boundary |
+
+## 5. Next A1 work package
+
+1. Retrieve and inspect the BWDB SW69 time series for 1–10 October 2023; do not use the station metadata as an observation.
+2. Query Sentinel-1 acquisition coverage around Savar for 5–8 October 2023, then inspect pre-event references and classify only scenes with suitable acquisition timing and quality.
+3. Acquire FABDEM V1-2 for the Savar tile and compare its elevation surface with the current Copernicus DEM on the same grid. Report elevation differences and flow-corridor stability; do not call either global DEM survey-grade.
+4. Extend OSM extraction to a buffered area for context, while retaining the official project boundary for reported in-area statistics.
+5. Turn the drainage asset register and flood incident template into a field survey protocol and keep every unverified asset flagged as such.
+
+## 6. Source and licence notes
+
+- OpenStreetMap: © OpenStreetMap contributors; ODbL 1.0. Preserve attribution and review database share-alike obligations for redistributed derived databases.
+- BWDB: official Hydroinformatics & Flood Forecasting Circle station availability report and data portal. SW69 is marked tidal on the Dhaleswari River.
+- NASA GPM IMERG V07B: 0.1° (~10 km) grid and 30-minute estimates; use for regional storm chronology, not street-scale rainfall.
+- Copernicus DEM GLO-30: free global product; preserve the provider's required attribution statement.
+- FABDEM V1-2: University of Bristol, CC BY-NC-SA 4.0. Check the non-commercial/share-alike terms against the competition's use and redistribution before committing tiles.
+
+## 7. Acceptance criteria for closing this gap
+
+- [ ] Savar extraction workflow completes and commits a non-empty or explicitly empty `drainage_assets.geojson` with summary counts.
+- [ ] Tests pass in CI.
+- [ ] Every candidate preserves the OSM object ID, version, geometry and inclusion tags.
+- [ ] No candidate is labelled as surveyed, hydraulically connected or capacity-rated without separate evidence.
+- [ ] BWDB time series is acquired or a documented formal data request is recorded.
+- [ ] Sentinel-1 scene inventory records product IDs, acquisition timestamps, orbit/polarisation, processing level and exclusions before any flood map is published.
+- [ ] DEM comparison is completed on a common grid and includes vertical-difference statistics and sensitivity diagnostics.
