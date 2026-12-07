@@ -7,11 +7,14 @@ on:
       - "scripts/audit_data_inventory.py"
       - "scripts/tests/test_audit_data_inventory.py"
       - ".gitattributes"
-      - ".github/workflows/data-integrity-audit.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: wfeo-data-integrity-audit-main
+  cancel-in-progress: false
 
 jobs:
   audit:
@@ -66,4 +69,6 @@ jobs:
             exit 0
           fi
           git commit -m "data: refresh verified inventory report"
-          git push
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
