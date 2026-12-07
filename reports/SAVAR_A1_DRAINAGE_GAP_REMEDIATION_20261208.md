@@ -91,3 +91,18 @@ The two rainfall accumulation windows overlap. They are not added together and n
 - [ ] BWDB time series is acquired or a documented formal data request is recorded.
 - [ ] Sentinel-1 scene inventory records product IDs, acquisition timestamps, orbit/polarisation, processing level and exclusions before any flood map is published.
 - [ ] DEM comparison is completed on a common grid and includes vertical-difference statistics and sensitivity diagnostics.
+
+
+## 8. Agency-maintained drainage and road data leads
+
+A review of the 2016 DWASA Stormwater Drainage Master Plan confirms a distinct Savar drainage-management zone (SVR) of 218.31 km², divided into 50 sub-catchments, with 20 proposed projects. The named zone localities include Savar Paurashava, Ashulia, Kashimpur and Banagram. The zone is much larger than the R-ACCESS candidate circle. The plan says its detailed basin/khal cross-section maps (Annex-B) and zone-wise maps/calculations (Annex-K) are supplied in separate volumes.
+
+A 12 July 2024 report by The Business Standard stated that the 2016 master plan had not been implemented over the preceding eight years and that city corporations were preparing a new plan. This is secondary implementation-status reporting, not an asset audit, but it is a strong reason not to convert any proposed drain, pump, sluice gate, khal or retention area into an existing asset without as-built confirmation. A source summary and prohibited-inference rules are now committed at `data/raw/savar/dwasa_2016_savar_zone_master_plan_summary.json`.
+
+LGED's public GIS portal explicitly offers Savar Upazila and layers for LGED/national roads, railway, embankments, waterbodies, health centres, community clinics, small rivers/khal and other infrastructure. Its road inventory panel exposes road ID/name/type, paved and unpaved length, construction and maintenance year, AADT and IRI. LGED's Road and Structure Database Management System describes georeferenced roads, bridges, culverts, condition, traffic and maintenance data. These are the highest-priority next data sources because they can independently cross-check OSM and road/structure attributes.
+
+Two request specifications are now committed:
+- `docs/requests/LGED_SAVAR_GIS_DATA_REQUEST.md` — request study-area-plus-buffer GIS layers, bridge/culvert attributes, source dates, geometry, accuracy and reuse conditions
+- `docs/requests/BWDB_SW69_DATA_REQUEST.md` — request historical river-stage observations with datum, timestamps and QA flags
+
+The LGED portal is publicly viewable, but bulk geometry export, exact data dates, accuracy and reuse terms still need verification. A selected-road Excel report is not equivalent to a full GIS layer. The project will not claim that these agency datasets are acquired until actual files, metadata and spatial coverage are received and audited.
