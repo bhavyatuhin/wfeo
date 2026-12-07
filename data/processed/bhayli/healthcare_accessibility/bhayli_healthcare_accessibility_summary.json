@@ -1,0 +1,324 @@
+{
+  "study_area": "Bhayli, Vadodara, India",
+  "method": "Nearest road-edge snapping followed by endpoint-node connectivity analysis",
+  "maximum_accepted_snap_distance_m": 150.0,
+  "facility_count": 12,
+  "road_edge_count": 6148,
+  "network_node_count": 5435,
+  "scenario_results": {
+    "baseline": {
+      "connected_facilities": 12,
+      "disconnected_facilities": 0,
+      "facilities": [
+        {
+          "facility_id": "6357743410",
+          "facility_name": "Raneshwar Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 9.67,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "6970455204",
+          "facility_name": "Aadit Nursing Home",
+          "facility_category": "hospital",
+          "snap_distance_m": 42.27,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "6977799866",
+          "facility_name": "Synergy Hospital, Vadodara",
+          "facility_category": "hospital",
+          "snap_distance_m": 14.25,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013219",
+          "facility_name": "Vrajrenu Orthopaedic Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 25.44,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013221",
+          "facility_name": "Vaanya Gynec & Children Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 23.02,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013225",
+          "facility_name": "Sterling Cancer Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 14.72,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013230",
+          "facility_name": "The Eye Clinic",
+          "facility_category": "clinic",
+          "snap_distance_m": 25.03,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013234",
+          "facility_name": "Shashwat Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 15.62,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013236",
+          "facility_name": "Primary Health Centre",
+          "facility_category": "centre",
+          "snap_distance_m": 57.95,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013242",
+          "facility_name": "Aum Clinic",
+          "facility_category": "clinic",
+          "snap_distance_m": 18.75,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013244",
+          "facility_name": "Sanjeevani Dental Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 18.13,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013291",
+          "facility_name": "Vihaan Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 22.84,
+          "snap_accepted": true,
+          "in_largest_component": true
+        }
+      ]
+    },
+    "strict_priority_closure": {
+      "connected_facilities": 2,
+      "disconnected_facilities": 10,
+      "facilities": [
+        {
+          "facility_id": "6357743410",
+          "facility_name": "Raneshwar Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 9.67,
+          "snap_accepted": true,
+          "in_largest_component": false
+        },
+        {
+          "facility_id": "6970455204",
+          "facility_name": "Aadit Nursing Home",
+          "facility_category": "hospital",
+          "snap_distance_m": 42.27,
+          "snap_accepted": true,
+          "in_largest_component": false
+        },
+        {
+          "facility_id": "6977799866",
+          "facility_name": "Synergy Hospital, Vadodara",
+          "facility_category": "hospital",
+          "snap_distance_m": 14.25,
+          "snap_accepted": true,
+          "in_largest_component": false
+        },
+        {
+          "facility_id": "7866013219",
+          "facility_name": "Vrajrenu Orthopaedic Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 25.44,
+          "snap_accepted": true,
+          "in_largest_component": false
+        },
+        {
+          "facility_id": "7866013221",
+          "facility_name": "Vaanya Gynec & Children Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 23.02,
+          "snap_accepted": true,
+          "in_largest_component": false
+        },
+        {
+          "facility_id": "7866013225",
+          "facility_name": "Sterling Cancer Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 14.72,
+          "snap_accepted": true,
+          "in_largest_component": false
+        },
+        {
+          "facility_id": "7866013230",
+          "facility_name": "The Eye Clinic",
+          "facility_category": "clinic",
+          "snap_distance_m": 25.03,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013234",
+          "facility_name": "Shashwat Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 15.62,
+          "snap_accepted": true,
+          "in_largest_component": false
+        },
+        {
+          "facility_id": "7866013236",
+          "facility_name": "Primary Health Centre",
+          "facility_category": "centre",
+          "snap_distance_m": 57.95,
+          "snap_accepted": true,
+          "in_largest_component": false
+        },
+        {
+          "facility_id": "7866013242",
+          "facility_name": "Aum Clinic",
+          "facility_category": "clinic",
+          "snap_distance_m": 18.75,
+          "snap_accepted": true,
+          "in_largest_component": false
+        },
+        {
+          "facility_id": "7866013244",
+          "facility_name": "Sanjeevani Dental Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 18.13,
+          "snap_accepted": true,
+          "in_largest_component": false
+        },
+        {
+          "facility_id": "7866013291",
+          "facility_name": "Vihaan Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 22.84,
+          "snap_accepted": true,
+          "in_largest_component": true
+        }
+      ]
+    },
+    "triple_indicator_closure": {
+      "connected_facilities": 12,
+      "disconnected_facilities": 0,
+      "facilities": [
+        {
+          "facility_id": "6357743410",
+          "facility_name": "Raneshwar Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 9.67,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "6970455204",
+          "facility_name": "Aadit Nursing Home",
+          "facility_category": "hospital",
+          "snap_distance_m": 42.27,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "6977799866",
+          "facility_name": "Synergy Hospital, Vadodara",
+          "facility_category": "hospital",
+          "snap_distance_m": 14.25,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013219",
+          "facility_name": "Vrajrenu Orthopaedic Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 25.44,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013221",
+          "facility_name": "Vaanya Gynec & Children Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 23.02,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013225",
+          "facility_name": "Sterling Cancer Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 14.72,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013230",
+          "facility_name": "The Eye Clinic",
+          "facility_category": "clinic",
+          "snap_distance_m": 25.03,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013234",
+          "facility_name": "Shashwat Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 15.62,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013236",
+          "facility_name": "Primary Health Centre",
+          "facility_category": "centre",
+          "snap_distance_m": 57.95,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013242",
+          "facility_name": "Aum Clinic",
+          "facility_category": "clinic",
+          "snap_distance_m": 18.75,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013244",
+          "facility_name": "Sanjeevani Dental Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 18.13,
+          "snap_accepted": true,
+          "in_largest_component": true
+        },
+        {
+          "facility_id": "7866013291",
+          "facility_name": "Vihaan Hospital",
+          "facility_category": "hospital",
+          "snap_distance_m": 22.84,
+          "snap_accepted": true,
+          "in_largest_component": true
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "OSM-mapped facilities only; not a verified complete healthcare register.",
+    "Nearest-edge snapping is a geometric approximation, not a surveyed entrance connection.",
+    "Facilities are assigned to the nearest endpoint of the nearest road edge.",
+    "A facility is counted as connected only if its assigned node belongs to the largest connected component.",
+    "The closure scenarios are hypothetical, not observed flood closures.",
+    "No travel times, traffic demand, population coverage, ambulance access or hospital capacity are modelled."
+  ]
+}

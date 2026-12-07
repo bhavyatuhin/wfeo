@@ -1,0 +1,191 @@
+{
+  "schema_version": "1.0",
+  "dataset_status": "PRELIMINARY design input - not verified local storm measurements; not street-level rainfall",
+  "created_utc": "2026-12-05T09:12:42Z",
+  "script": {
+    "name": "download_bhayli_idf_data.py",
+    "version": "1.0.0",
+    "python": "3.15.0",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "output_directory": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\engineering\\idf_design_rainfall_v1",
+  "study_location": {
+    "name": "Bhayli, Vadodara, Gujarat, India",
+    "latitude": 22.29052,
+    "longitude": 73.12697,
+    "coordinate_note": "Requested study point. The portal's own selected point/grid cell may differ; see portal_selected_point."
+  },
+  "portal_selected_point": {
+    "latitude": 22.2731,
+    "longitude": 73.1587,
+    "note": "IIT Madras historical IDF table; Bhayli study area reference point; three downloaded tables: central, lower confidence interval, upper confidence interval.",
+    "recorded": true
+  },
+  "source": {
+    "name": "IDF-IITM (IIT Madras IDF portal)",
+    "urls": {
+      "home": "https://www.idf-iitmadras.in/Home/Index",
+      "faq": "https://www.idf-iitmadras.in/Account/FAQ",
+      "terms_of_use": "https://www.idf-iitmadras.in/Account/TermsOfUse",
+      "contact_us": "https://www.idf-iitmadras.in/Account/ContactUs",
+      "login": "https://www.idf-iitmadras.in/auth/login"
+    },
+    "method_paper": "Pulipati, Y., Narasimhan, B., & Balaji, C. (2026). A Framework to Develop High-Resolution Intensity-Duration-Frequency Curves: Historical Analysis and Scaling Relationships Integrating Gauge and Gridded Rainfall Products. International Journal of Climatology. https://doi.org/10.1002/joc.70504",
+    "contacts_listed_on_portal": [
+      "nbalaji@civil.iitm.ac.in",
+      "yaswanthpulipati@gmail.com"
+    ]
+  },
+  "retrieval": {
+    "method": "manual transcription from a signed-in portal session; no automated extraction, no API, no scraping",
+    "portal_access_date": "2026-12-05",
+    "operator": null,
+    "script_run_utc": "2026-12-05T09:12:42Z",
+    "input_file": {
+      "name": "historical_idf_combined.csv",
+      "path_as_given": "data\\raw\\bhayli\\idf_iitm_portal_capture\\historical_idf_combined.csv",
+      "sha256": "99f0c7559abef61473cf65217e26867313dbf37d2ff689bb9e1ddd50770cad81",
+      "bytes": 3405
+    },
+    "attached_source_files": []
+  },
+  "access_investigation": {
+    "date": "2026-12-05",
+    "findings": [
+      "Public pages (Home, FAQ, Terms of Use, Contact Us) contain no IDF values and document no API, bulk download or export.",
+      "The Login link redirects to an external OAuth identity provider (bniitm.kinde.com); the interactive map and tables are behind sign-in.",
+      "No data endpoints were documented or found, so none are used.",
+      "The signed-in map, its table layout, units, exact duration list and baseline/projection period labels were not inspected by the investigation and are not assumed; they come from the supplied input only."
+    ],
+    "probe_this_run": [
+      {
+        "url": "https://www.idf-iitmadras.in/Home/Index",
+        "status": 200,
+        "final_url": "https://www.idf-iitmadras.in/Home/Index",
+        "content_type": "text/html; charset=utf-8",
+        "error": null,
+        "redirected_to_other_host": false,
+        "final_host": "www.idf-iitmadras.in",
+        "page": "home"
+      },
+      {
+        "url": "https://www.idf-iitmadras.in/Account/FAQ",
+        "status": 200,
+        "final_url": "https://www.idf-iitmadras.in/Account/FAQ",
+        "content_type": "text/html; charset=utf-8",
+        "error": null,
+        "redirected_to_other_host": false,
+        "final_host": "www.idf-iitmadras.in",
+        "page": "faq"
+      },
+      {
+        "url": "https://www.idf-iitmadras.in/auth/login",
+        "status": 200,
+        "final_url": "https://bniitm.kinde.com/auth/cx/_:nav&m:auth_error&reason:cookies_required&psid:01a2457a36b281b521c84fef40ca2b98",
+        "content_type": "text/html; charset=utf-8",
+        "error": null,
+        "redirected_to_other_host": true,
+        "final_host": "bniitm.kinde.com",
+        "page": "login"
+      }
+    ]
+  },
+  "portal_faq_statements": {
+    "read_on": "2026-12-05",
+    "source_url": "https://www.idf-iitmadras.in/Account/FAQ",
+    "statements": {
+      "coverage": "High-resolution rainfall IDF estimates across India via an interactive map; click a location to see the IDF curve and intensity table.",
+      "durations": "1 to 72 hours, written in the FAQ as '1, 3, ..., 72 hours'. The exact list of durations is not given on public pages.",
+      "return_periods_years": [
+        2,
+        5,
+        10,
+        25,
+        50,
+        100
+      ],
+      "historical": "Rain-gauge observations plus multiple gridded rainfall products, extreme-value analysis and rainfall scale-invariance relationships.",
+      "climate_projections": "Climate-change IDF projections for different future periods under SSP2-4.5 and SSP5-8.5 (periods are not listed on public pages).",
+      "climate_models": "Ensemble of eight CMIP6 GCMs, bias-adjusted with Quantile Delta Mapping (QDM).",
+      "confidence_intervals": "Sampling uncertainty from the finite record used for extreme-value estimation; generally larger at longer return periods.",
+      "design_use": "For final design of critical infrastructure, evaluate alongside site-specific observations, applicable design standards, catchment characteristics and safety requirements.",
+      "terms_of_use": "Tool provided without warranties of any kind."
+    },
+    "note": "Portal's own statements; not independently verified."
+  },
+  "dataset_contents": {
+    "n_rows": 54,
+    "groups": [
+      {
+        "dataset_type": "historical",
+        "scenario": "historical",
+        "baseline_period": "not_stated",
+        "projection_period": null,
+        "statistic": null,
+        "n_rows": 54,
+        "durations_h": [
+          "1",
+          "3",
+          "6",
+          "9",
+          "12",
+          "18",
+          "24",
+          "48",
+          "72"
+        ],
+        "return_periods_years": [
+          2,
+          5,
+          10,
+          25,
+          50,
+          100
+        ],
+        "intensity_unit": [
+          "mm/h"
+        ],
+        "has_confidence_limits": true
+      }
+    ],
+    "intensity_unit_policy": "absolute rainfall intensity in mm/h only",
+    "values_modified_by_script": false,
+    "derived_or_converted_values": "none (no daily-to-sub-hourly conversion, no interpolation)"
+  },
+  "validation": {
+    "checks": [
+      "required columns present",
+      "dataset_type / scenario / period labelling consistent",
+      "duration_h numeric, within documented 1-72 h, no sub-hourly",
+      "return_period_years whole number in documented set [2, 5, 10, 25, 50, 100]",
+      "intensity finite and positive; unit explicit and mm/h",
+      "no duplicate (group, duration, return period)",
+      "complete duration x return-period grid per group",
+      "intensity non-decreasing with return period and non-increasing with duration",
+      "confidence limits bracket the intensity when present"
+    ],
+    "result": "passed",
+    "warnings": [
+      "No climate_projection rows supplied. The portal FAQ says both historical and climate-projection data exist; this version does not contain climate_projection data."
+    ],
+    "monotonic_checks_downgraded_to_warnings": false,
+    "undocumented_axes_allowed": false
+  },
+  "limitations": [
+    "PRELIMINARY DESIGN INPUT ONLY. These values are portal estimates, not verified local storm measurements. They must not be described as street-level rainfall for Bhayli.",
+    "The portal returns a spatially continuous, gridded/modelled estimate for the point selected on its map. The public pages do not state the grid resolution or how the clicked point maps to a cell or interpolation, so no claim is made that the value represents rainfall at street level or at any particular drain, junction or road in Bhayli. The point the portal actually used is recorded as portal_point_lat/lon when supplied.",
+    "Retrieval was manual (sign-in required; no documented API or export). Transcription errors are possible. The validator catches non-numeric values, unit problems, duplicates, gaps and non-monotonic tables, but it cannot detect a consistent mis-transcription. A second person should compare idf_values.csv against the portal view.",
+    "Durations are limited to the portal's range (documented as 1 to 72 hours). No sub-hourly IDF values are provided, and none were derived: daily rainfall was NOT converted to sub-hourly intensities. Small urban drainage catchments with short times of concentration may need sub-hourly design rainfall from another, separately justified source.",
+    "Confidence intervals, where present, describe sampling uncertainty of the extreme-value fit only (portal FAQ). They do not capture structural, gridded-product, bias-adjustment or climate-model uncertainty.",
+    "Climate-projection values come from an eight-model CMIP6 ensemble (bias-adjusted by QDM) under SSP2-4.5 and SSP5-8.5 according to the portal FAQ. The ensemble statistic, baseline and projection periods are recorded only as labelled by the portal. Scenario outcomes are not forecasts and carry no probability of occurrence.",
+    "Historical values reflect the portal's historical analysis period (recorded in baseline_period) and do not include future change.",
+    "The portal's Terms of Use state the tool is provided without warranties. Its FAQ advises that final design of critical infrastructure should consider site-specific observations, applicable design standards and catchment characteristics.",
+    "The method paper (doi:10.1002/joc.70504) was not reviewed as part of building this dataset; method statements here come from the portal FAQ.",
+    "Portal content may change. Values are valid only as of the recorded portal access date."
+  ],
+  "file_sha256": {
+    "idf_values.csv": "68bbac5dc620e5f37cfecb84ade1517d2f6061aea9aa371f56247256df3e67d3",
+    "idf_source_input_as_provided.csv": "99f0c7559abef61473cf65217e26867313dbf37d2ff689bb9e1ddd50770cad81",
+    "idf_source_notes.md": "f533eeec68374ebd61cb09aafdbaf9cb0e6039907d7023b0ef567712a2fed35a"
+  }
+}

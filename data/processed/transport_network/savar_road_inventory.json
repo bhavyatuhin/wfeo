@@ -1,0 +1,33 @@
+{
+  "study_id": "savar",
+  "study_name": "Savar",
+  "source": "OpenStreetMap regional PBF extract",
+  "source_file": "bangladesh-latest.osm.pbf",
+  "source_license": "ODbL 1.0",
+  "source_attribution": "© OpenStreetMap contributors",
+  "extraction_timestamp_utc": "2026-12-04T10:14:00.341976+00:00",
+  "network_type": "driving",
+  "boundary_file": "savar_study_area.geojson",
+  "boundary_crs": "EPSG:4326",
+  "metric_crs": "EPSG:32646",
+  "acquisition_buffer_metres": 500,
+  "final_clip": "Exact project-defined study polygon",
+  "road_segments": 5930,
+  "road_nodes_inside_boundary": 5467,
+  "road_length_inside_boundary_km": 168.683,
+  "road_classes": {
+    "residential": 4586,
+    "unclassified": 674,
+    "tertiary": 236,
+    "trunk": 161,
+    "living_street": 157,
+    "trunk_link": 116
+  },
+  "limitations": [
+    "OSM completeness varies by location and feature type.",
+    "Mapped roads do not establish current passability.",
+    "Road nodes are network vertices, not exclusively intersections.",
+    "Driving network extraction does not represent all pedestrian paths.",
+    "The study polygon is project-defined, not an official administrative boundary."
+  ]
+}

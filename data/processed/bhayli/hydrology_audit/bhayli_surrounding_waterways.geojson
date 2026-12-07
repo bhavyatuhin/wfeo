@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "bhayli_surrounding_waterways",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "id": 1569986623, "lon": null, "lat": null, "tags": null, "visible": true, "version": 1, "timestamp": 1792489769, "changeset": null, "natural": null, "barrier": null, "osm_type": "way", "waterway": "canal", "water": null, "landuse": null, "nodes": "[14302393157 14302393158 14302393159 14302393160 14302393161 14302393162\n 14302393163 14302393164]", "distance_to_boundary_m": 659.21, "study_area_relation": "outside_boundary" }, "geometry": { "type": "LineString", "coordinates": [ [ 73.1405193, 22.2689155 ], [ 73.1407258, 22.2684513 ], [ 73.1407955, 22.2679673 ], [ 73.1405836, 22.2673442 ], [ 73.1405407, 22.2672325 ], [ 73.1405702, 22.2670588 ], [ 73.141686, 22.2652244 ], [ 73.143693, 22.2618684 ] ] } }
+]
+}

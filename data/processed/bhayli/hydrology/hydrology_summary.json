@@ -1,0 +1,42 @@
+{
+  "study_id": "bhayli",
+  "study_name": "Bhayli, Vadodara, India",
+  "boundary_file": "data\\boundaries\\bhayli_study_area.geojson",
+  "boundary_status": "User-approved candidate study polygon; not an official administrative boundary",
+  "source": "OpenStreetMap contributors",
+  "source_distribution": "Geofabrik regional PBF extract",
+  "source_file": "western-zone-latest.osm.pbf",
+  "source_sha256": "7f0993add9ace818f7f43a7f92cff580cecedd1d0afff52ac66f5017af0be909",
+  "source_license": "Open Database License (ODbL) 1.0",
+  "attribution": "\u00a9 OpenStreetMap contributors",
+  "retrieved_or_processed_utc": "2026-12-02T05:43:41.589437+00:00",
+  "metric_crs": "EPSG:32643",
+  "buffer_used_for_pbf_loading_m": 500,
+  "raw_water_related_feature_count": 28,
+  "clipped_waterway_feature_count": 0,
+  "clipped_waterbody_feature_count": 2,
+  "waterway_tags": {},
+  "waterbody_natural_tags": {
+    "water": 2
+  },
+  "waterbody_landuse_tags": {
+    "untagged": 2
+  },
+  "waterbody_water_tags": {
+    "untagged": 1,
+    "lake": 1
+  },
+  "total_clipped_waterway_length_km": 0,
+  "limitations": [
+    "OSM features are volunteered mapped records and may be incomplete.",
+    "Absence of a mapped drain does not establish absence of a physical drain.",
+    "This extraction is not a complete stormwater drainage inventory.",
+    "Mapped water features are not observed flood extents or flood depths.",
+    "Features are clipped to the approved candidate study polygon.",
+    "Point-only water features are not included in the line and polygon outputs."
+  ],
+  "outputs": {
+    "waterways": "data\\processed\\bhayli\\hydrology\\waterways.geojson",
+    "waterbodies": "data\\processed\\bhayli\\hydrology\\waterbodies.geojson"
+  }
+}

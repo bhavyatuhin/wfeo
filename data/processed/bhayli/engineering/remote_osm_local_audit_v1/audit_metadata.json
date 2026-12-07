@@ -1,0 +1,26 @@
+{
+  "run_utc": "2026-12-05T07:27:58.358974+00:00",
+  "source_pbf": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\raw\\osm_extracts\\western-zone-latest.osm.pbf",
+  "source_pbf_bytes": 222995348,
+  "source_pbf_sha256": "7f0993add9ace818f7f43a7f92cff580cecedd1d0afff52ac66f5017af0be909",
+  "candidate_csv_sha256": "42ae6778e00ee5255e0aa64b047f977ebc60444790bcc57fb23372a9c5ba8097",
+  "bounding_box_wgs84": [
+    73.05,
+    22.25,
+    73.18,
+    22.34
+  ],
+  "candidate_count": 15,
+  "extracted_feature_count_before_exact_filter": null,
+  "relevant_feature_count_after_filter": 225,
+  "association_count": 6,
+  "search_radius_m": 250,
+  "distance_method": "Point-to-full-feature-geometry distance in EPSG:32643",
+  "limitations": [
+    "OSM completeness varies; absence of a feature is not proof of physical absence.",
+    "Mapped culverts, bridges and fords are not automatically stormwater structures.",
+    "No dimensions, invert elevations, flow capacity or condition are known.",
+    "PBF extract date and completeness must be checked separately.",
+    "This is remote screening, not field verification or final engineering design."
+  ]
+}

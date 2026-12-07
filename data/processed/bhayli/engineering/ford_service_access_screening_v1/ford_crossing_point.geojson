@@ -1,0 +1,8 @@
+{
+"type": "FeatureCollection",
+"name": "ford_crossing_point",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "candidate_id": "BHY-30M-C6941365ED", "road_osm_id": "way:371443349", "ford_osm_id": "way:929704234", "evidence_type": "OSM line geometry intersection", "field_verified": false }, "geometry": { "type": "Point", "coordinates": [ 73.1219875, 22.2865637 ] } }
+]
+}

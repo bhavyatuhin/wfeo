@@ -1,0 +1,56 @@
+{
+  "study_area": "Bhayli, Vadodara, India",
+  "method": "Road geometries sampled at 15 m intervals using midpoint sampling and weighted segment lengths against independent 30 m terrain-indicator class rasters.",
+  "interpretation": "Relative terrain-indicator exposure only. Not observed flood damage, flood depth, road closure, or validated flood risk.",
+  "road_source": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\transport_network\\bhayli_roads.geojson",
+  "results": {
+    "relative_elevation": {
+      "raster": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\susceptibility_indicators\\percentile_classes\\relative_elevation_proxy_proxy_classes.tif",
+      "sample_spacing_m": 15.0,
+      "sample_count": 16623,
+      "sampled_road_length_km": 200.69140592450844,
+      "classified_road_length_km": 200.00321189877724,
+      "unclassified_road_length_km": 0.6881940257324985,
+      "road_length_by_class_km": {
+        "1": 66.8292,
+        "2": 44.613,
+        "3": 35.4145,
+        "4": 29.5448,
+        "5": 23.6016
+      },
+      "csv": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\road_exposure\\relative_elevation_road_exposure.csv"
+    },
+    "slope": {
+      "raster": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\susceptibility_indicators\\percentile_classes\\slope_degrees_proxy_classes.tif",
+      "sample_spacing_m": 15.0,
+      "sample_count": 16623,
+      "sampled_road_length_km": 200.69140592450844,
+      "classified_road_length_km": 200.00321189877712,
+      "unclassified_road_length_km": 0.6881940257324985,
+      "road_length_by_class_km": {
+        "1": 49.2924,
+        "2": 44.1396,
+        "3": 40.0609,
+        "4": 36.1022,
+        "5": 30.4081
+      },
+      "csv": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\road_exposure\\slope_road_exposure.csv"
+    },
+    "distance_to_mapped_water": {
+      "raster": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\susceptibility_indicators\\percentile_classes\\distance_to_mapped_water_proxy_classes.tif",
+      "sample_spacing_m": 15.0,
+      "sample_count": 16623,
+      "sampled_road_length_km": 200.69140592450844,
+      "classified_road_length_km": 200.00321189877715,
+      "unclassified_road_length_km": 0.6881940257324985,
+      "road_length_by_class_km": {
+        "1": 19.8878,
+        "2": 37.2727,
+        "3": 40.8935,
+        "4": 47.5834,
+        "5": 54.3658
+      },
+      "csv": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\road_exposure\\distance_to_mapped_water_road_exposure.csv"
+    }
+  }
+}

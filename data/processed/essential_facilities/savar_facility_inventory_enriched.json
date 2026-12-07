@@ -1,0 +1,61 @@
+{
+  "study_id": "savar",
+  "source": "OpenStreetMap regional PBF extract",
+  "source_file": "bangladesh-latest.osm.pbf",
+  "source_file_sha256": "b77e291ff8491f1d6f067c49d1c91f9cba2d333ab0a832ec39f10379e539b2ff",
+  "source_license": "ODbL 1.0",
+  "extraction_timestamp_utc": "2026-12-04T14:33:24.538581+00:00",
+  "boundary_file": "savar_study_area.geojson",
+  "features_intersecting_boundary": 365,
+  "healthcare_features": 95,
+  "essential_features": 118,
+  "amenity_counts_all": {
+    "pharmacy": 70,
+    "restaurant": 57,
+    "place_of_worship": 47,
+    "bank": 32,
+    "marketplace": 31,
+    "atm": 24,
+    "school": 20,
+    "hospital": 18,
+    "fast_food": 8,
+    "college": 6,
+    "fuel": 6,
+    "cafe": 5,
+    "library": 4,
+    "post_office": 3,
+    "clinic": 3,
+    "dentist": 3,
+    "telephone": 3,
+    "sanitary_dump_station": 3,
+    "taxi": 2,
+    "ferry_terminal": 2,
+    "parcel_locker": 2,
+    "studio": 2,
+    "fire_station": 2,
+    "parking_space": 2,
+    "theatre": 1,
+    "internet_cafe": 1,
+    "waste_basket": 1,
+    "post_depot": 1,
+    "bench": 1,
+    "community_centre": 1,
+    "parking": 1,
+    "grave_yard": 1
+  },
+  "healthcare_tag_counts": {
+    "pharmacy": 31,
+    "hospital": 13,
+    "laboratory": 1,
+    "clinic": 1,
+    "dentist": 1
+  },
+  "emergency_tag_counts": {
+    "yes": 3
+  },
+  "limitations": [
+    "These are mapped OSM features, not a verified official facility register.",
+    "Healthcare classification uses OSM healthcare and amenity tags.",
+    "Feature presence does not establish operational status or service capacity."
+  ]
+}

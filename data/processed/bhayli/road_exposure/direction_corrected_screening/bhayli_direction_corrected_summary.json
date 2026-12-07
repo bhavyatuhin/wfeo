@@ -1,0 +1,80 @@
+{
+  "study_area": "Bhayli, Vadodara, India",
+  "method": "15 m road-section midpoint sampling",
+  "direction_correction": {
+    "relative_elevation": "Lower original class = higher concern",
+    "slope": "Lower original class = higher low-slope ponding proxy",
+    "water_distance": "Lower original class = higher proximity concern",
+    "formula": "concern_class = 6 - original_class"
+  },
+  "valid_road_sections": 16558,
+  "valid_road_length_km": 200.003,
+  "strict_priority": {
+    "definition": "At least two indicators in highest-concern Class 5",
+    "road_sections": 2674,
+    "road_length_km": 31.533
+  },
+  "three_indicator_priority": {
+    "definition": "All three indicators in highest-concern Class 5",
+    "road_sections": 90,
+    "road_length_km": 1.116
+  },
+  "extended_priority": {
+    "definition": "At least two indicators in highest-concern Classes 4 or 5",
+    "road_sections": 7436,
+    "road_length_km": 88.25
+  },
+  "strict_overlap_distribution": [
+    {
+      "class5_indicator_count": 0,
+      "road_sections": 7860,
+      "road_length_km": 96.642
+    },
+    {
+      "class5_indicator_count": 1,
+      "road_sections": 6024,
+      "road_length_km": 71.828
+    },
+    {
+      "class5_indicator_count": 2,
+      "road_sections": 2584,
+      "road_length_km": 30.417
+    },
+    {
+      "class5_indicator_count": 3,
+      "road_sections": 90,
+      "road_length_km": 1.116
+    }
+  ],
+  "extended_overlap_distribution": [
+    {
+      "upper_concern_indicator_count": 0,
+      "road_sections": 3375,
+      "road_length_km": 42.142
+    },
+    {
+      "upper_concern_indicator_count": 1,
+      "road_sections": 5747,
+      "road_length_km": 69.611
+    },
+    {
+      "upper_concern_indicator_count": 2,
+      "road_sections": 6119,
+      "road_length_km": 72.328
+    },
+    {
+      "upper_concern_indicator_count": 3,
+      "road_sections": 1317,
+      "road_length_km": 15.923
+    }
+  ],
+  "limitations": [
+    "Percentile classes are relative to this study area.",
+    "Low slope is a possible ponding proxy, not proof of water accumulation.",
+    "Copernicus GLO-30 is a digital surface model, not bare-earth terrain.",
+    "Mapped OSM water features may be incomplete.",
+    "Euclidean proximity does not establish hydraulic connectivity.",
+    "No observed flood extent, flood depth, or road closure is represented.",
+    "This is preliminary screening, not a validated flood-risk model."
+  ]
+}

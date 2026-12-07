@@ -1,0 +1,88 @@
+{
+  "study_id": "bhayli",
+  "created_utc": "2026-12-04T15:00:07.576451+00:00",
+  "road_source": "..\\data\\processed\\bhayli\\transport_network\\bhayli_roads.geojson",
+  "crs": "EPSG:32643",
+  "scenarios": [
+    "unlimited_baseline",
+    "fill_0p5m",
+    "fill_1m",
+    "fill_2m"
+  ],
+  "scenario_comparison": {},
+  "threshold_results": {
+    "10": {
+      "threshold_ha": 10,
+      "scenario_cell_counts": {
+        "unlimited_baseline": 1162,
+        "fill_0p5m": 263,
+        "fill_1m": 827,
+        "fill_2m": 1051
+      },
+      "stable_cell_count": 127,
+      "sensitive_cell_count": 1372,
+      "possible_cell_count": 1499,
+      "stable_share_of_possible_cells": 0.0847231487658439,
+      "pairwise_iou": {
+        "unlimited_baseline__fill_0p5m": 0.10208816705336426,
+        "unlimited_baseline__fill_1m": 0.40764331210191085,
+        "unlimited_baseline__fill_2m": 0.7343260188087775,
+        "fill_0p5m__fill_1m": 0.21923937360178972,
+        "fill_0p5m__fill_2m": 0.13569576490924806,
+        "fill_1m__fill_2m": 0.5456790123456791
+      },
+      "stable_road_intersections": {
+        "intersecting_road_features": 20,
+        "sum_full_lengths_of_intersecting_features_km": 1.574455160391316
+      },
+      "sensitive_road_intersections": {
+        "intersecting_road_features": 315,
+        "sum_full_lengths_of_intersecting_features_km": 21.719209296288746
+      },
+      "possible_road_intersections": {
+        "intersecting_road_features": 330,
+        "sum_full_lengths_of_intersecting_features_km": 22.904273044796014
+      }
+    },
+    "100": {
+      "threshold_ha": 100,
+      "scenario_cell_counts": {
+        "unlimited_baseline": 646,
+        "fill_0p5m": 0,
+        "fill_1m": 157,
+        "fill_2m": 395
+      },
+      "stable_cell_count": 0,
+      "sensitive_cell_count": 750,
+      "possible_cell_count": 750,
+      "stable_share_of_possible_cells": 0.0,
+      "pairwise_iou": {
+        "unlimited_baseline__fill_0p5m": 0.0,
+        "unlimited_baseline__fill_1m": 0.12464985994397759,
+        "unlimited_baseline__fill_2m": 0.46619718309859154,
+        "fill_0p5m__fill_1m": 0.0,
+        "fill_0p5m__fill_2m": 0.0,
+        "fill_1m__fill_2m": 0.2689655172413793
+      },
+      "stable_road_intersections": {
+        "intersecting_road_features": 0,
+        "sum_full_lengths_of_intersecting_features_km": 0.0
+      },
+      "sensitive_road_intersections": {
+        "intersecting_road_features": 178,
+        "sum_full_lengths_of_intersecting_features_km": 12.79713294578269
+      },
+      "possible_road_intersections": {
+        "intersecting_road_features": 178,
+        "sum_full_lengths_of_intersecting_features_km": 12.79713294578269
+      }
+    }
+  },
+  "interpretation": [
+    "Stable corridors occur in all four conditioning scenarios.",
+    "Sensitive corridors occur in at least one but not all scenarios.",
+    "These are terrain-derived contributing-area indicators, not observed streams or flood extents.",
+    "Road intersections count OSM road features touched by corridor raster cells.",
+    "Reported full road-feature lengths are not exposed road lengths."
+  ]
+}

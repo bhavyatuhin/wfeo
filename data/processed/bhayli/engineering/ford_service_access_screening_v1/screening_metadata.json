@@ -1,0 +1,16 @@
+{
+  "candidate_id": "BHY-30M-C6941365ED",
+  "crossing_road": "way:371443349",
+  "mapped_ford": "way:929704234",
+  "crossing_latitude": 22.2865637,
+  "crossing_longitude": 73.1219875,
+  "nearby_road_search_radius_m": 100,
+  "healthcare_distance_method": "straight-line Euclidean distance",
+  "limitations": [
+    "No field verification.",
+    "No confirmed flood depth or duration.",
+    "Straight-line healthcare distances are not travel distances.",
+    "Road-network connectivity and travel times have not been calculated.",
+    "OSM mapping completeness is unknown."
+  ]
+}

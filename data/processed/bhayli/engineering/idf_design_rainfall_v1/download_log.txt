@@ -1,0 +1,22 @@
+2026-12-05T09:12:42Z download_bhayli_idf_data.py v1.0.0 started. project_root=C:\Users\User\Downloads\wfeo2027-challenge4 python=3.15.0
+2026-12-05T09:12:42Z Probing public portal pages (plain GET, no login attempted).
+2026-12-05T09:12:43Z   probe[home] https://www.idf-iitmadras.in/Home/Index -> status=200 final_url=https://www.idf-iitmadras.in/Home/Index error=None
+2026-12-05T09:12:43Z   probe[faq] https://www.idf-iitmadras.in/Account/FAQ -> status=200 final_url=https://www.idf-iitmadras.in/Account/FAQ error=None
+2026-12-05T09:12:47Z   probe[login] https://www.idf-iitmadras.in/auth/login -> status=200 final_url=https://bniitm.kinde.com/auth/cx/_:nav&m:auth_error&reason:cookies_required&psid:01a2457a36b281b521c84fef40ca2b98 error=None
+2026-12-05T09:12:47Z   login redirects to external identity provider: bniitm.kinde.com (sign-in required)
+2026-12-05T09:12:47Z Input: data\raw\bhayli\idf_iitm_portal_capture\historical_idf_combined.csv sha256=99f0c7559abef61473cf65217e26867313dbf37d2ff689bb9e1ddd50770cad81
+2026-12-05T09:12:47Z Read 54 data rows.
+2026-12-05T09:12:47Z WARNING: No climate_projection rows supplied. The portal FAQ says both historical and climate-projection data exist; this version does not contain climate_projection data.
+2026-12-05T09:12:47Z Validation passed: 54 rows.
+2026-12-05T09:12:47Z   group: historical | historical | baseline=not_stated | projection=None | statistic=None | rows=54
+2026-12-05T09:12:47Z Wrote idf_values.csv (54 rows)
+2026-12-05T09:12:47Z Preserved unmodified input as idf_source_input_as_provided.csv
+2026-12-05T09:12:47Z Wrote idf_source_notes.md
+2026-12-05T09:12:48Z Wrote idf_metadata.json
+2026-12-05T09:12:48Z SHA-256 of written files:
+2026-12-05T09:12:48Z   2c05ca4447836fb76cc61f9f73a4ad76d4ded985a624f6d85d0ae46804b2eb96  idf_metadata.json
+2026-12-05T09:12:48Z   99f0c7559abef61473cf65217e26867313dbf37d2ff689bb9e1ddd50770cad81  idf_source_input_as_provided.csv
+2026-12-05T09:12:48Z   f533eeec68374ebd61cb09aafdbaf9cb0e6039907d7023b0ef567712a2fed35a  idf_source_notes.md
+2026-12-05T09:12:48Z   68bbac5dc620e5f37cfecb84ade1517d2f6061aea9aa371f56247256df3e67d3  idf_values.csv
+2026-12-05T09:12:48Z DONE. Output directory: C:\Users\User\Downloads\wfeo2027-challenge4\data\processed\bhayli\engineering\idf_design_rainfall_v1
+2026-12-05T09:12:48Z Reminder: preliminary design input; not verified local storm measurements; not street-level rainfall.

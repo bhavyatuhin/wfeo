@@ -1,0 +1,94 @@
+{
+  "study_id": "bhayli",
+  "created_utc": "2026-12-04T15:15:52.615928+00:00",
+  "analysis_crs": "EPSG:32643",
+  "source_files": {
+    "roads": "data\\processed\\bhayli\\transport_network\\bhayli_roads.geojson",
+    "waterways": "data\\processed\\bhayli\\hydrology\\waterways.geojson",
+    "healthcare": "data\\processed\\bhayli\\essential_facilities\\bhayli_healthcare_facilities.geojson",
+    "stable_10ha": "data\\processed\\bhayli\\hydrology_robustness\\stable_10ha.geojson",
+    "sensitive_10ha": "data\\processed\\bhayli\\hydrology_robustness\\sensitive_10ha.geojson",
+    "stable_100ha": "data\\processed\\bhayli\\hydrology_robustness\\stable_100ha.geojson",
+    "sensitive_100ha": "data\\processed\\bhayli\\hydrology_robustness\\sensitive_100ha.geojson"
+  },
+  "input_counts": {
+    "road_features": 6148,
+    "mapped_waterway_features": 0,
+    "healthcare_facilities": 12
+  },
+  "corridor_road_intersections": {
+    "stable_10ha": {
+      "corridor_geometry_available": true,
+      "intersecting_road_features": 45,
+      "actual_road_length_inside_corridors_km": 0.7210610772782249,
+      "full_length_of_intersecting_features_km": 2.7205061727531166
+    },
+    "sensitive_10ha": {
+      "corridor_geometry_available": true,
+      "intersecting_road_features": 693,
+      "actual_road_length_inside_corridors_km": 13.303778394227765,
+      "full_length_of_intersecting_features_km": 35.14191126457277
+    },
+    "stable_100ha": {
+      "corridor_geometry_available": false,
+      "intersecting_road_features": 0,
+      "actual_road_length_inside_corridors_km": 0.0,
+      "full_length_of_intersecting_features_km": 0.0
+    },
+    "sensitive_100ha": {
+      "corridor_geometry_available": true,
+      "intersecting_road_features": 377,
+      "actual_road_length_inside_corridors_km": 7.205873218464416,
+      "full_length_of_intersecting_features_km": 19.988576382957028
+    }
+  },
+  "mapped_waterway_road_relationships": {
+    "mapped_waterway_features": 0,
+    "road_features_directly_intersecting_waterways": 0,
+    "direct_intersection_geometry_length_km": 0.0,
+    "road_features_within_30m_of_waterways": 0,
+    "road_geometry_length_within_30m_of_waterways_km": 0.0,
+    "proximity_buffer_m": 30
+  },
+  "healthcare_proximity": {
+    "nearest_stable_10ha_corridor_m": {
+      "facilities_with_distance": 12,
+      "minimum_distance_m": 71.72777849528939,
+      "median_distance_m": 549.5393949544873,
+      "maximum_distance_m": 1105.1060837464543
+    },
+    "nearest_sensitive_10ha_corridor_m": {
+      "facilities_with_distance": 12,
+      "minimum_distance_m": 0.0,
+      "median_distance_m": 123.05111745920178,
+      "maximum_distance_m": 273.5560116987609
+    },
+    "nearest_stable_100ha_corridor_m": {
+      "facilities_with_distance": 0,
+      "minimum_distance_m": null,
+      "median_distance_m": null,
+      "maximum_distance_m": null
+    },
+    "nearest_sensitive_100ha_corridor_m": {
+      "facilities_with_distance": 12,
+      "minimum_distance_m": 7.456607390311547,
+      "median_distance_m": 180.74737199613583,
+      "maximum_distance_m": 277.54623384538263
+    },
+    "nearest_mapped_waterway_m": {
+      "facilities_with_distance": 0,
+      "minimum_distance_m": null,
+      "median_distance_m": null,
+      "maximum_distance_m": null
+    }
+  },
+  "limitations": [
+    "Terrain-derived corridors are not observed flood extents.",
+    "OSM waterways are incomplete and are not a complete drainage inventory.",
+    "Road lengths inside corridors are geometric intersections with terrain-derived corridor polygons.",
+    "Road proximity to mapped waterways is not proof of flood exposure.",
+    "The 30 m waterway buffer is an analytical proximity threshold, not a validated flood-risk distance.",
+    "Healthcare distances are straight-line geometry distances, not road-network travel distances or proof of accessibility.",
+    "No flood depth, rainfall, traffic, culvert capacity, or hydraulic modelling is included."
+  ]
+}

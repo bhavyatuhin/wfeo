@@ -1,0 +1,69 @@
+{
+  "dataset": "Savar service-road inventory",
+  "created_utc": "2026-12-04T14:43:03.694036+00:00",
+  "study_area": "Savar project-defined study area",
+  "source": "OpenStreetMap regional PBF extract",
+  "source_file": "..\\data\\raw\\osm_extracts\\bangladesh-latest.osm.pbf",
+  "source_file_sha256": "b77e291ff8491f1d6f067c49d1c91f9cba2d333ab0a832ec39f10379e539b2ff",
+  "source_license": "Open Database License (ODbL)",
+  "attribution": "© OpenStreetMap contributors",
+  "extraction_filter": {
+    "highway": [
+      "service"
+    ]
+  },
+  "acquisition_buffer_m": 500,
+  "clipping_crs": "EPSG:32646",
+  "output_crs": "EPSG:4326",
+  "feature_count": 30,
+  "unique_osm_way_ids": 30,
+  "total_clipped_length_km": 2.772,
+  "service_subtype_feature_counts": {
+    "alley": 17,
+    "untagged": 13
+  },
+  "features_also_in_driving_network": 0,
+  "features_not_in_driving_network": 30,
+  "osm_way_ids": [
+    358518601,
+    358524967,
+    358524969,
+    588285852,
+    588285853,
+    588285854,
+    588285855,
+    588285856,
+    588285857,
+    588288193,
+    588353233,
+    588353234,
+    588839107,
+    588851823,
+    589364907,
+    609669404,
+    609669405,
+    609669406,
+    810907285,
+    810907286,
+    810907287,
+    810907288,
+    810907289,
+    1100587122,
+    1315140166,
+    1361896250,
+    1361896253,
+    1394937251,
+    1394937252,
+    1530537669
+  ],
+  "geometry_type_counts": {
+    "LineString": 30
+  },
+  "caveats": [
+    "Mapped OpenStreetMap features, not an official road register.",
+    "Service-road tags may be incomplete or absent.",
+    "Geometry is clipped to the project-defined study boundary.",
+    "Presence does not establish road condition or passability.",
+    "This is a separate supplementary layer, not merged into the driving network."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "method": "Unary union of road fragments and deduplicated ford geometry",
+  "metric_crs": "EPSG:32643",
+  "road_source": "data\\processed\\bhayli\\transport_network\\bhayli_roads.geojson",
+  "ford_source": "data\\processed\\bhayli\\engineering\\remote_osm_local_audit_v1\\p1_feature_associations.geojson",
+  "ford_osm_id": "way:929704234",
+  "limitations": [
+    "OSM geometry and tags are mapped evidence, not field verification.",
+    "Geometric intersection does not prove hydraulic connectivity.",
+    "No flood depth, discharge, structure dimensions or condition are established.",
+    "Candidate road geometry may contain fragmented OSM records."
+  ]
+}

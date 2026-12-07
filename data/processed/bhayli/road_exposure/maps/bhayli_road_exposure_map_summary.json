@@ -1,0 +1,87 @@
+{
+  "study_area": "Bhayli, Vadodara, India",
+  "sampling_spacing_m": 15.0,
+  "classification": "Independent indicator percentile classes",
+  "indicators": {
+    "relative_elevation": {
+      "classified_segments": 16558,
+      "road_length_by_class": {
+        "1": {
+          "segments": 5690,
+          "length_km": 66.829
+        },
+        "2": {
+          "segments": 3739,
+          "length_km": 44.613
+        },
+        "3": {
+          "segments": 2896,
+          "length_km": 35.415
+        },
+        "4": {
+          "segments": 2356,
+          "length_km": 29.545
+        },
+        "5": {
+          "segments": 1877,
+          "length_km": 23.602
+        }
+      },
+      "geojson": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\road_exposure\\maps\\bhayli_relative_elevation_classified_roads.geojson"
+    },
+    "slope": {
+      "classified_segments": 16558,
+      "road_length_by_class": {
+        "1": {
+          "segments": 4153,
+          "length_km": 49.292
+        },
+        "2": {
+          "segments": 3707,
+          "length_km": 44.14
+        },
+        "3": {
+          "segments": 3281,
+          "length_km": 40.061
+        },
+        "4": {
+          "segments": 2973,
+          "length_km": 36.102
+        },
+        "5": {
+          "segments": 2444,
+          "length_km": 30.408
+        }
+      },
+      "geojson": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\road_exposure\\maps\\bhayli_slope_classified_roads.geojson"
+    },
+    "water_distance": {
+      "classified_segments": 16558,
+      "road_length_by_class": {
+        "1": {
+          "segments": 1619,
+          "length_km": 19.888
+        },
+        "2": {
+          "segments": 3028,
+          "length_km": 37.273
+        },
+        "3": {
+          "segments": 3342,
+          "length_km": 40.894
+        },
+        "4": {
+          "segments": 3909,
+          "length_km": 47.583
+        },
+        "5": {
+          "segments": 4660,
+          "length_km": 54.366
+        }
+      },
+      "geojson": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\road_exposure\\maps\\bhayli_water_distance_classified_roads.geojson"
+    }
+  },
+  "combined_map": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\road_exposure\\maps\\bhayli_three_indicator_road_exposure.png",
+  "limitation": "These maps show road intersections with terrain indicator classes, not observed flooding, road closures, or validated flood risk."
+}

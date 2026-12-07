@@ -1,0 +1,42 @@
+{
+  "study_area": {
+    "count": 15546,
+    "minimum_ha": 0.09000000357627869,
+    "median_ha": 0.09000000357627869,
+    "p90_ha": 4.680000305175781,
+    "p95_ha": 27.360008239746094,
+    "p99_ha": 3887.3701171875,
+    "maximum_ha": 9196.990234375,
+    "cells_ge_10ha": 1162,
+    "cells_ge_100ha": 652
+  },
+  "study_boundary_band": {
+    "count": 1335,
+    "minimum_ha": 0.09000000357627869,
+    "median_ha": 0.09000000357627869,
+    "p90_ha": 6.084000587463379,
+    "p95_ha": 27.108003616333008,
+    "p99_ha": 5393.26513671875,
+    "maximum_ha": 9325.4111328125,
+    "cells_ge_10ha": 111,
+    "cells_ge_100ha": 53
+  },
+  "outer_processing_grid_edge": {
+    "count": 9116,
+    "minimum_ha": 0.09000000357627869,
+    "median_ha": 0.09000000357627869,
+    "p90_ha": 1.6200000047683716,
+    "p95_ha": 5.0625,
+    "p99_ha": 71.85597229003906,
+    "maximum_ha": 60920.42578125,
+    "cells_ge_10ha": 299,
+    "cells_ge_100ha": 89
+  },
+  "comparison": {
+    "comparable_cells": 15546,
+    "median_new_old_ratio": 1.0,
+    "p90_new_old_ratio": 1.0,
+    "cells_new_exceeds_old_by_10_percent": 834
+  },
+  "interpretation": "Terrain-derived contributing-area audit only. Not observed flood discharge or confirmed drainage."
+}

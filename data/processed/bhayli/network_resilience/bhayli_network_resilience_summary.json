@@ -1,0 +1,112 @@
+{
+  "study_area": "Bhayli, Vadodara, India",
+  "network_model": "OSM endpoint-node multigraph",
+  "road_feature_count": 6148,
+  "screening_section_count": 16558,
+  "strict_priority_road_edges": 1404,
+  "triple_indicator_road_edges": 46,
+  "bridge_tagged_road_edges": 13,
+  "oneway_road_features": 1466,
+  "invalid_or_skipped_road_features": 0,
+  "scenarios": {
+    "baseline": {
+      "undirected_connectivity": {
+        "nodes": 5435,
+        "edges": 6148,
+        "components": 16,
+        "largest_component_nodes": 5386,
+        "isolated_nodes": 0,
+        "largest_component_share_percent": 99.098
+      },
+      "directed_connectivity": {
+        "nodes": 5435,
+        "edges": 10830,
+        "components": 16,
+        "largest_component_nodes": 5386,
+        "isolated_nodes": 0,
+        "largest_component_share_percent": 99.098,
+        "strongly_connected_components": 114,
+        "largest_strong_component_nodes": 5269
+      },
+      "closed_road_edges": 0,
+      "change_from_baseline": {
+        "nodes_lost": 0,
+        "edges_lost": 0,
+        "components_change": 0,
+        "largest_component_nodes_lost": 0,
+        "largest_component_share_percentage_point_change": 0.0
+      }
+    },
+    "strict_priority_closure": {
+      "undirected_connectivity": {
+        "nodes": 5435,
+        "edges": 4744,
+        "components": 1061,
+        "largest_component_nodes": 2734,
+        "isolated_nodes": 898,
+        "largest_component_share_percent": 50.304
+      },
+      "directed_connectivity": {
+        "nodes": 5435,
+        "edges": 8230,
+        "components": 1061,
+        "largest_component_nodes": 2734,
+        "isolated_nodes": 898,
+        "largest_component_share_percent": 50.304,
+        "strongly_connected_components": 1482,
+        "largest_strong_component_nodes": 1416
+      },
+      "closed_road_edges": 1404,
+      "change_from_baseline": {
+        "nodes_lost": 0,
+        "edges_lost": 1404,
+        "components_change": 1045,
+        "largest_component_nodes_lost": 2652,
+        "largest_component_share_percentage_point_change": -48.794
+      }
+    },
+    "triple_indicator_closure": {
+      "undirected_connectivity": {
+        "nodes": 5435,
+        "edges": 6102,
+        "components": 51,
+        "largest_component_nodes": 5263,
+        "isolated_nodes": 26,
+        "largest_component_share_percent": 96.835
+      },
+      "directed_connectivity": {
+        "nodes": 5435,
+        "edges": 10745,
+        "components": 51,
+        "largest_component_nodes": 5263,
+        "isolated_nodes": 26,
+        "largest_component_share_percent": 96.835,
+        "strongly_connected_components": 152,
+        "largest_strong_component_nodes": 5143
+      },
+      "closed_road_edges": 46,
+      "change_from_baseline": {
+        "nodes_lost": 0,
+        "edges_lost": 46,
+        "components_change": 35,
+        "largest_component_nodes_lost": 123,
+        "largest_component_share_percentage_point_change": -2.263
+      }
+    }
+  },
+  "scenario_assumptions": [
+    "A flagged 15 m screening section closes its entire parent OSM road edge.",
+    "All selected closures occur simultaneously in each stress test.",
+    "Undirected connectivity measures physical graph fragmentation.",
+    "Directed connectivity preserves mapped one-way direction.",
+    "OSM endpoint IDs define graph connections; crossings without shared OSM nodes are not connected.",
+    "No traffic demand, travel-time change, flood depth, or actual road closure is simulated."
+  ],
+  "limitations": [
+    "OpenStreetMap topology and road completeness may be imperfect.",
+    "A mapped road edge may represent only a clipped portion of a longer OSM way.",
+    "The closure scenarios are hypothetical stress tests, not observed events.",
+    "Connectivity does not establish practical accessibility or emergency response time.",
+    "Bridge tags do not establish bridge condition or flood vulnerability."
+  ]
+}

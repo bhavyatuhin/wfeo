@@ -1,0 +1,61 @@
+{
+  "project": "WFEO 2027 Challenge 4",
+  "study_area": "Bhayli, Vadodara, India",
+  "created_utc": "2026-12-05T07:18:53.051682+00:00",
+  "source_register": "data\\processed\\bhayli\\engineering\\field_investigation_register_v1\\bhayli_field_investigation_register.csv",
+  "source_register_sha256": "94aa57cac1179351c7150ef67069c4fdee206912c88ae50d2119e236c7445c59",
+  "target_processing_crs": "EPSG:32643",
+  "export_crs": "EPSG:4326",
+  "source_records_used": 366,
+  "grouping_method": "Connected components of representative points, grouped only within the same OSM road ID. Missing OSM IDs remain separate.",
+  "grouping_sensitivity": {
+    "15": {
+      "grouping_distance_m": 15,
+      "candidate_count": 214,
+      "priority_tier_counts": {
+        "P3": 161,
+        "P2": 35,
+        "P1": 18
+      },
+      "unique_osm_road_ids": 134,
+      "csv": "candidate_sites_15m.csv",
+      "geojson": "candidate_sites_15m.geojson"
+    },
+    "30": {
+      "grouping_distance_m": 30,
+      "candidate_count": 183,
+      "priority_tier_counts": {
+        "P3": 138,
+        "P2": 30,
+        "P1": 15
+      },
+      "unique_osm_road_ids": 134,
+      "csv": "candidate_sites_30m.csv",
+      "geojson": "candidate_sites_30m.geojson"
+    },
+    "60": {
+      "grouping_distance_m": 60,
+      "candidate_count": 166,
+      "priority_tier_counts": {
+        "P3": 125,
+        "P2": 29,
+        "P1": 12
+      },
+      "unique_osm_road_ids": 134,
+      "csv": "candidate_sites_60m.csv",
+      "geojson": "candidate_sites_60m.geojson"
+    }
+  },
+  "primary_interpretation": "The 30m output is the working consolidation scenario. The 15m and 60m outputs show sensitivity to the selected grouping distance.",
+  "priority_method": "P1: any large 100ha / 3-of-4 scenario evidence; P2: any core 10ha / all-4 scenario evidence; P3: persistent 10ha / 3-of-4 evidence only. Healthcare proximity is shown as context, not used as a hazard score.",
+  "limitations": [
+    "Grouping distance is an analytical assumption, not a surveyed site boundary.",
+    "Connected-component clustering is transitive.",
+    "Different OSM road IDs are never merged.",
+    "A candidate point is an existing representative coordinate from the source register, not a surveyed drainage structure location.",
+    "Healthcare distances are straight-line distances, not network travel distances.",
+    "Terrain-derived corridors do not establish observed flooding, discharge, culvert presence or capacity.",
+    "No remote imagery interpretation has yet been performed by this script.",
+    "Priority tiers are investigation order, not validated flood-risk rankings."
+  ]
+}

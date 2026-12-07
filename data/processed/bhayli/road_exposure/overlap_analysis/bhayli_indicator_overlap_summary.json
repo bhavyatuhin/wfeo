@@ -1,0 +1,54 @@
+{
+  "study_area": "Bhayli, Vadodara, India",
+  "method": "15 m road-section midpoint sampling against three independent percentile rasters",
+  "valid_road_sections": 16558,
+  "valid_road_length_km": 200.00321189877755,
+  "multiple_indicator_hotspots": {
+    "definition": "At least two of three indicators are Class 5",
+    "road_sections": 1269,
+    "road_length_km": 15.872211630267046
+  },
+  "three_indicator_hotspots": {
+    "definition": "All three indicators are Class 5",
+    "road_sections": 120,
+    "road_length_km": 1.4922889978606901
+  },
+  "indicator_overlap_distribution": [
+    {
+      "class5_indicator_count": 0,
+      "road_sections": 8966,
+      "road_length_km": 108.99214127861526
+    },
+    {
+      "class5_indicator_count": 1,
+      "road_sections": 6323,
+      "road_length_km": 75.13885898989524
+    },
+    {
+      "class5_indicator_count": 2,
+      "road_sections": 1149,
+      "road_length_km": 14.379922632406355
+    },
+    {
+      "class5_indicator_count": 3,
+      "road_sections": 120,
+      "road_length_km": 1.4922889978606901
+    }
+  ],
+  "outputs": {
+    "all_sections": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\road_exposure\\overlap_analysis\\bhayli_all_road_sections_with_three_indicators.geojson",
+    "multiple_hotspots": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\road_exposure\\overlap_analysis\\bhayli_multiple_indicator_hotspots.geojson",
+    "triple_hotspots": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\road_exposure\\overlap_analysis\\bhayli_three_indicator_hotspots.geojson",
+    "overlap_lengths_csv": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\road_exposure\\overlap_analysis\\bhayli_indicator_overlap_lengths.csv",
+    "class_combinations_csv": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\road_exposure\\overlap_analysis\\bhayli_indicator_class_combinations.csv",
+    "map": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\road_exposure\\overlap_analysis\\bhayli_multiple_indicator_hotspots.png"
+  },
+  "limitations": [
+    "Class 5 is a relative within-study-area percentile class.",
+    "Class 5 slope represents the lowest-slope quintile in this screening method.",
+    "Copernicus GLO-30 is a surface model, not bare-earth terrain.",
+    "Mapped OSM water features may be incomplete.",
+    "The analysis does not establish hydraulic connectivity, observed flooding, flood depth, or road closure.",
+    "Hotspots are screening priorities, not validated flood-risk zones."
+  ]
+}

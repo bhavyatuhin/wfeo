@@ -1,0 +1,98 @@
+{
+  "study_id": "bhayli",
+  "created_utc": "2026-12-05T07:04:22.632204+00:00",
+  "processing": {
+    "method": "Independent reprojection of source DEM tiles onto one common UTM grid",
+    "target_crs": "EPSG:32643",
+    "target_cell_size_m": 30,
+    "buffer_m": 15000,
+    "elevation_resampling": "bilinear",
+    "validity_mask_resampling": "nearest",
+    "buffer_coverage_method": "Cell-centre inclusion in projected buffered study polygon",
+    "synthetic_elevations_added": false,
+    "depression_filling_performed": false,
+    "flow_accumulation_performed": false
+  },
+  "grid": {
+    "width": 1141,
+    "height": 1142,
+    "bounds": [
+      289920.0,
+      2449050.0,
+      324150.0,
+      2483310.0
+    ],
+    "transform": [
+      30.0,
+      0.0,
+      289920.0,
+      0.0,
+      -30.0,
+      2483310.0
+    ]
+  },
+  "coverage": {
+    "buffer_total_cells": 1021996,
+    "buffer_valid_cells": 1021996,
+    "buffer_missing_cells": 0,
+    "buffer_coverage_percent": 100.0,
+    "buffer_missing_percent": 0.0,
+    "rectangular_grid_coverage_percent": 100.0,
+    "overlapping_valid_source_cells": 5
+  },
+  "outputs": {
+    "dem": "bhayli_dem_mosaic_30m_utm.tif",
+    "validity_mask": "bhayli_dem_validity_mask.tif",
+    "missing_coverage_polygons": null
+  },
+  "sources": [
+    {
+      "filename": "bhayli_dem_30m.tif",
+      "sha256": "dd860d95e5595e24775e7013af97f775f550c11cd62dc6a482bf2a213d7c7d4b",
+      "source_crs": "EPSG:4326",
+      "bounds": [
+        72.99986111111112,
+        22.000138888888888,
+        73.99986111111112,
+        23.000138888888888
+      ],
+      "dimensions": [
+        3600,
+        3600
+      ],
+      "resolution": [
+        0.0002777777777777778,
+        0.0002777777777777778
+      ],
+      "nodata": null,
+      "valid_source_cells": 12960000
+    },
+    {
+      "filename": "Copernicus_DSM_COG_10_N22_00_E072_00_DEM.tif",
+      "sha256": "818f38fd8a2af8545d0ad7144c56a60ce10ef55537ea09e76c6d3e2f2d19542b",
+      "source_crs": "EPSG:4326",
+      "bounds": [
+        71.99986111111112,
+        22.000138888888888,
+        72.99986111111112,
+        23.000138888888888
+      ],
+      "dimensions": [
+        3600,
+        3600
+      ],
+      "resolution": [
+        0.0002777777777777778,
+        0.0002777777777777778
+      ],
+      "nodata": null,
+      "valid_source_cells": 12960000
+    }
+  ],
+  "limitations": [
+    "Coverage measures DEM pixel availability, not elevation accuracy.",
+    "Bilinear reprojection changes the source grid values.",
+    "A complete DEM does not establish observed flood extent or discharge.",
+    "The 30 m DEM cannot resolve roadside drains or small culverts."
+  ]
+}

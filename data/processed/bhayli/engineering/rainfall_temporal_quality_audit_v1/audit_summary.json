@@ -1,0 +1,23 @@
+{
+  "study_centre": {
+    "latitude": 22.29052,
+    "longitude": 73.12697
+  },
+  "screening_radius_km": 100,
+  "station_period_entries": 83,
+  "unique_station_names": 80,
+  "source_files": [
+    "rainfall_tel_hr_gujarat-sw-gw_gj_1991_2020.csv",
+    "rainfall_tel_hr_gujarat_sw_gw_gj_2021_2025.csv"
+  ],
+  "duplicate_timestamp_rows_total": 23832,
+  "negative_rainfall_records_total": 37,
+  "important_interpretation": [
+    "Coverage is observed unique timestamps divided by elapsed hourly slots.",
+    "This is not proof of instrument uptime or complete rainfall capture.",
+    "Duplicate timestamp rainfall values are reduced using the median for rolling calculations.",
+    "Rolling totals require consecutive hourly timestamps.",
+    "Telemetry extremes are observed records, not design-storm IDF estimates.",
+    "Station proximity alone does not establish spatial representativeness."
+  ]
+}

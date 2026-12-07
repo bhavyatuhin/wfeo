@@ -1,0 +1,27 @@
+{
+  "analysis": "OSM road-network baseline versus hypothetical mapped-road closure",
+  "candidate_id": "BHY-30M-C6941365ED",
+  "mapped_ford_way_id": "929704234",
+  "target_crs": "EPSG:32643",
+  "graph_nodes": 5435,
+  "graph_directed_edges_before_closure": 10830,
+  "directed_edges_removed": 2,
+  "candidate_snap_node": "3750038385",
+  "candidate_snap_distance_m": 0.0,
+  "facility_count": 10,
+  "baseline_reachable_count": 10,
+  "closure_reachable_count": 10,
+  "baseline_routes_using_ford_way": 10,
+  "facilities_with_longer_closure_routes": 10,
+  "facilities_unreachable_after_closure": 0,
+  "limitations": [
+    "OSM road geometry and connectivity are not field verified.",
+    "The mapped ford tag does not prove a watercourse or hydraulic crossing.",
+    "The closure is hypothetical and is not evidence of an observed flood closure.",
+    "The analysis measures network distance, not travel time.",
+    "Snapping to the nearest road node introduces positional uncertainty.",
+    "Roads outside the downloaded study network are not represented.",
+    "Healthcare facility locations and road access points are not field verified.",
+    "The model does not establish emergency vehicle use or actual service disruption."
+  ]
+}

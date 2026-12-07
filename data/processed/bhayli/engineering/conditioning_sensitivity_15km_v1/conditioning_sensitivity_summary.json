@@ -1,0 +1,119 @@
+{
+  "study_id": "bhayli",
+  "source_dem": "data\\processed\\bhayli\\engineering\\dem_mosaic_15km_v1\\bhayli_dem_mosaic_30m_utm.tif",
+  "boundary": "data\\boundaries\\bhayli_study_area.geojson",
+  "crs": "EPSG:32643",
+  "resolution_m": 30,
+  "valid_dem_cells": 1303022,
+  "study_area_valid_cells": 15546,
+  "flow_algorithm": "D8",
+  "software": "PyFlwDir",
+  "pyflwdir_version": "0.6.0",
+  "conditioning_method": "PyFlwDir fill_depressions",
+  "outlets": "edge",
+  "connectivity": 8,
+  "scenarios": {
+    "fill_0_5m": {
+      "scenario": "fill_0_5m",
+      "max_depth_m": 0.5,
+      "study_area": {
+        "count": 15546,
+        "median_ha": 0.09000000357627869,
+        "p90_ha": 1.4400001764297485,
+        "p95_ha": 4.319999694824219,
+        "p99_ha": 16.74900245666504,
+        "maximum_ha": 96.20996856689453,
+        "cells_ge_10ha": 286,
+        "cells_ge_100ha": 0
+      },
+      "fill_depth": {
+        "mean_m": 0.029587112367153168,
+        "median_m": 0.0,
+        "p95_m": 0.23050832748413086,
+        "maximum_m": 0.49883460998535156,
+        "cells_over_0_1m": 1720,
+        "cells_over_1m": 0
+      }
+    },
+    "fill_1_0m": {
+      "scenario": "fill_1_0m",
+      "max_depth_m": 1.0,
+      "study_area": {
+        "count": 15546,
+        "median_ha": 0.09000000357627869,
+        "p90_ha": 2.880000114440918,
+        "p95_ha": 11.857501029968262,
+        "p99_ha": 108.14845275878906,
+        "maximum_ha": 546.2998046875,
+        "cells_ge_10ha": 854,
+        "cells_ge_100ha": 171
+      },
+      "fill_depth": {
+        "mean_m": 0.08252431452274323,
+        "median_m": 0.0,
+        "p95_m": 0.4890727996826172,
+        "maximum_m": 0.9987907409667969,
+        "cells_over_0_1m": 3565,
+        "cells_over_1m": 0
+      }
+    },
+    "fill_2_0m": {
+      "scenario": "fill_2_0m",
+      "max_depth_m": 2.0,
+      "study_area": {
+        "count": 15546,
+        "median_ha": 0.09000000357627869,
+        "p90_ha": 3.9599995613098145,
+        "p95_ha": 20.205005645751953,
+        "p99_ha": 264.03717041015625,
+        "maximum_ha": 725.5797729492188,
+        "cells_ge_10ha": 1063,
+        "cells_ge_100ha": 379
+      },
+      "fill_depth": {
+        "mean_m": 0.12417817860841751,
+        "median_m": 0.0,
+        "p95_m": 0.6333856582641602,
+        "maximum_m": 1.967447280883789,
+        "cells_over_0_1m": 4535,
+        "cells_over_1m": 166
+      }
+    },
+    "fill_unlimited": {
+      "scenario": "fill_unlimited",
+      "max_depth_m": -1.0,
+      "study_area": {
+        "count": 15546,
+        "median_ha": 0.09000000357627869,
+        "p90_ha": 4.680000305175781,
+        "p95_ha": 27.360008239746094,
+        "p99_ha": 3887.3701171875,
+        "maximum_ha": 9196.990234375,
+        "cells_ge_10ha": 1162,
+        "cells_ge_100ha": 652
+      },
+      "fill_depth": {
+        "mean_m": 0.16666468977928162,
+        "median_m": 0.0,
+        "p95_m": 0.7413525581359863,
+        "maximum_m": 6.542085647583008,
+        "cells_over_0_1m": 5070,
+        "cells_over_1m": 382
+      }
+    }
+  },
+  "robustness_outputs": {
+    "10ha": "scenario_frequency_ge_10ha.tif",
+    "100ha": "scenario_frequency_ge_100ha.tif",
+    "frequency_meaning": "Number of tested conditioning scenarios in which a cell meets the contributing-area threshold."
+  },
+  "limitations": [
+    "These are terrain-derived contributing-area scenarios, not observed flood flows.",
+    "A finite max_depth retains deep depressions as pits; it does not establish that they are real.",
+    "D8 assigns one downslope direction to each cell.",
+    "The 30 m DEM cannot resolve small drains, culverts or road embankments.",
+    "No rainfall, infiltration, discharge, groundwater or water levels are modelled.",
+    "The processing boundary may truncate upstream catchments.",
+    "Stable cells across scenarios are screening indicators, not confirmed drainage channels."
+  ]
+}

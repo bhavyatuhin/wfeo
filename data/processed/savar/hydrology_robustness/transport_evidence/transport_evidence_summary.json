@@ -1,0 +1,94 @@
+{
+  "study_id": "savar",
+  "created_utc": "2026-12-04T15:15:51.422928+00:00",
+  "analysis_crs": "EPSG:32646",
+  "source_files": {
+    "roads": "data\\processed\\transport_network\\savar_roads.geojson",
+    "waterways": "data\\processed\\savar\\hydrology\\waterways.geojson",
+    "healthcare": "data\\processed\\essential_facilities\\savar_healthcare_facilities.geojson",
+    "stable_10ha": "data\\processed\\savar\\hydrology_robustness\\stable_10ha.geojson",
+    "sensitive_10ha": "data\\processed\\savar\\hydrology_robustness\\sensitive_10ha.geojson",
+    "stable_100ha": "data\\processed\\savar\\hydrology_robustness\\stable_100ha.geojson",
+    "sensitive_100ha": "data\\processed\\savar\\hydrology_robustness\\sensitive_100ha.geojson"
+  },
+  "input_counts": {
+    "road_features": 5930,
+    "mapped_waterway_features": 7,
+    "healthcare_facilities": 95
+  },
+  "corridor_road_intersections": {
+    "stable_10ha": {
+      "corridor_geometry_available": true,
+      "intersecting_road_features": 3,
+      "actual_road_length_inside_corridors_km": 0.060320703633253356,
+      "full_length_of_intersecting_features_km": 0.14541677702186545
+    },
+    "sensitive_10ha": {
+      "corridor_geometry_available": true,
+      "intersecting_road_features": 591,
+      "actual_road_length_inside_corridors_km": 9.331536818076328,
+      "full_length_of_intersecting_features_km": 19.94029182444097
+    },
+    "stable_100ha": {
+      "corridor_geometry_available": true,
+      "intersecting_road_features": 3,
+      "actual_road_length_inside_corridors_km": 0.060320703633253356,
+      "full_length_of_intersecting_features_km": 0.14541677702186545
+    },
+    "sensitive_100ha": {
+      "corridor_geometry_available": true,
+      "intersecting_road_features": 86,
+      "actual_road_length_inside_corridors_km": 1.188954441161636,
+      "full_length_of_intersecting_features_km": 2.803996680162534
+    }
+  },
+  "mapped_waterway_road_relationships": {
+    "mapped_waterway_features": 7,
+    "road_features_directly_intersecting_waterways": 6,
+    "direct_intersection_geometry_length_km": 0.0,
+    "road_features_within_30m_of_waterways": 54,
+    "road_geometry_length_within_30m_of_waterways_km": 1.2709487042595295,
+    "proximity_buffer_m": 30
+  },
+  "healthcare_proximity": {
+    "nearest_stable_10ha_corridor_m": {
+      "facilities_with_distance": 95,
+      "minimum_distance_m": 273.57630873308517,
+      "median_distance_m": 980.1585793034175,
+      "maximum_distance_m": 1621.5269641173365
+    },
+    "nearest_sensitive_10ha_corridor_m": {
+      "facilities_with_distance": 95,
+      "minimum_distance_m": 4.445402044453658,
+      "median_distance_m": 181.9422284377045,
+      "maximum_distance_m": 328.3738113975659
+    },
+    "nearest_stable_100ha_corridor_m": {
+      "facilities_with_distance": 95,
+      "minimum_distance_m": 290.22322786396023,
+      "median_distance_m": 1522.559418493435,
+      "maximum_distance_m": 2594.0323810981577
+    },
+    "nearest_sensitive_100ha_corridor_m": {
+      "facilities_with_distance": 95,
+      "minimum_distance_m": 46.07895043689431,
+      "median_distance_m": 699.0157713748355,
+      "maximum_distance_m": 1133.012108013994
+    },
+    "nearest_mapped_waterway_m": {
+      "facilities_with_distance": 95,
+      "minimum_distance_m": 221.6342094374165,
+      "median_distance_m": 1025.5938588075755,
+      "maximum_distance_m": 1671.0446451386474
+    }
+  },
+  "limitations": [
+    "Terrain-derived corridors are not observed flood extents.",
+    "OSM waterways are incomplete and are not a complete drainage inventory.",
+    "Road lengths inside corridors are geometric intersections with terrain-derived corridor polygons.",
+    "Road proximity to mapped waterways is not proof of flood exposure.",
+    "The 30 m waterway buffer is an analytical proximity threshold, not a validated flood-risk distance.",
+    "Healthcare distances are straight-line geometry distances, not road-network travel distances or proof of accessibility.",
+    "No flood depth, rainfall, traffic, culvert capacity, or hydraulic modelling is included."
+  ]
+}

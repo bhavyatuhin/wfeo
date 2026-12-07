@@ -1,0 +1,10 @@
+{
+  "road_source": "data\\processed\\bhayli\\transport_network\\bhayli_roads.geojson",
+  "facility_source": "data\\processed\\bhayli\\engineering\\ford_service_access_screening_v1\\nearest_healthcare_facilities.geojson",
+  "crossing_source": "data\\processed\\bhayli\\engineering\\ford_service_access_screening_v1\\ford_crossing_point.geojson",
+  "closure_method": "Removed all directed graph edges with OSM way ID 929704234",
+  "distance_method": "Projected LineString geometry length in metres",
+  "oneway_handling": "OSM oneway tags respected",
+  "node_coordinate_max_spread_m": 55.37027282121043,
+  "skipped_road_features": 0
+}

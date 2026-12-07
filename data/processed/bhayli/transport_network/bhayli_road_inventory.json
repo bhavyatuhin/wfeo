@@ -1,0 +1,38 @@
+{
+  "study_area": "Bhayli, Vadodara, India",
+  "boundary_status": "Approved candidate study area; not an official administrative boundary",
+  "source": "OpenStreetMap regional extract distributed by Geofabrik",
+  "source_url": "https://download.geofabrik.de/asia/india/western-zone-latest.osm.pbf",
+  "attribution": "? OpenStreetMap contributors",
+  "license": "Open Database License (ODbL) 1.0",
+  "pbf_sha256": "7f0993add9ace818f7f43a7f92cff580cecedd1d0afff52ac66f5017af0be909",
+  "metric_crs": "EPSG:32643",
+  "extraction_buffer_m": 500,
+  "road_edges_intersecting_boundary": 6148,
+  "road_nodes_inside_boundary": 5333,
+  "total_road_length_inside_boundary_km": 200.69140592451453,
+  "road_class_counts": {
+    "residential": 4202,
+    "unclassified": 882,
+    "tertiary": 586,
+    "secondary": 469,
+    "secondary_link": 7,
+    "tertiary_link": 2
+  },
+  "surface_tag_counts": {
+    "unknown": 6101,
+    "unpaved": 22,
+    "asphalt": 19,
+    "concrete": 6
+  },
+  "outputs": {
+    "roads": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\transport_network\\bhayli_roads.geojson",
+    "nodes": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\transport_network\\bhayli_road_nodes.geojson"
+  },
+  "limitations": [
+    "Counts represent mapped OSM road records, not a verified complete road inventory.",
+    "Road lengths are calculated after clipping geometries to the approved study boundary.",
+    "OSM road classifications and surface tags may be incomplete.",
+    "Road presence does not establish flood exposure or passability."
+  ]
+}

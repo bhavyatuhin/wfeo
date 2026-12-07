@@ -1,0 +1,23 @@
+{
+  "source": "National Water Data Portal (National Water Informatics Centre, Ministry of Jal Shakti)",
+  "dataset": "Rainfall (Telemetry - Hourly), Gujarat Surface Water Groundwater Department",
+  "dataset_page": "https://nwdp.nwic.gov.in/dataset/rainfall-telemetry-hourly-gujarat-surface-water-groundwater-department",
+  "files": [
+    {
+      "filename": "rainfall_tel_hr_gujarat-sw-gw_gj_1991_2020.csv",
+      "period": "1991-2020",
+      "source_url": "https://nwdp.nwic.gov.in/dataset/0e4287ff-d314-40e8-960c-f9ae977deed3/resource/e6b1675d-05b1-45f9-a4da-0769d1094210/download/rainfall_tel_hr_gujarat-sw-gw_gj_1991_2020.csv",
+      "download_date": "2026-12-05",
+      "size_bytes": 59929,
+      "sha256": "02a0f4f7b4405770b3d7f4f432624e3ec929900307f248d39ca7906e5b1bafa5"
+    },
+    {
+      "filename": "rainfall_tel_hr_gujarat_sw_gw_gj_2021_2025.csv",
+      "period": "2021-2025",
+      "source_url": "https://nwdp.nwic.gov.in/dataset/0e4287ff-d314-40e8-960c-f9ae977deed3/resource/8d2634f5-3f85-4e6e-9a33-c98becb98b12/download/rainfall_tel_hr_gujarat_sw_gw_gj_2021_2025.csv",
+      "download_date": "2026-12-05",
+      "size_bytes": 130346150,
+      "sha256": "136a116ae616e3fa0b957af89034ebc1cde1a19c7312241ece3c1dabb218afd0"
+    }
+  ]
+}

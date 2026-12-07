@@ -1,0 +1,42 @@
+{
+  "study_area": "Bhayli, Vadodara, India",
+  "source": "Geofabrik western India OSM PBF",
+  "attribution": "? OpenStreetMap contributors",
+  "license": "ODbL 1.0",
+  "raw_feature_count": 215,
+  "inside_boundary_feature_count": 140,
+  "raw_tag_counts": {
+    "waterway": {
+      "canal": 1
+    },
+    "natural": {
+      "tree": 18,
+      "water": 4
+    },
+    "landuse": {
+      "residential": 3,
+      "commercial": 2
+    },
+    "water": {
+      "lake": 1
+    },
+    "barrier": {
+      "gate": 186,
+      "lift_gate": 1
+    }
+  },
+  "raw_geometry_types": {
+    "Point": 205,
+    "Polygon": 9,
+    "LineString": 1
+  },
+  "inside_geometry_types": {
+    "Point": 133,
+    "Polygon": 7
+  },
+  "limitations": [
+    "OpenStreetMap coverage may be incomplete.",
+    "Mapped features do not represent a verified drainage survey.",
+    "Features outside the study boundary are retained only in the buffered audit."
+  ]
+}

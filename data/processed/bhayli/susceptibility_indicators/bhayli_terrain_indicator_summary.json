@@ -1,0 +1,55 @@
+{
+  "study_area": "Bhayli, Vadodara, India",
+  "metric_crs": "EPSG:32643",
+  "pixel_size_m": 30,
+  "relative_elevation_method": "DEM elevation minus local 10th-percentile elevation within a 17-pixel neighbourhood",
+  "relative_elevation_window_approx_m": 510,
+  "water_distance_method": "Euclidean distance to mapped OSM water geometries",
+  "water_features_used": 6,
+  "water_feature_ids": [
+    "1569986623",
+    "1817053",
+    "310186811",
+    "135069287",
+    "135069295",
+    "135069374"
+  ],
+  "indicators": {
+    "relative_elevation_proxy_m": {
+      "valid_pixels": 15559,
+      "minimum": -5.383068084716797,
+      "p10": 0.028874969109892845,
+      "median": 0.7257251739501953,
+      "mean": 1.1057631969451904,
+      "p90": 2.699349880218506,
+      "maximum": 11.92072868347168
+    },
+    "slope_degrees": {
+      "valid_pixels": 15559,
+      "minimum": 0.0,
+      "p10": 0.27157142758369446,
+      "median": 0.9174792766571045,
+      "mean": 1.2533725500106812,
+      "p90": 2.671846389770508,
+      "maximum": 9.502830505371094
+    },
+    "distance_to_mapped_water_m": {
+      "valid_pixels": 15559,
+      "minimum": 0.0,
+      "p10": 390.458740234375,
+      "median": 1015.7796020507812,
+      "mean": 1032.417724609375,
+      "p90": 1679.588623046875,
+      "maximum": 2320.242919921875
+    }
+  },
+  "limitations": [
+    "Copernicus GLO-30 is a digital surface model, not bare-earth terrain.",
+    "The relative elevation layer is a local terrain proxy, not HAND.",
+    "The 30 m DEM cannot resolve street-level drainage or flood depths.",
+    "OSM water-feature coverage may be incomplete.",
+    "Euclidean distance does not establish hydraulic connectivity.",
+    "No observed flood extent or flood depth is represented.",
+    "These indicators are not a validated flood-risk score."
+  ]
+}

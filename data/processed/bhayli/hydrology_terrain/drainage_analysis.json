@@ -1,0 +1,50 @@
+{
+  "study_id": "bhayli",
+  "processed_utc": "2026-12-04T14:53:53.662236+00:00",
+  "source": "..\\data\\raw\\elevation\\copernicus\\bhayli_dem_30m.tif",
+  "source_crs": "EPSG:4326",
+  "target_crs": "EPSG:32643",
+  "resolution_m": 30,
+  "processing_buffer_m": 5000,
+  "algorithm": "PyFlwDir D8",
+  "depression_conditioning": {
+    "method": "PyFlwDir dem.fill_depressions",
+    "max_depth": -1.0,
+    "outlets": "edge",
+    "connectivity": 8,
+    "warning": "All internal depressions are filled to pour points. This is a processing scenario, not proof that the depressions are artificial."
+  },
+  "study_area": {
+    "valid_dem_cells": 15546,
+    "elevation_min_m": 25.029417037963867,
+    "elevation_max_m": 41.6674919128418,
+    "elevation_mean_m": 32.06583786010742,
+    "elevation_median_m": 31.785072326660156,
+    "fill_depth_mean_m": 0.164576455950737,
+    "fill_depth_max_m": 6.586099624633789,
+    "cells_with_fill_over_0_1m": 5054,
+    "cells_with_fill_over_1m": 385,
+    "accumulation_max_ha": 6394.23583984375,
+    "accumulation_median_ha": 0.09000000357627869,
+    "cells_over_1ha_contributing_area": 2581,
+    "cells_over_10ha_contributing_area": 1162,
+    "cells_over_100ha_contributing_area": 646
+  },
+  "limitations": [
+    "Terrain-derived flow is not observed flood extent or flood depth.",
+    "D8 represents one downslope direction per cell.",
+    "The 5 km processing buffer does not guarantee complete upstream catchments.",
+    "Flow paths depend on DEM quality and depression conditioning.",
+    "Buildings, roads, culverts, storm drains and embankments are not hydraulically represented.",
+    "The model does not include rainfall, infiltration, discharge or water levels.",
+    "Results should be interpreted as terrain-based drainage indicators."
+  ],
+  "outputs": {
+    "dem": "..\\data\\processed\\bhayli\\hydrology_terrain\\dem_utm_30m.tif",
+    "conditioned": "..\\data\\processed\\bhayli\\hydrology_terrain\\dem_conditioned_30m.tif",
+    "fill_depth": "..\\data\\processed\\bhayli\\hydrology_terrain\\fill_depth_m.tif",
+    "flow_direction": "..\\data\\processed\\bhayli\\hydrology_terrain\\flow_direction_d8.tif",
+    "accumulation": "..\\data\\processed\\bhayli\\hydrology_terrain\\flow_accumulation_ha.tif",
+    "summary": "..\\data\\processed\\bhayli\\hydrology_terrain\\drainage_analysis.json"
+  }
+}

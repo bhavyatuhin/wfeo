@@ -1,0 +1,47 @@
+{
+  "study_id": "bhayli",
+  "method": "8-connected components of terrain accumulation robustness masks, intersected with mapped OSM roads.",
+  "classes": {
+    "core_10ha_all4": {
+      "threshold_ha": 10,
+      "minimum_scenarios": 4,
+      "selected_cells": 129,
+      "connected_components": 27,
+      "road_features_intersecting_corridors": 50,
+      "road_overlap_records": 50,
+      "total_road_overlap_length_m": 783.8444832538104,
+      "corridor_file": "core_10ha_all4_corridors.geojson",
+      "road_overlap_file": "core_10ha_all4_road_overlaps.geojson"
+    },
+    "persistent_10ha_3of4": {
+      "threshold_ha": 10,
+      "minimum_scenarios": 3,
+      "selected_cells": 667,
+      "connected_components": 52,
+      "road_features_intersecting_corridors": 283,
+      "road_overlap_records": 283,
+      "total_road_overlap_length_m": 4975.944680178234,
+      "corridor_file": "persistent_10ha_3of4_corridors.geojson",
+      "road_overlap_file": "persistent_10ha_3of4_road_overlaps.geojson"
+    },
+    "large_100ha_3of4": {
+      "threshold_ha": 100,
+      "minimum_scenarios": 3,
+      "selected_cells": 130,
+      "connected_components": 8,
+      "road_features_intersecting_corridors": 33,
+      "road_overlap_records": 33,
+      "total_road_overlap_length_m": 406.2686401634555,
+      "corridor_file": "large_100ha_3of4_corridors.geojson",
+      "road_overlap_file": "large_100ha_3of4_road_overlaps.geojson"
+    }
+  },
+  "limitations": [
+    "These are terrain-derived investigation zones, not verified channels.",
+    "Road overlap does not establish a culvert or hydraulic bottleneck.",
+    "A polygon can contain multiple raster flow paths.",
+    "The 30 m DEM cannot resolve roadside drains or small culverts.",
+    "No observed flood discharge or flood extent is represented.",
+    "Field inspection and detailed survey are required."
+  ]
+}

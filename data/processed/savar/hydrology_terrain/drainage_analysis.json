@@ -1,0 +1,50 @@
+{
+  "study_id": "savar",
+  "processed_utc": "2026-12-04T14:53:53.383862+00:00",
+  "source": "..\\data\\raw\\elevation\\copernicus\\savar_dem_30m.tif",
+  "source_crs": "EPSG:4326",
+  "target_crs": "EPSG:32646",
+  "resolution_m": 30,
+  "processing_buffer_m": 5000,
+  "algorithm": "PyFlwDir D8",
+  "depression_conditioning": {
+    "method": "PyFlwDir dem.fill_depressions",
+    "max_depth": -1.0,
+    "outlets": "edge",
+    "connectivity": 8,
+    "warning": "All internal depressions are filled to pour points. This is a processing scenario, not proof that the depressions are artificial."
+  },
+  "study_area": {
+    "valid_dem_cells": 15553,
+    "elevation_min_m": -0.8318127393722534,
+    "elevation_max_m": 23.257076263427734,
+    "elevation_mean_m": 9.08549976348877,
+    "elevation_median_m": 9.878206253051758,
+    "fill_depth_mean_m": 0.2627130150794983,
+    "fill_depth_max_m": 8.321016311645508,
+    "cells_with_fill_over_0_1m": 3851,
+    "cells_with_fill_over_1m": 1683,
+    "accumulation_max_ha": 6853.3193359375,
+    "accumulation_median_ha": 0.18000000715255737,
+    "cells_over_1ha_contributing_area": 2606,
+    "cells_over_10ha_contributing_area": 999,
+    "cells_over_100ha_contributing_area": 383
+  },
+  "limitations": [
+    "Terrain-derived flow is not observed flood extent or flood depth.",
+    "D8 represents one downslope direction per cell.",
+    "The 5 km processing buffer does not guarantee complete upstream catchments.",
+    "Flow paths depend on DEM quality and depression conditioning.",
+    "Buildings, roads, culverts, storm drains and embankments are not hydraulically represented.",
+    "The model does not include rainfall, infiltration, discharge or water levels.",
+    "Results should be interpreted as terrain-based drainage indicators."
+  ],
+  "outputs": {
+    "dem": "..\\data\\processed\\savar\\hydrology_terrain\\dem_utm_30m.tif",
+    "conditioned": "..\\data\\processed\\savar\\hydrology_terrain\\dem_conditioned_30m.tif",
+    "fill_depth": "..\\data\\processed\\savar\\hydrology_terrain\\fill_depth_m.tif",
+    "flow_direction": "..\\data\\processed\\savar\\hydrology_terrain\\flow_direction_d8.tif",
+    "accumulation": "..\\data\\processed\\savar\\hydrology_terrain\\flow_accumulation_ha.tif",
+    "summary": "..\\data\\processed\\savar\\hydrology_terrain\\drainage_analysis.json"
+  }
+}

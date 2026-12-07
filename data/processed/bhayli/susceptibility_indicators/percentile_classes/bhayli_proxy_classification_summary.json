@@ -1,0 +1,68 @@
+{
+  "study_area": "Bhayli, Vadodara, India",
+  "classification": "Independent within-study-area quintiles",
+  "class_direction": {
+    "5": "Highest terrain-susceptibility proxy",
+    "4": "Higher proxy",
+    "3": "Intermediate proxy",
+    "2": "Lower proxy",
+    "1": "Lowest proxy"
+  },
+  "important_caveat": "Classes are relative indicator rankings, not flood probabilities, observed flood extent, or validated hazard categories. No combined susceptibility score is calculated.",
+  "indicators": {
+    "relative_elevation_proxy": {
+      "source_raster": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\susceptibility_indicators\\relative_elevation_proxy.tif",
+      "output_raster": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\susceptibility_indicators\\percentile_classes\\relative_elevation_proxy_proxy_classes.tif",
+      "valid_pixels": 15559,
+      "thresholds_p20_p40_p60_p80": [
+        0.20618743896484376,
+        0.5271598815917969,
+        0.9847259521484374,
+        1.8655555725097668
+      ],
+      "class_pixel_counts": {
+        "1": 3112,
+        "2": 3112,
+        "3": 3111,
+        "4": 3112,
+        "5": 3112
+      }
+    },
+    "slope_degrees": {
+      "source_raster": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\susceptibility_indicators\\slope_degrees.tif",
+      "output_raster": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\susceptibility_indicators\\percentile_classes\\slope_degrees_proxy_classes.tif",
+      "valid_pixels": 15559,
+      "thresholds_p20_p40_p60_p80": [
+        0.4236294507980347,
+        0.7276170253753662,
+        1.1519035339355468,
+        1.8972944974899304
+      ],
+      "class_pixel_counts": {
+        "1": 3112,
+        "2": 3112,
+        "3": 3111,
+        "4": 3112,
+        "5": 3112
+      }
+    },
+    "distance_to_mapped_water": {
+      "source_raster": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\susceptibility_indicators\\distance_to_mapped_water.tif",
+      "output_raster": "C:\\Users\\User\\Downloads\\wfeo2027-challenge4\\data\\processed\\bhayli\\susceptibility_indicators\\percentile_classes\\distance_to_mapped_water_proxy_classes.tif",
+      "valid_pixels": 15559,
+      "thresholds_p20_p40_p60_p80": [
+        613.0758789062501,
+        896.1381591796876,
+        1144.6194580078125,
+        1455.3058593750004
+      ],
+      "class_pixel_counts": {
+        "1": 3112,
+        "2": 3112,
+        "3": 3111,
+        "4": 3112,
+        "5": 3112
+      }
+    }
+  }
+}

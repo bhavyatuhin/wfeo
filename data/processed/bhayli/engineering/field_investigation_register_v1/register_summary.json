@@ -1,0 +1,47 @@
+{
+  "project": "WFEO 2027 Challenge 4",
+  "study_area": "Bhayli, Vadodara, India",
+  "created_utc": "2026-12-05T07:14:53.998309+00:00",
+  "register_version": "v1",
+  "target_processing_crs": "EPSG:32643",
+  "export_crs": "EPSG:4326",
+  "total_register_records": 366,
+  "unique_source_road_indices": 283,
+  "unique_osm_road_ids": 134,
+  "nearest_healthcare_method": "Straight-line distance in EPSG:32643 from representative point to mapped healthcare point",
+  "zone_class_summary": {
+    "CORE_10HA_ALL_4_SCENARIOS": {
+      "records": 50,
+      "unique_components": 7,
+      "total_overlap_length_m": 783.84
+    },
+    "PERSISTENT_10HA_3_OF_4_SCENARIOS": {
+      "records": 283,
+      "unique_components": 28,
+      "total_overlap_length_m": 4975.94
+    },
+    "LARGE_100HA_3_OF_4_SCENARIOS": {
+      "records": 33,
+      "unique_components": 3,
+      "total_overlap_length_m": 406.27
+    }
+  },
+  "road_index_geometry_verification": "Every overlap was checked against its indexed road; maximum allowed separation was 1.0 m.",
+  "input_sha256": {
+    "data\\processed\\bhayli\\transport_network\\bhayli_roads.geojson": "e1befc78c9d660adaf4c0b5a273fff0f74aff73736a744fab0fda2c272ef1001",
+    "data\\processed\\bhayli\\essential_facilities\\bhayli_healthcare_facilities.geojson": "435a71e4a4625070d57640c94bb99674e6a6f497261ee462c543b88155a26eb3",
+    "data\\processed\\bhayli\\engineering\\robust_road_investigation_zones_v1\\core_10ha_all4_road_overlaps.geojson": "53f5e01c5603c7459d1dac1cb73fae278a1714627af9005fde591891e37cd4e6",
+    "data\\processed\\bhayli\\engineering\\robust_road_investigation_zones_v1\\persistent_10ha_3of4_road_overlaps.geojson": "facca7da880ea77305f5cafdbf9eb8f6e43620675c816865dd42afedc691a815",
+    "data\\processed\\bhayli\\engineering\\robust_road_investigation_zones_v1\\large_100ha_3of4_road_overlaps.geojson": "8bcddb6e49fb0aee5eebb413d2048e468d9195a585f477ddda12d78d332a60cf"
+  },
+  "limitations": [
+    "Corridors are terrain-derived screening features.",
+    "Road overlap does not confirm a stream crossing.",
+    "No actual culvert or drain has been verified.",
+    "No observed flood extent or water depth is represented.",
+    "Nearest healthcare distance is straight-line, not road-network travel distance.",
+    "OSM road and healthcare mapping may be incomplete.",
+    "Representative coordinates are navigation aids, not surveyed structure coordinates.",
+    "Field survey and qualified engineering review are required before hydraulic design."
+  ]
+}
