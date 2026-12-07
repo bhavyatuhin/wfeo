@@ -20,14 +20,8 @@ def test_utc_acquisition_time_is_converted_to_bangladesh_local_time():
 
 
 def test_reported_event_date_is_compared_in_local_time():
-    assert (
-        ANALYSIS.temporal_relation("2023-10-06T05:56:10+06:00")
-        == "on_reported_event_date"
-    )
-    assert (
-        ANALYSIS.temporal_relation("2023-10-17T05:56:10+06:00")
-        == "post_event"
-    )
+    assert ANALYSIS.temporal_relation("2023-10-06T05:56:10+06:00") == "on_reported_event_date"
+    assert ANALYSIS.temporal_relation("2023-10-17T05:56:10+06:00") == "post_event"
 
 
 def test_same_orbit_pair_selects_nearest_pre_and_post_scenes():
