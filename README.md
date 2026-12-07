@@ -37,7 +37,7 @@ See [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) for detailed status, key 
 
 ## Competition submission direction
 
-The submission sprint is governed by [SUBMISSION_EXECUTION_PLAN.md](SUBMISSION_EXECUTION_PLAN.md). The proposed engineering solution is **R-ACCESS — Resilient Access Continuity and Early-warning Support System**: evidence-led corridor screening, local water-level monitoring, human-verified incident handling, alternate-route analysis and recovery workflows.
+The submission sprint is governed by [SUBMISSION_EXECUTION_PLAN.md](SUBMISSION_EXECUTION_PLAN.md). The system design is in [docs/TECHNICAL_DESIGN.md](docs/TECHNICAL_DESIGN.md), the feasibility and indicative cost study is in [docs/FEASIBILITY_STUDY.md](docs/FEASIBILITY_STUDY.md), and the English submission draft and BOM are in [submission/](submission/). The proposed engineering solution is **R-ACCESS — Resilient Access Continuity and Early-warning Support System**: evidence-led corridor screening, local water-level monitoring, human-verified incident handling, alternate-route analysis and recovery workflows.
 
 The existing repository is a strong research/platform foundation, not yet a complete competition submission. The current evidence supports terrain-derived screening and hypothetical network stress tests; it does **not** establish observed flooding, validated catchments, deployed sensors or calibrated flood forecasts. The plan maps every work package to WFEO's judging criteria and required technical design, feasibility study and prototype.
 
