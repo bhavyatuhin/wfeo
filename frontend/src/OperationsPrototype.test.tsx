@@ -23,9 +23,11 @@ describe("OperationsPrototype", () => {
     fireEvent.click(screen.getByRole("button", { name: "Acknowledge advisory" }));
     fireEvent.click(screen.getByRole("button", { name: "Record demo field check" }));
     fireEvent.click(screen.getByRole("button", { name: "Show precomputed mapped-ford result" }));
-    expect(screen.getAllByText("10 / 10")).toHaveLength(2);
-    expect(screen.getByText(/\+109–275 m/)).toBeInTheDocument();
+    expect(screen.getAllByText("87 / 88")).toHaveLength(2);
+    expect(screen.getByText(/\+105–275 m/)).toBeInTheDocument();
     expect(screen.getByText(/not observed flood evidence/i)).toBeInTheDocument();
+    expect(screen.getByText("72,843 / 73,124")).toBeInTheDocument();
+    expect(screen.getByText("83 / 73,124")).toBeInTheDocument();
   });
 
   it("shows unknown during sensor outage and keeps Savar results separate", () => {
