@@ -22,8 +22,8 @@ describe("OperationsPrototype", () => {
     expect(screen.getByRole("status")).toHaveTextContent("WARNING");
     fireEvent.click(screen.getByRole("button", { name: "Acknowledge advisory" }));
     fireEvent.click(screen.getByRole("button", { name: "Record demo field check" }));
-    fireEvent.click(screen.getByRole("button", { name: "Show precomputed closure result" }));
-    expect(screen.getByText("10")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show precomputed mapped-ford result" }));
+    expect(screen.getByText("10 / 10")).toBeInTheDocument();
     expect(screen.getByText(/\+109–275 m/)).toBeInTheDocument();
     expect(screen.getByText(/not observed flood evidence/i)).toBeInTheDocument();
   });
@@ -40,8 +40,10 @@ describe("OperationsPrototype", () => {
     expect(screen.getByRole("status")).toHaveTextContent("UNKNOWN");
     fireEvent.click(screen.getByRole("button", { name: "Restore demo feed" }));
     expect(screen.getByRole("status")).toHaveTextContent("UNKNOWN");
-    expect(screen.getByText(/Savar study is kept separate/)).toBeInTheDocument();
-    expect(screen.queryByText("10")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Show precomputed N5 segment result" }),
+    ).toBeDisabled();
+    expect(screen.queryByText(/mapped-ford closure/i)).not.toBeInTheDocument();
   });
 
   it("rejects invalid threshold ordering", () => {
@@ -63,7 +65,7 @@ describe("OperationsPrototype", () => {
     fireEvent.click(screen.getByRole("button", { name: "Record demo field check" }));
     fireEvent.change(screen.getByLabelText("Warning threshold (cm)"), { target: { value: "55" } });
     expect(screen.getByRole("button", { name: "Record demo field check" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Show precomputed closure result" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Show precomputed mapped-ford result" })).toBeDisabled();
   });
 
 });
