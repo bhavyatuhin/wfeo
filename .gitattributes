@@ -15,3 +15,4 @@ reports/data_audit/*.csv -filter -diff -merge text
 data/processed/savar/network_resilience/n5_event_accessibility_v1/*.csv -filter -diff -merge text
 # Submission evidence tables are small, reviewable text files.
 submission/*.csv -filter -diff -merge text
+data/processed/savar/network_resilience/n5_event_accessibility_v2/*.csv -filter -diff -merge text
