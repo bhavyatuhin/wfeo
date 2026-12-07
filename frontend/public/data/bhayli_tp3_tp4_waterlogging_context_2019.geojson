@@ -19,7 +19,8 @@
         "evidence_class": "media_reported_area_level",
         "location_source": "Gujarat RERA project/plot reference coordinate for TP-3 FP-118; representative parcel anchor, not event GPS",
         "source_url": "https://timesofindia.indiatimes.com/city/vadodara/after-downpours-deluge-of-woes-in-developing-areas/articleshow/70015980.cms",
-        "study_boundary_relation": "Inside project-defined 14 km² candidate circle; boundary is not an official TP scheme boundary"
+        "study_boundary_relation": "Inside project-defined 14 km² candidate circle; boundary is not an official TP scheme boundary",
+        "location_reference_url": "https://gethorizon.in/projects/pmay-ews-tp-03-fp-118-bhayli-vadodara-9ymo8p97"
       },
       "geometry": {
         "type": "Point",
@@ -40,7 +41,8 @@
         "evidence_class": "media_reported_area_level",
         "location_source": "Gujarat RERA project/plot reference coordinate for TP-4 FP-134; representative parcel anchor, not event GPS",
         "source_url": "https://timesofindia.indiatimes.com/city/vadodara/after-downpours-deluge-of-woes-in-developing-areas/articleshow/70015980.cms",
-        "study_boundary_relation": "Inside project-defined 14 km² candidate circle; boundary is not an official TP scheme boundary"
+        "study_boundary_relation": "Inside project-defined 14 km² candidate circle; boundary is not an official TP scheme boundary",
+        "location_reference_url": "https://gethorizon.in/projects/pmay-ews-tp-04-fp-134-bhayli-vadodara-1zoj5ia9"
       },
       "geometry": {
         "type": "Point",
