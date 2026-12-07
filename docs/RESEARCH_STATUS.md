@@ -1,7 +1,7 @@
 # Research status and evidence register
 
 Last updated: 2026-12-07  
-Repository revision at time of update: f51d39f
+Research-results revision audited: f51d39f (WP01 documentation corrections are recorded separately).
 
 ## 1. Scope and geography
 
@@ -94,7 +94,7 @@ The current committed analysis set is less developed than Bhayli's engineering i
 
 ## 6. CI verification (2026-12-07)
 
-Latest GitHub Actions run for the current `main` revision: [47854419075](https://github.com/bhavyatuhin/wfeo/actions/runs/47854419075) — **success** on commit `f51d39f`. The preceding main-branch runs also completed successfully. CI runs the backend and frontend code-quality/test/build checks defined in `.github/workflows/ci.yml`.
+Baseline GitHub Actions validation for the research-results revision: [47854419075](https://github.com/bhavyatuhin/wfeo/actions/runs/47854419075) — **success** on commit `f51d39f`. Subsequent WP01 documentation-only commits also triggered CI; the audit record links the run for the WP01 commit. CI runs the backend and frontend code-quality/test/build checks defined in `.github/workflows/ci.yml`.
 
 The CI checkout does not hydrate the Git LFS archive. A successful CI run is therefore evidence that the code checks passed, not proof that every remote LFS object is downloadable or that its hydrated bytes match the pointer's SHA-256. The repository tree contains LFS pointer stubs for representative GeoTIFF, CSV, PBF and ZIP assets; their pointer metadata can be read through GitHub, but the underlying binary objects were not downloaded and independently re-hashed during this audit. Local users should run `git lfs pull` and verify required assets before data-dependent workflows.
 
