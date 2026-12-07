@@ -9,9 +9,7 @@ way[highway](23.845,90.255,23.855,90.265);
 out tags 5;
 """
 
-headers = {
-    "User-Agent": "SavarTransportResilience/1.0 (academic research project)"
-}
+headers = {"User-Agent": "SavarTransportResilience/1.0 (academic research project)"}
 
 try:
     response = requests.post(
