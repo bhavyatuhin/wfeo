@@ -51,4 +51,19 @@ describe("OperationsPrototype", () => {
     expect(screen.getByRole("status")).toHaveTextContent("UNKNOWN");
     expect(screen.getByRole("alert")).toHaveTextContent("Warning threshold must be greater");
   });
+  it("invalidates prior operator approval when thresholds are edited", () => {
+    render(<OperationsPrototype studyName="Bhayli, Vadodara, India" isBhayli />);
+    const slider = screen.getByRole("slider", { name: "Synthetic water level reading" });
+    fireEvent.change(slider, { target: { value: "50" } });
+    const add = screen.getByRole("button", { name: "Add synthetic sample" });
+    fireEvent.click(add);
+    fireEvent.click(add);
+    fireEvent.click(add);
+    fireEvent.click(screen.getByRole("button", { name: "Acknowledge advisory" }));
+    fireEvent.click(screen.getByRole("button", { name: "Record demo field check" }));
+    fireEvent.change(screen.getByLabelText("Warning threshold (cm)"), { target: { value: "55" } });
+    expect(screen.getByRole("button", { name: "Record demo field check" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Run hypothetical closure analysis" })).toBeDisabled();
+  });
+
 });
