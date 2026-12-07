@@ -147,9 +147,13 @@ def main() -> None:
         for window_result in results.values()
         for record in window_result["records"]
     ]
-    scene_names = [record["scene_name"] for record in all_records if record["scene_name"]]
-    if len(scene_names) != len(set(scene_names)):
-        raise ValueError("ASF catalogue returned duplicate scene names across windows.")
+    scene_keys = [
+        record["scene_name"] or record["file_name"]
+        for record in all_records
+        if record["scene_name"] or record["file_name"]
+    ]
+    if len(scene_keys) != len(set(scene_keys)):
+        raise ValueError("ASF catalogue returned duplicate scene identifiers across windows.")
 
     output = {
         "study_id": "savar",
@@ -163,7 +167,7 @@ def main() -> None:
         "processing_level_filter": GRD_LEVELS,
         "boundary": boundary_metadata,
         "search_windows": results,
-        "total_unique_scene_count": len(set(scene_names)),
+        "total_unique_scene_count": len(set(scene_keys)),
         "interpretation": [
             "This is a catalogue inventory only; no Sentinel-1 imagery has been downloaded or classified.",
             "A scene footprint intersecting the project polygon does not guarantee useful coverage of the N5 event landmark.",
