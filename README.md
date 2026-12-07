@@ -52,7 +52,7 @@ The existing repository is a strong research/platform foundation, not yet a comp
 - **Data:** GeoJSON, CSV, GeoTIFF and OSM PBF; large binary assets are versioned with Git LFS.
 - **Evidence classes:** context, environmental susceptibility and simulated disruption remain distinct from observed flood evidence.
 
-The current web interface supports study-area discovery, mapped context layers (including the BWDB SW69 station in Savar), map inspection, measurement tools, basemap selection, dataset-integrity reporting and an R-ACCESS Operations prototype. The Operations view demonstrates synthetic sensor readings, alert-state handling, human review and the precomputed hypothetical Bhayli closure result. It is a digital workflow demonstration, not a live sensor service or authority-grade road-status system.
+The current web interface supports study-area discovery, mapped context layers (including the BWDB SW69 station in Savar), map inspection, measurement tools, basemap selection, dataset-integrity reporting and an R-ACCESS Operations prototype. The FastAPI backend now exposes recomputed Savar and Bhayli network-disruption scenarios; the browser Operations panel still displays the archived precomputed results until a production backend deployment is configured. The Operations view demonstrates synthetic sensor readings, alert-state handling, human review and the precomputed hypothetical Bhayli closure result. It is a digital workflow demonstration, not a live sensor service or authority-grade road-status system.
 
 ## Read first
 
