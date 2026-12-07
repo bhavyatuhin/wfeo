@@ -127,7 +127,7 @@
     "nodata": -99999.0,
     "raster_population_sum_before_boundary_fraction": 73123.5199428387
   },
-  "generated_utc": "2026-12-07T18:46:57.959863+00:00",
+  "generated_utc": "2026-12-07T18:49:18.446611+00:00",
   "method": "For each non-zero WorldPop 100 m cell intersecting the project boundary, allocate population by the cell's areal intersection fraction, proportionally normalize the raster weights to WorldPop's exact boundary total, snap the cell centre to the nearest directed OSM road node, and compare shortest network distance to the nearest mapped healthcare facility before/after the hypothetical removal of the mapped ford way.",
   "interpretation": "Population-weighted network-distance stress test only. It is not travel time, healthcare capacity, flood exposure, observed closure impact or a validated estimate of residents who lose access."
 }
