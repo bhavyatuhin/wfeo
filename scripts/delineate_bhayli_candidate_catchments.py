@@ -384,6 +384,34 @@ def main() -> None:
             ),
         }
 
+    # Compare catchments belonging to different road candidates. Nearby sites may
+    # drain to the same network, so their contributing areas must not be double-counted.
+    candidate_overlap_rows: list[dict] = []
+    candidate_overlap_summary: dict[str, list[dict]] = {}
+    for scenario_name in SCENARIOS:
+        scenario_pairs = []
+        for i, candidate_a in enumerate(CANDIDATE_IDS):
+            for candidate_b in CANDIDATE_IDS[i + 1:]:
+                mask_a = scenario_masks[candidate_a][scenario_name]
+                mask_b = scenario_masks[candidate_b][scenario_name]
+                intersection = int(np.logical_and(mask_a, mask_b).sum())
+                union = int(np.logical_or(mask_a, mask_b).sum())
+                count_a = int(mask_a.sum())
+                count_b = int(mask_b.sum())
+                record = {
+                    "scenario": scenario_name,
+                    "candidate_a": candidate_a,
+                    "candidate_b": candidate_b,
+                    "intersection_cells": intersection,
+                    "union_cells": union,
+                    "intersection_over_union": intersection / union if union else 0.0,
+                    "overlap_pct_of_candidate_a": intersection / count_a * 100.0 if count_a else 0.0,
+                    "overlap_pct_of_candidate_b": intersection / count_b * 100.0 if count_b else 0.0,
+                }
+                candidate_overlap_rows.append(record)
+                scenario_pairs.append(record)
+        candidate_overlap_summary[scenario_name] = scenario_pairs
+
     OUTPUT_DIR.mkdir(parents=True, exist_ok=False)
     crs_wgs84 = "EPSG:4326"
     gpd.GeoDataFrame(
@@ -413,11 +441,16 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(comparison_rows)
 
+    with (OUTPUT_DIR / "candidate_overlap.csv").open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=list(candidate_overlap_rows[0]))
+        writer.writeheader()
+        writer.writerows(candidate_overlap_rows)
+
     summary = {
         "project": "WFEO 2027 Challenge 4",
         "study_area": "Bhayli, Vadodara, India",
         "created_utc": datetime.now(timezone.utc).isoformat(),
-        "method": "PyFlwDir D8 upstream basin delineation at the exact candidate raster cell",
+        "method": "PyFlwDir D8 upstream basin delineation at a fixed, cross-scenario-persistent road/flow-overlap cell",
         "flow_direction_source": "Four existing D8 flow-direction rasters from the conditioning sensitivity analysis",
         "outlet_screening_source": str(ROAD_FLOW_CELLS_FILE.relative_to(ROOT)),
         "scenario_frequency_sources": [
@@ -446,6 +479,7 @@ def main() -> None:
             for name, limit in SCENARIOS.items()
         },
         "candidates": candidate_summaries,
+        "candidate_overlap_by_scenario": candidate_overlap_summary,
         "limitations": [
             "Catchments are terrain-derived D8 upstream areas, not field-surveyed watersheds.",
             "The 30 m DEM cannot resolve roadside drains, culverts, kerbs or road embankment levels.",
@@ -460,6 +494,7 @@ def main() -> None:
             "candidate_outlets_by_scenario.geojson",
             "scenario_metrics.csv",
             "scenario_comparison.csv",
+            "candidate_overlap.csv",
         ],
     }
     write_json(OUTPUT_DIR / "delineation_summary.json", summary)
