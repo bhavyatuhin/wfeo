@@ -213,8 +213,6 @@ The repository should converge on this package:
 ```
 submission/
   written_submission.md
-  technical_design.md
-  feasibility_study.md
   bill_of_materials.csv
   five_minute_script.md
   storyboard.md
@@ -223,9 +221,13 @@ submission/
   screenshots/
   captions/
   README.md
+
+docs/
+  TECHNICAL_DESIGN.md
+  FEASIBILITY_STUDY.md
 ```
 
-The final written submission may be exported to the format requested by Zealous. Keep source Markdown and CSV files for reproducibility.
+The technical design and feasibility study are maintained in `docs/` as the single sources of truth and linked from the submission folder. The final written submission may be exported to the format requested by Zealous. Keep source Markdown and CSV files for reproducibility.
 
 ---
 
