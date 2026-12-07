@@ -597,6 +597,7 @@ def main() -> None:
             str(WATERWAYS_OUTPUT.relative_to(ROOT)),
             str(WATERBODIES_OUTPUT.relative_to(ROOT)),
             str(DRAINAGE_OUTPUT.relative_to(ROOT)),
+            str(DRAINAGE_PRIORITY_OUTPUT.relative_to(ROOT)),
         ],
         "limitations": [
             "OSM completeness varies; this is not an official road or healthcare register.",
