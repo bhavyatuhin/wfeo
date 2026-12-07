@@ -216,6 +216,7 @@ EXTRA_WAY_TAGS = ("surface", "layer", "embankment", "cutting", "bridge:structure
 # Geometry helpers
 # --------------------------------------------------------------------------------------
 
+
 def _apply(transformer: Transformer, geom: shapely.Geometry) -> shapely.Geometry:
     def fn(coords: np.ndarray) -> np.ndarray:
         x, y = transformer.transform(coords[:, 0], coords[:, 1])
@@ -298,6 +299,8 @@ class OSMFetcher(Protocol):
 
 
 _TRANSIENT_HTTP = {429, 502, 503, 504}
+
+
 def _guard_overpass_response(
     response: requests.Response,
     *args: Any,
@@ -503,6 +506,7 @@ class OsmnxFetcher:
                 )
             except NoDataError:
                 return gpd.GeoDataFrame(geometry=[], crs=STORAGE_CRS)
+
     def fetch_boundary(self, spec):
         kind = spec.get("type")
         with self.configured():
