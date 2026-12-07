@@ -622,6 +622,21 @@ def main() -> None:
         "analysis_config": str(CONFIG_PATH.relative_to(ROOT)),
         "analysis_config_sha256": sha256_file(CONFIG_PATH),
         "analysis_revision": ANALYSIS_REVISION,
+        "network_inventory": str(NETWORK_INVENTORY_PATH.relative_to(ROOT)),
+        "network_inventory_sha256": sha256_file(NETWORK_INVENTORY_PATH),
+        "roads": str(ROADS_PATH.relative_to(ROOT)),
+        "roads_sha256": sha256_file(ROADS_PATH),
+        "healthcare_facilities": str(FACILITIES_PATH.relative_to(ROOT)),
+        "healthcare_facilities_sha256": sha256_file(FACILITIES_PATH),
+        "waterways": "data/processed/bhayli/transport_network/bhayli_waterways_buffer_2km.geojson",
+        "waterways_sha256": sha256_file(
+            ROOT / "data/processed/bhayli/transport_network/bhayli_waterways_buffer_2km.geojson"
+        ),
+        "waterbodies": "data/processed/bhayli/transport_network/bhayli_waterbodies_buffer_2km.geojson",
+        "waterbodies_sha256": sha256_file(
+            ROOT / "data/processed/bhayli/transport_network/bhayli_waterbodies_buffer_2km.geojson"
+        ),
+        "osm_pbf_sha256": network_inventory["source_file_sha256"],
         "population_raster": str(POPULATION_PATH.relative_to(ROOT)),
         "population_raster_sha256": sha256_file(POPULATION_PATH),
         "population_raster_bytes": POPULATION_PATH.stat().st_size,
