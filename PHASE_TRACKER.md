@@ -17,6 +17,7 @@ The controlling deadline and judging-aligned work packages are in [SUBMISSION_EX
 - [x] Local documentary context reviewed for both study areas.
 - [x] First road-specific Savar event geolocated: 6 Oct 2023 reported waterlogging/traffic disruption near Mushroom Development Institute on N5; landmark-based location proxy and nearest OSM road reference committed as GeoJSON and added to the map layer. Exact event GPS/depth/polygon remain unavailable.
 - [x] Cross-checked the N5 event proxy against existing terrain/waterway screening: 278.5 m to nearest sensitive 10 ha road corridor, 925 m to nearest sensitive 100 ha road corridor, 1.83 km to nearest stable corridor and 1.16 km to nearest mapped OSM waterway. No direct corridor overlap at the event proxy; this flags possible local drainage/runoff mechanisms but does not establish cause.
+- [x] Bhayli TP-3/TP-4 area-level waterlogging report narrowed to nearby road candidates using representative RERA parcel anchors: TP-3 nearest local road 74.7 m; TP-4 nearest named Vasna–Bhayli Main Road 133.9 m, with a 5.31 m segment in the sensitive 10 ha corridor. These roads remain unconfirmed flood sites.
 - [ ] Record final five-minute video, add registered team photo, verify team eligibility and upload/confirm the Zealous submission.
 
 Do not mark a work package complete until the corresponding output is committed and verified. The challenge deadline is 2026-12-12 23:59 UTC (2026-12-13 05:59 Bangladesh time).
@@ -136,7 +137,7 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 ## Road-specific flood evidence log (2026-12-07)
 
 - [x] Savar N5 reported waterlogging point and nearest mapped road centreline added to `data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson`.
-- [x] Static frontend asset and selectable map layer added: `Reported road waterlogging (2023)`, with landmark/road reference markers, N5 segment, feature inspector and original report link.
-- [x] Frontend typecheck, 13 frontend tests, production build and backend CI (117 tests) passed on [run 47852930923](https://github.com/bhavyatuhin/wfeo/actions/runs/47852930923).
+- [x] Static frontend assets and selectable map layers added for Savar N5 reported road waterlogging and Bhayli TP-3/TP-4 area-level context, with distinct symbols, candidate road segments and source links.
+- [x] Frontend typecheck, 15 frontend tests, production build and backend CI (117 tests) passed on [run 47854017450](https://github.com/bhavyatuhin/wfeo/actions/runs/47854017450).
 - [ ] Validate the event location against satellite imagery and an independent official/municipal source before treating it as a surveyed site coordinate.
 - [ ] Expand event inventory to additional Savar and Bhayli road segments; do not assign unreported depths or extents.
