@@ -3,6 +3,7 @@
 This module measures network distance only. It does not infer flood extent, road passability,
 hydraulic capacity, emergency travel time or a real-world road closure.
 """
+
 from __future__ import annotations
 
 import math
@@ -342,9 +343,9 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
             delta, pct, effect = compare_routes(baseline, disrupted)
             facility[f"{direction}_baseline_status"] = baseline["status"]
             facility[f"{direction}_baseline_distance_m"] = baseline["distance_m"]
-            facility[f"{direction}_baseline_uses_closure_segment"] = (
-                baseline["uses_closure_segment"]
-            )
+            facility[f"{direction}_baseline_uses_closure_segment"] = baseline[
+                "uses_closure_segment"
+            ]
             facility[f"{direction}_closure_status"] = disrupted["status"]
             facility[f"{direction}_closure_distance_m"] = disrupted["distance_m"]
             facility[f"{direction}_detour_m"] = delta
@@ -356,8 +357,13 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
         data["segment_key"]: data["length_m"] for _, _, _, data in closure_edges
     }
     target_length = sum(unique_closed_segments.values())
-    closure_oneway = sorted({oneway_direction(row.get("oneway")) for _, row in roads_m.iterrows()
-                             if normalize_id(row.get("id")) == str(closure["way_id"])})
+    closure_oneway = sorted(
+        {
+            oneway_direction(row.get("oneway"))
+            for _, row in roads_m.iterrows()
+            if normalize_id(row.get("id")) == str(closure["way_id"])
+        }
+    )
     return {
         "scenario_id": scenario_id,
         "scenario_name": config["name"],
