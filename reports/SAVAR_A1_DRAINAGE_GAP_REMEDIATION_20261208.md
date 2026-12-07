@@ -162,3 +162,15 @@ The existing data/templates/drainage_asset_register_template.csv remains the dra
 ## 13. CI execution blocker
 
 The Savar population workflow run 47901067305 was marked completed/startup_failure before a runner job was created. GitHub's run-jobs endpoint returned an empty job list, so there are no build/test logs to diagnose as code failures. A retry was rejected because the run cannot be retried. The Savar drainage workflow run 47900218047 remains queued. Therefore none of the new extraction, WorldPop, Sentinel-1 catalogue or rainfall-context outputs are claimed as generated. They remain committed reproducible pipelines pending GitHub Actions runner availability.
+
+
+## 14. WARPO / NWRD and BDP2100 hydrology data pathway
+
+A further official data pathway is now documented:
+
+- WARPO's National Water Resources Database (NWRD) is a central water-resources GIS/time-series database with rainfall, water levels, discharge, river morphology, catchments and other station-based or location-based records.
+- WARPO's published data-distribution procedure requires a formal request to the Director General, followed by a cost estimate and approval/payment. The published guidance says student project/thesis requests require a supervisor recommendation. External NWRD access is not assumed to be free or publicly downloadable.
+- The Bangladesh Delta Plan 2100 Knowledge Portal publicly exposes thematic map layers including drainage map, flood zone, flood-prone area, embankment, waterbodies, rivers, roads, bridges and 2021 population. The native GIS files, layer dates, scale, accuracy and reuse rights still need confirmation.
+- CEGIS's Comprehensive Resource Database exposes metadata, data explorer, statistical, model, survey and image-index resources and links to NWRD/BRIMS/BDP2100.
+
+A detailed request is committed at docs/requests/WARPO_NWRD_BDP2100_SAVAR_DATA_REQUEST.md. It asks for native GIS/time-series files, source dates, CRS, accuracy, data-quality reports and a clear distinction between observed/surveyed, proposed and modelled features. This is an acquisition route, not a claim that those datasets are already integrated.
