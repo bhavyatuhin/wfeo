@@ -75,6 +75,7 @@ jobs:
           uv run --project backend python - <<'PY'
           import json
           from pathlib import Path
+          import pandas as pd
           import rasterio
 
           raster = Path("data/raw/population/worldpop/savar_2025_100m.tif")
@@ -105,7 +106,15 @@ jobs:
           assert metrics["population_year"] == 2025
           assert metrics["population_estimate_exact_boundary"] > 0
           assert metrics["population_cell_count"] > 0
-          assert metrics["healthcare_facility_count"] > 0
+          assert metrics["healthcare_related_osm_feature_count"] > 0
+          assert sum(metrics["healthcare_feature_type_counts"].values()) == metrics["healthcare_related_osm_feature_count"]
+          assert sum(metrics["healthcare_feature_snap_status_counts"].values()) == metrics["healthcare_related_osm_feature_count"]
+          assert metrics["unique_healthcare_network_seed_node_count"] > 0
+          snap_diagnostics = pd.read_csv(
+              base / "engineering/population_weighted_access_v1/healthcare_feature_snap_diagnostics.csv"
+          )
+          assert len(snap_diagnostics) == metrics["healthcare_related_osm_feature_count"]
+          assert "snap_distance_m" in snap_diagnostics.columns
           assert metrics["road_network_buffer_m"] == 2000
           assert metrics["directed_edges_removed_for_hypothetical_n5_segment_closure"] == 1
           assert metrics["closure_physical_segment_count"] == 1
