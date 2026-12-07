@@ -460,8 +460,8 @@ function styleFor(id: ApiLayer, basemap: BasemapId, k = 1): StyleFn {
   if (id === 'reported-floods') {
     return (f) => {
       const role = String(props(f).feature_role ?? '');
-      if (role.includes('landmark')) return { radius: 8, color: '#fff4e8', weight: 2, fillColor: '#f05a4f', fillOpacity: 1 };
-      if (role.includes('road_reference')) return { radius: 7, color: '#fff4e8', weight: 2, fillColor: '#f0a43a', fillOpacity: 1 };
+      if (role.includes('landmark')) return { radius: 8, color: '#fff4e8', weight: 2, fillColor: '#f05a4f', fillOpacity: 1 } as L.PathOptions;
+      if (role.includes('road_reference')) return { radius: 7, color: '#fff4e8', weight: 2, fillColor: '#f0a43a', fillOpacity: 1 } as L.PathOptions;
       return { color: '#f05a4f', weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round', dashArray: '5 3' };
     };
   }
