@@ -1,0 +1,57 @@
+name: Bhayli candidate catchment delineation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/delineate_bhayli_candidate_catchments.py"
+      - ".github/workflows/bhayli-catchment-delineation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  delineate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository without hydrating the full LFS archive
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Set up Python and uv
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Install project dependencies
+        run: uv sync --project backend --locked
+
+      - name: Hydrate only the eight required scenario rasters
+        shell: bash
+        run: |
+          git lfs install
+          git lfs pull --include="data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_0_5m/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_0_5m/flow_accumulation_ha.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_1_0m/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_1_0m/flow_accumulation_ha.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_2_0m/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_2_0m/flow_accumulation_ha.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_unlimited/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_unlimited/flow_accumulation_ha.tif" --exclude=""
+
+      - name: Delineate three priority candidate catchments
+        run: uv run --project backend python scripts/delineate_bhayli_candidate_catchments.py
+
+      - name: Commit reproducible catchment outputs
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/bhayli/engineering/candidate_catchment_delineation_v1
+          git commit -m "Add four-scenario Bhayli candidate catchment delineation"
+          git push
+
+      - name: Upload catchment outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: bhayli-candidate-catchment-delineation
+          path: data/processed/bhayli/engineering/candidate_catchment_delineation_v1/
+          if-no-files-found: error
+          retention-days: 30
