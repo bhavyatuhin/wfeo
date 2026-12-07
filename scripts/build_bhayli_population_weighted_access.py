@@ -213,8 +213,17 @@ def weighted_access_metrics(
     graph: nx.MultiDiGraph,
     base_distances: dict[str, float],
     closed_distances: dict[str, float],
+    facility_seeds: list[tuple[str, float]],
 ) -> dict[str, Any]:
     node_ids = list(graph.nodes)
+    component_by_node: dict[str, int] = {}
+    for component_index, component in enumerate(nx.weakly_connected_components(graph)):
+        for component_node in component:
+            component_by_node[str(component_node)] = component_index
+    facility_component_ids = {
+        component_by_node[node_id] for node_id, _ in facility_seeds
+        if node_id in component_by_node
+    }
     node_xy = np.asarray(
         [[graph.nodes[node]["x"], graph.nodes[node]["y"]] for node in node_ids],
         dtype=float,
@@ -230,6 +239,8 @@ def weighted_access_metrics(
     newly_unreachable_population = 0.0
     baseline_unreachable_population = 0.0
     closure_unreachable_population = 0.0
+    population_without_facility_in_weak_component = 0.0
+    population_with_facility_component_but_no_directed_path = 0.0
     population_with_longer_route = 0.0
     population_detour_gt_100m = 0.0
     population_detour_gt_500m = 0.0
@@ -268,6 +279,11 @@ def weighted_access_metrics(
         closure_network = closed_distances.get(node_id)
         if baseline_network is None:
             baseline_unreachable_population += population
+            component_id = component_by_node.get(node_id)
+            if component_id not in facility_component_ids:
+                population_without_facility_in_weak_component += population
+            else:
+                population_with_facility_component_but_no_directed_path += population
         else:
             baseline_distance = float(snap_distance + baseline_network)
             baseline_weights.append(population)
@@ -324,6 +340,14 @@ def weighted_access_metrics(
         "population_with_detour_over_1000m": float(population_detour_gt_1000m),
         "baseline_unreachable_population": float(baseline_unreachable_population),
         "closure_unreachable_population": float(closure_unreachable_population),
+        "population_without_facility_in_weak_component": float(
+            population_without_facility_in_weak_component
+        ),
+        "population_with_facility_component_but_no_directed_path": float(
+            population_with_facility_component_but_no_directed_path
+        ),
+        "weakly_connected_component_count": len(set(component_by_node.values())),
+        "weakly_connected_components_containing_healthcare": len(facility_component_ids),
         "population_weighted_mean_nearest_healthcare_distance_baseline_m": weighted_mean(
             baseline_values, baseline_weights
         ),
@@ -355,7 +379,8 @@ def weighted_access_metrics(
             "Population cells are areal-weighted at the project boundary; within-cell residential location is unknown.",
             "Routes are network distances, not travel times; no traffic, vehicle restrictions or facility capacity is modelled.",
             "Healthcare facility points and polygon representative points are not verified public entrances or service availability.",
-            "The road graph is clipped to the project study area; journeys that leave the boundary may be omitted.",
+            "The road graph extends 2 km beyond the project boundary; journeys beyond that buffer may be omitted.",
+            "Population cells without a directed route may reflect incomplete OSM roads, disconnected graph components or one-way topology, not real-world inaccessibility.",
             "The ford closure is a hypothetical stress test, not an observed flood closure.",
             "A route becoming longer does not prove that a resident loses access to healthcare.",
         ],
@@ -412,7 +437,7 @@ def main() -> None:
         cell["population"] *= scale_factor
 
     metrics = weighted_access_metrics(
-        cells, graph, baseline_distances, closure_distances
+        cells, graph, baseline_distances, closure_distances, seeds
     )
     metrics.update({
         "study_area": "Bhayli, Vadodara, India",
