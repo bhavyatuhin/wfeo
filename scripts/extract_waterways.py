@@ -1,4 +1,5 @@
-﻿from pathlib import Path
+﻿import argparse
+from pathlib import Path
 import json
 import hashlib
 from datetime import datetime, timezone
@@ -6,8 +7,6 @@ from datetime import datetime, timezone
 import geopandas as gpd
 import pandas as pd
 from pyrosm import OSM
-from shapely.geometry import box
-from pyproj import CRS
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -170,8 +169,15 @@ def classify_drainage_candidates(frame):
     return result
 
 
-def main():
-    for study in STUDIES:
+def main(study_filter=None):
+    selected_studies = [
+        study for study in STUDIES
+        if study_filter in (None, "both") or study["id"] == study_filter
+    ]
+    if not selected_studies:
+        raise ValueError(f"Unknown study filter: {study_filter}")
+
+    for study in selected_studies:
         print("\n" + "=" * 65)
         print("PROCESSING:", study["name"])
         print("=" * 65)
@@ -493,8 +499,18 @@ def main():
         print("Waterbody water tags:", summary["waterbody_water_tags"])
         print("Saved to:", output_dir)
 
-    print("\nBoth independent hydrology extractions completed.")
+    print("\nSelected hydrology extraction completed.")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(
+        description="Extract mapped waterways, waterbodies and drainage candidates."
+    )
+    parser.add_argument(
+        "--study",
+        choices=["savar", "bhayli", "both"],
+        default="both",
+        help="Study area to process (default: both).",
+    )
+    args = parser.parse_args()
+    main(args.study)
