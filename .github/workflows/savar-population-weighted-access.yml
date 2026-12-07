@@ -102,6 +102,14 @@ jobs:
           assert len(waterways["features"]) == inventory["waterway_feature_count"]
           assert len(waterbodies["features"]) == inventory["waterbody_feature_count"]
           assert len(drainage_assets["features"]) == inventory["drainage_candidate_count"]
+          assert inventory["drainage_candidate_type_counts"].get("mapped_culvert_candidate", 0) >= 1
+          assert inventory["drainage_candidate_type_counts"].get("mapped_drain_candidate", 0) >= 1
+          assert inventory["drainage_candidate_type_counts"].get("mapped_ditch_candidate", 0) >= 1
+          assert len(drainage_priority) == inventory["drainage_candidate_count"]
+          assert drainage_priority["osm_id"].notna().all()
+          assert "field_survey_priority" in drainage_priority.columns
+          assert int(drainage_priority["intersects_project_boundary"].sum()) == inventory["drainage_candidates_within_project_boundary"]
+          assert int((drainage_priority["distance_to_reported_n5_landmark_m"] <= 1000).sum()) == inventory["drainage_candidates_within_1km_of_reported_n5_landmark"]
           assert inventory["network_buffer_m"] == 2000
           assert inventory["road_node_coordinate_audit"]["maximum_pairwise_spread_m"] <= 5
           assert metrics["study_area_id"] == "savar"
