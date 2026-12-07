@@ -1538,7 +1538,7 @@ ro?.observe(host);
 
   const layerUi = (l: LayerDef): { tone: Tone; text: string; disabled: boolean; title?: string } => {
     if (l.localPath) {
-      if (cid !== l.studyId || !rid) return { tone: 'off', text: `${l.studyId === 'savar' ? 'Savar' : 'Bhayli'} only`, disabled: true, title: l.hint };
+      if (!cid || cid !== l.studyId || !rid) return { tone: 'off', text: `${l.studyId === 'savar' ? 'Savar' : 'Bhayli'} only`, disabled: true, title: l.hint };
       const key = layerKey(cid, rid, l.id);
       const st = layerStatus[key];
       if (st === 'loading') return { tone: 'warn', text: 'Loading', disabled: false };
