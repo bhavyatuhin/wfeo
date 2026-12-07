@@ -23,7 +23,8 @@ def test_sentinel_catalogue_boundary_is_closed_valid_and_simplified():
     assert geometry.geom_type == "Polygon"
     assert metadata["query_vertex_count"] < metadata["source_vertex_count"]
     assert metadata["query_vertex_count"] <= 400
-    assert list(geometry.exterior.coords)[0] == list(geometry.exterior.coords)[-1]
+    coordinates = list(geometry.exterior.coords)
+    assert coordinates[0] == coordinates[-1]
 
 
 def test_sentinel_catalogue_windows_are_ordered_and_non_overlapping():
