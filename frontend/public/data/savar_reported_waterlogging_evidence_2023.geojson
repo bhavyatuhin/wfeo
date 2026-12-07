@@ -42,7 +42,10 @@
         "distance_from_landmark_m": 57.17,
         "measurement_method": "Nearest point on the project's OSM road centerline geometry to the mapped Mushroom Development Institute landmark",
         "interpretation": "Road identified by the report as waterlogged near the landmark; this is an approximate mapped road-location proxy, not an exact surveyed flood point",
-        "source_url": "https://www.dhakatribune.com/bangladesh/327241/waterlogging"
+        "source_url": "https://www.dhakatribune.com/bangladesh/327241/waterlogging",
+        "event_date": "2023-10-06",
+        "reported_location": "In front of the Mushroom Development Institute near Savar bus stand, Dhaka-Aricha Highway",
+        "reported_condition": "Waterlogging disrupted vehicular movement; exact depth at this N5 location not reported"
       },
       "geometry": {
         "type": "Point",
@@ -64,7 +67,10 @@
         "edge_length_m": 111.4,
         "source_dataset": "data/processed/transport_network/savar_roads_enriched.geojson",
         "source_attribution": "© OpenStreetMap contributors",
-        "source_url": "https://www.dhakatribune.com/bangladesh/327241/waterlogging"
+        "source_url": "https://www.dhakatribune.com/bangladesh/327241/waterlogging",
+        "event_date": "2023-10-06",
+        "reported_location": "In front of the Mushroom Development Institute near Savar bus stand, Dhaka-Aricha Highway",
+        "reported_condition": "Waterlogging disrupted vehicular movement; exact depth at this N5 location not reported"
       },
       "geometry": {
         "type": "LineString",
