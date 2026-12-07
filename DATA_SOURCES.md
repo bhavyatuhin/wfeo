@@ -29,7 +29,7 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 | Sentinel-1 (CDSE) | SAR-detected flood extent | `observed_flood` (after classification) | CDSE account | No | Catalogue/product access verified; no event-specific scenes queried or classified |
 | NASA OPERA DSWx-S1 | Open-water event context | `observed_flood` only after local QA | NASA Earthdata / PO.DAAC | No | Product starts September 2024; minimum mapping target is broad open water, not narrow urban street flooding |
 | BWDB SW69 Savar | Dhaleswari river-stage boundary context | context | BWDB account/data request; listed fees apply | Station metadata only | Tidal station and availability verified; historical readings not acquired; 3-hourly tariff is BDT 500/station-year plus BDT 200 account registration fee listed by BWDB |
-| WorldPop Global2 R2025A | Population-weighted access | context | none | Yes — 2025 100 m Bhayli raster via API | Modelled constrained estimate; Bhayli analysis implemented; Savar acquisition pending |
+| WorldPop Global2 R2025A | Population-weighted access | context | none | Yes — Bhayli raster; Savar acquisition workflow committed and pending execution | Modelled constrained estimate; Bhayli analysis implemented; Savar output not yet verified |
 | ESA WorldCover 2021 | Land-cover context | context | none | Yes — Bhayli tile and clip | Source/licence attribution review pending |
 | Gujarat SW-GW telemetry | Rainfall context / quality audit | context | none | Yes — 1991–2020 and 2021–2025 CSVs | Quality concerns; rejected for design rainfall |
 | IIT Madras IDF portal | Regional design-rainfall context | context | portal capture | Yes — Bhayli point capture, 54 normalized records | Regional estimate; baseline period and site transferability unresolved |
@@ -140,7 +140,7 @@ The earlier "planned; none exist" register was stale. The following derived prod
 | Field-investigation register | field-priority screening | Implemented | Bhayli only; candidate road overlaps, not confirmed culverts or drain structures |
 | Hypothetical road-closure accessibility comparison | simulated_disruption | Implemented | Bhayli mapped-ford scenario and Savar N5 reported-event segment scenario; separate closure assumptions, not observed full closures |
 | Event-specific SAR flood extent | observed_flood | Not established | No georeferenced Sentinel-1/GFM event classification is committed for either study area |
-| Population-weighted service access | context / impact analysis | Partially implemented | Bhayli uses WorldPop Global2 R2025A; Savar population grid and population-weighted service analysis remain outstanding |
+| Population-weighted service access | context / impact analysis | Partially implemented | Bhayli outputs verified; Savar 2 km buffered network, drainage candidates and WorldPop 2025 analysis pipeline committed; execution and outputs pending CI |
 | Verified drain/culvert inventory and hydraulic capacity | infrastructure context | Not established | No complete surveyed drain geometry, invert levels, sections, condition, outfalls or pump-operation dataset |
 
 Method references: SCIENTIFIC_METHOD.md sections 3, 5, 6 and 7. Keep observed, susceptibility and simulated evidence separate.
@@ -164,7 +164,7 @@ The Gujarat SW-GW hourly telemetry files are under data/raw/rainfall/gujarat_sw_
 The three portal tables (historical, lower confidence interval, upper confidence interval) are stored under data/raw/bhayli/idf_iitm_portal_capture/; normalized output and source notes are under data/processed/bhayli/engineering/idf_design_rainfall_v1/. The selected portal point is approximately 3.8 km southeast of the Bhayli project centre. It is regional gridded/model output, not a local gauge record. The captured source does not state the baseline period; do not invent one. Derived rainfall depths are portal intensity multiplied by duration, not observed storm totals.
 
 ### Not acquired / not established
-NASA GPM IMERG and dated Sentinel-1/GFM flood-event classifications are not yet committed as local event datasets. WorldPop is acquired and analysed for Bhayli only; Savar population data and population-weighted access remain outstanding. Savar's 2023 media-reported event is registered as contextual evidence, not as a surveyed flood footprint.
+NASA GPM IMERG and dated Sentinel-1/GFM flood-event classifications are not yet committed as local event datasets. WorldPop is acquired and analysed for Bhayli; a Savar acquisition and population-weighted access workflow is committed but has not yet completed. Savar's output is not claimed until CI succeeds. Savar's 2023 media-reported event is registered as contextual evidence, not as a surveyed flood footprint.
 
 
 ## Official regional data sources identified (checked 2026-12-07)
@@ -205,7 +205,7 @@ These are acquisition leads, not claims that the datasets have already been down
 ### Cross-study rainfall and population
 
 - [NASA GPM IMERG](https://gpm.nasa.gov/data/imerg): not yet acquired for this project. Use Final Run for retrospective event context and Early/Late only when their latency/quality is appropriate. Its roughly 0.1-degree grid is too coarse to resolve street-scale rainfall differences inside either study circle.
-- [WorldPop](https://www.worldpop.org/): Bhayli acquired — Global2 R2025A constrained, 2025, 100 m, CC BY 4.0; exact project polygon estimate 73,123.52. Savar acquisition remains outstanding. Population grids are modelled estimates, not household counts.
+- [WorldPop](https://www.worldpop.org/): Bhayli acquired — Global2 R2025A constrained, 2025, 100 m, CC BY 4.0; exact project polygon estimate 73,123.52. Savar workflow is committed and pending execution. Population grids are modelled estimates, not household counts.
 - Sentinel-1 acquisition search and processing remain outstanding. A map or event bulletin is not a substitute for a locally clipped, date-stamped classification with reference imagery, permanent-water masking and uncertainty notes.
 
 ### Official drainage data acquisition leads
