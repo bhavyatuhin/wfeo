@@ -8,9 +8,7 @@ fetcher._sleep = lambda _: None
 try:
     fetcher._call(
         "retry_test",
-        lambda: (_ for _ in ()).throw(
-            ResponseStatusCodeError("HTTP 429")
-        ),
+        lambda: (_ for _ in ()).throw(ResponseStatusCodeError("HTTP 429")),
     )
 except Exception as exc:
     print(type(exc).__name__)
