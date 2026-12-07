@@ -19,6 +19,7 @@ DATA_DIR = ROOT / "data"
 OUTPUT_DIR = (
     ROOT / "data/processed/bhayli/engineering/ford_network_accessibility_v2"
 )
+# Export uses the same run_scenario implementation as the FastAPI endpoint.
 INPUTS = {
     "roads": ROOT / "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson",
     "facilities": ROOT / "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson",
