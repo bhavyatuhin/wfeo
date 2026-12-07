@@ -1,8 +1,8 @@
 # Data inventory and Git LFS integrity report
 
-- Generated (UTC): 2026-12-07T18:18:18.729994+00:00
-- Repository commit: 1575533acd4bfe2f5bc6729a188abc79baed19d2
-- Tracked data files: **296**
+- Generated (UTC): 2026-12-07T18:20:23.953774+00:00
+- Repository commit: 84c18f2b399d26786aa8c6a64d4740d3de76652d
+- Tracked data files: **299**
 - Git LFS tracked files: **139**
 - LFS objects verified: **139**
 - LFS pointers not hydrated: **0**
@@ -18,7 +18,7 @@
 | boundaries | 3 |
 | interim | 1 |
 | other | 4 |
-| processed | 266 |
+| processed | 269 |
 | raw | 22 |
 
 ## Status counts
@@ -26,7 +26,7 @@
 | Status | Files |
 |---|---:|
 | verified_lfs | 139 |
-| verified_non_lfs | 157 |
+| verified_non_lfs | 160 |
 
 ## Exact duplicate files
 
@@ -36,6 +36,9 @@
 - SHA-256 `4a213dafe84f6f41613ffb2005c6892b4e1147a2b402eb6dd44dc825e780e6e7` (3236 bytes):
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v1/scenario_metrics.csv`
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v2/scenario_metrics.csv`
+- SHA-256 `5f1690aa1a7ef8d1ff904cdd79b4cb402da6fd5b92216a542a50600d900ed193` (27377 bytes):
+  - `data/processed/savar/network_resilience/n5_event_accessibility_v1/healthcare_route_closure_comparison.csv`
+  - `data/processed/savar/network_resilience/n5_event_accessibility_v2/healthcare_route_closure_comparison.csv`
 - SHA-256 `660b86abb6c16697b5e705731bf86a01c25847331ab2a41a58a6c39da445920e` (1382 bytes):
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v1/scenario_comparison.csv`
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v2/scenario_comparison.csv`

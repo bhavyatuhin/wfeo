@@ -1,18 +1,18 @@
 {
-  "generated_utc": "2026-12-07T18:18:18.729994+00:00",
-  "repository_commit": "1575533acd4bfe2f5bc6729a188abc79baed19d2",
-  "tracked_data_files": 296,
+  "generated_utc": "2026-12-07T18:20:23.953774+00:00",
+  "repository_commit": "84c18f2b399d26786aa8c6a64d4740d3de76652d",
+  "tracked_data_files": 299,
   "files_by_area": {
     "boundaries": 3,
     "interim": 1,
     "other": 4,
-    "processed": 266,
+    "processed": 269,
     "raw": 22
   },
   "git_lfs_tracked_files": 139,
   "status_counts": {
     "verified_lfs": 139,
-    "verified_non_lfs": 157
+    "verified_non_lfs": 160
   },
   "lfs_verified": 139,
   "lfs_not_hydrated": 0,
@@ -20,9 +20,9 @@
   "lfs_size_mismatches": 0,
   "lfs_metadata_missing": 0,
   "missing_from_worktree": 0,
-  "non_lfs_files_hashed": 157,
-  "exact_duplicate_groups": 7,
-  "files_in_exact_duplicate_groups": 15,
+  "non_lfs_files_hashed": 160,
+  "exact_duplicate_groups": 8,
+  "files_in_exact_duplicate_groups": 17,
   "exact_duplicates": [
     {
       "sha256": "265a5adac34acc0045e4ce770c5deaa6bebe10e39679e62523e8dbb53309cf31",
@@ -38,6 +38,14 @@
       "paths": [
         "data/processed/bhayli/engineering/candidate_catchment_delineation_v1/scenario_metrics.csv",
         "data/processed/bhayli/engineering/candidate_catchment_delineation_v2/scenario_metrics.csv"
+      ]
+    },
+    {
+      "sha256": "5f1690aa1a7ef8d1ff904cdd79b4cb402da6fd5b92216a542a50600d900ed193",
+      "size_bytes": 27377,
+      "paths": [
+        "data/processed/savar/network_resilience/n5_event_accessibility_v1/healthcare_route_closure_comparison.csv",
+        "data/processed/savar/network_resilience/n5_event_accessibility_v2/healthcare_route_closure_comparison.csv"
       ]
     },
     {
