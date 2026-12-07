@@ -22,7 +22,7 @@ describe("OperationsPrototype", () => {
     expect(screen.getByRole("status")).toHaveTextContent("WARNING");
     fireEvent.click(screen.getByRole("button", { name: "Acknowledge advisory" }));
     fireEvent.click(screen.getByRole("button", { name: "Record demo field check" }));
-    fireEvent.click(screen.getByRole("button", { name: "Run hypothetical closure analysis" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show precomputed closure result" }));
     expect(screen.getByText("10")).toBeInTheDocument();
     expect(screen.getByText(/\+109–275 m/)).toBeInTheDocument();
     expect(screen.getByText(/not observed flood evidence/i)).toBeInTheDocument();
