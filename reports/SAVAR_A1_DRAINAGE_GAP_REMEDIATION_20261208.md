@@ -135,3 +135,12 @@ A reproducible ASF DAAC query is committed in scripts/query_savar_sentinel1_cata
 The script records scene names, acquisition start/stop, platform, beam mode, processing level, polarisation, orbit direction/path, footprint, file size, MD5 and catalogue URL when supplied. It preserves the exact simplified query WKT and source boundary metadata. Tests check polygon validity/closure and non-overlapping time windows. A workflow at .github/workflows/savar-sentinel1-catalog.yml runs the search and commits the inventory.
 
 **No scene count is claimed yet.** The catalogue query must complete before selecting event/reference imagery. Scene footprint overlap does not guarantee useful coverage at the N5 event location. A scene's acquisition time must be compared with the reported event chronology, and any later flood mapping must address urban SAR layover, shadow, vegetation and smooth-surface ambiguity. The catalogue is not a flood map. ASF image download requires a free NASA Earthdata Login account and acceptance of its end-user licence.
+
+
+## 11. Regional rainfall-context acquisition
+
+A reproducible no-key Open-Meteo Historical Weather API query is committed in scripts/acquire_savar_rainfall_context.py. It requests hourly precipitation and rain from the ECMWF IFS historical model for 1–10 October 2023 at the Savar polygon centroid and four interior sample points. The returned model-grid centre coordinates are retained, so multiple requested points that resolve to the same ~9 km grid cell are not misrepresented as independent gauges. Hourly values and local-calendar daily sums are preserved.
+
+Tests cover point placement inside the project boundary, daily aggregation and missing-hour counts. A workflow at .github/workflows/savar-rainfall-context.yml validates and commits the result.
+
+**No rainfall values are claimed yet.** The workflow must complete first. ECMWF IFS is a model-based regional historical estimate, not a Savar or BMD gauge record. A ~9 km grid may cover most of the 14 km² study circle with only one cell. It is context for the event chronology, not a local IDF curve, design rainfall or hydraulic model input. Daily totals are not directly equated with the BMD-reported 24-hour windows until the hourly interval convention is checked.
