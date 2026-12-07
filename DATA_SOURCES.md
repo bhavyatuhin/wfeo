@@ -105,7 +105,7 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 ## 7. WorldPop
 
 - **Provider/access:** WorldPop (University of Southampton), Global2 R2025A constrained population, retrieved through the public WorldPop API v3 `POST /v3/raster` endpoint.
-- **Bhayli acquisition:** 2025, 100 m grid, EPSG:4326, exact project-defined boundary polygon. Raster: `data/raw/population/worldpop/bhayli_2025_100m.tif`; manifest and SHA-256: `data/processed/bhayli/engineering/population_weighted_access_v1/worldpop_manifest.json`.
+- **Bhayli acquisition:** 2025, 100 m grid, EPSG:4326, exact project-defined boundary polygon. Raster: `data/raw/population/worldpop/bhayli_2025_100m.tif`; source manifest: `data/manifests/worldpop_bhayli_2025_100m.json`; analysis copy: `data/processed/bhayli/engineering/population_weighted_access_v1/worldpop_manifest.json`.
 - **Licence:** CC BY 4.0. DOI: https://doi.org/10.5258/SOTON/WP00839. Attribution: WorldPop Global2 R2025A, University of Southampton.
 - **Use:** population weighting for network-distance stress tests. The API also returns a modelled total for the exact polygon; the raster cell weights are areal-fraction clipped and proportionally normalized to that total.
 - **Limitations:** **modelled estimates**, not census counts or household records. The 2025 layer is not a 2026 observed population. Within-cell residential locations are unknown; informal-settlement and small-area errors remain possible. The Savar raster has not yet been acquired.
