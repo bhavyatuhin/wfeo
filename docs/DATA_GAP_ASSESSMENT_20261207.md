@@ -1,6 +1,6 @@
 # R-ACCESS data and engineering gap assessment
 
-**Review date:** 2026-12-07  
+**Review date:** 2026-12-08  
 **Repository:** bhavyatuhin/wfeo, main  
 **Purpose:** map current evidence and missing data against WFEO 2027 Challenge 4 and the two independent case studies.
 
@@ -33,6 +33,21 @@ The official challenge requires a technical design, feasibility study and small 
 ## 3. Current repository evidence
 
 The current Git tree contains 421 tracked file blobs, including 21 raw-data files, 264 processed-data files, 42 research scripts, 40 backend files and 16 frontend files. The data directories contain 285 raw/processed files. These are Git tree counts, not a current hydrated file-size inventory.
+
+### Bhayli P1 engineering update (2026-12-08)
+
+The P1 priority remains the three existing candidate sites: C29FA48608 (OSM way 918117103), C6941365ED (way 371443349) and 37070D13C7 (way 927080317). A new reproducible workflow now diagnoses local D8 routing stability around their fixed raster outlets using the four existing depression-conditioning scenarios.
+
+Key results:
+
+- Outlet D8 direction codes are not stable across all four scenarios for C29FA48608 and C6941365ED. C37070D13C7's outlet code is stable, but only 56.0% of valid cells in its roughly 1 km square local window agree across all four scenarios.
+- Local D8 code agreement is 72.9% for C29FA48608, 54.7% for C6941365ED and 56.0% for 37070D13C7. These percentages measure scenario agreement, not probability of correctness.
+- The nearest mapped OSM waterway line is 2.16–2.98 km from the three representative candidate points; nearest mapped waterbody features are 0.45–0.79 km away. The waterway layer has only one line feature in the surrounding context. This is a hydrography-completeness warning, not evidence that drains or channels are absent.
+- C694 and C370 remain nearly identical catchments in several deeper-fill scenarios but are disjoint in the 0.5 m scenario. They must not be treated as independent, validated watersheds.
+
+The workflow, outputs and site-specific field protocol are now committed. It verifies required LFS inputs are hydrated, validates raster-grid alignment, exports a GeoJSON with three outlet points and uploads a run artifact. The repository CI passed on the script/workflow commits; a subsequent output-publishing attempt encountered a concurrent update to `main`, so the workflow's commit step is being hardened with fetch/rebase/push retries. The analytical run and GeoJSON schema validation succeeded before that push race.
+
+**Immediate engineering decision:** do not use these catchment polygons to calculate peak discharge. The next physical investigation is to locate the real drainage feature and survey its road/ditch/culvert/outfall levels at each P1 site. The field protocol is `docs/BHAYLI_P1_FIELD_VALIDATION_PROTOCOL.md`. No field observations are claimed.
 
 ### Savar, Bangladesh
 
