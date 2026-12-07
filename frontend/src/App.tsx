@@ -34,7 +34,7 @@ const AMBER = '#e8a63d';
    Types
    ────────────────────────────────────────────────────────────── */
 
-type TabId = 'project' | 'layers' | 'measure' | 'analysis' | 'scenarios' | 'export';
+type TabId = 'project' | 'layers' | 'measure' | 'scenarios';
 type ToolId = 'pointer' | 'pan' | 'distance' | 'area' | 'radius';
 type BasemapId = 'dark' | 'light' | 'satellite' | 'modis';
 type BackendState = 'checking' | 'online' | 'offline';
@@ -192,9 +192,7 @@ const TABS: { id: TabId; label: string; title: string; sub: string }[] = [
   { id: 'project', label: 'Project', title: 'Project workspace', sub: 'Study overview and workspace configuration' },
   { id: 'layers', label: 'Layers', title: 'Layers', sub: 'Data layers and connection status' },
   { id: 'measure', label: 'Measure', title: 'Measure', sub: 'Distance, area and radius on the map' },
-  { id: 'analysis', label: 'Analysis', title: 'Analysis', sub: 'Spatial analysis of the study area' },
   { id: 'scenarios', label: 'Operations', title: 'Incident operations', sub: 'Demonstrate a human-supervised alert and access-continuity workflow' },
-  { id: 'export', label: 'Export', title: 'Export', sub: 'Maps, tables and reports' },
 ];
 
 const INSP_TABS: { id: InspTab; label: string }[] = [
