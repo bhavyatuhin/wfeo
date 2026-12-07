@@ -1,5 +1,6 @@
-from app.acquisition.osm import OsmnxFetcher
 from osmnx._errors import ResponseStatusCodeError
+
+from app.acquisition.osm import OsmnxFetcher
 
 fetcher = OsmnxFetcher(max_attempts=1)
 fetcher._sleep = lambda _: None
