@@ -11,7 +11,7 @@ import pyflwdir
 import rasterio
 from pyproj import Transformer
 from rasterio.features import shapes
-from shapely.geometry import shape
+from shapely.geometry import Point, shape
 from shapely.ops import unary_union
 
 
@@ -21,6 +21,12 @@ SCENARIO_ROOT = ENGINEERING / "conditioning_sensitivity_15km_v1"
 CANDIDATES_FILE = (
     ENGINEERING / "candidate_site_prioritisation_v1" / "candidate_sites_30m.geojson"
 )
+ROAD_FLOW_CELLS_FILE = (
+    ENGINEERING / "drainage_catchment_15km_mosaic_v1"
+    / "candidate_road_flow_intersection_cells.geojson"
+)
+FREQUENCY_10HA_FILE = SCENARIO_ROOT / "scenario_frequency_ge_10ha.tif"
+FREQUENCY_100HA_FILE = SCENARIO_ROOT / "scenario_frequency_ge_100ha.tif"
 OUTPUT_DIR = ENGINEERING / "candidate_catchment_delineation_v1"
 
 SCENARIOS = {
@@ -35,6 +41,7 @@ CANDIDATE_IDS = [
     "BHY-30M-37070D13C7",
 ]
 VECTOR_SIMPLIFY_M = 15.0
+MAX_SNAP_DISTANCE_M = 90.0
 AREA_MATCH_TOLERANCE_PCT = 5.0
 
 
@@ -121,6 +128,75 @@ def main() -> None:
         x, y = transformer.transform(point.x, point.y)
         projected_points[candidate_id] = (float(x), float(y))
 
+    # Candidate points are representative road-screening locations, not surveyed outlets.
+    # Snap to the nearest mapped road/flow-overlap cell that persists across scenarios.
+    road_flow_cells = gpd.read_file(ROAD_FLOW_CELLS_FILE)
+    if road_flow_cells.empty or road_flow_cells.crs is None:
+        raise ValueError("Road/flow intersection layer is empty or has no CRS.")
+    road_flow_cells = road_flow_cells.to_crs(reference["crs"])
+    road_flow_cells = (
+        road_flow_cells.sort_values("accumulation_ha", ascending=False)
+        .drop_duplicates(subset=["row", "col"])
+        .copy()
+    )
+
+    with rasterio.open(FREQUENCY_10HA_FILE) as freq10_ds, rasterio.open(FREQUENCY_100HA_FILE) as freq100_ds:
+        for label, ds in (("10 ha frequency", freq10_ds), ("100 ha frequency", freq100_ds)):
+            if (
+                ds.crs != reference["crs"]
+                or ds.transform != reference["transform"]
+                or ds.width != reference["width"]
+                or ds.height != reference["height"]
+            ):
+                raise ValueError(f"{label} raster does not match the D8 grid.")
+        freq10 = freq10_ds.read(1)
+        freq100 = freq100_ds.read(1)
+
+    flow_rows = road_flow_cells["row"].astype(int).to_numpy()
+    flow_cols = road_flow_cells["col"].astype(int).to_numpy()
+    in_grid = (
+        (flow_rows >= 0) & (flow_rows < reference["height"])
+        & (flow_cols >= 0) & (flow_cols < reference["width"])
+    )
+    if not in_grid.all():
+        raise ValueError("Road/flow intersection layer contains cells outside the raster grid.")
+    road_flow_cells["frequency_ge_10ha"] = freq10[flow_rows, flow_cols]
+    road_flow_cells["frequency_ge_100ha"] = freq100[flow_rows, flow_cols]
+
+    outlet_info = {}
+    for candidate_id in CANDIDATE_IDS:
+        zone_classes = str(candidates_by_id[candidate_id].get("zone_classes", ""))
+        if "CORE_10HA_ALL_4_SCENARIOS" in zone_classes:
+            robust = (
+                (road_flow_cells["frequency_ge_10ha"] == 4)
+                | (road_flow_cells["frequency_ge_100ha"] >= 3)
+            )
+        else:
+            robust = road_flow_cells["frequency_ge_100ha"] >= 3
+        eligible = road_flow_cells.loc[robust].copy()
+        if eligible.empty:
+            raise ValueError(f"No cross-scenario robust road/flow cell is available for {candidate_id}.")
+        candidate_x, candidate_y = projected_points[candidate_id]
+        candidate_point = Point(candidate_x, candidate_y)
+        eligible["_snap_distance_m"] = eligible.geometry.distance(candidate_point)
+        nearest = eligible.sort_values(
+            ["_snap_distance_m", "accumulation_ha"],
+            ascending=[True, False],
+        ).iloc[0]
+        snap_distance = float(nearest["_snap_distance_m"])
+        if snap_distance > MAX_SNAP_DISTANCE_M:
+            raise ValueError(
+                f"{candidate_id} has no robust road/flow outlet within "
+                f"{MAX_SNAP_DISTANCE_M:.0f} m (nearest={snap_distance:.2f} m)."
+            )
+        outlet_info[candidate_id] = {
+            "row": int(nearest["row"]),
+            "col": int(nearest["col"]),
+            "snap_distance_m": snap_distance,
+            "frequency_ge_10ha": int(nearest["frequency_ge_10ha"]),
+            "frequency_ge_100ha": int(nearest["frequency_ge_100ha"]),
+        }
+
     scenario_masks: dict[str, dict[str, np.ndarray]] = {
         candidate_id: {} for candidate_id in CANDIDATE_IDS
     }
@@ -170,15 +246,15 @@ def main() -> None:
             ) / 10000.0
 
             for candidate_id in CANDIDATE_IDS:
-                x, y = projected_points[candidate_id]
-                row, col = flow_ds.index(x, y)
-                if not (0 <= row < flow_ds.height and 0 <= col < flow_ds.width):
-                    raise ValueError(f"{candidate_id} falls outside the processing grid.")
+                outlet = outlet_info[candidate_id]
+                row, col = outlet["row"], outlet["col"]
                 if not valid[row, col]:
                     raise ValueError(
-                        f"{candidate_id} falls on a nodata/invalid D8 cell in {scenario_name}; "
-                        "no automatic snapping was applied."
+                        f"Snapped outlet for {candidate_id} is nodata/invalid in {scenario_name}."
                     )
+                x, y = rasterio.transform.xy(
+                    flow_ds.transform, row, col, offset="center"
+                )
 
                 outlet_idx = int(row * flow_ds.width + col)
                 basin_ids = flw.basins(
