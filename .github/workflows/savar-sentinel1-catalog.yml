@@ -1,0 +1,86 @@
+name: Savar Sentinel-1 event catalogue
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/query_savar_sentinel1_catalog.py"
+      - "backend/tests/test_savar_sentinel1_catalog.py"
+      - "data/boundaries/savar_study_area.geojson"
+      - ".github/workflows/savar-sentinel1-catalog.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wfeo-savar-sentinel1-catalog
+  cancel-in-progress: false
+
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v5
+      - name: Install locked project dependencies
+        run: uv sync --locked
+        working-directory: backend
+      - name: Test catalogue geometry and event windows
+        run: uv run pytest tests/test_savar_sentinel1_catalog.py -q
+        working-directory: backend
+      - name: Query ASF Sentinel-1 catalogue
+        run: uv run python ../scripts/query_savar_sentinel1_catalog.py
+        working-directory: backend
+      - name: Validate and display scene inventory
+        run: |
+          uv run python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("../data/raw/savar/sentinel1_catalog_2023-10.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          assert data["study_id"] == "savar"
+          assert set(data["search_windows"]) == {
+              "pre_event_reference", "event_window", "post_event_reference"
+          }
+          assert data["total_unique_scene_count"] == len({
+              record["scene_name"]
+              for window in data["search_windows"].values()
+              for record in window["records"]
+              if record["scene_name"]
+          })
+          print(json.dumps({
+              "unique_scenes": data["total_unique_scene_count"],
+              "window_counts": {
+                  key: value["feature_count"]
+                  for key, value in data["search_windows"].items()
+              },
+          }, indent=2))
+          PY
+        working-directory: backend
+      - name: Upload catalogue inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: savar-sentinel1-catalogue-2023-event
+          path: data/raw/savar/sentinel1_catalog_2023-10.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Commit scene catalogue
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/raw/savar/sentinel1_catalog_2023-10.json
+          git commit -m "data: add Savar Sentinel-1 2023 event scene catalogue"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another main update; retrying ($attempt/5)."
+          done
+          echo "Could not publish after five rebases."
+          exit 1
