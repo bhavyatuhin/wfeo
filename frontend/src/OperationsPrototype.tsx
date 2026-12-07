@@ -280,7 +280,7 @@ export default function OperationsPrototype({ studyName, isBhayli }: Props) {
                     <p>{scenario.note} No live sensor data or dynamic browser-side recalculation is involved.</p>
                     {isBhayli && (
                       <>
-                        <div><strong>72,843 / 73,124</strong><span>modelled residents have a route to a mapped healthcare feature in the current OSM graph; 280 have no route in this graph, which is not proof of no real-world access</span></div>
+                        <div><strong>72,843 / 73,124</strong><span>modelled residents have a route to a mapped healthcare feature; 280 fall in two disconnected OSM road components with no mapped healthcare node (about 214 m and 1.11 km from the facility-connected component), a mapping gap rather than proof of no real-world access</span></div>
                         <div><strong>83 / 73,124</strong><span>modelled residents have a longer nearest-healthcare network distance under this hypothetical closure</span></div>
                         <a className="ops-source-link" href="https://github.com/bhavyatuhin/wfeo/blob/main/data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json" target="_blank" rel="noreferrer">Open WorldPop population-weighted analysis ↗</a>
                       </>
