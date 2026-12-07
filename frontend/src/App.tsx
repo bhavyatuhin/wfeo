@@ -38,7 +38,7 @@ type TabId = 'project' | 'layers' | 'measure' | 'scenarios';
 type ToolId = 'pointer' | 'pan' | 'distance' | 'area' | 'radius';
 type BasemapId = 'dark' | 'light' | 'satellite' | 'modis';
 type BackendState = 'checking' | 'online' | 'offline';
-type ApiLayer = 'study-area' | 'roads' | 'intersections' | 'facilities' | 'waterways' | 'waterbodies';
+type ApiLayer = 'study-area' | 'roads' | 'intersections' | 'facilities' | 'waterways' | 'waterbodies' | 'reported-floods';
 type InspTab = 'inspect' | 'hydro' | 'data';
 type Tone = 'ok' | 'warn' | 'bad' | 'off';
 
@@ -122,6 +122,7 @@ interface LayerDef {
   name: string;
   api: ApiLayer | null; // null = no backend layer exists yet
   hint?: string;
+  localPath?: string;
 }
 
 interface Measurement {
@@ -168,6 +169,7 @@ const LAYERS: LayerDef[] = [
   { id: 'facilities', name: 'Essential facilities', api: 'facilities' },
   { id: 'waterways', name: 'Mapped waterways', api: 'waterways' },
   { id: 'waterbodies', name: 'Mapped waterbodies', api: 'waterbodies' },
+  { id: 'reported-floods', name: 'Reported road waterlogging (2023)', api: 'reported-floods', localPath: '/data/savar_reported_waterlogging_evidence_2023.geojson', hint: 'Savar only · media-reported event near Savar bus stand; landmark-based location proxy, not a surveyed flood polygon.' },
   {
     id: 'observed',
     name: 'Observed flood extent',
@@ -178,7 +180,7 @@ const LAYERS: LayerDef[] = [
   { id: 'disruption', name: 'Simulated disruption', api: null, hint: 'Scenario disruption layers are not connected to map rendering yet.' },
 ];
 
-const STACK_ORDER: ApiLayer[] = ['study-area', 'waterbodies', 'waterways', 'roads', 'intersections', 'facilities'];
+const STACK_ORDER: ApiLayer[] = ['study-area', 'waterbodies', 'waterways', 'roads', 'reported-floods', 'intersections', 'facilities'];
 const FEATURE_TITLE: Record<ApiLayer, string> = {
   'study-area': 'Study area',
   roads: 'Road segment',
@@ -186,6 +188,7 @@ const FEATURE_TITLE: Record<ApiLayer, string> = {
   facilities: 'Facility',
   waterways: 'Waterway',
   waterbodies: 'Waterbody',
+  'reported-floods': 'Reported flood evidence',
 };
 
 const TABS: { id: TabId; label: string; title: string; sub: string }[] = [
@@ -260,6 +263,14 @@ const FEATURE_LABELS: [string, string][] = [
   ['id', 'OSM id'],
   ['osm_way_ids', 'OSM way'],
   ['in_study_area', 'Inside study area'],
+  ['event_date', 'Reported event date'],
+  ['reported_location', 'Reported location'],
+  ['reported_condition', 'Reported condition'],
+  ['road_name', 'Road name'],
+  ['road_ref', 'Road reference'],
+  ['distance_from_landmark_m', 'Landmark-to-road distance (m)'],
+  ['evidence_class', 'Evidence class'],
+  ['source_url', 'Source URL'],
 ];
 
 const SOURCES: { name: string; what: string; href: string }[] = [
@@ -347,6 +358,12 @@ async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
 }
 
 // Calls a public third-party API by absolute URL
+async function getLocalJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(path, { signal });
+  if (!res.ok) throw new Error(await readError(res));
+  return (await res.json()) as T;
+}
+
 async function getExternal<T>(url: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(await readError(res));
@@ -440,6 +457,14 @@ function styleFor(id: ApiLayer, basemap: BasemapId, k = 1): StyleFn {
   if (id === 'waterways') {
     return () => ({ color: '#4db6e5', weight: 2.4, opacity: 0.9 * k, lineCap: 'round', lineJoin: 'round' });
   }
+  if (id === 'reported-floods') {
+    return (f) => {
+      const role = String(props(f).feature_role ?? '');
+      if (role.includes('landmark')) return { radius: 8, color: '#fff4e8', weight: 2, fillColor: '#f05a4f', fillOpacity: 1 };
+      if (role.includes('road_reference')) return { radius: 7, color: '#fff4e8', weight: 2, fillColor: '#f0a43a', fillOpacity: 1 };
+      return { color: '#f05a4f', weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round', dashArray: '5 3' };
+    };
+  }
   if (id === 'waterbodies') {
     return () => ({ color: '#4db6e5', weight: 1.2, opacity: 0.85 * k, fillColor: '#2d8db8', fillOpacity: 0.28 * k });
   }
@@ -494,7 +519,7 @@ function buildGeo(id: ApiLayer, fc: FeatureCollection, ctx: BuildCtx): { layer: 
     ).sort();
     legend = cats.map((name) => ({ name, color: facilityColor(name) }));
   }
-  if (id === 'facilities' || id === 'intersections') {
+  if (id === 'facilities' || id === 'intersections' || id === 'reported-floods') {
     pointToLayer = (_f, ll) => L.circleMarker(ll, { renderer });
   }
 
@@ -1110,8 +1135,8 @@ const roomy =
     (bbox ? [(bbox[1] + bbox[3]) / 2, (bbox[0] + bbox[2]) / 2] : [FALLBACK.lat, FALLBACK.lng]);
   const tabMeta = TABS.find((t) => t.id === tab) ?? TABS[0];
   const isLayerAvailable = useCallback(
-    (l: LayerDef) => !!l.api && (!selected?.available_layers || selected.available_layers.includes(l.id)),
-    [selected],
+    (l: LayerDef) => l.localPath ? cid === 'savar' : !!l.api && (!selected?.available_layers || selected.available_layers.includes(l.id)),
+    [selected, cid],
   );
   const activeLayers = LAYERS.filter((l) => isLayerAvailable(l) && layerOn[l.id]).length;
   const stats = summary?.counts?.study_area;
@@ -1389,7 +1414,11 @@ ro?.observe(host);
       inflightRef.current.add(key);
       setLayerStatus((s) => ({ ...s, [key]: 'loading' }));
 
-      getJson<FeatureCollection>(`/api/datasets/${c}/layers/${id}?run_id=${r}`)
+      const layerDef = LAYERS.find((l) => l.id === id);
+      const loadLayer = layerDef?.localPath
+        ? getLocalJson<FeatureCollection>(layerDef.localPath)
+        : getJson<FeatureCollection>(`/api/datasets/${c}/layers/${id}?run_id=${r}`);
+      loadLayer
         .then((fc) => {
           if (gen !== genRef.current) return;
           // Skip the fade for very large layers so it never stutters
@@ -1485,6 +1514,15 @@ ro?.observe(host);
   };
 
   const layerUi = (l: LayerDef): { tone: Tone; text: string; disabled: boolean; title?: string } => {
+    if (l.localPath) {
+      if (cid !== 'savar' || !rid) return { tone: 'off', text: 'Savar only', disabled: true, title: l.hint };
+      const key = layerKey(cid, rid, l.id);
+      const st = layerStatus[key];
+      if (st === 'loading') return { tone: 'warn', text: 'Loading', disabled: false };
+      if (st === 'error') return { tone: 'bad', text: 'Error', disabled: false, title: layerError[key] };
+      if (st === 'ready' && layerOn[l.id]) return { tone: 'ok', text: `Loaded · ${layerFeatureCount[key] ?? 0} features`, disabled: false };
+      return { tone: 'ok', text: 'Available', disabled: false, title: l.hint };
+    }
     if (!l.api) return { tone: 'off', text: 'Not connected', disabled: true, title: l.hint };
     if (backend !== 'online') return { tone: 'off', text: backend === 'checking' ? 'Checking' : 'Offline', disabled: true };
     if (!cid || !rid) return { tone: 'off', text: 'No dataset', disabled: true };
