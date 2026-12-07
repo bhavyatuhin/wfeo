@@ -72,7 +72,13 @@ The current committed analysis set is less developed than Bhayli's engineering i
 - Mapped OSM roads, facilities, waterways and fords are context data and may be incomplete or mis-tagged.
 - The candidate circular boundaries are not official administrative boundaries.
 
-## 6. Immediate next research priorities
+## 6. CI verification (2026-12-07)
+
+Latest GitHub Actions run: [47840569972](https://github.com/bhavyatuhin/wfeo/actions/runs/47840569972) — **success** on commit `be3e022`. Frontend typecheck, tests and production build passed. Backend Ruff lint and format checks passed; pytest passed with 117 tests and 2 opt-in live-network tests deselected. The default test command excludes tests marked `network`; run those separately and deliberately when external OSM services can be queried safely.
+
+The CI checkout does not hydrate the 2 GB Git LFS archive. The dataset catalog now treats unhydrated LFS pointer stubs as unavailable rather than malformed. Local users should run `git lfs pull` to make those datasets available. This keeps normal CI fast and avoids downloading the entire archive on every code push.
+
+## 7. Immediate next research priorities
 
 1. Validate the two candidate boundaries visually and document why each geography is suitable.
 2. Audit the raw source packages and produce a checksum-backed source manifest with retrieval dates, licences and extraction extents.
@@ -82,7 +88,7 @@ The current committed analysis set is less developed than Bhayli's engineering i
 6. Wire validated terrain/road evidence into the application with clear evidence labels, provenance and uncertainty.
 7. Repair backend CI lint failures and then run the complete backend test suite. Frontend typecheck, tests and production build passed in the 2026-12-07 GitHub Actions run.
 
-## 7. Evidence language
+## 8. Evidence language
 
 Use:
 - “terrain-derived drainage screening”
