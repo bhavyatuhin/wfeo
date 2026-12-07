@@ -152,7 +152,7 @@ def route_result(
         path = nx.shortest_path(graph, source, target, weight="length_m")
         distance = float(nx.shortest_path_length(graph, source, target, weight="length_m"))
         uses_closed = False
-        for u, v in zip(path[:-1], path[1:]):
+        for u, v in zip(path[:-1], path[1:], strict=False):
             options = graph.get_edge_data(u, v, default={})
             if not options:
                 continue
