@@ -167,6 +167,14 @@ A Savar-specific buffered network and population-access pipeline is now committe
 
 **Execution status:** code, configuration, tests and workflow are committed. The Savar 2 km layers, WorldPop raster and population-access metrics are not yet claimed as generated; they remain pending a successful workflow run. The script rejects endpoint-coordinate disagreement above 5 m and fails if the configured N5 segment is absent, rather than silently producing an incomplete closure comparison.
 
+### A1 Sentinel-1 event-scene catalogue (2026-12-08)
+
+A public ASF DAAC catalogue query is now scripted for three non-overlapping windows around the 6 October 2023 Savar event: 1 September–3 October (pre-event reference), 4–9 October (event window), and 10 October–9 November (post-event reference). It filters Sentinel-1 IW GRD products intersecting the Savar project polygon and records scene name, acquisition times, platform, polarisation, orbit direction/path, processing level, footprint, file size and checksums/URLs when supplied by the catalogue.
+
+The query geometry is simplified slightly and the exact WKT is recorded with the result. Unit tests check that the WKT is valid/closed and that the temporal windows do not overlap. The workflow .github/workflows/savar-sentinel1-catalog.yml runs the query and commits the catalogue inventory.
+
+**Execution status:** script, tests and workflow are committed; the catalogue response is not yet in the repository. Scene availability must be confirmed by the workflow before selecting a pre-event/event pair. Catalogue presence alone is not evidence of inundation. ASF search metadata is publicly queryable; imagery downloads require a free NASA Earthdata Login account and acceptance of ASF's end-user licence.
+
 This work improves mapped drainage-candidate discovery and evidence traceability. It does not create a municipal drainage inventory, establish hydraulic connectivity, provide asset capacities, or produce an observed flood extent.
 
 ## 5. What is not established
