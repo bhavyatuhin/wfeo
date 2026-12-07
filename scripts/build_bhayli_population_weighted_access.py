@@ -120,7 +120,9 @@ def build_simple_digraph(graph: nx.MultiDiGraph, closed: bool) -> tuple[nx.DiGra
     return directed, removed
 
 
-def facility_seeds(facilities: gpd.GeoDataFrame, graph: nx.MultiDiGraph) -> list[tuple[str, float]]:
+def facility_seeds(
+    facilities: gpd.GeoDataFrame, graph: nx.MultiDiGraph, facility_access_point: Any
+) -> list[tuple[str, float]]:
     seeds: dict[str, float] = {}
     for _, row in facilities.iterrows():
         point = facility_access_point(row.geometry)
@@ -361,7 +363,7 @@ def main() -> None:
     if removed_edges == 0:
         raise ValueError(f"Configured ford way {CLOSURE_WAY_ID} was not found.")
 
-    seeds = facility_seeds(facilities_m, graph)
+    seeds = facility_seeds(facilities_m, graph, facility_access_point)
     baseline_distances = multi_source_distances(baseline_graph, seeds, reverse=True)
     closure_distances = multi_source_distances(closure_graph, seeds, reverse=True)
 
