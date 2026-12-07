@@ -26,7 +26,6 @@ import csv
 import hashlib
 import json
 import logging
-from multiprocessing.synchronize import RLock
 import platform
 import re
 import sys
