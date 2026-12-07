@@ -16,12 +16,6 @@ import rasterio
 from pyproj import Transformer
 from shapely.geometry import box
 
-from app.network.disruption import (
-    build_graph,
-    facility_access_point,
-    normalize_id,
-)
-
 ROOT = Path(__file__).resolve().parents[1]
 BOUNDARY_PATH = ROOT / "data/boundaries/bhayli_study_area.geojson"
 ROADS_PATH = ROOT / "data/processed/bhayli/transport_network/bhayli_roads.geojson"
@@ -40,6 +34,17 @@ WORLDPOP_RESOLUTION = "100m"
 METRIC_CRS = "EPSG:32643"
 CLOSURE_WAY_ID = "929704234"
 SUPER_SOURCE = "__worldpop_healthcare_super_source__"
+
+
+def load_network_helpers() -> tuple[Any, Any]:
+    import sys
+
+    backend_path = str(ROOT / "backend")
+    if backend_path not in sys.path:
+        sys.path.insert(0, backend_path)
+    from app.network.disruption import build_graph, facility_access_point
+
+    return build_graph, facility_access_point
 
 
 def sha256_file(path: Path) -> str:
@@ -215,6 +220,10 @@ def weighted_access_metrics(
     base_routes: list[float] = []
     closed_routes: list[float] = []
     detours: list[float] = []
+    baseline_weights: list[float] = []
+    baseline_values: list[float] = []
+    closure_weights: list[float] = []
+    closure_values: list[float] = []
     newly_unreachable_population = 0.0
     baseline_unreachable_population = 0.0
     closure_unreachable_population = 0.0
@@ -243,14 +252,21 @@ def weighted_access_metrics(
         closure_network = closed_distances.get(node_id)
         if baseline_network is None:
             baseline_unreachable_population += population
-            continue
+        else:
+            baseline_distance = float(snap_distance + baseline_network)
+            baseline_weights.append(population)
+            baseline_values.append(baseline_distance)
         if closure_network is None:
             closure_unreachable_population += population
-            newly_unreachable_population += population
+            if baseline_network is not None:
+                newly_unreachable_population += population
+            continue
+        closure_distance = float(snap_distance + closure_network)
+        closure_weights.append(population)
+        closure_values.append(closure_distance)
+        if baseline_network is None:
             continue
 
-        baseline_distance = float(snap_distance + baseline_network)
-        closure_distance = float(snap_distance + closure_network)
         detour = closure_distance - baseline_distance
         weights.append(population)
         base_routes.append(baseline_distance)
@@ -293,9 +309,15 @@ def weighted_access_metrics(
         "baseline_unreachable_population": float(baseline_unreachable_population),
         "closure_unreachable_population": float(closure_unreachable_population),
         "population_weighted_mean_nearest_healthcare_distance_baseline_m": weighted_mean(
-            base_routes, weights
+            baseline_values, baseline_weights
         ),
         "population_weighted_mean_nearest_healthcare_distance_closure_m": weighted_mean(
+            closure_values, closure_weights
+        ),
+        "population_weighted_mean_nearest_healthcare_distance_baseline_both_reachable_m": weighted_mean(
+            base_routes, weights
+        ),
+        "population_weighted_mean_nearest_healthcare_distance_closure_both_reachable_m": weighted_mean(
             closed_routes, weights
         ),
         "population_weighted_mean_detour_m": weighted_mean(detours, weights),
@@ -332,6 +354,7 @@ def main() -> None:
         raise ValueError("Road and healthcare layers must declare their CRS.")
     roads_m = roads.to_crs(METRIC_CRS)
     facilities_m = facilities.to_crs(METRIC_CRS)
+    build_graph, facility_access_point = load_network_helpers()
     graph, graph_quality = build_graph(roads_m, coordinate_method="mean")
     baseline_graph, _ = build_simple_digraph(graph, closed=False)
     closure_graph, removed_edges = build_simple_digraph(graph, closed=True)
