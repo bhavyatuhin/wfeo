@@ -83,8 +83,14 @@ SCENARIOS: dict[str, dict] = {
         "limitations": [
             "The mapped ford tag does not prove a watercourse or hydraulic crossing.",
             "The closure is hypothetical, not evidence of an observed flood closure.",
-            "The 2 km buffered OSM driving network has consistent source-node coordinates but is not field verified.",
-            "The 88 mapped healthcare/emergency features include objects outside the study boundary; completeness and service status are unverified.",
+            (
+                "The 2 km buffered OSM driving network has consistent source-node "
+                "coordinates but is not field verified."
+            ),
+            (
+                "The mapped healthcare/emergency features include objects outside the "
+                "study boundary; completeness and service status are unverified."
+            ),
             "Routes are network distances, not travel times.",
             "Nearest-node snapping introduces positional uncertainty.",
             "Roads beyond the 2 km analysis buffer are not represented.",
