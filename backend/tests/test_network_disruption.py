@@ -13,7 +13,6 @@ from app.network.disruption import (
     run_scenario,
 )
 from app.network.scenarios import SCENARIOS
-from app.core.config import get_settings
 from app.api.routes import get_data_dir
 
 
