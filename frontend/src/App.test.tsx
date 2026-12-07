@@ -243,7 +243,7 @@ afterEach(() => {
     fireEvent.click(checkbox);
 
     await waitFor(() => {
-      expect(fetchMock).toHaveBeenCalledWith("/data/savar_reported_waterlogging_evidence_2023.geojson", undefined);
+      expect(fetchMock).toHaveBeenCalledWith("/data/savar_reported_waterlogging_evidence_2023.geojson", { signal: undefined });
       expect(within(row).getByText("Loaded · 3 features")).toBeInTheDocument();
     });
   });
