@@ -6,9 +6,7 @@ on:
     paths:
       - "data/manifests/bhayli_population_access_config.json"
       - "data/boundaries/bhayli_study_area.geojson"
-      - "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson"
-      - "data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json"
-      - "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson"
+      - "data/raw/osm_extracts/western-zone-latest.osm.pbf"
   workflow_dispatch:
 
 permissions:
@@ -20,9 +18,9 @@ concurrency:
 
 jobs:
   population-access:
-    name: Acquire WorldPop 2025 and measure weighted healthcare access
+    name: Rebuild buffered OSM inputs, acquire WorldPop and measure access
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - name: Check out repository without hydrating the full LFS archive
         uses: actions/checkout@v4
@@ -37,6 +35,27 @@ jobs:
 
       - name: Install locked project dependencies
         run: uv sync --project backend --locked
+
+      - name: Hydrate the regional OSM source extract
+        run: |
+          git lfs install
+          git lfs pull --include="data/raw/osm_extracts/western-zone-latest.osm.pbf"
+          test -s data/raw/osm_extracts/western-zone-latest.osm.pbf
+          if head -c 80 data/raw/osm_extracts/western-zone-latest.osm.pbf | grep -q "version https://git-lfs.github.com/spec"; then
+            echo "Western Zone PBF was not hydrated."
+            exit 1
+          fi
+
+      - name: Rebuild complete buffered OSM roads, facilities and hydrography
+        shell: bash
+        run: |
+          rm -f data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson
+          rm -f data/processed/bhayli/transport_network/bhayli_road_nodes_buffer_2km.geojson
+          rm -f data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json
+          rm -f data/processed/bhayli/transport_network/bhayli_waterways_buffer_2km.geojson
+          rm -f data/processed/bhayli/transport_network/bhayli_waterbodies_buffer_2km.geojson
+          rm -f data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson
+          uv run --project backend python scripts/extract_bhayli_buffered_osm_network.py
 
       - name: Regenerate WorldPop raster and access outputs
         shell: bash
@@ -60,6 +79,17 @@ jobs:
               assert src.width > 0 and src.height > 0
           metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
           manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          base = Path("data/processed/bhayli")
+          inventory = json.loads((base / "transport_network/bhayli_osm_buffer_2km_inventory.json").read_text(encoding="utf-8"))
+          roads = json.loads((base / "transport_network/bhayli_roads_buffer_2km.geojson").read_text(encoding="utf-8"))
+          facilities = json.loads((base / "essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson").read_text(encoding="utf-8"))
+          waterways = json.loads((base / "transport_network/bhayli_waterways_buffer_2km.geojson").read_text(encoding="utf-8"))
+          waterbodies = json.loads((base / "transport_network/bhayli_waterbodies_buffer_2km.geojson").read_text(encoding="utf-8"))
+          assert len(roads["features"]) == inventory["road_segment_count"]
+          assert len(facilities["features"]) == inventory["healthcare_feature_count"]
+          assert len(waterways["features"]) == inventory["waterway_feature_count"]
+          assert len(waterbodies["features"]) == inventory["waterbody_feature_count"]
+          assert inventory["road_node_coordinate_audit"]["maximum_pairwise_spread_m"] < 1
           assert metrics["population_year"] == 2025
           assert metrics["population_estimate_exact_boundary"] > 0
           assert metrics["population_cell_count"] > 0
@@ -80,6 +110,12 @@ jobs:
             data/raw/population/worldpop/bhayli_2025_100m.tif
             data/processed/bhayli/engineering/population_weighted_access_v1/
             data/manifests/worldpop_bhayli_2025_100m.json
+            data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson
+            data/processed/bhayli/transport_network/bhayli_road_nodes_buffer_2km.geojson
+            data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json
+            data/processed/bhayli/transport_network/bhayli_waterways_buffer_2km.geojson
+            data/processed/bhayli/transport_network/bhayli_waterbodies_buffer_2km.geojson
+            data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson
           if-no-files-found: error
           retention-days: 30
 
@@ -92,6 +128,12 @@ jobs:
           git add -f data/raw/population/worldpop/bhayli_2025_100m.tif
           git add -f data/processed/bhayli/engineering/population_weighted_access_v1
           git add -f data/manifests/worldpop_bhayli_2025_100m.json
+          git add -f data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson
+          git add -f data/processed/bhayli/transport_network/bhayli_road_nodes_buffer_2km.geojson
+          git add -f data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json
+          git add -f data/processed/bhayli/transport_network/bhayli_waterways_buffer_2km.geojson
+          git add -f data/processed/bhayli/transport_network/bhayli_waterbodies_buffer_2km.geojson
+          git add -f data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson
           git commit -m "data: add Bhayli WorldPop population-weighted access analysis"
           for attempt in 1 2 3 4 5; do
             git fetch origin main
