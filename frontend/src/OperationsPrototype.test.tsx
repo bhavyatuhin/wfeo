@@ -38,6 +38,8 @@ describe("OperationsPrototype", () => {
     expect(screen.getByRole("status")).toHaveTextContent("WARNING");
     fireEvent.click(screen.getByRole("button", { name: "Simulate sensor outage" }));
     expect(screen.getByRole("status")).toHaveTextContent("UNKNOWN");
+    fireEvent.click(screen.getByRole("button", { name: "Restore demo feed" }));
+    expect(screen.getByRole("status")).toHaveTextContent("UNKNOWN");
     expect(screen.getByText(/Savar study is kept separate/)).toBeInTheDocument();
     expect(screen.queryByText("10")).not.toBeInTheDocument();
   });
