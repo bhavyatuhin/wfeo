@@ -111,7 +111,22 @@ Do **not** calculate site design discharge from these terrain-derived areas yet.
 
 The IIT Madras IDF capture is a regional gridded estimate approximately 3.8 km from the Bhayli project centre, not a site gauge or sub-hourly local IDF. Do not combine it with unstable catchment polygons to produce a precise peak discharge.
 
-## 8. Additional municipal design-document lead — not yet linked to P1
+## 8. Additional road-connectivity verification sites
+
+The corrected 2 km buffered OSM driving graph has 40 weakly connected components; only one contains mapped healthcare nodes. The population-weighted analysis assigns approximately 280 modelled people to two small residential components with no route to a mapped healthcare feature. This is an OSM graph gap, not proof of real-world isolation.
+
+| OSM way | Mapped class | Modelled population weight | Component | Straight-line gap to healthcare-connected road component | Approximate location |
+|---|---|---:|---:|---:|---|
+| 1305401271 | residential | 217.14 | 5 nodes, 8 directed edges | 214.11 m | 73.1308° E, 22.2874° N |
+| 929704232 | residential | 62.98 | 2 nodes, 2 directed edges | 1,112.02 m | 73.1194° E, 22.2892° N |
+
+At each segment, verify whether it is a public residential road, private driveway, gated access, pedestrian lane, disconnected cul-de-sac, or incomplete OSM mapping. Record the physical connection to the wider road network, road width, surface, access restrictions and photographs. Do not create a synthetic connector in the graph simply because a nearby route seems plausible.
+
+The 100 m WorldPop raster also identifies approximately 2,397 modelled people in cells more than 100 m from the nearest mapped driving-road node and about 60 in cells more than 250 m away. These are population-grid-to-road snapping distances, not measured household access distances. Use them as a secondary inspection queue after verifying the two isolated components.
+
+The corrected road input is `data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson`; source node points are `data/processed/bhayli/transport_network/bhayli_road_nodes_buffer_2km.geojson`. The 2 km buffer is not a complete citywide network. The 88 mapped healthcare/emergency features are OSM objects, not an official or verified facility register.
+
+## 9. Additional municipal design-document lead — not yet linked to P1
 
 A public mirror of VMC tender 590/2026-27 contains drawings for **Bhayali TP 04, Final Plot 157**. Its separate storm-water layout drawing states:
 
@@ -131,7 +146,7 @@ The official VUDA register lists Bhayli TP Scheme 4 as a final scheme, but the a
 
 Sources: [VMC tender record 590/2026-27](https://tenders.infralens.in/tender/590-2026-27-366110), [drawing PDF](https://tenders.infralens.in/dl/2026_VMCVadodar_366110_1/001_DWGs_BHAYALI_TP_4_FP_157.pdf), [official VUDA TP scheme register](https://www.vuda.co.in/tpscheme.htm).
 
-## 9. Reproducibility
+## 10. Reproducibility
 
 - Script: `scripts/audit_bhayli_p1_outlet_sensitivity.py`
 - Workflow: `.github/workflows/bhayli-p1-outlet-sensitivity.yml`
