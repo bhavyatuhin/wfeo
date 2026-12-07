@@ -1,0 +1,62 @@
+{
+  "study_area": "Bhayli, Vadodara, India",
+  "source": "OpenStreetMap regional Western Zone PBF extract",
+  "source_file": "data/raw/osm_extracts/western-zone-latest.osm.pbf",
+  "source_file_bytes": 222995348,
+  "source_file_sha256": "7f0993add9ace818f7f43a7f92cff580cecedd1d0afff52ac66f5017af0be909",
+  "source_license": "Open Database License (ODbL) 1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "processed_utc": "2026-12-07T18:53:33.043768+00:00",
+  "network_type": "driving",
+  "project_boundary": "data/boundaries/bhayli_study_area.geojson",
+  "project_boundary_crs": "EPSG:4326",
+  "metric_crs": "EPSG:32643",
+  "network_buffer_m": 2000,
+  "pbf_acquisition_bbox_buffer_m": 3000,
+  "geometry_policy": "Retain complete OSM road segment geometries intersecting the 2 km buffer; do not clip edges to the study boundary, preserving original OSM u/v node endpoint identity.",
+  "road_segment_count": 23302,
+  "unique_osm_way_count": 5150,
+  "road_node_count": 20533,
+  "healthcare_feature_count": 88,
+  "amenity_counts": {
+    "hospital": 65,
+    "clinic": 18,
+    "": 4,
+    "dentist": 1
+  },
+  "healthcare_tag_counts": {
+    "": 78,
+    "hospital": 5,
+    "centre": 4,
+    "physiotherapist": 1
+  },
+  "emergency_tag_counts": {
+    "": 85,
+    "yes": 3
+  },
+  "road_node_coordinate_audit": {
+    "unique_graph_nodes": 20749,
+    "nodes_with_spread_over_1m": 0,
+    "nodes_with_spread_over_5m": 0,
+    "nodes_with_spread_over_10m": 0,
+    "maximum_pairwise_spread_m": 0.0,
+    "largest_discrepancies": []
+  },
+  "osm_edge_timestamp_range": {
+    "oldest_edge_timestamp_utc": "2011-10-25T20:24:34+00:00",
+    "newest_edge_timestamp_utc": "2026-11-18T20:06:26+00:00"
+  },
+  "outputs": [
+    "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson",
+    "data/processed/bhayli/transport_network/bhayli_road_nodes_buffer_2km.geojson",
+    "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson"
+  ],
+  "limitations": [
+    "OSM completeness varies; this is not an official road or healthcare register.",
+    "The 2 km buffer is an analytical context extent, not an administrative boundary.",
+    "The driving network excludes pedestrian-only links and may not represent every emergency access mode.",
+    "Facility locations are mapped OSM objects, not verified entrances or service availability.",
+    "Retaining complete edge geometries can include short portions outside the buffer where a full OSM segment crosses the buffer boundary.",
+    "No road condition, flood passability, drainage capacity or observed closure is established."
+  ]
+}
