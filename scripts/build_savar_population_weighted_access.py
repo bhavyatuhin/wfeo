@@ -645,8 +645,9 @@ def main() -> None:
             "allocate population by the cell's areal intersection fraction, proportionally "
             "normalize the raster weights to WorldPop's exact boundary total, snap the cell "
             "centre to the nearest directed OSM road node, and compare shortest network "
-            "distance to the nearest mapped healthcare facility before/after the hypothetical "
-            "removal of the mapped N5 event-segment way."
+            "distance to the nearest mapped healthcare-related OSM feature before/after the "
+            "hypothetical removal of only the 111.4 m N5 segment between OSM nodes "
+            "5619406354 and 2987573545 on way 384957857."
         ),
         "interpretation": (
             "Population-weighted network-distance stress test only. It is not travel time, "
@@ -675,6 +676,16 @@ def main() -> None:
         "analysis_config": str(CONFIG_PATH.relative_to(ROOT)),
         "analysis_config_sha256": sha256_file(CONFIG_PATH),
         "analysis_revision": ANALYSIS_REVISION,
+        "closure_scenario": {
+            "type": "hypothetical_single_segment_removal",
+            "way_id": CLOSURE_WAY_ID,
+            "from_node_id": CLOSURE_FROM_NODE_ID,
+            "to_node_id": CLOSURE_TO_NODE_ID,
+            "physical_segment_count": closure_audit["physical_segment_count"],
+            "directed_edge_count": closure_audit["directed_edge_count"],
+            "segment_length_m": closure_audit["segment_length_m"],
+            "observed_flood_closure": False,
+        },
         "network_inventory": str(NETWORK_INVENTORY_PATH.relative_to(ROOT)),
         "network_inventory_sha256": sha256_file(NETWORK_INVENTORY_PATH),
         "roads": str(ROADS_PATH.relative_to(ROOT)),
