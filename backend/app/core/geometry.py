@@ -69,7 +69,9 @@ def check_study_area(geojson_geometry: dict) -> StudyAreaCheck:
 
     if not isinstance(geom, Polygon):
         return StudyAreaCheck(
-            False, None, False,
+            False,
+            None,
+            False,
             errors=["geometry must be a single Polygon"],
         )
 
@@ -77,13 +79,17 @@ def check_study_area(geojson_geometry: dict) -> StudyAreaCheck:
 
     if not (-180 <= min_x and max_x <= 180 and -90 <= min_y and max_y <= 90):
         return StudyAreaCheck(
-            False, None, False,
+            False,
+            None,
+            False,
             errors=["coordinates outside lon/lat range; GeoJSON order is [longitude, latitude]"],
         )
 
     if not geom.is_valid:
         return StudyAreaCheck(
-            False, None, False,
+            False,
+            None,
+            False,
             errors=[f"invalid polygon: {explain_validity(geom)}"],
         )
 
@@ -92,7 +98,9 @@ def check_study_area(geojson_geometry: dict) -> StudyAreaCheck:
         area = polygon_area_km2(geom, metric_crs)
     except Exception as exc:
         return StudyAreaCheck(
-            False, None, False,
+            False,
+            None,
+            False,
             errors=[f"metric area calculation failed: {exc}"],
         )
 
