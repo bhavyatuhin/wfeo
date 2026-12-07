@@ -17,6 +17,10 @@ from shapely.ops import transform
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 BOUNDARY_PATH = DATA / "boundaries/savar_study_area.geojson"
+LANDMARK_PATH = (
+    DATA / "processed/savar/observed_flood_evidence/"
+    / "savar_reported_waterlogging_evidence_2023.geojson"
+)
 PBF_PATH = DATA / "raw/osm_extracts/bangladesh-latest.osm.pbf"
 NETWORK_DIR = DATA / "processed/savar/transport_network"
 FACILITY_DIR = DATA / "processed/savar/essential_facilities"
@@ -33,6 +37,9 @@ INVENTORY_OUTPUT = NETWORK_DIR / "savar_osm_buffer_2km_inventory.json"
 WATERWAYS_OUTPUT = NETWORK_DIR / "savar_waterways_buffer_2km.geojson"
 WATERBODIES_OUTPUT = NETWORK_DIR / "savar_waterbodies_buffer_2km.geojson"
 DRAINAGE_OUTPUT = NETWORK_DIR / "savar_drainage_assets_buffer_2km.geojson"
+DRAINAGE_PRIORITY_OUTPUT = (
+    NETWORK_DIR / "savar_drainage_candidate_field_priority_2km.csv"
+)
 
 ROAD_FIELDS = [
     "id", "u", "v", "highway", "name", "ref", "oneway", "lanes",
@@ -212,8 +219,46 @@ def classify_drainage_candidates(frame: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     return result
 
 
+def drainage_candidate_priority_records(
+    drainage_assets_metric: gpd.GeoDataFrame,
+    metric_polygon: Any,
+    landmark_metric: Any,
+) -> list[dict[str, Any]]:
+    records = []
+    for index, row in drainage_assets_metric.iterrows():
+        geometry = row.geometry
+        distance_m = float(geometry.distance(landmark_metric))
+        intersects_boundary = bool(geometry.intersects(metric_polygon))
+        if intersects_boundary and distance_m <= 500:
+            priority = "within_boundary_near_n5_landmark"
+        elif intersects_boundary:
+            priority = "within_boundary"
+        elif distance_m <= 1000:
+            priority = "buffer_only_near_n5_landmark"
+        else:
+            priority = "buffer_only"
+        records.append({
+            "source_row_index": str(index),
+            "osm_type": row.get("osm_type"),
+            "osm_id": row.get("id"),
+            "drainage_candidate_type": row.get("drainage_candidate_type"),
+            "waterway": row.get("waterway"),
+            "culvert": row.get("culvert"),
+            "tunnel": row.get("tunnel"),
+            "man_made": row.get("man_made"),
+            "length_m": round(float(geometry.length), 3),
+            "distance_to_reported_n5_landmark_m": round(distance_m, 3),
+            "intersects_project_boundary": intersects_boundary,
+            "field_survey_priority": priority,
+        })
+    return sorted(
+        records,
+        key=lambda record: record["distance_to_reported_n5_landmark_m"],
+    )
+
+
 def main() -> None:
-    required = (BOUNDARY_PATH, PBF_PATH)
+    required = (BOUNDARY_PATH, LANDMARK_PATH, PBF_PATH)
     missing = [str(path) for path in required if not path.is_file()]
     if missing:
         raise FileNotFoundError(f"Missing Savar OSM extraction inputs: {missing}")
@@ -225,6 +270,7 @@ def main() -> None:
         WATERWAYS_OUTPUT,
         WATERBODIES_OUTPUT,
         DRAINAGE_OUTPUT,
+        DRAINAGE_PRIORITY_OUTPUT,
     )
     existing = [str(path) for path in outputs if path.exists()]
     if existing:
@@ -385,6 +431,38 @@ def main() -> None:
         waterbodies = hydro_raw.copy()
         drainage_assets = classify_drainage_candidates(hydro_raw)
 
+    landmark_frame = gpd.read_file(LANDMARK_PATH)
+    landmark_frame = landmark_frame[
+        landmark_frame["feature_role"].eq("reported_event_landmark_reference")
+    ]
+    if len(landmark_frame) != 1:
+        raise ValueError("Expected one reported N5 landmark proxy for drainage prioritisation.")
+    landmark_metric = landmark_frame.to_crs(METRIC_CRS).geometry.iloc[0]
+    drainage_assets_metric = drainage_assets.to_crs(METRIC_CRS)
+    priority_records = drainage_candidate_priority_records(
+        drainage_assets_metric, metric_polygon, landmark_metric
+    )
+    priority_by_index = {
+        record["source_row_index"]: record for record in priority_records
+    }
+    if not drainage_assets.empty:
+        drainage_assets["distance_to_reported_n5_landmark_m"] = [
+            priority_by_index[str(index)]["distance_to_reported_n5_landmark_m"]
+            for index in drainage_assets.index
+        ]
+        drainage_assets["intersects_project_boundary"] = [
+            priority_by_index[str(index)]["intersects_project_boundary"]
+            for index in drainage_assets.index
+        ]
+        drainage_assets["field_survey_priority"] = [
+            priority_by_index[str(index)]["field_survey_priority"]
+            for index in drainage_assets.index
+        ]
+    else:
+        drainage_assets["distance_to_reported_n5_landmark_m"] = pd.Series(dtype="float64")
+        drainage_assets["intersects_project_boundary"] = pd.Series(dtype="bool")
+        drainage_assets["field_survey_priority"] = pd.Series(dtype="string")
+
     roads_out = select_fields(edges, ROAD_FIELDS)
     nodes_out = select_fields(nodes, NODE_FIELDS)
     facilities_out = select_fields(facilities, FACILITY_FIELDS)
@@ -392,7 +470,14 @@ def main() -> None:
     waterbodies_out = select_fields(waterbodies, HYDRO_FIELDS)
     drainage_out = select_fields(
         drainage_assets,
-        HYDRO_FIELDS + ["drainage_candidate_type", "drainage_evidence_tags"],
+        HYDRO_FIELDS
+        + [
+            "drainage_candidate_type",
+            "drainage_evidence_tags",
+            "distance_to_reported_n5_landmark_m",
+            "intersects_project_boundary",
+            "field_survey_priority",
+        ],
     )
     for path in outputs:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -411,6 +496,18 @@ def main() -> None:
             )
         else:
             frame.to_file(path, driver="GeoJSON", index=False)
+
+    priority_csv = pd.DataFrame(priority_records).drop(
+        columns=["source_row_index"], errors="ignore"
+    )
+    if priority_csv.empty:
+        priority_csv = pd.DataFrame(columns=[
+            "osm_type", "osm_id", "drainage_candidate_type", "waterway",
+            "culvert", "tunnel", "man_made", "length_m",
+            "distance_to_reported_n5_landmark_m", "intersects_project_boundary",
+            "field_survey_priority",
+        ])
+    priority_csv.to_csv(DRAINAGE_PRIORITY_OUTPUT, index=False)
 
     coordinate_audit = node_coordinate_audit(edges.to_crs(METRIC_CRS))
     timestamp_values = pd.to_numeric(
@@ -460,6 +557,28 @@ def main() -> None:
         "drainage_candidate_type_counts": category_counts(
             drainage_assets.get("drainage_candidate_type", pd.Series(dtype="object"))
         ),
+        "drainage_candidates_within_project_boundary": int(
+            sum(record["intersects_project_boundary"] for record in priority_records)
+        ),
+        "drainage_candidates_outside_project_boundary": int(
+            sum(not record["intersects_project_boundary"] for record in priority_records)
+        ),
+        "drainage_candidates_within_1km_of_reported_n5_landmark": int(
+            sum(
+                record["distance_to_reported_n5_landmark_m"] <= 1000
+                for record in priority_records
+            )
+        ),
+        "nearest_drainage_candidate_to_reported_n5_landmark_m": min(
+            (
+                record["distance_to_reported_n5_landmark_m"]
+                for record in priority_records
+            ),
+            default=None,
+        ),
+        "drainage_candidate_field_priority_csv": str(
+            DRAINAGE_PRIORITY_OUTPUT.relative_to(ROOT)
+        ),
         "waterbody_tag_counts": category_counts(
             waterbodies.get("water", pd.Series(dtype="object"))
         ),
@@ -482,6 +601,8 @@ def main() -> None:
         "limitations": [
             "OSM completeness varies; this is not an official road or healthcare register.",
             "The Bangladesh latest PBF is a current snapshot, not a historical October 2023 network reconstruction.",
+            "Drainage-candidate distances are measured to a media-landmark proxy, not a surveyed flood location.",
+            "Field-survey priority is a proximity screen only; it does not verify a physical drain, culvert, hydraulic connection or flood pathway.",
             "OSM element timestamps describe database edits, not construction dates, asset installation dates or verified operating dates.",
             "The 2 km buffer is an analytical context extent, not an administrative boundary.",
             "The driving network excludes pedestrian-only links and may not represent every emergency access mode.",
