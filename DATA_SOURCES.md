@@ -36,7 +36,7 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 | IIT Madras IDF portal | Regional design-rainfall context | context | portal capture | Yes — Bhayli point capture, 54 normalized records | Regional estimate; baseline period and site transferability unresolved |
 | Savar 2023 event evidence | Event chronology and reported road/drain impacts | media-reported context | none | Yes — source register committed | No surveyed footprint or N5 depth; Dhaka rainfall figures remain regional context only |
 | FABDEM V1-2 | Independent bare-earth terrain comparison | context | public research download | No | University of Bristol product identified; CC BY-NC-SA 4.0 terms need project-use review |
-| Open-Meteo (optional) | Weather context | context | none (free tier) | No | No |
+| Open-Meteo Historical Weather API (ECMWF IFS) | Hourly regional rainfall context for Savar 2023 event | context only | No API key for non-commercial use | Acquisition script/workflow committed; output pending execution | ~9 km hourly model-based historical estimate; not a gauge record or design rainfall |
 
 ## 1. OpenStreetMap (roads, facilities)
 
@@ -165,7 +165,7 @@ The Gujarat SW-GW hourly telemetry files are under data/raw/rainfall/gujarat_sw_
 The three portal tables (historical, lower confidence interval, upper confidence interval) are stored under data/raw/bhayli/idf_iitm_portal_capture/; normalized output and source notes are under data/processed/bhayli/engineering/idf_design_rainfall_v1/. The selected portal point is approximately 3.8 km southeast of the Bhayli project centre. It is regional gridded/model output, not a local gauge record. The captured source does not state the baseline period; do not invent one. Derived rainfall depths are portal intensity multiplied by duration, not observed storm totals.
 
 ### Not acquired / not established
-NASA GPM IMERG and dated Sentinel-1/GFM flood-event classifications are not yet committed as local event datasets. An ASF Sentinel-1 GRD catalogue query for the Savar 2023 pre-event/event/post-event windows is now scripted; its inventory is pending workflow execution. WorldPop is acquired and analysed for Bhayli; a Savar acquisition and population-weighted access workflow is committed but has not yet completed. Savar's output is not claimed until CI succeeds. Savar's 2023 media-reported event is registered as contextual evidence, not as a surveyed flood footprint.
+NASA GPM IMERG and dated Sentinel-1/GFM flood-event classifications are not yet committed as local event datasets. Open-Meteo ECMWF IFS hourly rainfall context is scripted for 1–10 October 2023 and pending acquisition. An ASF Sentinel-1 GRD catalogue query for the Savar 2023 pre-event/event/post-event windows is now scripted; its inventory is pending workflow execution. WorldPop is acquired and analysed for Bhayli; a Savar acquisition and population-weighted access workflow is committed but has not yet completed. Savar's output is not claimed until CI succeeds. Savar's 2023 media-reported event is registered as contextual evidence, not as a surveyed flood footprint.
 
 
 ## Official regional data sources identified (checked 2026-12-07)
