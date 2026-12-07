@@ -11,9 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def load_script(name: str, relative_path: str):
-    spec = importlib.util.spec_from_file_location(
-        name, ROOT / relative_path
-    )
+    spec = importlib.util.spec_from_file_location(name, ROOT / relative_path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -53,9 +51,7 @@ def test_reverse_multisource_distances_measure_access_to_facilities():
     graph.add_edge("a", "b", length_m=10.0)
     graph.add_edge("b", "c", length_m=20.0)
 
-    distances = ACCESS.multi_source_distances(
-        graph, [("c", 0.0)], reverse=True
-    )
+    distances = ACCESS.multi_source_distances(graph, [("c", 0.0)], reverse=True)
 
     assert distances["c"] == 0.0
     assert distances["b"] == 20.0
