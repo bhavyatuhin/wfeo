@@ -1,6 +1,6 @@
 # Network disruption engine
 
-**Status:** backend recomputation service implemented; local API and tests are being validated. The browser Operations panel currently presents committed precomputed research results and is not yet connected to this API.
+**Status:** backend recomputation service and API implemented; Ruff, backend tests, frontend tests and build passed in GitHub Actions run 47891185484. The browser Operations panel currently presents committed precomputed research results and is not yet connected to this API. The repository does not yet include a production backend deployment route.
 
 ## Endpoints
 
