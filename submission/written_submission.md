@@ -43,6 +43,8 @@ Once an authorised operator confirms a closure, the network module removes the a
 
 ## 5. Evidence and worked case
 
+Local documentary context supports the problem in both areas. The Government of Gujarat's Vadodara District Disaster Management Plan 2024–25 records a history of major district floods, and a 25 July 2024 report describes waterlogging and stranded school buses/vehicles in Bhayli. The 2024 Savar Municipality Climate Action Plan identifies heavy rainfall and waterlogging as important municipal hazards and highlights Wards 5, 6 and 9; a 2023 report also documents waterlogging and transport disruption in Savar/Ashulia. These sources justify the local problem context, but they are not georeferenced observations of our candidate roads or project boundaries.
+
 The Bhayli study currently contains OpenStreetMap road and healthcare-facility context, terrain/hydrology screening, candidate road-investigation zones and a hypothetical mapped-ford closure test. In that graph stress test, ten healthcare destinations remained reachable after the mapped ford was removed, while shortest-route distances increased by approximately 109–275 m. This demonstrates how the system can quantify conditional access consequences. It is not evidence that the ford flooded or was closed in a real event.
 
 Three candidate upstream D8 basins were delineated under four terrain-conditioning scenarios. Two nearby candidates produce almost coincident basins under some scenarios, but their estimated areas change dramatically with depression-filling assumptions. We therefore treat the outputs as terrain-derived screening and sensitivity evidence, not validated watersheds or design catchments.
