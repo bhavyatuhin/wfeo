@@ -35,6 +35,9 @@ jobs:
       - name: Query ASF Sentinel-1 catalogue
         run: uv run python ../scripts/query_savar_sentinel1_catalog.py
         working-directory: backend
+      - name: Derive local-time and same-orbit candidate pairs
+        run: uv run python ../scripts/analyze_savar_sentinel1_catalog.py
+        working-directory: backend
       - name: Validate and display scene inventory
         run: |
           uv run python - <<'PY'
@@ -44,7 +47,7 @@ jobs:
           data = json.loads(path.read_text(encoding="utf-8"))
           assert data["study_id"] == "savar"
           assert set(data["search_windows"]) == {
-              "pre_event_reference", "event_window", "post_event_reference"
+              "pre_event_reference", "event_search_window", "post_event_reference"
           }
           assert data["total_unique_scene_count"] == len({
               record["scene_name"]
@@ -52,8 +55,16 @@ jobs:
               for record in window["records"]
               if record["scene_name"]
           })
+          pair_path = Path("../data/processed/savar/sentinel1_scene_pair_candidates_2023-10.json")
+          pairs = json.loads(pair_path.read_text(encoding="utf-8"))
+          assert pairs["candidate_pair_count"] > 0
+          assert pairs["reported_event_date_acquisition_count"] == 0
+          assert pairs["scene_count_covering_reported_n5_landmark"] == data["total_unique_scene_count"]
           print(json.dumps({
               "unique_scenes": data["total_unique_scene_count"],
+              "landmark_coverage": pairs["scene_count_covering_reported_n5_landmark"],
+              "event_date_acquisitions": pairs["reported_event_date_acquisition_count"],
+              "same_geometry_pairs": pairs["candidate_pair_count"],
               "window_counts": {
                   key: value["feature_count"]
                   for key, value in data["search_windows"].items()
@@ -65,7 +76,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: savar-sentinel1-catalogue-2023-event
-          path: data/raw/savar/sentinel1_catalog_2023-10.json
+          path: |
+            data/raw/savar/sentinel1_catalog_2023-10.json
+            data/processed/savar/sentinel1_scene_pair_candidates_2023-10.json
           if-no-files-found: error
           retention-days: 30
       - name: Commit scene catalogue
@@ -73,7 +86,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f data/raw/savar/sentinel1_catalog_2023-10.json
-          git commit -m "data: add Savar Sentinel-1 2023 event scene catalogue"
+          git add -f data/processed/savar/sentinel1_scene_pair_candidates_2023-10.json
+          git commit -m "data: add Savar Sentinel-1 catalogue and same-orbit candidates"
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git rebase origin/main
