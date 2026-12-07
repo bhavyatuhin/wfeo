@@ -2,7 +2,7 @@
 
 **Current status (2026-12-08):** raw and processed datasets are present under data/ and are versioned in Git LFS where appropriate. The source register distinguishes acquired inputs from sources that remain planned or unverified. A committed file is not automatically a quality-approved analytical input.
 
-> **Verification status (reviewed 2026-12-07).** The official provider portals and selected
+> **Verification status (reviewed 2026-12-08).** The official provider portals and selected
 > product documentation linked below were checked on 2026-12-08. This verifies that the source and
 > access route exist; it does not automatically verify that a particular file is complete, current,
 > licensed for redistribution, geographically suitable, or fit for engineering design. Each acquired
@@ -26,7 +26,7 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 | Copernicus DEM | Terrain -> susceptibility | context (input); derived index is `environmental_susceptibility` | none expected | Yes — Savar/Bhayli DEMs and Bhayli mosaic | Product/source metadata review pending |
 | NASA GPM IMERG V07B | Regional/event rainfall context | context | Earthdata login | No | Official product/access route verified; no local time series acquired |
 | Sentinel-1 (CDSE) | SAR-detected flood extent | `observed_flood` (after classification) | CDSE account | No | Catalogue/product access verified; no event-specific scenes queried or classified |
-| NASA OPERA DSWx-S1 | Open-water event context | `observed_flood` only after local QA | NASA Earthdata / PO.DAAC | No | Product verified; not suitable for narrow street flooding and not available for 2019 events |\n| BWDB SW69 Savar | Dhaleswari river-stage boundary context | context | BWDB data request / FFWC API registration | Station metadata only | Official availability verified; actual time series not acquired |\n| WorldPop | Population distribution | context | none expected | No | No |
+| NASA OPERA DSWx-S1 | Open-water event context | `observed_flood` only after local QA | NASA Earthdata / PO.DAAC | No | Product verified; not suitable for narrow street flooding and not available for 2019 events |\n| BWDB SW69 Savar | Dhaleswari river-stage boundary context | context | BWDB data request / FFWC API registration | Station metadata only | Official availability verified; actual time series not acquired |\n| WorldPop Global2 R2025A (Bhayli) | Population-weighted access | context | none | Yes — 2025 100 m Bhayli raster via API | Modelled constrained estimate; Savar acquisition pending |
 | ESA WorldCover 2021 | Land-cover context | context | none | Yes — Bhayli tile and clip | Source/licence attribution review pending |
 | Gujarat SW-GW telemetry | Rainfall context / quality audit | context | none | Yes — 1991–2020 and 2021–2025 CSVs | Quality concerns; rejected for design rainfall |
 | IIT Madras IDF portal | Regional design-rainfall context | context | portal capture | Yes — Bhayli point capture, 54 normalized records | Regional estimate; baseline period and site transferability unresolved |
@@ -102,13 +102,12 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 
 ## 7. WorldPop
 
-- **Provider/access:** WorldPop (University of Southampton) gridded population for Bangladesh. Version and
-  constrained/unconstrained variant to be chosen and justified in Phase 5.
-- **Licence (preliminary):** typically CC BY 4.0 (confirm per dataset).
-- **Resolution:** typically ~100 m (3 arc-seconds); a given year (2020 is a common vintage; to verify).
-- **Limitations:** **modelled estimates**, not a census count or building-level data; top-down disaggregation of
-  administrative totals using covariates; uncertainty is higher in dense informal areas; year may differ from the
-  flood events; the grid is finer than IMERG but coarser than individual buildings.
+- **Provider/access:** WorldPop (University of Southampton), Global2 R2025A constrained population, retrieved through the public WorldPop API v3 `POST /v3/raster` endpoint.
+- **Bhayli acquisition:** 2025, 100 m grid, EPSG:4326, exact project-defined boundary polygon. Raster: `data/raw/population/worldpop/bhayli_2025_100m.tif`; manifest and SHA-256: `data/processed/bhayli/engineering/population_weighted_access_v1/worldpop_manifest.json`.
+- **Licence:** CC BY 4.0. DOI: https://doi.org/10.5258/SOTON/WP00839. Attribution: WorldPop Global2 R2025A, University of Southampton.
+- **Use:** population weighting for network-distance stress tests. The API also returns a modelled total for the exact polygon; the raster cell weights are areal-fraction clipped and proportionally normalized to that total.
+- **Limitations:** **modelled estimates**, not census counts or household records. The 2025 layer is not a 2026 observed population. Within-cell residential locations are unknown; informal-settlement and small-area errors remain possible. The Savar raster has not yet been acquired.
+- **Official access/documentation:** https://api.worldpop.org/v3/docs and https://www.worldpop.org/.
 
 ## 8. Open-Meteo (optional)
 
@@ -119,7 +118,7 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 - **Limitations:** model output, not station observation; rainfall is not a substitute for IMERG evidence.
 - **Credentials:** none for the free tier.
 
-## Derived layers and analyses register (reviewed 2026-12-07)
+## Derived layers and analyses register (reviewed 2026-12-08)
 
 The earlier "planned; none exist" register was stale. The following derived products are already committed. Their existence does not imply validation or operational readiness.
 
