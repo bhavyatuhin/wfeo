@@ -155,6 +155,18 @@ The 2016 DWASA Stormwater Drainage Master Plan identifies a separate Savar (SVR)
 
 LGED's public GIS map provides Savar selection and layers including roads, embankments, waterbodies, small rivers/khal, health centres and community clinics; its road inventory exposes road IDs, road type, pavement, construction/maintenance year, AADT and IRI. LGED's RSDMS describes georeferenced roads, bridges, culverts, road condition and maintenance data. These are now the first A1 agency-data targets, ahead of paid BWDB time-series acquisition. Request specifications are committed at docs/requests/LGED_SAVAR_GIS_DATA_REQUEST.md and docs/requests/BWDB_SW69_DATA_REQUEST.md. Public portal visibility is not yet proof of bulk GIS download, positional accuracy or reuse rights.
 
+### A1 population-weighted access pipeline (2026-12-08)
+
+A Savar-specific buffered network and population-access pipeline is now committed:
+
+- scripts/extract_savar_buffered_osm_network.py builds a 2 km network context from the Bangladesh OSM PBF, using a 3 km acquisition bounding box. It retains complete road-edge geometries and original OSM endpoint IDs rather than clipping each line at the study boundary. It exports road segments, nodes, healthcare facilities, waterways, waterbodies and a separate explicit-tag drainage-candidate layer.
+- scripts/build_savar_population_weighted_access.py requests WorldPop Global2 R2025A constrained 2025 population at 100 m through the public API, allocates cell estimates by areal intersection with the project boundary, normalizes to the API boundary total, snaps cell centres to the nearest road node and compares population-weighted shortest network distance to mapped healthcare facilities before/after the hypothetical removal of N5 way 384957857.
+- The N5 removal remains a hypothetical stress test. It is not an observed flood closure, and a longer route is not evidence that residents lose healthcare access.
+- The analysis configuration is data/manifests/savar_population_access_config.json. Unit tests cover weighted quantiles, N5 closure edge removal, reverse multi-source routing, node-coordinate disagreement and explicit drainage-tag classification.
+- The workflow .github/workflows/savar-population-weighted-access.yml hydrates the Bangladesh PBF, rebuilds the network and drainage layer, acquires the WorldPop raster, validates hashes/counts/metrics and commits the results.
+
+**Execution status:** code, configuration, tests and workflow are committed. The Savar 2 km layers, WorldPop raster and population-access metrics are not yet claimed as generated; they remain pending a successful workflow run. The script rejects endpoint-coordinate disagreement above 5 m and fails if the configured N5 segment is absent, rather than silently producing an incomplete closure comparison.
+
 This work improves mapped drainage-candidate discovery and evidence traceability. It does not create a municipal drainage inventory, establish hydraulic connectivity, provide asset capacities, or produce an observed flood extent.
 
 ## 5. What is not established
@@ -180,7 +192,7 @@ Code CI and the separate data-integrity workflow serve different purposes. The c
 3. Acquire or formally request SW69 3-hourly observations for 1–10 October 2023; verify datum, timezone, sampling, missingness and quality flags before using river-stage context.
 4. Obtain the separate DWASA Annex-B/Annex-K Savar maps and Annex-J project status, plus authorised LGED road/structure extracts. Digitise only assets with traceable source geometry and distinguish proposed from as-built infrastructure.
 5. Compare Savar Copernicus GLO-30 against FABDEM V1-2 on a common grid; quantify elevation differences and D8 corridor sensitivity. Review FABDEM's CC BY-NC-SA 4.0 terms before use.
-6. Add a Savar population raster and population-weighted healthcare access analysis only after selecting a defensible population product, year, boundary treatment and licence.
+6. Complete the committed Savar WorldPop workflow; inspect the population total, raster footprint, road-node diagnostics, facility snaps, disconnected components and hypothetical N5 closure effect before interpreting the population-weighted access metrics.
 7. After A1's drainage, event and network evidence is strengthened, continue Bhayli's outlet/catchment sensitivity investigation and verify the candidate road/flow intersections. Do not choose design catchments from the current conditioning range.
 8. Request VMC's current stormwater GIS/as-built layers and authorised road/bridge data for Bhayli; confirm sensor station IDs, coordinates and export before integrating them.
 
