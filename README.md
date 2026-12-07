@@ -48,7 +48,7 @@ The existing repository is a strong research/platform foundation, not yet a comp
 - **Data:** GeoJSON, CSV, GeoTIFF and OSM PBF; large binary assets are versioned with Git LFS.
 - **Evidence classes:** context, environmental susceptibility and simulated disruption remain distinct from observed flood evidence.
 
-The current web interface supports study-area discovery, mapped context layers, map inspection, measurement tools, basemap selection and dataset-integrity reporting. Terrain screening, candidate-site investigations and scenario analyses exist as research outputs; not every output is yet wired into interactive map controls.
+The current web interface supports study-area discovery, mapped context layers, map inspection, measurement tools, basemap selection, dataset-integrity reporting and an R-ACCESS Operations prototype. The Operations view demonstrates synthetic sensor readings, alert-state handling, human review and the precomputed hypothetical Bhayli closure result. It is a digital workflow demonstration, not a live sensor service or authority-grade road-status system.
 
 ## Read first
 
