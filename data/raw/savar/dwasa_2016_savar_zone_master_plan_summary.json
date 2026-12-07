@@ -1,0 +1,74 @@
+{
+  "study_id": "savar",
+  "source_id": "SAV-DWASA-SDMP-2016",
+  "source_title": "Updating/Preparation of the Stormwater Drainage Master Plan for Dhaka City — Master Plan Report",
+  "publisher": "Dhaka Water Supply and Sewerage Authority (DWASA)",
+  "prepared_by": "JPZ-FCEA-SARM joint venture",
+  "publication_date": "2016-05",
+  "source_url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-dwasa/2024/12/aa79c87dbcba401fa98d6350b9f8041e.pdf",
+  "relevant_section": {
+    "section": "8.8.9",
+    "zone_name": "Savar",
+    "zone_code": "SVR",
+    "printed_pages": [180, 182],
+    "table": "Table 52 — Structural Measure in Zone SVR",
+    "figure": "Figure 58 — Proposed Structural Drainage Improvement Measures in Savar Zone",
+    "annexes": [
+      {
+        "name": "Annex-B",
+        "description": "Detail basin maps and khal cross sections",
+        "availability_note": "The main report states this annex is in a separate volume."
+      },
+      {
+        "name": "Annex-K",
+        "description": "Zone-wise maps and calculations",
+        "availability_note": "The main report states this annex is in a separate volume."
+      },
+      {
+        "name": "Annex-J",
+        "description": "Projects identification, prioritization and estimated costs",
+        "availability_note": "Listed separately from the main report; project implementation status requires independent confirmation."
+      }
+    ]
+  },
+  "published_zone_summary": {
+    "area_km2": 218.31,
+    "subcatchment_count": 50,
+    "proposed_project_count": 20,
+    "named_localities": [
+      "Kashimpur",
+      "Ashulia",
+      "Savar Paurashava",
+      "Banagram"
+    ],
+    "area_classification": "Fringe"
+  },
+  "project_relevance": {
+    "relationship_to_r_access_boundary": "The DWASA Savar zone is much larger than the project-defined approximately 14 km2 Savar candidate circle. No zone-boundary or subcatchment geometry has yet been spatially overlaid with the project boundary.",
+    "evidence_class": "planning_document_context",
+    "current_asset_status": "Not established as built or currently operational.",
+    "reason_for_caution": "The report describes proposed structural improvements. A 12 July 2024 report by The Business Standard stated that the 2016 master plan had not been implemented over the preceding eight years and that city corporations were working on a new plan. Treat all listed works as proposals unless current as-built records confirm construction and operation.",
+    "prohibited_inference": [
+      "Do not treat proposed drains, pumps, sluice gates, khals or retention areas as existing assets.",
+      "Do not digitise proposed project symbols as as-built infrastructure.",
+      "Do not transfer the 218.31 km2 drainage-zone area or 50 subcatchments to the project-defined 14 km2 study circle.",
+      "Do not assume DWASA is the current operator of every stormwater asset in the Savar zone."
+    ]
+  },
+  "next_data_request": [
+    "Obtain the separate Annex-B basin maps and khal cross sections.",
+    "Obtain Annex-K Savar zone and subcatchment GIS/map sheets.",
+    "Obtain Annex-J Savar project list and implementation records.",
+    "Ask the responsible local authority to identify which proposed works were constructed, altered, transferred or abandoned.",
+    "Request current as-built GIS, cross-sections, invert levels, outfall locations, pump/sluice asset IDs and operation/maintenance records."
+  ],
+  "related_sources": [
+    {
+      "title": "Dhaka's drainage master plan stalled for 8 years, new plans underway",
+      "publisher": "The Business Standard",
+      "published_at": "2024-07-12",
+      "url": "https://www.tbsnews.net/bangladesh/urbanisation/dhakas-drainage-master-plan-stalled-8-years-new-plans-underway-898001",
+      "use": "Secondary reporting on implementation status; not an as-built asset audit."
+    }
+  ]
+}
