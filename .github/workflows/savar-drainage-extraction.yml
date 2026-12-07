@@ -1,0 +1,62 @@
+name: Savar drainage asset extraction
+
+on:
+  workflow_dispatch:
+    inputs:
+      study:
+        description: Study area to process
+        required: true
+        type: choice
+        options:
+          - savar
+          - bhayli
+          - both
+        default: savar
+  push:
+    branches: [main]
+    paths:
+      - scripts/extract_waterways.py
+      - scripts/tests/test_extract_drainage_candidates.py
+      - .github/workflows/savar-drainage-extraction.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: drainage-extraction-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out repository and hydrate Git LFS
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Install locked geospatial environment
+        run: uv sync --locked
+        working-directory: backend
+
+      - name: Extract mapped drainage candidates
+        run: uv run python ../scripts/extract_waterways.py --study "$STUDY"
+        working-directory: backend
+        env:
+          STUDY: ${{ github.event.inputs.study || 'savar' }}
+
+      - name: Commit refreshed derived layers
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/savar/hydrology data/processed/bhayli/hydrology
+          if git diff --cached --quiet; then
+            echo "No derived hydrology changes to commit."
+          else
+            git commit -m "data: refresh OSM drainage candidate layers"
+            git push
+          fi
