@@ -29,6 +29,8 @@ ROADS_OUTPUT = NETWORK_DIR / "bhayli_roads_buffer_2km.geojson"
 NODES_OUTPUT = NETWORK_DIR / "bhayli_road_nodes_buffer_2km.geojson"
 FACILITIES_OUTPUT = FACILITY_DIR / "bhayli_healthcare_facilities_buffer_2km.geojson"
 INVENTORY_OUTPUT = NETWORK_DIR / "bhayli_osm_buffer_2km_inventory.json"
+WATERWAYS_OUTPUT = NETWORK_DIR / "bhayli_waterways_buffer_2km.geojson"
+WATERBODIES_OUTPUT = NETWORK_DIR / "bhayli_waterbodies_buffer_2km.geojson"
 
 ROAD_FIELDS = [
     "id", "u", "v", "highway", "name", "ref", "oneway", "lanes",
@@ -40,6 +42,11 @@ FACILITY_FIELDS = [
     "id", "name", "amenity", "healthcare", "emergency", "operator",
     "opening_hours", "website", "phone", "addr:city", "addr:street",
     "addr:housenumber", "osm_type", "version", "timestamp",
+]
+HYDRO_FIELDS = [
+    "id", "name", "waterway", "natural", "water", "landuse", "man_made",
+    "width", "depth", "intermittent", "seasonal", "layer", "tunnel",
+    "culvert", "bridge", "operator", "source", "osm_type", "version", "timestamp",
 ]
 
 
@@ -127,7 +134,14 @@ def main() -> None:
     missing = [str(path) for path in required if not path.is_file()]
     if missing:
         raise FileNotFoundError(f"Missing Bhayli OSM extraction inputs: {missing}")
-    outputs = (ROADS_OUTPUT, NODES_OUTPUT, FACILITIES_OUTPUT, INVENTORY_OUTPUT)
+    outputs = (
+        ROADS_OUTPUT,
+        NODES_OUTPUT,
+        FACILITIES_OUTPUT,
+        INVENTORY_OUTPUT,
+        WATERWAYS_OUTPUT,
+        WATERBODIES_OUTPUT,
+    )
     existing = [str(path) for path in outputs if path.exists()]
     if existing:
         raise FileExistsError(f"Refusing to overwrite existing outputs: {existing}")
@@ -224,14 +238,85 @@ def main() -> None:
     if facilities.empty:
         raise RuntimeError("No healthcare facilities found inside the 2 km buffer.")
 
+    print("Extracting mapped OSM waterways and waterbodies...")
+    hydro_raw = osm.get_data_by_custom_criteria(
+        osm_keys_to_keep=["waterway", "natural", "water", "landuse", "man_made"],
+        keep_nodes=False,
+        keep_ways=True,
+        keep_relations=True,
+        keep_other_tags=False,
+    )
+    if hydro_raw is None or hydro_raw.empty:
+        hydro_raw = gpd.GeoDataFrame(geometry=[], crs=SOURCE_CRS)
+    elif hydro_raw.crs is None:
+        hydro_raw = hydro_raw.set_crs(SOURCE_CRS)
+    else:
+        hydro_raw = hydro_raw.to_crs(SOURCE_CRS)
+    if not hydro_raw.empty:
+        hydro_raw = hydro_raw[
+            hydro_raw.geometry.notna()
+            & ~hydro_raw.geometry.is_empty
+            & hydro_raw.geometry.intersects(buffered_polygon)
+        ].copy()
+        waterway_tag = hydro_raw.get(
+            "waterway", pd.Series(index=hydro_raw.index, dtype="object")
+        ).fillna("").astype(str)
+        natural_tag = hydro_raw.get(
+            "natural", pd.Series(index=hydro_raw.index, dtype="object")
+        ).fillna("").astype(str)
+        water_tag = hydro_raw.get(
+            "water", pd.Series(index=hydro_raw.index, dtype="object")
+        ).fillna("").astype(str)
+        landuse_tag = hydro_raw.get(
+            "landuse", pd.Series(index=hydro_raw.index, dtype="object")
+        ).fillna("").astype(str)
+        man_made_tag = hydro_raw.get(
+            "man_made", pd.Series(index=hydro_raw.index, dtype="object")
+        ).fillna("").astype(str)
+        geometry_types = hydro_raw.geometry.geom_type
+        line_mask = (
+            geometry_types.isin(["LineString", "MultiLineString"])
+            & (
+                waterway_tag.ne("")
+                | man_made_tag.isin(["drain", "pipeline", "pumping_station"])
+            )
+        )
+        polygon_mask = (
+            geometry_types.isin(["Polygon", "MultiPolygon"])
+            & (
+                natural_tag.eq("water")
+                | water_tag.ne("")
+                | landuse_tag.eq("reservoir")
+                | waterway_tag.eq("riverbank")
+            )
+        )
+        waterways = hydro_raw[line_mask].copy()
+        waterbodies = hydro_raw[polygon_mask].copy()
+    else:
+        waterways = hydro_raw.copy()
+        waterbodies = hydro_raw.copy()
+
     roads_out = select_fields(edges, ROAD_FIELDS)
     nodes_out = select_fields(nodes, NODE_FIELDS)
     facilities_out = select_fields(facilities, FACILITY_FIELDS)
-    for path in (ROADS_OUTPUT, NODES_OUTPUT, FACILITIES_OUTPUT):
+    waterways_out = select_fields(waterways, HYDRO_FIELDS)
+    waterbodies_out = select_fields(waterbodies, HYDRO_FIELDS)
+    for path in outputs:
         path.parent.mkdir(parents=True, exist_ok=True)
     roads_out.to_file(ROADS_OUTPUT, driver="GeoJSON", index=False)
     nodes_out.to_file(NODES_OUTPUT, driver="GeoJSON", index=False)
     facilities_out.to_file(FACILITIES_OUTPUT, driver="GeoJSON", index=False)
+    for frame, path in (
+        (waterways_out, WATERWAYS_OUTPUT),
+        (waterbodies_out, WATERBODIES_OUTPUT),
+    ):
+        if frame.empty:
+            path.write_text(
+                json.dumps({"type": "FeatureCollection", "features": []}),
+                encoding="utf-8",
+            )
+        else:
+            frame.to_file(path, driver="GeoJSON", index=False)
 
     coordinate_audit = node_coordinate_audit(edges.to_crs(METRIC_CRS))
     timestamp_values = pd.to_numeric(
@@ -272,6 +357,17 @@ def main() -> None:
         "unique_osm_way_count": int(roads_out["id"].nunique()) if "id" in roads_out else None,
         "road_node_count": int(len(nodes_out)),
         "healthcare_feature_count": int(len(facilities_out)),
+        "waterway_feature_count": int(len(waterways_out)),
+        "waterway_tag_counts": category_counts(
+            waterways.get("waterway", pd.Series(dtype="object"))
+        ),
+        "waterbody_feature_count": int(len(waterbodies_out)),
+        "waterbody_tag_counts": category_counts(
+            waterbodies.get("water", pd.Series(dtype="object"))
+        ),
+        "waterbody_natural_counts": category_counts(
+            waterbodies.get("natural", pd.Series(dtype="object"))
+        ),
         "amenity_counts": category_counts(amenity.loc[facilities.index]),
         "healthcare_tag_counts": category_counts(healthcare.loc[facilities.index]),
         "emergency_tag_counts": category_counts(emergency.loc[facilities.index]),
@@ -281,6 +377,8 @@ def main() -> None:
             str(ROADS_OUTPUT.relative_to(ROOT)),
             str(NODES_OUTPUT.relative_to(ROOT)),
             str(FACILITIES_OUTPUT.relative_to(ROOT)),
+            str(WATERWAYS_OUTPUT.relative_to(ROOT)),
+            str(WATERBODIES_OUTPUT.relative_to(ROOT)),
         ],
         "limitations": [
             "OSM completeness varies; this is not an official road or healthcare register.",
@@ -299,6 +397,8 @@ def main() -> None:
         "unique_ways": inventory["unique_osm_way_count"],
         "nodes": inventory["road_node_count"],
         "healthcare_features": inventory["healthcare_feature_count"],
+        "waterway_features": inventory["waterway_feature_count"],
+        "waterbody_features": inventory["waterbody_feature_count"],
         "node_spread_over_1m": coordinate_audit["nodes_with_spread_over_1m"],
         "maximum_node_spread_m": coordinate_audit["maximum_pairwise_spread_m"],
         "outputs": inventory["outputs"],
