@@ -216,8 +216,6 @@ EXTRA_WAY_TAGS = ("surface", "layer", "embankment", "cutting", "bridge:structure
 # Geometry helpers
 # --------------------------------------------------------------------------------------
 
-
-
 def _apply(transformer: Transformer, geom: shapely.Geometry) -> shapely.Geometry:
     def fn(coords: np.ndarray) -> np.ndarray:
         x, y = transformer.transform(coords[:, 0], coords[:, 1])
@@ -226,9 +224,7 @@ def _apply(transformer: Transformer, geom: shapely.Geometry) -> shapely.Geometry
     return shapely.transform(geom, fn)
 
 
-def to_metric(
-    geom: shapely.Geometry, metric_crs: str | None = None
-) -> shapely.Geometry:
+def to_metric(geom: shapely.Geometry, metric_crs: str | None = None) -> shapely.Geometry:
     """Project WGS84 geometry using an explicit or locally selected UTM CRS."""
     if metric_crs is None:
         metric_crs = metric_crs_for_geometry(geom)
@@ -310,10 +306,7 @@ def _guard_overpass_response(
     """Stop OSMnx's unbounded recursive retry on transient Overpass errors."""
     request_url = response.url.split("?", 1)[0].rstrip("/")
 
-    if (
-        request_url.endswith("/interpreter")
-        and response.status_code in _TRANSIENT_HTTP
-    ):
+    if request_url.endswith("/interpreter") and response.status_code in _TRANSIENT_HTTP:
         raise ox._errors.ResponseStatusCodeError(
             f"Overpass returned HTTP status code {response.status_code}"
         )
@@ -368,7 +361,6 @@ class OsmnxFetcher:
         date = f'[date:"{self.snapshot_date}"]' if self.snapshot_date else ""
         return "[out:json][timeout:{timeout}]" + date + "{maxsize}"
 
-    
     @contextlib.contextmanager
     def configured(self) -> Iterator[None]:
         s = ox.settings
@@ -401,9 +393,7 @@ class OsmnxFetcher:
             s.http_user_agent = self.user_agent
             s.http_referer = self.user_agent
 
-            s.useful_tags_way = sorted(
-                set(saved["useful_tags_way"]) | set(EXTRA_WAY_TAGS)
-            )
+            s.useful_tags_way = sorted(set(saved["useful_tags_way"]) | set(EXTRA_WAY_TAGS))
 
             s.overpass_settings = self.overpass_settings_string()
 
@@ -483,8 +473,6 @@ class OsmnxFetcher:
             self._sleep(delay)
         raise AssertionError("unreachable")  # pragma: no cover
 
-        # -- OSMFetcher interface ------------------------------------------------------
-   
     def fetch_graph(
         self,
         polygon,
@@ -515,8 +503,6 @@ class OsmnxFetcher:
                 )
             except NoDataError:
                 return gpd.GeoDataFrame(geometry=[], crs=STORAGE_CRS)
-
-
     def fetch_boundary(self, spec):
         kind = spec.get("type")
         with self.configured():
