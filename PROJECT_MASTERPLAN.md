@@ -1,12 +1,11 @@
 # Project masterplan
 
-*Project name: intentionally not yet chosen.*
+*Project name: working title not yet chosen. Current project comprises two independent case studies: Savar, Bangladesh and Bhayli, Vadodara, India.*
 
 ## 1. Purpose
 
 Engineering application for **WFEO 2027, Challenge 4: Resilient Urban and Territorial Transport
-Systems**. It examines how urban flooding disrupts the road network of one study area in Savar,
-Bangladesh, and what affordable interventions would best protect access to essential services.
+Systems**. It examines how water-related disruption could affect transport connectivity and access to essential services in two separate study areas: Savar, Bangladesh and Bhayli, Vadodara, India. The case studies are analysed independently before any carefully qualified comparison.
 
 ### Research question
 
@@ -18,10 +17,7 @@ The question is deliberately about *access*, not only about water depth or road 
 
 ## 2. Scope
 
-**In scope:** one study area (5-15 km2, to be chosen at the Phase 1 review gate); drivable road
-network; mapped essential facilities; terrain, rainfall and SAR-detected flood observations;
-scenario-based disruption; accessibility and population impact; budget-constrained intervention
-selection; a web interface to inspect inputs and results.
+**In scope:** two independent project-defined candidate study areas (approximately 14 km² each; boundary validation pending); drivable road networks; mapped essential facilities; terrain/hydrology screening; source-quality assessment for rainfall and dated flood observations; explicitly hypothetical disruption scenarios; accessibility analysis; and a web interface to inspect inputs and results. Population impact and budget-constrained intervention selection remain future work pending suitable data and validation.
 
 **Out of scope (unless the scope is changed in PROJECT_DECISIONS.md):**
 real-time flood forecasting; hydrodynamic or hydraulic drainage modelling; whole-city or national
@@ -61,7 +57,7 @@ Only `core/`, `api/` and `main.py` exist in Phase 0. Other packages are created 
 
 - **Storage:** file-based first (GeoPackage/GeoParquet/GeoTIFF/GraphML under `data/`, never in Git),
   each with a manifest in `data/manifests/` (tracked). PostGIS only when a concrete need appears (D-005).
-- **CRS:** exchange in EPSG:4326, computation in EPSG:32646 (D-004).
+- **CRS:** exchange in EPSG:4326; use the appropriate local metric CRS per study area (Savar EPSG:32646; Bhayli EPSG:32643). Do not compute Bhayli distances in UTM 46N.
 - **Provenance:** every layer carries a `Provenance` record (`app/core/evidence.py`) that forbids
   mislabelling observed, susceptible and simulated information.
 
@@ -80,14 +76,14 @@ These are never merged into one "flood" layer, in code, API or interface.
 
 Detail, exit criteria and status are in [PHASE_TRACKER.md](PHASE_TRACKER.md).
 
-0. Foundation
-1. Study area and road network
-2. Terrain, rainfall and flood-observation data
-3. Hazard layers (observed vs susceptibility)
-4. Disruption simulation and criticality
-5. Accessibility and population impact
-6. Intervention optimisation
-7. Integration, validation and reporting
+0. Foundation (complete)
+1. Study areas and road-network baselines (in progress; two working boundaries, network validation still required)
+2. Terrain, rainfall and flood-observation data (partially completed; observation gaps remain)
+3. Hazard layers (terrain susceptibility screening exists; observed-event layer not established)
+4. Disruption simulation and criticality (hypothetical Bhayli ford-closure analysis exists; broader scenarios pending)
+5. Accessibility and population impact (initial Bhayli healthcare-route comparison; population impact pending)
+6. Intervention optimisation (not yet complete)
+7. Integration, validation and reporting (in progress)
 
 Every phase ends at a **review gate**: work stops until a human reviews it.
 
@@ -110,3 +106,10 @@ Every phase ends at a **review gate**: work stops until a human reviews it.
 | OSM completeness varies | Missing roads/facilities | Screen candidate areas; document |
 | Cost data for interventions not available | Optimisation numbers not credible | Costs carry a source or an "assumption" flag; sensitivity analysis |
 | Sandbox cannot reach some providers | Acquisition must run on the researcher's machine | Acquisition is scripted and manifest-based |
+
+
+## Current evidence position
+
+See docs/RESEARCH_STATUS.md for the dated data inventory, numerical findings, caveats and next priorities. The original single-Savar Phase 0 plan has been superseded by the two-case-study research scope. Candidate boundaries remain project-defined analytical extents, not official administrative polygons.
+
+A key constraint is that no verified event-specific observed flood layer is currently established. Terrain-derived drainage screening and hypothetical network closures must not be described as observed flooding or validated flood prediction.
