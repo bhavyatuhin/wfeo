@@ -197,3 +197,24 @@ The mapped N5 road-reference point was compared with the project's existing road
 This cross-check is particularly important because the Savar OSM hydrology inventory contains only seven mapped waterway line features (4 rivers, 2 drains and 1 canal), and its own metadata warns that it is incomplete. Absence of a mapped waterway cannot be used as evidence that no drain exists.
 
 Reproducible distances and source geometry are attached to the N5 road-reference features in the reported-event GeoJSON and shown in the map inspector. The distances are screening context only; they are not hydraulic connectivity, flood depth or event-extent measurements.
+
+
+## Bhayli TP-3 / TP-4 road-level narrowing from reported waterlogging (2026-12-07)
+
+A 1 July 2019 Times of India report states that residents in Vasna-Bhayli TP-3 and TP-4 were experiencing waterlogging while the drainage network remained incomplete. The report is **area-level**: it does not identify a particular street, event GPS point, water depth or duration. It therefore cannot be used to label a specific road as observed flooded.
+
+To narrow the search spatially, two representative parcel locations were taken from Gujarat RERA project records (not event coordinates):
+- TP-3 FP-118 reference parcel: 22.2866 N, 73.1355 E; approximately 979.9 m from the centre of the project's candidate circle.
+- TP-4 FP-134 reference parcel: 22.2817 N, 73.1269 E; approximately 980.8 m from the centre.
+
+Both parcel anchors lie inside the project-defined 14 km² candidate circle. They are not the official TP scheme boundaries and are not event locations.
+
+| Reported area anchor | Nearest mapped local road | Nearest named road | Nearest road segment in conditioning-sensitive 10 ha corridor |
+|---|---|---|---|
+| TP-3 FP-118 | Unnamed residential OSM way 371308402, 74.7 m | Vasna–Bhayli Main Road, 551.3 m | OSM way 371308402, 148.9 m from parcel anchor |
+| TP-4 FP-134 | Unnamed residential OSM way 915001647, 12.4 m | Vasna–Bhayli Main Road, 133.9 m | Vasna–Bhayli Main Road, OSM way 743167225, 138.9 m from parcel anchor; 5.31 m of the mapped road edge overlaps the extracted sensitive corridor |
+
+**Engineering interpretation:** TP-4's nearby Vasna–Bhayli Main Road is a priority inspection candidate because it is the closest named road and has a small mapped overlap with a conditioning-sensitive terrain corridor. TP-3's nearest local road (way 371308402) is a candidate for inspection. Neither road is confirmed flooded by the 2019 report. The parcel anchors are proxies used to locate the reported TP zones, not surveyed event coordinates.
+
+Reproducible GIS context: `data/processed/bhayli/observed_flood_evidence/bhayli_tp3_tp4_waterlogging_context_2019.geojson`. A separate selectable map layer displays the two area anchors and nearby candidate roads, clearly distinguished from the Savar road-specific 2023 event. Evidence register: E-017.
+
