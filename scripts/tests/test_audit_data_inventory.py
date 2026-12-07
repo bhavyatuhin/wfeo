@@ -62,6 +62,19 @@ class LfsPointerTests(unittest.TestCase):
             result = MODULE.inspect_asset(path, expected, True)
         self.assertEqual(result["status"], "lfs_sha256_mismatch")
 
+
+    def test_exact_duplicate_groups_are_reported_by_hash(self) -> None:
+        rows = [
+            {"path": "data/a.tif", "worktree_sha256": "a" * 64, "worktree_size_bytes": 12},
+            {"path": "data/b.tif", "worktree_sha256": "a" * 64, "worktree_size_bytes": 12},
+            {"path": "data/c.tif", "worktree_sha256": "b" * 64, "worktree_size_bytes": 15},
+            {"path": "data/pointer.tif", "worktree_sha256": None, "worktree_size_bytes": 132},
+        ]
+        groups = MODULE.find_duplicate_groups(rows)
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(groups[0]["size_bytes"], 12)
+        self.assertEqual(groups[0]["paths"], ["data/a.tif", "data/b.tif"])
+
     def test_non_lfs_file_is_hashed(self) -> None:
         content = b"small geojson"
         with tempfile.TemporaryDirectory() as directory:
