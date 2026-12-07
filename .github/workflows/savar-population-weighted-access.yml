@@ -107,8 +107,13 @@ jobs:
           assert metrics["population_cell_count"] > 0
           assert metrics["healthcare_facility_count"] > 0
           assert metrics["road_network_buffer_m"] == 2000
-          assert metrics["directed_edges_removed_for_hypothetical_n5_segment_closure"] > 0
+          assert metrics["directed_edges_removed_for_hypothetical_n5_segment_closure"] == 1
+          assert metrics["closure_physical_segment_count"] == 1
+          assert metrics["closure_segment_length_m"] == 111.4
           assert metrics["closure_way_id"] == "384957857"
+          assert metrics["closure_from_node_id"] == "5619406354"
+          assert metrics["closure_to_node_id"] == "2987573545"
+          assert metrics["analysis_revision"] == 2
           assert manifest["license"] == "CC BY 4.0"
           assert len(manifest["population_raster_sha256"]) == 64
           assert len(inventory["source_file_sha256"]) == 64
