@@ -66,10 +66,7 @@ SCENARIOS: dict[str, dict] = {
             "tag does not prove a flooded or hydraulically significant crossing."
         ),
         "roads_path": "processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson",
-        "facilities_path": (
-            "processed/bhayli/essential_facilities/"
-            "bhayli_healthcare_facilities_buffer_2km.geojson"
-        ),
+        "facilities_path": "processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson",
         "origin_path": (
             "processed/bhayli/engineering/ford_service_access_screening_v1/"
             "ford_crossing_point.geojson"
