@@ -1,0 +1,90 @@
+{
+  "study_area": "Savar, Dhaka, Bangladesh",
+  "source": "OpenStreetMap Bangladesh PBF extract",
+  "source_file": "data/raw/osm_extracts/bangladesh-latest.osm.pbf",
+  "source_file_bytes": 356255036,
+  "source_file_sha256": "b77e291ff8491f1d6f067c49d1c91f9cba2d333ab0a832ec39f10379e539b2ff",
+  "source_license": "Open Database License (ODbL) 1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "processed_utc": "2026-12-07T19:48:33.242585+00:00",
+  "network_type": "driving",
+  "project_boundary": "data/boundaries/savar_study_area.geojson",
+  "project_boundary_crs": "EPSG:4326",
+  "metric_crs": "EPSG:32646",
+  "network_buffer_m": 2000,
+  "pbf_acquisition_bbox_buffer_m": 3000,
+  "geometry_policy": "Retain complete OSM road segment geometries intersecting the 2 km buffer; do not clip edges to the study boundary, preserving original OSM u/v node endpoint identity.",
+  "road_segment_count": 13993,
+  "unique_osm_way_count": 1523,
+  "road_node_count": 13041,
+  "healthcare_feature_count": 98,
+  "waterway_feature_count": 29,
+  "waterway_tag_counts": {
+    "drain": 11,
+    "canal": 7,
+    "river": 6,
+    "ditch": 2
+  },
+  "waterbody_feature_count": 308,
+  "drainage_candidate_count": 13,
+  "drainage_candidate_type_counts": {
+    "mapped_open_drain_or_ditch": 13
+  },
+  "waterbody_tag_counts": {
+    "pond": 166,
+    "lake": 16,
+    "river": 6
+  },
+  "waterbody_natural_counts": {
+    "water": 308
+  },
+  "amenity_counts": {
+    "pharmacy": 72,
+    "hospital": 18,
+    "clinic": 3,
+    "dentist": 3,
+    "": 2
+  },
+  "healthcare_tag_counts": {
+    "": 51,
+    "pharmacy": 31,
+    "hospital": 13,
+    "laboratory": 1,
+    "clinic": 1,
+    "dentist": 1
+  },
+  "emergency_tag_counts": {
+    "": 95,
+    "yes": 3
+  },
+  "road_node_coordinate_audit": {
+    "unique_graph_nodes": 13137,
+    "nodes_with_spread_over_1m": 0,
+    "nodes_with_spread_over_5m": 0,
+    "nodes_with_spread_over_10m": 0,
+    "maximum_pairwise_spread_m": 0.0,
+    "largest_discrepancies": []
+  },
+  "osm_edge_timestamp_range": {
+    "oldest_edge_timestamp_utc": "2012-03-16T09:40:28+00:00",
+    "newest_edge_timestamp_utc": "2026-11-27T12:43:06+00:00"
+  },
+  "outputs": [
+    "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson",
+    "data/processed/savar/transport_network/savar_road_nodes_buffer_2km.geojson",
+    "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson",
+    "data/processed/savar/transport_network/savar_waterways_buffer_2km.geojson",
+    "data/processed/savar/transport_network/savar_waterbodies_buffer_2km.geojson",
+    "data/processed/savar/transport_network/savar_drainage_assets_buffer_2km.geojson"
+  ],
+  "limitations": [
+    "OSM completeness varies; this is not an official road or healthcare register.",
+    "The Bangladesh latest PBF is a current snapshot, not a historical October 2023 network reconstruction.",
+    "OSM element timestamps describe database edits, not construction dates, asset installation dates or verified operating dates.",
+    "The 2 km buffer is an analytical context extent, not an administrative boundary.",
+    "The driving network excludes pedestrian-only links and may not represent every emergency access mode.",
+    "Facility locations are mapped OSM objects, not verified entrances or service availability.",
+    "Retaining complete edge geometries can include short portions outside the buffer where a full OSM segment crosses the buffer boundary.",
+    "No road condition, flood passability, drainage capacity or observed closure is established."
+  ]
+}
