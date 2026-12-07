@@ -5,8 +5,13 @@ Every phase ends at a **review gate**; the next phase starts only on explicit ap
 
 ## Current state
 
-**Phase 0 - Foundation: COMPLETE, AWAITING REVIEW.**
-No study area selected. No real data acquired. No external API called.
+**Project status: research and platform implementation in progress.** The original Phase 0-only status is obsolete.
+
+Two independent working candidate study areas are now in the repository: Savar, Bangladesh and Bhayli, Vadodara, India (approximately 14 km² each). Both boundaries are project-defined circles and remain pending visual/geographic validation.
+
+Raw source data and processed engineering outputs are committed, with large files stored in Git LFS. Bhayli currently has the more extensive engineering investigation: terrain-conditioning sensitivity, candidate road-investigation zones, candidate-site prioritisation, mapped-ford review and a hypothetical healthcare-route closure comparison. Savar has terrain/hydrology and sensitivity outputs, but its comparable road-network and service-access analysis remains a priority.
+
+See [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) for the evidence register, current numerical results and limitations.
 
 ## Phase 0 - Foundation
 
@@ -18,7 +23,7 @@ No study area selected. No real data acquired. No external API called.
 - [x] React + TypeScript + Leaflet foundation (status panel + base map)
 - [x] Backend tests (30) and frontend tests (4) passing; typecheck and production build pass
 - [~] GitHub CI workflow written but **never run** on GitHub
-- [ ] Connect to GitHub remote (needs the researcher's credentials)
+- [x] Connect to GitHub remote; data commit a597038 pushed to main with 133 Git LFS objects (2.0 GB)
 - [ ] Verify provider facts in DATA_SOURCES.md / API_INVENTORY.md (scheduled in Phase 1-2)
 
 ## Phase 1 - Study area and road network
@@ -26,11 +31,11 @@ No study area selected. No real data acquired. No external API called.
 Exit criteria: study area approved (D-013); OSM drivable network acquired with manifest; baseline connectivity and
 single-edge criticality computed and tested; facility screening table produced.
 
-- [ ] **P1-T1 (next task, below)**
-- [ ] P1-T2 Approve study area (human)
-- [ ] P1-T3 Acquire final network + facilities; manifest
-- [ ] P1-T4 Baseline connectivity metrics + tests
-- [ ] P1-T5 Topological criticality (betweenness, bridges) + tests
+- [~] Candidate boundaries and regional source datasets acquired; boundary review and source manifests still required
+- [ ] P1-T2 Validate and approve the two working study-area boundaries (human review)
+- [~] P1-T3 Regional OSM extracts committed; build and validate study-area-specific road/facility graphs with provenance
+- [~] P1-T4 Initial network/accessibility analyses exist for Bhayli; comparable Savar baseline and reproducibility audit required
+- [ ] P1-T5 Complete comparable topological and functional criticality analyses for both case studies
 
 ## Phase 2 - Terrain, rainfall and flood-observation data
 Verify provider docs; DEM tiles; IMERG for chosen dates; query real Sentinel-1 catalogue; choose events (D-015); manifests.
@@ -73,3 +78,25 @@ Inputs needed from the researcher: candidate polygons (or permission to propose 
 | Date | Event |
 |---|---|
 | 2026-11-21 | Phase 0 foundation built and tested; awaiting review |
+
+
+## Research work already completed outside the original phase sequence
+
+- [x] Two project-defined candidate boundaries stored with metadata (visual/geographic review pending)
+- [x] Copernicus DEM inputs and initial terrain/slope/hydrology products for Savar and Bhayli
+- [x] Bhayli 15 km DEM mosaic and drainage-conditioning sensitivity scenarios
+- [x] Bhayli robust terrain-derived road-investigation screening and candidate-site grouping sensitivity
+- [x] Bhayli mapped-ford geometry review and hypothetical healthcare-route closure comparison
+- [x] Gujarat rainfall telemetry quality audit; problematic telemetry rejected for design use
+- [x] Bhayli IIT Madras regional IDF portal capture normalized to a 54-record table
+- [x] Raw and processed research data committed using Git LFS
+- [ ] Verify source licences, retrieval metadata and checksums in a complete manifest register
+- [ ] Establish observed flood-event evidence from an authoritative dated source; do not substitute susceptibility for observation
+- [ ] Build comparable Savar road/facility and service-access analyses
+
+## CI status (2026-12-07)
+
+- Frontend: typecheck, tests and production build passed.
+- Backend: dependency sync passed; Ruff lint/format check failed with 13 existing code-quality findings; pytest was skipped by workflow after lint failure.
+- The workflow currently uses actions/checkout with LFS disabled. CI therefore does not validate retrieval of LFS binary objects.
+- Next engineering task: resolve lint findings, run backend tests, and decide whether a separate opt-in LFS data-integrity workflow is justified (avoid downloading the full 2 GB research archive on every CI run).
