@@ -22,7 +22,8 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 
 | Dataset | Used for | Evidence class | Credentials | Acquired | Verified |
 |---|---|---|---|---|---|
-| OpenStreetMap | Roads, mapped facilities | context | none | Yes — regional extracts | Partial; extract metadata/licence review pending |
+| OpenStreetMap — Western Zone PBF (Bhayli) | Roads, mapped healthcare/emergency features, mapped waterways and waterbodies | context only | none | Yes — complete segments in a 2 km buffer | ODbL 1.0; node topology audited; OSM hydrography is not a municipal drainage register |
+| OpenStreetMap — Bangladesh PBF (Savar) | Roads and mapped facilities | context only | none | Yes — regional extract | ODbL 1.0; Savar still requires buffered-network topology audit |
 | Copernicus DEM | Terrain -> susceptibility | context (input); derived index is `environmental_susceptibility` | none expected | Yes — Savar/Bhayli DEMs and Bhayli mosaic | Product/source metadata review pending |
 | NASA GPM IMERG V07B | Regional/event rainfall context | context | Earthdata login | No | Official product/access route verified; no local time series acquired |
 | Sentinel-1 (CDSE) | SAR-detected flood extent | `observed_flood` (after classification) | CDSE account | No | Catalogue/product access verified; no event-specific scenes queried or classified |
@@ -202,8 +203,14 @@ These are acquisition leads, not claims that the datasets have already been down
 ### Cross-study rainfall and population
 
 - [NASA GPM IMERG](https://gpm.nasa.gov/data/imerg): not yet acquired for this project. Use Final Run for retrospective event context and Early/Late only when their latency/quality is appropriate. Its roughly 0.1-degree grid is too coarse to resolve street-scale rainfall differences inside either study circle.
-- [WorldPop](https://www.worldpop.org/): not yet acquired. Population grids would enable population-weighted access analysis, but are modelled estimates and need year/variant/licence selection.
+- [WorldPop](https://www.worldpop.org/): Bhayli acquired — Global2 R2025A constrained, 2025, 100 m, CC BY 4.0; exact project polygon estimate 73,123.52. Savar acquisition remains outstanding. Population grids are modelled estimates, not household counts.
 - Sentinel-1 acquisition search and processing remain outstanding. A map or event bulletin is not a substitute for a locally clipped, date-stamped classification with reference imagery, permanent-water masking and uncertainty notes.
+
+### Official drainage data acquisition leads
+
+- **Vadodara Municipal Corporation:** its legacy city assessment describes citywide stormwater drains and natural *kaans*, but it is not a current Bhayli asset register. Current georeferenced drain, culvert, outfall, invert-level and maintenance records have not been obtained.
+- **DWASA Savar Zone (SVR):** the May 2016 *Stormwater Drainage Master Plan for Dhaka City* identifies a Savar zone with 50 sub-catchments and 20 proposed projects. Its separate Annex-K zone GIS maps and Annex-B detailed basin/khal cross-sections are the priority acquisition targets. Obtain current as-built status before treating any proposal as existing.
+- Request templates, exact study extents, minimum asset fields and intake QA are in `docs/DRAINAGE_DATA_ACQUISITION_PACKAGE.md`.
 
 ### Engineering-grade data still required
 
