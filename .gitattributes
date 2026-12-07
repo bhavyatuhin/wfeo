@@ -5,3 +5,6 @@
 *.zip filter=lfs diff=lfs merge=lfs -text
 *.gpkg filter=lfs diff=lfs merge=lfs -text
 *.parquet filter=lfs diff=lfs merge=lfs -text
+
+# Small, human-readable evidence table; keep in Git rather than LFS.
+data/processed/savar/observed_flood_evidence/n5_event_terrain_context.csv -filter -diff -merge text
