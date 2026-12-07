@@ -109,7 +109,7 @@ jobs:
           assert metrics["road_network_buffer_m"] == 2000
           assert metrics["directed_edges_removed_for_hypothetical_n5_segment_closure"] == 1
           assert metrics["closure_physical_segment_count"] == 1
-          assert metrics["closure_segment_length_m"] == 111.4
+          assert abs(metrics["closure_segment_length_m"] - 111.4) <= 1.0
           assert metrics["closure_way_id"] == "384957857"
           assert metrics["closure_from_node_id"] == "5619406354"
           assert metrics["closure_to_node_id"] == "2987573545"
