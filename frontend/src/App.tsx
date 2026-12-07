@@ -515,7 +515,7 @@ interface BuildCtx {
 
 function buildGeo(id: ApiLayer, fc: FeatureCollection, ctx: BuildCtx): { layer: L.GeoJSON; legend?: LegendItem[] } {
   // The boundary is drawn as SVG so CSS can animate its dashes; everything else shares one canvas
-  const renderer = (id === 'study-area' ? ctx.svg ?? ctx.canvas : ctx.canvas) ?? undefined;
+  const renderer = (id === 'study-area' || id === 'reported-floods' ? ctx.svg ?? ctx.canvas : ctx.canvas) ?? undefined;
   let legend: LegendItem[] | undefined;
   let pointToLayer: L.GeoJSONOptions['pointToLayer'];
 
