@@ -110,7 +110,6 @@ def test_buffered_drainage_candidates_require_explicit_osm_tags():
     ]
 
 
-
 def test_healthcare_feature_snap_audit_distinguishes_features_from_unique_nodes():
     graph = nx.MultiDiGraph()
     graph.add_node("n1", x=0.0, y=0.0)
