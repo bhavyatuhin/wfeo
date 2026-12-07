@@ -1,26 +1,26 @@
 {
-  "generated_utc": "2026-12-07T18:45:20.147938+00:00",
-  "repository_commit": "3ffecbb953617ed9f4663cc1ad8d4b599e87304c",
-  "tracked_data_files": 303,
+  "generated_utc": "2026-12-07T19:01:34.738272+00:00",
+  "repository_commit": "aa72fa809c90e29dabfb2ea106b2e7ca8d1a7d68",
+  "tracked_data_files": 310,
   "files_by_area": {
     "boundaries": 3,
     "interim": 1,
     "other": 4,
-    "processed": 273,
-    "raw": 22
+    "processed": 279,
+    "raw": 23
   },
-  "git_lfs_tracked_files": 140,
+  "git_lfs_tracked_files": 139,
   "status_counts": {
-    "verified_lfs": 140,
-    "verified_non_lfs": 163
+    "verified_lfs": 139,
+    "verified_non_lfs": 171
   },
-  "lfs_verified": 140,
+  "lfs_verified": 139,
   "lfs_not_hydrated": 0,
   "lfs_hash_mismatches": 0,
   "lfs_size_mismatches": 0,
   "lfs_metadata_missing": 0,
   "missing_from_worktree": 0,
-  "non_lfs_files_hashed": 163,
+  "non_lfs_files_hashed": 171,
   "exact_duplicate_groups": 8,
   "files_in_exact_duplicate_groups": 17,
   "exact_duplicates": [
