@@ -197,6 +197,7 @@ def main() -> None:
             "on_reported_event_date", 0
         ),
         "same_geometry_pair_candidate_count": len(pair_candidates),
+        "candidate_pair_count": len(pair_candidates),
         "candidate_pairs": pair_candidates,
         "scenes": [
             {
