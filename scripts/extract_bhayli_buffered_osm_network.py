@@ -23,6 +23,7 @@ FACILITY_DIR = DATA / "processed/bhayli/essential_facilities"
 METRIC_CRS = "EPSG:32643"
 SOURCE_CRS = "EPSG:4326"
 BUFFER_M = 2000
+ACQUISITION_BUFFER_M = 3000
 
 ROADS_OUTPUT = NETWORK_DIR / "bhayli_roads_buffer_2km.geojson"
 NODES_OUTPUT = NETWORK_DIR / "bhayli_road_nodes_buffer_2km.geojson"
@@ -140,11 +141,14 @@ def main() -> None:
     metric_polygon = transform(forward, polygon)
     buffered_metric_polygon = metric_polygon.buffer(BUFFER_M)
     buffered_polygon = transform(backward, buffered_metric_polygon)
+    acquisition_polygon = transform(
+        backward, metric_polygon.buffer(ACQUISITION_BUFFER_M)
+    )
 
     print("Opening regional Western Zone OSM PBF...")
     osm = OSM(
         str(PBF_PATH),
-        bounding_box=list(buffered_polygon.bounds),
+        bounding_box=list(acquisition_polygon.bounds),
         keep_node_info=True,
     )
     print("Extracting full driving-network segments...")
@@ -258,6 +262,7 @@ def main() -> None:
         "project_boundary_crs": SOURCE_CRS,
         "metric_crs": METRIC_CRS,
         "network_buffer_m": BUFFER_M,
+        "pbf_acquisition_bbox_buffer_m": ACQUISITION_BUFFER_M,
         "geometry_policy": (
             "Retain complete OSM road segment geometries intersecting the 2 km "
             "buffer; do not clip edges to the study boundary, preserving original "
