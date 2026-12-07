@@ -44,3 +44,26 @@ def test_validate_study_area_bad_geometry_reports_errors(client):
 
 def test_stack_imports_for_environment_check():
     import geopandas  # noqa: F401, E401
+
+
+def test_network_scenarios_list_separate_case_studies(client):
+    response = client.get("/api/network/scenarios")
+    assert response.status_code == 200
+    scenarios = {item["scenario_id"]: item for item in response.json()["scenarios"]}
+    assert scenarios["savar_n5_2023"]["study_id"] == "savar"
+    assert scenarios["bhayli_ford"]["study_id"] == "bhayli"
+    assert scenarios["savar_n5_2023"]["available"] is True
+    assert scenarios["bhayli_ford"]["available"] is True
+
+
+def test_network_scenario_run_recomputes_savar_routes(client):
+    response = client.post("/api/network/scenarios/savar_n5_2023/run")
+    assert response.status_code == 200
+    result = response.json()
+    assert result["facility_count"] == 95
+    assert result["directions"]["origin_to_facility"]["facilities_with_longer_routes"] == 30
+
+
+def test_unknown_network_scenario_returns_404(client):
+    response = client.post("/api/network/scenarios/not-a-scenario/run")
+    assert response.status_code == 404
