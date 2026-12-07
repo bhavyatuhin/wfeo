@@ -141,6 +141,18 @@ Facility snapping is a known uncertainty: median snap distance is 18.99 m, maxim
 
 Savar still lacks an authoritative drain/culvert inventory, actual SW69 time series, georeferenced flood extent, verified road/bridge levels and population-weighted service-access analysis. A reusable FastAPI network disruption service now exposes GET /api/network/scenarios and POST /api/network/scenarios/{scenario_id}/run; both Savar and Bhayli real-data scenarios are covered by integration tests. The Operations browser panel still displays precomputed results and the backend is not yet deployed to production. Do not present the N5 scenario as field validation.
 
+### A1 drainage and event-evidence remediation (2026-12-08)
+
+The OSM hydrography extraction has been extended to create a separate `drainage_assets.geojson` candidate layer. The extractor now queries explicit `waterway=drain/ditch`, positive `culvert=*`, `tunnel=culvert`, and water/stormwater pipeline tags, preserving the source tags used to classify each candidate. It also resolves the repository root from the script location and supports `--study savar|bhayli|both`, so Savar can be rebuilt independently.
+
+Unit tests were added for positive and negative tag cases. A GitHub Actions workflow (`.github/workflows/savar-drainage-extraction.yml`) now hydrates the source PBF, installs the locked geospatial environment, runs Savar by default and commits refreshed derived hydrography layers. The workflow run is [47900218047](https://github.com/bhavyatuhin/wfeo/actions/runs/47900218047); its execution must be checked before claiming that the new output has been generated. Until it succeeds, the existing seven OSM waterway lines and 84 waterbody features remain the last verified Savar hydrography counts.
+
+A source-separated event evidence register is now committed at `data/raw/savar/event_evidence_2023.json`. It records the 6 October 2023 report of overflowing drains and N5 traffic disruption, separately from BMD-attributed rainfall reports for Dhaka. The 65 mm and 80 mm rainfall windows overlap and are not added; neither value is assigned to Savar or the N5 landmark. The knee-deep report applies to Tongi–Ashulia–EPZ Road, not the N5 point.
+
+BWDB SW69 is confirmed as a tidal Dhaleswari river-stage station, but historical observations have not been acquired. The BWDB portal's published tariff lists 3-hourly water-level data at BDT 500 per station-year, tidal daily high-low at BDT 400 per station-year, and a BDT 200 registration fee; registration requires identity documentation. A focused request specification is committed at `docs/requests/BWDB_SW69_DATA_REQUEST.md`. No account has been created and no payment or data request has been submitted.
+
+This work improves mapped drainage-candidate discovery and evidence traceability. It does not create a municipal drainage inventory, establish hydraulic connectivity, provide asset capacities, or produce an observed flood extent.
+
 ## 5. What is not established
 
 - No verified Sentinel-1/GFM event-specific flood extent is currently registered as an observed-flood layer.
@@ -159,13 +171,14 @@ Code CI and the separate data-integrity workflow serve different purposes. The c
 
 ## 7. Immediate next research priorities
 
-1. Investigate the large change in C694/C370 contributing area between 0.5 m, 1 m, 2 m and unlimited depression filling; do not choose a design catchment from the current range.
-2. Verify the three snapped road/flow-overlap locations against higher-resolution imagery, mapped waterways and field or authoritative drainage evidence.
-3. Treat C694 and C370 as potentially overlapping sites in the 1–2 m scenarios; establish whether they are two road crossings on one drainage corridor before counting independent catchments or impacts.
-4. Only after outlet and catchment assumptions are defensible, run bounded rainfall–runoff sensitivity using the regional IDF data, explicit runoff coefficients and time-of-concentration assumptions. Do not label outputs as design discharge without applicable standards and validation.
-5. Extend the Savar N5 graph stress test into the shared dynamic disruption engine, then run the same metric definitions for the Bhayli ford scenario without merging the case-study data.
-6. Obtain BWDB SW69 historical water-level series for the 2023 and 2026 monsoon periods; verify station datum, sampling interval and quality flags. Obtain the Savar DWASA zone maps/annexes and authorised LGED road/structure extracts.
-7. Request VMC's current stormwater GIS/as-built layers and authorised road/bridge data for Bhayli; confirm VMC rainfall/water-level sensor station IDs, coordinates and data export. Integrate only layers whose location and time coverage are verified.
+1. Complete and validate the Savar drainage-candidate extraction run; inspect every candidate against the OSM source tags and preserve an explicit empty result if no objects are mapped.
+2. Query the Sentinel-1 catalogue for the Savar 5–8 October 2023 event window, inspect acquisition timing and pre-event references, and only then decide whether SAR flood classification is feasible.
+3. Acquire or formally request SW69 3-hourly observations for 1–10 October 2023; verify datum, timezone, sampling, missingness and quality flags before using river-stage context.
+4. Obtain the Savar drainage-zone maps and relevant DWASA master-plan annexes, plus authorised LGED road/structure extracts. Digitise only assets with traceable source geometry and distinguish proposed from as-built infrastructure.
+5. Compare Savar Copernicus GLO-30 against FABDEM V1-2 on a common grid; quantify elevation differences and D8 corridor sensitivity. Review FABDEM's CC BY-NC-SA 4.0 terms before use.
+6. Add a Savar population raster and population-weighted healthcare access analysis only after selecting a defensible population product, year, boundary treatment and licence.
+7. After A1's drainage, event and network evidence is strengthened, continue Bhayli's outlet/catchment sensitivity investigation and verify the candidate road/flow intersections. Do not choose design catchments from the current conditioning range.
+8. Request VMC's current stormwater GIS/as-built layers and authorised road/bridge data for Bhayli; confirm sensor station IDs, coordinates and export before integrating them.
 
 ## 8. Evidence language
 
