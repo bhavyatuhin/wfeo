@@ -28,6 +28,7 @@ POPULATION_PATH = ROOT / "data/raw/population/worldpop/bhayli_2025_100m.tif"
 OUTPUT_DIR = (
     ROOT / "data/processed/bhayli/engineering/population_weighted_access_v1"
 )
+MANIFEST_PATH = ROOT / "data/manifests/worldpop_bhayli_2025_100m.json"
 WORLDPOP_RASTER_ENDPOINT = "https://api.worldpop.org/v3/raster"
 WORLDPOP_YEAR = 2025
 WORLDPOP_RESOLUTION = "100m"
@@ -486,9 +487,12 @@ def main() -> None:
             "Project study boundary is a candidate 14 km2 circle, not an official administrative boundary.",
         ],
     }
+    manifest_text = json.dumps(manifest, indent=2)
     (OUTPUT_DIR / "worldpop_manifest.json").write_text(
-        json.dumps(manifest, indent=2), encoding="utf-8"
+        manifest_text, encoding="utf-8"
     )
+    MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
+    MANIFEST_PATH.write_text(manifest_text, encoding="utf-8")
     print(json.dumps({
         "study_area": metrics["study_area"],
         "worldpop_population": api_population,
