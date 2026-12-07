@@ -1,9 +1,9 @@
 # Data sources
 
-**Current status (2026-12-07):** raw and processed datasets are present under data/ and are versioned in Git LFS where appropriate. The source register distinguishes acquired inputs from sources that remain planned or unverified. A committed file is not automatically a quality-approved analytical input.
+**Current status (2026-12-08):** raw and processed datasets are present under data/ and are versioned in Git LFS where appropriate. The source register distinguishes acquired inputs from sources that remain planned or unverified. A committed file is not automatically a quality-approved analytical input.
 
 > **Verification status (reviewed 2026-12-07).** The official provider portals and selected
-> product documentation linked below were checked on 2026-12-07. This verifies that the source and
+> product documentation linked below were checked on 2026-12-08. This verifies that the source and
 > access route exist; it does not automatically verify that a particular file is complete, current,
 > licensed for redistribution, geographically suitable, or fit for engineering design. Each acquired
 > asset still needs its own retrieval date, version, licence/attribution review, checksum and limitations.
@@ -24,9 +24,9 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 |---|---|---|---|---|---|
 | OpenStreetMap | Roads, mapped facilities | context | none | Yes — regional extracts | Partial; extract metadata/licence review pending |
 | Copernicus DEM | Terrain -> susceptibility | context (input); derived index is `environmental_susceptibility` | none expected | Yes — Savar/Bhayli DEMs and Bhayli mosaic | Product/source metadata review pending |
-| NASA GPM IMERG | Rainfall forcing | context | Earthdata login | No | No |
-| Sentinel-1 (CDSE) | SAR-detected flood extent | `observed_flood` (after classification) | CDSE account | No | No |
-| WorldPop | Population distribution | context | none expected | No | No |
+| NASA GPM IMERG V07B | Regional/event rainfall context | context | Earthdata login | No | Official product/access route verified; no local time series acquired |
+| Sentinel-1 (CDSE) | SAR-detected flood extent | `observed_flood` (after classification) | CDSE account | No | Catalogue/product access verified; no event-specific scenes queried or classified |
+| NASA OPERA DSWx-S1 | Open-water event context | `observed_flood` only after local QA | NASA Earthdata / PO.DAAC | No | Product verified; not suitable for narrow street flooding and not available for 2019 events |\n| BWDB SW69 Savar | Dhaleswari river-stage boundary context | context | BWDB data request / FFWC API registration | Station metadata only | Official availability verified; actual time series not acquired |\n| WorldPop | Population distribution | context | none expected | No | No |
 | ESA WorldCover 2021 | Land-cover context | context | none | Yes — Bhayli tile and clip | Source/licence attribution review pending |
 | Gujarat SW-GW telemetry | Rainfall context / quality audit | context | none | Yes — 1991–2020 and 2021–2025 CSVs | Quality concerns; rejected for design rainfall |
 | IIT Madras IDF portal | Regional design-rainfall context | context | portal capture | Yes — Bhayli point capture, 54 normalized records | Regional estimate; baseline period and site transferability unresolved |
@@ -83,7 +83,24 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
   and pre-event reference. The result is "SAR-detected inundation", not ground truth.
 - **Credentials:** free CDSE account (`CDSE_USERNAME`/`CDSE_PASSWORD`).
 
-## 5. WorldPop
+## 5. NASA OPERA Dynamic Surface Water Extent from Sentinel-1 (DSWx-S1)
+
+- **Provider/access:** NASA/JPL OPERA, distributed through PO.DAAC and Earthdata Search. Product specification and access guides: https://www.jpl.nasa.gov/go/opera/products/dswx-product-suite/ and https://data.nasa.gov/dataset/opera-dynamic-surface-water-extent-from-sentinel-1-version-1-5d63c.
+- **Product:** Version 1, 30 m posting on the MGRS grid; forward production began in September 2024; nominal revisit frequency is about 6–12 days.
+- **Detection scope:** the published DSWx-S1 product targets open inland water bodies larger than approximately 3 ha and 200 m wide. It is not a street-drain, culvert or narrow-road-waterlogging detector.
+- **Study use:** potential regional open-water context for events from late 2024 onward, subject to catalogue coverage, acquisition timing, confidence flags, permanent-water masking and local validation. It cannot provide an OPERA DSWx-S1 product for the 2019 Bhayli TP-3/TP-4 reports.
+- **Limitations:** urban surfaces, vegetation, radar shadow, double-bounce and small/narrow inundation can confound classification. Non-detection is not evidence that a road was dry. DSWx-S1 is not yet acquired or processed for either project study area.
+- **Licence/attribution:** retain the exact provider attribution for modified Copernicus Sentinel data in the downloaded product documentation; do not assume that a derived layer is ground truth.
+
+## 6. BWDB SW69 Savar water-level station
+
+- **Provider/access:** Bangladesh Water Development Board (BWDB), Hydroinformatics & Flood Forecasting Circle. Official availability report: https://www.hydrology.bwdb.gov.bd/includes/water_level_data_available_print.php; data view and request pathways: https://hydrology.bwdb.gov.bd/.
+- **Station:** SW69, Savar, Dhaleswari River; tidal; 23.8403 N, 90.2439 E. The official availability report lists 1 April 1945 through 30 September 2026.
+- **Current project status:** station metadata is georeferenced in `data/raw/savar/bwdb_sw69_savar_station.geojson`; the actual time series is not in the repository.
+- **Use:** river-stage boundary/context for Savar, not local storm-drain water depth. Obtain actual observations with time step, datum, missing-data and quality flags before using them.
+- **Access:** BWDB provides online data request and viewing pathways. The FFWC API overview is https://api.ffwc.gov.bd/; developer documentation is described as registration-dependent. Do not represent the API as integrated until credentials, endpoints, station mapping and historical payloads are verified.
+
+## 7. WorldPop
 
 - **Provider/access:** WorldPop (University of Southampton) gridded population for Bangladesh. Version and
   constrained/unconstrained variant to be chosen and justified in Phase 5.
@@ -93,7 +110,7 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
   administrative totals using covariates; uncertainty is higher in dense informal areas; year may differ from the
   flood events; the grid is finer than IMERG but coarser than individual buildings.
 
-## 6. Open-Meteo (optional)
+## 8. Open-Meteo (optional)
 
 - **Provider/access:** Open-Meteo forecast and historical weather APIs.
 - **Licence (preliminary):** free tier for non-commercial use with attribution; data licensed CC BY 4.0 (confirm).
