@@ -1,12 +1,12 @@
 # Network disruption engine
 
-**Status:** backend recomputation service and API implemented; Ruff, backend tests, frontend tests and build passed in GitHub Actions run 47891185484. The browser Operations panel currently presents committed precomputed research results and is not yet connected to this API. The repository does not yet include a production backend deployment route.
+**Status:** backend recomputation service and API implemented. The browser Operations panel presents the latest committed precomputed research results and is not yet connected to this API. The repository does not yet include a production backend deployment route.
 
 ## Endpoints
 
 - **GET /api/network/scenarios** — list the two versioned scenarios and check whether their input files are present.
 - **POST /api/network/scenarios/savar_n5_2023/run** — rebuild the Savar directed road graph, remove the configured N5 segment, and recompute routes to the 95 mapped healthcare features.
-- **POST /api/network/scenarios/bhayli_ford/run** — rebuild the Bhayli directed road graph, remove the configured mapped-ford way, and recompute routes to the 10 selected healthcare features.
+- **POST /api/network/scenarios/bhayli_ford/run** — rebuild the Bhayli directed road graph, remove the configured mapped-ford way, and recompute routes to the mapped healthcare/emergency features in the 2 km buffer (88 in the current extract).
 
 ## Local run
 
@@ -30,7 +30,7 @@ The service reads committed GeoJSON inputs from the configured data directory. I
 
 ## Graph method
 
-1. Read the study-area OSM road GeoJSON and transform road/facility/origin geometries to the scenario's projected metric CRS.
+1. Read the scenario OSM road GeoJSON and transform road/facility/origin geometries to the scenario's projected metric CRS. Bhayli uses complete road segments intersecting a 2 km buffer; line geometries are not clipped to the project circle.
 2. Build a directed MultiDiGraph from OSM u and v endpoint IDs. Respect oneway=yes, oneway=-1 and bidirectional/unspecified tags.
 3. Aggregate endpoint coordinate samples per OSM node; retain coordinate-spread diagnostics.
 4. Snap mapped facility points to their nearest graph node. Polygon facilities use a representative point, not an assumed entrance.
@@ -55,8 +55,10 @@ Distances are network lengths in metres, not travel times. Traffic, capacity, em
 
 - Origin: candidate ford point in data/processed/bhayli/engineering/ford_service_access_screening_v1/ford_crossing_point.geojson, snapped to the nearest network node.
 - Closure: all directed edges carrying OSM way 929704234.
-- Inputs: data/processed/bhayli/transport_network/bhayli_roads.geojson and the ten selected healthcare features in ford_service_access_screening_v1/.
-- Archived research output: data/processed/bhayli/engineering/ford_network_accessibility_v1/.
+- Inputs: data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson and data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson.
+- Current network inventory: data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json.
+- Current route output: data/processed/bhayli/engineering/ford_network_accessibility_v2/.
+- Population-weighted access output: data/processed/bhayli/engineering/population_weighted_access_v1/.
 
 ## Validation and caveats
 
@@ -64,6 +66,12 @@ Distances are network lengths in metres, not travel times. Traffic, capacity, em
 - Integration tests recompute both case-study scenarios from the actual repository GeoJSON files and compare headline metrics with the archived research results.
 - The Savar scenario's event landmark is not event GPS; the selected segment is a nearby OSM proxy.
 - The Bhayli OSM ford=yes tag does not prove a watercourse or a flooded crossing.
+- The previous clipped Bhayli graph had 12 OSM node IDs with endpoint spread over 1 m (maximum 110.74 m); this was caused by clipping geometry while preserving original u/v IDs. The active buffered graph has zero node IDs with spread over 1 m and maximum spread 0.00 m.
+- The current buffered Bhayli graph contains 88 mapped healthcare/emergency features; OSM completeness, public access, entrances and service status are unverified.
+- Population-weighted analysis uses WorldPop Global2 R2025A constrained 100 m estimates. About 280 modelled residents are assigned to two small disconnected OSM residential components with no mapped healthcare node; this is a mapping/connectivity gap, not proof of actual inaccessibility.
+- About 2,397 modelled residents are in 100 m cells more than 100 m from the nearest mapped driving-road node. Cell-to-road snapping is not a surveyed household access distance.
+- The active Bhayli graph is buffered 2 km beyond the project boundary, not a complete citywide network. Roads beyond that buffer may be omitted.
+- The Savar network remains a separate clipped input and has not yet undergone the equivalent node-coordinate/buffered-network remediation.
 - Both closures are hypothetical stress tests, not records of observed full road closures.
 - Study-area graph clipping can make some routes appear unreachable when a real route outside the clipped network exists.
 - No hydraulic or flood forecast is implied.
