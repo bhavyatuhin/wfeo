@@ -36,7 +36,7 @@ jobs:
         working-directory: backend
 
       - name: Test routing logic
-        run: uv run python -m unittest discover -s ../scripts/tests -p "test_savar_n5_network_accessibility.py" -v
+        run: uv run pytest ../scripts/tests/test_savar_n5_network_accessibility.py -q
         working-directory: backend
 
       - name: Run Savar N5 disruption analysis
