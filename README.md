@@ -55,6 +55,7 @@ The current web interface supports study-area discovery, mapped context layers, 
 | File | Purpose |
 |---|---|
 | [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) | Current datasets, results, caveats and next research priorities |
+| [docs/DATA_GAP_ASSESSMENT_20261207.md](docs/DATA_GAP_ASSESSMENT_20261207.md) | Challenge-aligned data gaps, authoritative source leads and engineering work packages |
 | [PROJECT_MASTERPLAN.md](PROJECT_MASTERPLAN.md) | Research scope and system architecture |
 | [SCIENTIFIC_METHOD.md](SCIENTIFIC_METHOD.md) | Evidence rules, methods, validation and limitations |
 | [DATA_SOURCES.md](DATA_SOURCES.md) | Data provenance, access routes and quality status |
@@ -83,7 +84,7 @@ git lfs install
 git lfs pull
 ~~~
 
-A successful code checkout does not prove that every large data object has been downloaded. Confirm the local LFS checkout before running data-dependent workflows.
+A successful code checkout does not prove that every large data object has been downloaded. Confirm the local LFS checkout before running data-dependent workflows. To generate a SHA-256 inventory and verify every tracked LFS object against its Git pointer, run `python scripts/audit_data_inventory.py --strict`. The GitHub Actions workflow `Data integrity audit` performs the full LFS pull and publishes an inventory artifact.
 
 ## Research integrity
 
