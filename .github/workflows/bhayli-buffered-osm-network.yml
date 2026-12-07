@@ -46,6 +46,8 @@ jobs:
           rm -f data/processed/bhayli/transport_network/bhayli_road_nodes_buffer_2km.geojson
           rm -f data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json
           rm -f data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson
+          rm -f data/processed/bhayli/transport_network/bhayli_waterways_buffer_2km.geojson
+          rm -f data/processed/bhayli/transport_network/bhayli_waterbodies_buffer_2km.geojson
           uv run --project backend python scripts/extract_bhayli_buffered_osm_network.py
       - name: Validate network topology and outputs
         run: |
