@@ -89,6 +89,38 @@ The OSM waterway context layer contains only one line feature; nearest mapped li
 
 The diagnostic outputs are committed in `data/processed/bhayli/engineering/p1_outlet_sensitivity_audit_v1/`; the method is `scripts/audit_bhayli_p1_outlet_sensitivity.py`, workflow `.github/workflows/bhayli-p1-outlet-sensitivity.yml`, and site-specific field protocol `docs/BHAYLI_P1_FIELD_VALIDATION_PROTOCOL.md`. These findings strengthen the case for a site survey and do not justify choosing a catchment area or calculating runoff yet.
 
+### Bhayli road-topology correction and population-weighted access (2026-12-08)
+
+The earlier clipped road GeoJSON retained original OSM `u/v` IDs after clipping segment geometries to the project circle. A separate endpoint audit found 12 node IDs with coordinate disagreement over 1 m; the maximum pairwise spread was 110.74 m. All discrepant endpoint observations lay on the approximately 2,111 m project boundary. For node 8581449428, two clipped endpoint positions were 110.74 m apart, while the original node point in the regional PBF is at 73.1312332° E, 22.3092553° N, about 9.76 m outside the circle. This confirms a boundary-clipping topology defect, not random coordinate noise.
+
+The active Bhayli network has been rebuilt from `data/raw/osm_extracts/western-zone-latest.osm.pbf`. The extraction reads a 3 km acquisition bounding box and retains complete road segments intersecting a 2 km metric buffer; it does not clip line geometries to the study boundary. Results: 23,302 driving-road segments, 5,150 unique OSM ways, 20,533 source node points, 20,749 graph nodes, 41,828 directed edges, and 88 mapped healthcare/emergency features. The new graph has zero node IDs with endpoint spread over 1 m and a maximum measured spread of 0.00 m. The previous clipped road file is preserved; the Bhayli disruption API now uses the buffered network.
+
+The 2025 WorldPop Global2 R2025A constrained raster (100 m, CC BY 4.0) was acquired for the exact project-defined Bhayli polygon. The API modelled population total is 73,123.52; 1,609 non-zero raster cells intersect the boundary. The population-weighted analysis snaps each populated cell to the nearest node in the buffered directed driving graph and compares nearest mapped healthcare-feature network distances before/after the hypothetical ford closure.
+
+| Measure | Result |
+|---|---:|
+| Population with a baseline route to a mapped healthcare/emergency feature | 72,843.40 (99.62%) |
+| Population with no route in the current OSM graph | 280.12 (0.38%) |
+| Newly unreachable population under the hypothetical closure | 0 |
+| Population with a longer nearest-healthcare network distance | 83.01 |
+| Population with detour over 100 m / over 500 m | 54.30 / 0 |
+| Population-weighted mean distance, baseline → closure | 922.77 m → 922.86 m |
+| Population-weighted mean detour | 0.086 m |
+
+The 280.12 population weight with no route is not evidence of actual inaccessibility. It is assigned to two weakly disconnected residential OSM components with no mapped healthcare node:
+- OSM way 1305401271: residential, 5 nodes, 217.14 population weight, 3 cells; nearest healthcare-connected component 214.11 m away.
+- OSM way 929704232: residential, 2 nodes, 62.98 population weight, 3 cells; nearest healthcare-connected component 1,112.02 m away.
+
+The graph has 40 weakly connected components, only one of which contains mapped healthcare nodes. These two small residential stubs need field verification; do not add synthetic connecting links. The population-weighted 90th-percentile cell-to-driving-road snap distance is 67.86 m; about 2,397 modelled people are in cells more than 100 m from the nearest mapped driving-road node and about 60 are more than 250 m away. This is an OSM coverage/areal-allocation warning, not a measured household access distance.
+
+The recomputed ford scenario uses 88 mapped features. Origin-to-facility routes: 87/88 reachable in baseline and after closure, 0 newly unreachable, 87 routes longer; positive detours 105.47–274.51 m. Facility-to-origin: 88/88 reachable, 0 newly unreachable, 88 routes longer; positive detours 108.80–274.51 m. The hypothetical closure removes two directed edges representing one 72.23 m physical OSM segment. This remains a network-distance stress test, not an observed flood closure, travel-time estimate or hydraulic assessment.
+
+Detailed methods and limitations: `reports/BHAYLI_NETWORK_TOPOLOGY_REMEDIATION_20261208.md`. Current outputs:
+- `data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json`
+- `data/processed/bhayli/engineering/ford_network_accessibility_v2/analysis_summary.json`
+- `data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json`
+- `data/manifests/worldpop_bhayli_2025_100m.json`
+
 ### Rainfall evidence
 
 - The Gujarat telemetry series has substantial quality and temporal-coverage concerns. The nearest Padra_1 station is about 6.99 km away, but 85.8% of its 4,164 records are at or above 400 mm and the series has repeated values/cadence issues. It is rejected for design use pending source clarification.
