@@ -64,6 +64,15 @@ def test_network_scenario_run_recomputes_savar_routes(client):
     assert result["directions"]["origin_to_facility"]["facilities_with_longer_routes"] == 30
 
 
+def test_network_scenario_run_recomputes_bhayli_routes_on_buffered_graph(client):
+    response = client.post("/api/network/scenarios/bhayli_ford/run")
+    assert response.status_code == 200
+    result = response.json()
+    assert result["facility_count"] == 88
+    assert result["graph"]["nodes_spread_over_1m"] == 0
+    assert result["closure"]["physical_segments_removed"] >= 1
+
+
 def test_unknown_network_scenario_returns_404(client):
     response = client.post("/api/network/scenarios/not-a-scenario/run")
     assert response.status_code == 404
