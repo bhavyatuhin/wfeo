@@ -151,6 +151,10 @@ A source-separated event evidence register is now committed at `data/raw/savar/e
 
 BWDB SW69 is confirmed as a tidal Dhaleswari river-stage station, but historical observations have not been acquired. The BWDB portal's published tariff lists 3-hourly water-level data at BDT 500 per station-year, tidal daily high-low at BDT 400 per station-year, and a BDT 200 registration fee; registration requires identity documentation. A focused request specification is committed at `docs/requests/BWDB_SW69_DATA_REQUEST.md`. No account has been created and no payment or data request has been submitted.
 
+The 2016 DWASA Stormwater Drainage Master Plan identifies a separate Savar (SVR) drainage zone of 218.31 km², 50 sub-catchments and 20 proposed projects. The zone includes Savar Paurashava, Ashulia, Kashimpur and Banagram but is far larger than the R-ACCESS candidate circle. Its Annex-B basin/khal cross-section maps and Annex-K zone maps are separate volumes. A July 2024 report stated that the 2016 plan had not been implemented over the preceding eight years; proposed assets must therefore not be treated as built or operational without current as-built evidence. The source summary is data/raw/savar/dwasa_2016_savar_zone_master_plan_summary.json.
+
+LGED's public GIS map provides Savar selection and layers including roads, embankments, waterbodies, small rivers/khal, health centres and community clinics; its road inventory exposes road IDs, road type, pavement, construction/maintenance year, AADT and IRI. LGED's RSDMS describes georeferenced roads, bridges, culverts, road condition and maintenance data. These are now the first A1 agency-data targets, ahead of paid BWDB time-series acquisition. Request specifications are committed at docs/requests/LGED_SAVAR_GIS_DATA_REQUEST.md and docs/requests/BWDB_SW69_DATA_REQUEST.md. Public portal visibility is not yet proof of bulk GIS download, positional accuracy or reuse rights.
+
 This work improves mapped drainage-candidate discovery and evidence traceability. It does not create a municipal drainage inventory, establish hydraulic connectivity, provide asset capacities, or produce an observed flood extent.
 
 ## 5. What is not established
@@ -171,10 +175,10 @@ Code CI and the separate data-integrity workflow serve different purposes. The c
 
 ## 7. Immediate next research priorities
 
-1. Complete and validate the Savar drainage-candidate extraction run; inspect every candidate against the OSM source tags and preserve an explicit empty result if no objects are mapped.
+1. Complete and validate the Savar drainage-candidate extraction run; inspect every candidate against the OSM source tags and preserve an explicit empty result if no objects are mapped. Then obtain LGED road, small-river/khal, bridge/culvert and health-facility GIS exports for an independent cross-check.
 2. Query the Sentinel-1 catalogue for the Savar 5–8 October 2023 event window, inspect acquisition timing and pre-event references, and only then decide whether SAR flood classification is feasible.
 3. Acquire or formally request SW69 3-hourly observations for 1–10 October 2023; verify datum, timezone, sampling, missingness and quality flags before using river-stage context.
-4. Obtain the Savar drainage-zone maps and relevant DWASA master-plan annexes, plus authorised LGED road/structure extracts. Digitise only assets with traceable source geometry and distinguish proposed from as-built infrastructure.
+4. Obtain the separate DWASA Annex-B/Annex-K Savar maps and Annex-J project status, plus authorised LGED road/structure extracts. Digitise only assets with traceable source geometry and distinguish proposed from as-built infrastructure.
 5. Compare Savar Copernicus GLO-30 against FABDEM V1-2 on a common grid; quantify elevation differences and D8 corridor sensitivity. Review FABDEM's CC BY-NC-SA 4.0 terms before use.
 6. Add a Savar population raster and population-weighted healthcare access analysis only after selecting a defensible population product, year, boundary treatment and licence.
 7. After A1's drainage, event and network evidence is strengthened, continue Bhayli's outlet/catchment sensitivity investigation and verify the candidate road/flow intersections. Do not choose design catchments from the current conditioning range.
