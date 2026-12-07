@@ -88,6 +88,7 @@ export default function OperationsPrototype({ studyName, isBhayli }: Props) {
   }
 
   function toggleSensor() {
+    if (!sensorAvailable) setSamples([]);
     setSensorAvailable((available) => !available);
     setReviewed(false);
     setFieldChecked(false);
