@@ -11,6 +11,7 @@ from run_savar_n5_network_accessibility import (
     oneway_direction,
     route_result,
     facility_access_point,
+    format_date_only,
 )
 
 
@@ -57,3 +58,10 @@ def test_polygon_facility_uses_representative_point():
 def test_point_facility_location_is_preserved():
     point = Point(1, 2)
     assert facility_access_point(point).equals(point)
+
+import pandas as pd
+
+
+def test_event_date_is_not_rendered_as_midnight_timestamp():
+    assert format_date_only(pd.Timestamp("2023-10-06 00:00:00")) == "2023-10-06"
+    assert format_date_only("2023-10-06T00:00:00Z") == "2023-10-06"
