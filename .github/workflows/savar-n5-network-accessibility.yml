@@ -63,6 +63,7 @@ jobs:
             exit 0
           fi
           git commit -m "research: add Savar N5 network accessibility results"
+          git reset --hard HEAD
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
