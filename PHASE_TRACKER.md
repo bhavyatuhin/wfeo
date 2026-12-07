@@ -3,6 +3,19 @@
 Legend: [x] done and verified by execution, [ ] not done, [~] done but unverified.
 Every phase ends at a **review gate**; the next phase starts only on explicit approval.
 
+## WFEO submission sprint control
+
+The controlling deadline and judging-aligned work packages are in [SUBMISSION_EXECUTION_PLAN.md](SUBMISSION_EXECUTION_PLAN.md). Proposed solution: **R-ACCESS — Resilient Access Continuity and Early-warning Support System**.
+
+- [x] Official Challenge 4 brief reviewed; deliverables, scoring weights, team rules and deadline recorded.
+- [x] Existing research and prototype gaps assessed against the rubric.
+- [x] Submission execution plan committed; README linked to it.
+- [ ] Technical design and transparent feasibility/cost model completed.
+- [ ] End-to-end incident-to-access-continuity digital prototype completed and tested.
+- [ ] Written submission, five-minute video, team photo and final upload completed.
+
+Do not mark a work package complete until the corresponding output is committed and verified. The challenge deadline is 2026-12-12 23:59 UTC (2026-12-13 05:59 Bangladesh time).
+
 ## Current state
 
 **Project status: research and platform implementation in progress.** The original Phase 0-only status is obsolete.
