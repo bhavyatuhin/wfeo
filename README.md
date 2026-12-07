@@ -56,6 +56,7 @@ The current web interface supports study-area discovery, mapped context layers, 
 |---|---|
 | [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) | Current datasets, results, caveats and next research priorities |
 | [docs/DATA_GAP_ASSESSMENT_20261207.md](docs/DATA_GAP_ASSESSMENT_20261207.md) | Challenge-aligned data gaps, authoritative source leads and engineering work packages |
+| [docs/FIELD_SURVEY_PROTOCOL.md](docs/FIELD_SURVEY_PROTOCOL.md) | Safe, repeatable drainage, road-crossing and flood-event field evidence collection |
 | [PROJECT_MASTERPLAN.md](PROJECT_MASTERPLAN.md) | Research scope and system architecture |
 | [SCIENTIFIC_METHOD.md](SCIENTIFIC_METHOD.md) | Evidence rules, methods, validation and limitations |
 | [DATA_SOURCES.md](DATA_SOURCES.md) | Data provenance, access routes and quality status |
