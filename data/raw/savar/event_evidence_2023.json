@@ -1,0 +1,73 @@
+{
+  "study_id": "savar",
+  "event_id": "SAV-FLOOD-2023-001",
+  "event_date": "2023-10-06",
+  "event_type": "reported urban waterlogging after prolonged heavy rainfall",
+  "evidence_records": [
+    {
+      "evidence_id": "SAV-EVT-2023-DT-001",
+      "evidence_class": "media_reported_observation",
+      "source_title": "People suffer as heavy rain causes waterlogging in Savar, Ashulia",
+      "publisher": "Dhaka Tribune",
+      "published_at_local": "2023-10-06T15:41:00+06:00",
+      "source_url": "https://www.dhakatribune.com/bangladesh/327241/waterlogging",
+      "reported_observations": [
+        "Waterlogging affected multiple locations in Savar and Ashulia.",
+        "Vehicular movement was disrupted by waterlogging on the Dhaka-Aricha Highway in front of the Mushroom Development Institute near Savar bus stand.",
+        "Knee-deep water was reported on the Tongi-Ashulia-EPZ Road.",
+        "Overflowing drains were reported as contributing to suffering during the event.",
+        "The report describes waterlogging at several named localities but does not provide surveyed flood polygons or measured water depth at the N5 landmark."
+      ],
+      "spatial_precision": "Descriptive landmarks and named road corridors; not a surveyed event footprint or GPS observation.",
+      "temporal_precision": "Event reported on 2023-10-06; the article says rain had continued since Thursday.",
+      "use_in_project": "Event validation context and candidate locations for field verification; not a quantitative flood-depth input."
+    },
+    {
+      "evidence_id": "SAV-EVT-2023-TBS-RAIN-001",
+      "evidence_class": "secondary_report_of_official_rainfall_observation",
+      "source_title": "Dhaka residents suffer as constant rain causes waterlogging, traffic jams",
+      "publisher": "The Business Standard",
+      "published_at_local": "2023-10-07T02:15:00+06:00",
+      "source_url": "https://www.tbsnews.net/bangladesh/dhaka-residents-suffer-constant-rain-causes-waterlogging-traffic-jams-713502",
+      "reported_observation": {
+        "agency_attributed_by_article": "Bangladesh Meteorological Department",
+        "location": "Dhaka (station identity and coordinates not stated in the article)",
+        "rainfall_mm": 80,
+        "period_start_local": "2023-10-05T18:00:00+06:00",
+        "period_end_local": "2023-10-06T18:00:00+06:00"
+      },
+      "spatial_precision": "Regional Dhaka report; not a Savar gauge measurement.",
+      "use_in_project": "Regional storm context only; do not assign the 80 mm value to the Savar study area or to the N5 location."
+    },
+    {
+      "evidence_id": "SAV-EVT-2023-TBS-RAIN-002",
+      "evidence_class": "secondary_report_of_official_rainfall_observation",
+      "source_title": "Dhaka to witness more rain this weekend",
+      "publisher": "The Business Standard",
+      "published_at_local": "2023-10-06T12:10:00+06:00",
+      "source_url": "https://www.tbsnews.net/bangladesh/dhaka-witness-more-rain-weekend-713222",
+      "reported_observation": {
+        "agency_attributed_by_article": "Bangladesh Meteorological Department",
+        "location": "Dhaka (station identity and coordinates not stated in the article)",
+        "rainfall_mm": 65,
+        "period_end_local": "2023-10-06T06:00:00+06:00",
+        "period_duration_hours": 24
+      },
+      "spatial_precision": "Regional Dhaka report; not a Savar gauge measurement.",
+      "use_in_project": "Earlier regional rainfall window for chronology; not additive to the 80 mm report because the accumulation windows overlap."
+    }
+  ],
+  "interpretation_rules": [
+    "Keep the media-reported Savar waterlogging evidence separate from the regional Dhaka rainfall observations.",
+    "Do not spatially interpolate either Dhaka rainfall value to Savar without a documented gauge location and defensible method.",
+    "The 65 mm and 80 mm reports use overlapping accumulation windows and must not be summed.",
+    "The reported knee-deep depth applies to the Tongi-Ashulia-EPZ Road description, not automatically to the N5 landmark.",
+    "The event is evidence that waterlogging and drainage overflow were reported; it is not a measured hydraulic calibration dataset."
+  ],
+  "next_validation_steps": [
+    "Acquire BWDB SW69 water-level observations for 2023-10-01 through 2023-10-10 and confirm datum, interval, missingness and quality flags.",
+    "Search and classify event-date Sentinel-1 scenes with pre-event reference imagery; inspect acquisition time and urban SAR limitations before using any detected water.",
+    "Obtain a BMD rainfall station identity, coordinates and actual time series for the event window if available.",
+    "Field-survey the N5 landmark, reported road corridor and drainage outlets; record water depth, time, photos, GPS and road passability."
+  ]
+}
