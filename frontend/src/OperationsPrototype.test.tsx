@@ -23,7 +23,7 @@ describe("OperationsPrototype", () => {
     fireEvent.click(screen.getByRole("button", { name: "Acknowledge advisory" }));
     fireEvent.click(screen.getByRole("button", { name: "Record demo field check" }));
     fireEvent.click(screen.getByRole("button", { name: "Show precomputed mapped-ford result" }));
-    expect(screen.getByText("10 / 10")).toBeInTheDocument();
+    expect(screen.getAllByText("10 / 10")).toHaveLength(2);
     expect(screen.getByText(/\+109–275 m/)).toBeInTheDocument();
     expect(screen.getByText(/not observed flood evidence/i)).toBeInTheDocument();
   });
