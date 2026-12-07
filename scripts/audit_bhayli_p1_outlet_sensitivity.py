@@ -77,13 +77,6 @@ def raster_window(path: Path, window: Window) -> tuple[np.ndarray, dict[str, Any
         }
 
 
-def valid_values(array: np.ndarray, nodata: float | int | None) -> np.ndarray:
-    mask = np.isfinite(array)
-    if nodata is not None:
-        mask &= array != nodata
-    return array[mask]
-
-
 def main() -> None:
     if OUTPUT.exists():
         raise FileExistsError(f"Refusing to overwrite existing audit: {OUTPUT}")
@@ -180,9 +173,11 @@ def main() -> None:
                 )
                 for threshold in FILL_FLAGS_M
             }
+            outlet_local_row = outlet_row - int(window.row_off)
+            outlet_local_col = outlet_col - int(window.col_off)
             local_rows[scenario] = {
-                "outlet_flow_direction_code": int(flow[radius_cells, radius_cells]) if flow.shape[0] > radius_cells and flow.shape[1] > radius_cells and valid_flow[radius_cells, radius_cells] else None,
-                "outlet_accumulation_ha": safe_float(acc[radius_cells, radius_cells]) if valid_acc[radius_cells, radius_cells] else None,
+                "outlet_flow_direction_code": int(flow[outlet_local_row, outlet_local_col]) if valid_flow[outlet_local_row, outlet_local_col] else None,
+                "outlet_accumulation_ha": safe_float(acc[outlet_local_row, outlet_local_col]) if valid_acc[outlet_local_row, outlet_local_col] else None,
                 "local_valid_flow_cells": int(valid_flow.sum()),
                 "local_valid_dem_cells": int(valid_dem.sum()),
                 "local_dem_min_m": safe_float(np.min(dem_valid)) if dem_valid.size else None,
@@ -202,11 +197,6 @@ def main() -> None:
             if nodata is not None:
                 common_valid &= values != nodata
         stack = np.stack(flow_arrays, axis=0)
-        unique_count = np.zeros(stack.shape[1:], dtype=np.uint8)
-        for index in range(stack.shape[1]):
-            pass
-        for index in range(stack.shape[2]):
-            pass
         # Count cells whose D8 code is identical in all four conditioning scenarios.
         stable = common_valid & np.all(stack == stack[0], axis=0)
         stable_fraction = float(stable.sum() / common_valid.sum()) if common_valid.any() else None
