@@ -1,6 +1,6 @@
 # Scientific method
 
-Status: **design only**. Nothing below has been implemented or run, and no result exists. Parameters
+Status: **partially implemented and under validation**. Terrain/hydrology screening, network-accessibility experiments and sensitivity outputs exist in the repository; read this alongside docs/RESEARCH_STATUS.md. Parameters
 marked *assumption* are placeholders to be fixed, justified and tested in the stated phase.
 
 ## 1. Guiding principles
@@ -14,10 +14,9 @@ marked *assumption* are placeholders to be fixed, justified and tested in the st
 
 ## 2. Study area and coordinate handling
 
-- One polygon of 5-15 km2 in Savar (D-013). Validated by `check_study_area`: valid polygon, `[lon, lat]` order,
-  area computed after projection to EPSG:32646, UTM-zone warning outside 90-96E.
-- Known-answer test: a 3000 m square in EPSG:32646 is 9.000 km2; planar UTM area agrees with the independent
-  WGS84 geodesic area within 0.5% (expected difference ~0.12% at Savar).
+- Two independent project-defined circular candidate extents of approximately 14 km² are currently used: Savar, Bangladesh (centre 23.84713 N, 90.25718 E; EPSG:32646) and Bhayli, Vadodara, India (centre 22.29052 N, 73.12697 E; EPSG:32643). These are not official administrative boundaries and remain pending visual/geographic validation.
+- Geometry is stored/exchanged in EPSG:4326 with [lon, lat] coordinate order. Area and distance calculations use the appropriate local projected CRS for each study area. Never apply Savar's EPSG:32646 CRS to Bhayli.
+- The application validates polygon geometry and computes area after projection. Boundary validation must include visual inspection, coverage/context checks and documented justification before final claims.
 
 ## 3. Road network, connectivity and criticality (Phase 1, 4)
 
@@ -133,3 +132,12 @@ A road being in a susceptible or detected area is an *assumption* that it is imp
 It does not forecast floods, model hydraulics or drainage, show that an intervention *will* work, represent traffic
 congestion, or generalise beyond the study area without further evidence. Findings are conditional on the
 data and assumptions listed here.
+
+
+## 8. Current implementation caveats
+
+- Terrain and drainage outputs are screening indicators based on 30 m surface elevation and D8 flow routing. They do not represent calibrated hydraulic flow, flood depth, culvert capacity or road passability.
+- Conditioning sensitivity is material. Unlimited depression filling generated an extreme accumulation result in the Bhayli mosaic analysis; robust interpretation should emphasize cells persistent across bounded scenarios and retain the full sensitivity record.
+- The Gujarat telemetry series is not accepted as design rainfall because of temporal/value quality concerns. The Bhayli IIT Madras IDF capture is regional context from a point several kilometres from the study centre; its baseline period and site transferability are unresolved.
+- The mapped OSM ford and its road-network closure are a graph-based hypothetical scenario only. The detour result is conditional on the mapped network and does not establish an actual flood closure.
+- No event-specific Sentinel-1/GFM observed flood extent is currently established; therefore no observed-flood validation of the terrain susceptibility outputs is claimed.
