@@ -154,6 +154,10 @@ When a closure is confirmed (or when a clearly labelled hypothetical scenario is
 
 For the current Bhayli worked example, a mapped OSM ford was removed as a **hypothetical closure**. Ten healthcare destinations remained reachable, with shortest-route increases of approximately 109–275 m. This is a graph stress test, not a record of an actual flood or closure. The current candidate catchment analysis is highly sensitive to depression-conditioning choices and is not used as a calibrated hydrologic input.
 
+### Current prototype implementation boundary
+
+The current React Operations view implements the synthetic sample workflow, minimum-sample alert classification, sensor-outage/UNKNOWN handling, threshold-edit invalidation, operator acknowledgement and a demonstration field-check step. Its Bhayli road-network result is **precomputed** from the existing graph analysis; the browser demo reveals that result but does not dynamically rebuild or reroute the graph. There is no sensor ingestion API or live device connection. Dynamic graph recalculation, authenticated sensor ingestion and field deployment remain engineering implementation/validation work, not completed prototype capabilities.
+
 ## 7. Communications and failure handling
 
 - **Primary link:** use the most reliable locally available link at the site (Wi-Fi/cellular where available).
