@@ -1,0 +1,80 @@
+name: Bhayli buffered ford scenario export
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/export_bhayli_ford_scenario_v2.py"
+      - "backend/app/network/disruption.py"
+      - "backend/app/network/scenarios.py"
+      - "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson"
+      - "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson"
+      - "data/processed/bhayli/engineering/ford_service_access_screening_v1/ford_crossing_point.geojson"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wfeo-bhayli-ford-scenario-export-main
+  cancel-in-progress: false
+
+jobs:
+  export:
+    name: Recompute and publish 88-feature Bhayli route stress test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v5
+      - name: Install locked backend dependencies
+        run: uv sync --project backend --locked
+      - name: Recompute the buffered Bhayli scenario
+        run: |
+          rm -rf data/processed/bhayli/engineering/ford_network_accessibility_v2
+          uv run --project backend python scripts/export_bhayli_ford_scenario_v2.py
+      - name: Validate scenario result and route table
+        run: |
+          uv run --project backend python - <<'PY'
+          import json
+          from pathlib import Path
+          import pandas as pd
+          base = Path("data/processed/bhayli/engineering/ford_network_accessibility_v2")
+          summary = json.loads((base / "analysis_summary.json").read_text(encoding="utf-8"))
+          routes = pd.read_csv(base / "healthcare_route_closure_comparison.csv")
+          assert summary["facility_count"] >= 12
+          assert summary["graph"]["nodes_spread_over_1m"] == 0
+          assert summary["closure"]["physical_segments_removed"] >= 1
+          assert len(routes) == summary["facility_count"]
+          assert {"facility_id", "facility_snap_distance_m", "origin_to_facility_detour_m"}.issubset(routes.columns)
+          print("Validated buffered Bhayli scenario:", summary["facility_count"], "mapped features")
+          PY
+      - name: Upload scenario outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: bhayli-buffered-ford-scenario-v2
+          path: data/processed/bhayli/engineering/ford_network_accessibility_v2/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Commit scenario outputs
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/processed/bhayli/engineering/ford_network_accessibility_v2
+          git commit -m "data: publish Bhayli buffered ford route scenario v2"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another main update; retrying ($attempt/5)."
+          done
+          echo "Could not publish after five rebases."
+          exit 1
