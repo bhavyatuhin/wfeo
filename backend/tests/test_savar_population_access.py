@@ -96,18 +96,25 @@ def test_buffered_drainage_candidates_require_explicit_osm_tags():
             {"id": 2, "culvert": "yes"},
             {"id": 3, "waterway": "stream"},
             {"id": 4, "culvert": "no"},
+            {"id": 5, "waterway": "drain", "tunnel": "culvert"},
+            {"id": 6, "waterway": "ditch"},
         ],
-        geometry=[LineString([(0, 0), (1, 0)]) for _ in range(4)],
+        geometry=[LineString([(0, 0), (1, 0)]) for _ in range(6)],
         crs="EPSG:4326",
     )
 
     result = EXTRACT.classify_drainage_candidates(source)
 
-    assert result["id"].tolist() == [1, 2]
+    assert result["id"].tolist() == [1, 2, 5, 6]
     assert result["drainage_candidate_type"].tolist() == [
-        "mapped_open_drain_or_ditch",
-        "mapped_culvert_tag",
+        "mapped_drain_candidate",
+        "mapped_culvert_candidate",
+        "mapped_culvert_candidate",
+        "mapped_ditch_candidate",
     ]
+    assert result.iloc[2]["drainage_evidence_tags"] == (
+        "waterway=drain;tunnel=culvert"
+    )
 
 
 def test_healthcare_feature_snap_audit_distinguishes_features_from_unique_nodes():
