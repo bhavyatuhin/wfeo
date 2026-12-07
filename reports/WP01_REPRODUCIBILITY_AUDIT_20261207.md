@@ -65,10 +65,14 @@ The rainfall source manifest includes provider, dataset page, source URLs, downl
 2. Updated `docs/RESEARCH_STATUS.md` to the audited revision and latest successful CI run.
 3. Added this audit record so the inventory, LFS and provenance limitations are explicit and traceable.
 
+## Verified full-data result (2026-12-07)
+
+[Data integrity audit run 47885629301](https://github.com/bhavyatuhin/wfeo/actions/runs/47885629301) hydrated the LFS archive and passed strict verification on commit `dc5a586`. It checked 288 tracked data files: 139 Git LFS objects (1,980,495,504 declared bytes) matched their pointer SHA-256 and size; 149 ordinary files were hashed. There were zero missing files, unhydrated pointers, SHA-256 mismatches, size mismatches or missing pointer metadata. The initial exception was a 509-byte Savar evidence CSV covered by the global CSV LFS attribute but stored as an ordinary Git blob; it was explicitly exempted in `.gitattributes`.
+
 ## Remaining work / acceptance gaps
 
-- Hydrate the required LFS objects in a local checkout; verify each required object against its pointer SHA-256 and record failures distinctly from missing files.
-- Generate a fresh inventory from the current checkout. Keep Git blob size, LFS declared object size, hydrated file size and SHA-256 in separate fields.
+- The first full audit verified the LFS archive successfully; rerun after data or attribute changes. The generated report records Git pointer sizes separately from hydrated file sizes and hashes.
+- Review exact duplicate groups and decide whether any versioned outputs can be safely de-duplicated after checking script references and research history.
 - Add source/processing manifests for major derived engineering outputs, including script commit, input paths and hashes, parameters, software versions, output paths and limitations.
 - Reconcile every important output against its generating script and inputs. This audit sampled representative workflows; it did not trace all 264 processed files.
 - Review archived `.before_*` scripts and duplicate-looking outputs before any cleanup. No research data or archived code was deleted.
@@ -76,4 +80,4 @@ The rainfall source manifest includes provider, dataset page, source URLs, downl
 
 ## WP01 status
 
-**Partially complete.** Repository structure, representative LFS pointers, current CI state, catalogue scope and documentation drift have been audited; two documentation errors were corrected. Full binary integrity verification, a hydrated current inventory and exhaustive source-to-output traceability remain open because they require a hydrated checkout and execution of the research workflows.
+**Partially complete.** Repository structure, the full LFS archive, current CI state, catalogue scope and documentation drift have been audited. The first strict full-data run passed: 139 LFS objects and 149 ordinary data files were verified/hashed, with no missing files or integrity mismatches. The 288-file inventory and exact-duplicate groups are now generated automatically and committed by the audit workflow. Exhaustive source-to-output traceability for all major processed outputs remains open.
