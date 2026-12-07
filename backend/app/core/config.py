@@ -1,4 +1,3 @@
-
 """Application settings. All credentials come from environment variables, never from code."""
 
 from functools import lru_cache
@@ -33,11 +32,7 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [
-            origin.strip()
-            for origin in self.cors_origins.split(",")
-            if origin.strip()
-        ]
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
     # OpenStreetMap Overpass API.
     # OSMnx automatically appends /interpreter.
