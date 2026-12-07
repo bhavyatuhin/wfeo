@@ -457,7 +457,7 @@ describe("App", () => {
     const layerLabel = await screen.findByText("Reported road waterlogging (2023)");
     const row = layerLabel.closest("label") as HTMLElement;
     const checkbox = within(row).getByRole("checkbox");
-    expect(checkbox).toBeEnabled();
+    await waitFor(() => expect(checkbox).toBeEnabled());
 
     fireEvent.click(checkbox);
 
