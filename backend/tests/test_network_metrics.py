@@ -119,6 +119,7 @@ def test_street_count_override_keeps_true_degree_for_boundary_nodes():
     assert m_naive["intersections"] == 0  # degree seen inside only
     assert m_true["intersections"] == 1  # true degree 4
 
+
 def test_edge_length_is_geometrically_clipped_to_polygon():
     # A 1 km physical road crosses a 500 m-wide study polygon; only 500 m counts.
     nodes = {1: (0, 0), 2: (1000, 0)}
