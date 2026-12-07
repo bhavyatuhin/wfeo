@@ -9,9 +9,7 @@ Systems**. It examines how water-related disruption could affect transport conne
 
 ### Research question
 
-> In a defined 5-15 km2 area of Savar, how much does flooding reduce residents' access to essential
-> services through road disruption, which road segments drive that loss, and which interventions
-> affordable within a fixed budget best preserve access?
+> In each defined study area, which transport links may be exposed to water-related disruption, how could hypothetical link closures affect access to essential services, and which interventions could be justified by validated evidence?
 
 The question is deliberately about *access*, not only about water depth or road closure counts.
 
