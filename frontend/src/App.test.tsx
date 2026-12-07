@@ -466,4 +466,49 @@ describe("App", () => {
       expect(within(row).getByText("Loaded · 3 features")).toBeInTheDocument();
     });
   });
+
+
+  it("loads the Bhayli TP-3 and TP-4 reported waterlogging context separately from confirmed flood evidence", async () => {
+    const fetchMock = vi.fn().mockImplementation((input: string) => {
+      if (input.endsWith("/api/health")) return Promise.resolve(mockResponse({ status: "ok" }));
+      if (input.endsWith("/api/datasets")) return Promise.resolve(mockResponse(dualDatasetList));
+      if (input.includes("/api/datasets/savar/summary")) return Promise.resolve(mockResponse(summaryFor("savar")));
+      if (input.includes("/api/datasets/bhayli/summary")) return Promise.resolve(mockResponse(summaryFor("bhayli")));
+      if (input.includes("/api/datasets/") && input.includes("/layers/")) {
+        return Promise.resolve(mockResponse({ type: "FeatureCollection", features: [] }));
+      }
+      if (input === "/data/bhayli_tp3_tp4_waterlogging_context_2019.geojson") {
+        return Promise.resolve(mockResponse({
+          type: "FeatureCollection",
+          features: Array.from({ length: 7 }, (_, i) => ({
+            type: "Feature",
+            properties: { feature_role: i < 2 ? "area_report_anchor" : "nearby_road_candidate", not_confirmed_flooded: i >= 2 },
+            geometry: i < 2
+              ? { type: "Point", coordinates: [73.13, 22.28] }
+              : { type: "LineString", coordinates: [[73.13, 22.28], [73.1301, 22.2801]] },
+          })),
+        }));
+      }
+      return Promise.resolve(mockResponse({ detail: "Not found" }, 404));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<App />);
+
+    const select = await screen.findByLabelText("Study region");
+    fireEvent.change(select, { target: { value: "bhayli" } });
+
+    const layerLabel = await screen.findByText("Bhayli TP-3/TP-4 waterlogging context (2019)");
+    const row = layerLabel.closest("label") as HTMLElement;
+    const checkbox = within(row).getByRole("checkbox");
+    await waitFor(() => expect(checkbox).toBeEnabled());
+
+    fireEvent.click(checkbox);
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith("/data/bhayli_tp3_tp4_waterlogging_context_2019.geojson", { signal: undefined });
+      expect(within(row).getByText("Loaded · 7 features")).toBeInTheDocument();
+    });
+  });
+
 });
