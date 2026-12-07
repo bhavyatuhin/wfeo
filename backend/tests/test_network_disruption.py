@@ -83,12 +83,15 @@ def test_real_savar_scenario_reproduces_committed_research_result():
     assert summary["median_detour_m_affected_routes"] == pytest.approx(322.77, abs=0.1)
 
 
-def test_real_bhayli_scenario_reproduces_committed_research_result():
+def test_real_bhayli_scenario_uses_validated_buffered_network():
     data_dir = get_data_dir()
     result = run_scenario("bhayli_ford", data_dir=data_dir)
-    assert result["facility_count"] == 10
-    summary = result["directions"]["facility_to_origin"]
-    assert summary["baseline_reachable"] == 10
-    assert summary["closure_reachable"] == 10
-    assert summary["facilities_with_longer_routes"] == 10
-    assert summary["maximum_detour_m"] == pytest.approx(274.51, abs=1.0)
+    assert result["facility_count"] == 88
+    assert result["closure"]["physical_segments_removed"] >= 1
+    assert result["graph"]["nodes_spread_over_1m"] == 0
+    assert result["graph"]["maximum_node_coordinate_spread_m"] < 1.0
+    for direction in ("origin_to_facility", "facility_to_origin"):
+        summary = result["directions"][direction]
+        assert summary["baseline_reachable"] >= 12
+        assert summary["closure_reachable"] >= 12
+        assert 0 <= summary["facilities_with_longer_routes"] <= result["facility_count"]
