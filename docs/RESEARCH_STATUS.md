@@ -175,6 +175,14 @@ The query geometry is simplified slightly and the exact WKT is recorded with the
 
 **Execution status:** script, tests and workflow are committed; the catalogue response is not yet in the repository. Scene availability must be confirmed by the workflow before selecting a pre-event/event pair. Catalogue presence alone is not evidence of inundation. ASF search metadata is publicly queryable; imagery downloads require a free NASA Earthdata Login account and acceptance of ASF's end-user licence.
 
+### A1 rainfall context pipeline (2026-12-08)
+
+A no-key Open-Meteo Historical Weather API query is now scripted for ECMWF IFS hourly precipitation and rain from 1–10 October 2023. It samples the Savar polygon centroid and four interior points, records the actual model-grid coordinates returned by the API, retains the hourly arrays and calculates local-calendar daily totals. The model is approximately 9 km and may resolve the entire 14 km² project circle as one grid cell.
+
+The script and tests are scripts/acquire_savar_rainfall_context.py and backend/tests/test_savar_rainfall_context.py. The workflow .github/workflows/savar-rainfall-context.yml acquires and commits the result.
+
+**Execution status:** code, tests and workflow are committed; no rainfall value is reported until the API workflow succeeds. These values are model-based regional context, not BMD/Savar gauge observations, design rainfall or a substitute for the unavailable SW69 time series. Daily sums are not claimed to match the BMD 24-hour accumulation windows without verifying hourly interval semantics.
+
 This work improves mapped drainage-candidate discovery and evidence traceability. It does not create a municipal drainage inventory, establish hydraulic connectivity, provide asset capacities, or produce an observed flood extent.
 
 ## 5. What is not established
@@ -196,7 +204,7 @@ Code CI and the separate data-integrity workflow serve different purposes. The c
 ## 7. Immediate next research priorities
 
 1. Complete and validate the Savar drainage-candidate extraction run; inspect every candidate against the OSM source tags and preserve an explicit empty result if no objects are mapped. Then obtain LGED road, small-river/khal, bridge/culvert and health-facility GIS exports for an independent cross-check.
-2. Query the Sentinel-1 catalogue for the Savar 5–8 October 2023 event window, inspect acquisition timing and pre-event references, and only then decide whether SAR flood classification is feasible.
+2. Complete the Sentinel-1 catalogue and Open-Meteo rainfall-context workflows. Inspect the scene acquisition times and rainfall grid-cell identity before deciding whether event SAR classification or a rainfall comparison is feasible.
 3. Acquire or formally request SW69 3-hourly observations for 1–10 October 2023; verify datum, timezone, sampling, missingness and quality flags before using river-stage context.
 4. Obtain the separate DWASA Annex-B/Annex-K Savar maps and Annex-J project status, plus authorised LGED road/structure extracts. Digitise only assets with traceable source geometry and distinguish proposed from as-built infrastructure.
 5. Compare Savar Copernicus GLO-30 against FABDEM V1-2 on a common grid; quantify elevation differences and D8 corridor sensitivity. Review FABDEM's CC BY-NC-SA 4.0 terms before use.
