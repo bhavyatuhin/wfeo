@@ -1,0 +1,10 @@
+{
+"type": "FeatureCollection",
+"name": "p1_outlet_sensitivity",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "type": "Feature", "properties": { "candidate_id": "BHY-30M-C29FA48608", "road_ids": "way:918117103", "snap_distance_m": 20.332091317292477, "d8_direction_stable_all_four": false, "local_d8_stable_fraction": 0.7289795918367347, "nearest_waterway_distance_m": 2161.614042955361, "nearest_waterbody_distance_m": 790.7586945313939, "evidence_class": "terrain_screening" } }, "geometry": { "type": "Point", "coordinates": [ 73.133410274843897, 22.287201756272399 ] } },
+{ "type": "Feature", "properties": { "type": "Feature", "properties": { "candidate_id": "BHY-30M-C6941365ED", "road_ids": "way:371443349", "snap_distance_m": 17.309517026015826, "d8_direction_stable_all_four": false, "local_d8_stable_fraction": 0.5469387755102041, "nearest_waterway_distance_m": 2765.5783132482875, "nearest_waterbody_distance_m": 448.69581416460903, "evidence_class": "terrain_screening" } }, "geometry": { "type": "Point", "coordinates": [ 73.121770990044894, 22.286796536886321 ] } },
+{ "type": "Feature", "properties": { "type": "Feature", "properties": { "candidate_id": "BHY-30M-37070D13C7", "road_ids": "way:927080317", "snap_distance_m": 14.822044975283637, "d8_direction_stable_all_four": true, "local_d8_stable_fraction": 0.56, "nearest_waterway_distance_m": 2978.335046131019, "nearest_waterbody_distance_m": 660.1248122156109, "evidence_class": "terrain_screening" } }, "geometry": { "type": "Point", "coordinates": [ 73.120297521654336, 22.288134090834614 ] } }
+]
+}

@@ -1,0 +1,72 @@
+{
+  "created_utc": "2026-12-07T18:36:46.354956+00:00",
+  "study_area": "Bhayli, Vadodara, India",
+  "priority_candidates": [
+    "BHY-30M-C29FA48608",
+    "BHY-30M-C6941365ED",
+    "BHY-30M-37070D13C7"
+  ],
+  "method": "Compare D8 direction codes, contributing-area values, local conditioned elevation and fill-depth distributions in a 500 m radius window around each fixed outlet across the four existing conditioning scenarios.",
+  "grid": {
+    "crs": "EPSG:32643",
+    "resolution_m": 30,
+    "window_radius_m": 500.0
+  },
+  "context_layers": {
+    "mapped_waterways": "data/processed/bhayli/hydrology_audit/bhayli_surrounding_waterways.geojson",
+    "mapped_waterbodies": "data/processed/bhayli/hydrology_audit/bhayli_water_features_1km.geojson",
+    "waterway_feature_count": 1,
+    "waterbody_feature_count": 6
+  },
+  "candidate_results": {
+    "BHY-30M-C29FA48608": {
+      "outlet_direction_stable_all_four": false,
+      "d8_direction_stable_fraction_all_four": 0.7289795918367347,
+      "nearest_mapped_waterway_distance_m": 2161.614042955361,
+      "nearest_mapped_waterbody_distance_m": 790.7586945313939,
+      "outlet_accumulation_ha_by_scenario": {
+        "fill_0_5m": 11.160001754760742,
+        "fill_1_0m": 101.60997009277344,
+        "fill_2_0m": 148.94992065429688,
+        "fill_unlimited": 179.81985473632812
+      }
+    },
+    "BHY-30M-C6941365ED": {
+      "outlet_direction_stable_all_four": false,
+      "d8_direction_stable_fraction_all_four": 0.5469387755102041,
+      "nearest_mapped_waterway_distance_m": 2765.5783132482875,
+      "nearest_mapped_waterbody_distance_m": 448.69581416460903,
+      "outlet_accumulation_ha_by_scenario": {
+        "fill_0_5m": 0.6299999952316284,
+        "fill_1_0m": 540.3598022460938,
+        "fill_2_0m": 719.9097900390625,
+        "fill_unlimited": 6239.59912109375
+      }
+    },
+    "BHY-30M-37070D13C7": {
+      "outlet_direction_stable_all_four": true,
+      "d8_direction_stable_fraction_all_four": 0.56,
+      "nearest_mapped_waterway_distance_m": 2978.335046131019,
+      "nearest_mapped_waterbody_distance_m": 660.1248122156109,
+      "outlet_accumulation_ha_by_scenario": {
+        "fill_0_5m": 1.5300002098083496,
+        "fill_1_0m": 538.1997680664062,
+        "fill_2_0m": 717.749755859375,
+        "fill_unlimited": 6237.07861328125
+      }
+    }
+  },
+  "limitations": [
+    "The fixed outlet is a snapped terrain/road-screening cell, not a surveyed drain or crossing.",
+    "A 500 m window is a local diagnostic scale, not a catchment boundary.",
+    "D8 direction-code agreement is not validation of real flow direction.",
+    "A 30 m DEM cannot resolve roadside drainage, culverts, kerbs, road crowns or small embankments.",
+    "Mapped waterways and waterbodies are incomplete OSM context, not a municipal drainage inventory.",
+    "No runoff, discharge, hydraulic capacity, flood depth, road overtopping or return-period probability is calculated.",
+    "The audit is a diagnostic of model sensitivity, not a reason to choose one fill-depth scenario as truth."
+  ],
+  "outputs": [
+    "p1_outlet_sensitivity.csv",
+    "p1_outlet_sensitivity.geojson"
+  ]
+}
