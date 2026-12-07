@@ -27,7 +27,7 @@ CANDIDATE_IDS = (
     "BHY-30M-C6941365ED",
     "BHY-30M-37070D13C7",
 )
-WINDOW_RADIUS_M = 500.0
+WINDOW_HALF_WIDTH_M = 500.0
 FILL_FLAGS_M = (0.10, 0.30, 0.50)
 EXPECTED_CRS = "EPSG:32643"
 
@@ -118,7 +118,7 @@ def main() -> None:
         candidate_summary = delineation["candidates"][candidate_id]
         outlet_row = int(candidate_summary["snapped_outlet_row"])
         outlet_col = int(candidate_summary["snapped_outlet_col"])
-        radius_cells = int(round(WINDOW_RADIUS_M / 30.0))
+        radius_cells = int(round(WINDOW_HALF_WIDTH_M / 30.0))
         window = window_for(outlet_row, outlet_col, radius_cells, grid["height"], grid["width"])
 
         scenario_arrays: dict[str, dict[str, np.ndarray]] = {}
@@ -232,7 +232,7 @@ def main() -> None:
             "outlet_row": outlet_row,
             "outlet_col": outlet_col,
             "candidate_to_outlet_snap_m": float(candidate_summary["snap_distance_m"]),
-            "local_window_radius_m": WINDOW_RADIUS_M,
+            "local_window_half_width_m": WINDOW_HALF_WIDTH_M,
             "local_window_cells": int(common_valid.sum()),
             "d8_direction_stable_fraction_all_four": stable_fraction,
             "outlet_direction_stable_all_four": bool(outlet_direction_stable),
@@ -283,7 +283,7 @@ def main() -> None:
         "study_area": "Bhayli, Vadodara, India",
         "priority_candidates": list(CANDIDATE_IDS),
         "method": "Compare D8 direction codes, contributing-area values, local conditioned elevation and fill-depth distributions in a 500 m radius window around each fixed outlet across the four existing conditioning scenarios.",
-        "grid": {"crs": grid["crs"], "resolution_m": 30, "window_radius_m": WINDOW_RADIUS_M},
+        "grid": {"crs": grid["crs"], "resolution_m": 30, "window_half_width_m": WINDOW_HALF_WIDTH_M},
         "context_layers": {
             "mapped_waterways": str(WATERWAYS.relative_to(ROOT)),
             "mapped_waterbodies": str(WATERBODIES.relative_to(ROOT)),
