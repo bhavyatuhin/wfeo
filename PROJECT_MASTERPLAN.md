@@ -1,6 +1,10 @@
 # Project masterplan
 
-*Project name: working title not yet chosen. Current project comprises two independent case studies: Savar, Bangladesh and Bhayli, Vadodara, India.*
+*Solution: R-ACCESS — Resilient Access Continuity and Early-warning Support System. The project comprises two independent case studies: Savar, Bangladesh and Bhayli, Vadodara, India.*
+
+
+
+The competition deliverables and deadline are controlled by [SUBMISSION_EXECUTION_PLAN.md](SUBMISSION_EXECUTION_PLAN.md). The R-ACCESS engineering architecture is documented in [docs/TECHNICAL_DESIGN.md](docs/TECHNICAL_DESIGN.md), with the preliminary feasibility and cost model in [docs/FEASIBILITY_STUDY.md](docs/FEASIBILITY_STUDY.md).
 
 ## 1. Purpose
 
