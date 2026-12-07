@@ -28,15 +28,15 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 | NASA GPM IMERG V07B | Regional/event rainfall context | context | Earthdata login | No | Official product/access route verified; no local time series acquired |
 | Sentinel-1 (CDSE) | SAR-detected flood extent | `observed_flood` (after classification) | CDSE account | No | Catalogue/product access verified; no event-specific scenes queried or classified |
 | NASA OPERA DSWx-S1 | Open-water event context | `observed_flood` only after local QA | NASA Earthdata / PO.DAAC | No | Product starts September 2024; minimum mapping target is broad open water, not narrow urban street flooding |
-| ASF Sentinel-1 GRD archive | Event/pre-event/post-event SAR scene inventory for October 2023 | catalogue metadata only until scenes are downloaded and classified | Public ASF catalogue search; free NASA Earthdata Login required for download | Catalogue query code/workflow committed; scene inventory pending execution | No event flood extent or water depth inferred from scene availability |
+| ASF Sentinel-1 GRD archive | Event/pre-event/post-event SAR scene inventory for October 2023 | catalogue metadata only until scenes are downloaded and classified | Public ASF catalogue search; free NASA Earthdata Login required for download | 11 unique IW GRD scenes acquired; all 11 footprints cover the N5 landmark proxy; no scene acquired on 6 October local date; two same-orbit pre/post candidate pairs identified | No event flood extent or water depth inferred from scene availability |
 | BWDB SW69 Savar | Dhaleswari river-stage boundary context | context | BWDB account/data request; listed fees apply | Station metadata only | Tidal station and availability verified; historical readings not acquired; 3-hourly tariff is BDT 500/station-year plus BDT 200 account registration fee listed by BWDB |
-| WorldPop Global2 R2025A | Population-weighted access | context | none | Yes — Bhayli raster; Savar acquisition workflow committed and pending execution | Modelled constrained estimate; Bhayli analysis implemented; Savar output not yet verified |
+| WorldPop Global2 R2025A | Population-weighted access | context | none | Yes — Bhayli and Savar 2025 100 m rasters acquired; Savar population workflow revision 1 executed but its closure-impact metrics were withdrawn; revision 2 pending | Modelled constrained estimates; Savar exact-segment access analysis and facility snap audit not yet validated |
 | ESA WorldCover 2021 | Land-cover context | context | none | Yes — Bhayli tile and clip | Source/licence attribution review pending |
 | Gujarat SW-GW telemetry | Rainfall context / quality audit | context | none | Yes — 1991–2020 and 2021–2025 CSVs | Quality concerns; rejected for design rainfall |
 | IIT Madras IDF portal | Regional design-rainfall context | context | portal capture | Yes — Bhayli point capture, 54 normalized records | Regional estimate; baseline period and site transferability unresolved |
 | Savar 2023 event evidence | Event chronology and reported road/drain impacts | media-reported context | none | Yes — source register committed | No surveyed footprint or N5 depth; Dhaka rainfall figures remain regional context only |
 | FABDEM V1-2 | Independent bare-earth terrain comparison | context | public research download | No | University of Bristol product identified; CC BY-NC-SA 4.0 terms need project-use review |
-| Open-Meteo Historical Weather API (ECMWF IFS) | Hourly regional rainfall context for Savar 2023 event | context only | No API key for non-commercial use | Acquisition script/workflow committed; output pending execution | ~9 km hourly model-based historical estimate; not a gauge record or design rainfall |
+| Open-Meteo Historical Weather API (ECMWF IFS) | Hourly regional rainfall context for Savar 2023 event | context only | No API key for non-commercial use | Acquired successfully: 1–10 October 2023 hourly series; all five requested points resolve to one model grid cell | ~9 km hourly model-based historical estimate; not a gauge record or design rainfall |
 
 ## 1. OpenStreetMap (roads, facilities)
 
@@ -141,7 +141,7 @@ The earlier "planned; none exist" register was stale. The following derived prod
 | Field-investigation register | field-priority screening | Implemented | Bhayli only; candidate road overlaps, not confirmed culverts or drain structures |
 | Hypothetical road-closure accessibility comparison | simulated_disruption | Implemented | Bhayli mapped-ford scenario and Savar N5 reported-event segment scenario; separate closure assumptions, not observed full closures |
 | Event-specific SAR flood extent | observed_flood | Not established | No georeferenced Sentinel-1/GFM event classification is committed for either study area |
-| Population-weighted service access | context / impact analysis | Partially implemented | Bhayli outputs verified; Savar 2 km buffered network, drainage candidates and WorldPop 2025 analysis pipeline committed; execution and outputs pending CI |
+| Population-weighted service access | context / impact analysis | Partially implemented | Bhayli outputs verified; Savar 2 km network, 13 OSM drainage candidates and WorldPop 2025 raster acquired. Revision-1 N5 closure metrics withdrawn because the script removed an entire 5.245 km OSM way; exact 111.4 m segment revision 2 and facility snap audit pending CI |
 | Verified drain/culvert inventory and hydraulic capacity | infrastructure context | Not established | No complete surveyed drain geometry, invert levels, sections, condition, outfalls or pump-operation dataset |
 
 Method references: SCIENTIFIC_METHOD.md sections 3, 5, 6 and 7. Keep observed, susceptibility and simulated evidence separate.
@@ -207,7 +207,7 @@ These are acquisition leads, not claims that the datasets have already been down
 ### Cross-study rainfall and population
 
 - [NASA GPM IMERG](https://gpm.nasa.gov/data/imerg): not yet acquired for this project. Use Final Run for retrospective event context and Early/Late only when their latency/quality is appropriate. Its roughly 0.1-degree grid is too coarse to resolve street-scale rainfall differences inside either study circle.
-- [WorldPop](https://www.worldpop.org/): Bhayli acquired — Global2 R2025A constrained, 2025, 100 m, CC BY 4.0; exact project polygon estimate 73,123.52. Savar workflow is committed and pending execution. Population grids are modelled estimates, not household counts.
+- [WorldPop](https://www.worldpop.org/): Bhayli acquired — Global2 R2025A constrained, 2025, 100 m, CC BY 4.0; exact project polygon estimate 73,123.52. Savar 2025 raster and API boundary total acquired successfully; revision-1 access metrics are superseded pending exact-segment revision 2. Population grids are modelled estimates, not household counts.
 - Sentinel-1 acquisition search and processing remain outstanding. A map or event bulletin is not a substitute for a locally clipped, date-stamped classification with reference imagery, permanent-water masking and uncertainty notes.
 
 ### Official drainage data acquisition leads
