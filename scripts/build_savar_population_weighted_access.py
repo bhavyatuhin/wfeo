@@ -38,6 +38,15 @@ NETWORK_BUFFER_M = int(ANALYSIS_CONFIG["network_buffer_m"])
 ANALYSIS_REVISION = int(ANALYSIS_CONFIG["analysis_revision"])
 METRIC_CRS = "EPSG:32646"
 CLOSURE_WAY_ID = str(ANALYSIS_CONFIG["closure_way_id"])
+CLOSURE_FROM_NODE_ID = str(ANALYSIS_CONFIG["closure_from_node_id"])
+CLOSURE_TO_NODE_ID = str(ANALYSIS_CONFIG["closure_to_node_id"])
+CLOSURE_NODE_PAIR = {CLOSURE_FROM_NODE_ID, CLOSURE_TO_NODE_ID}
+EXPECTED_CLOSURE_LENGTH_M = float(
+    ANALYSIS_CONFIG["expected_closure_segment_length_m"]
+)
+CLOSURE_LENGTH_TOLERANCE_M = float(
+    ANALYSIS_CONFIG["closure_segment_length_tolerance_m"]
+)
 SUPER_SOURCE = "__worldpop_healthcare_super_source__"
 
 
@@ -110,11 +119,46 @@ def weighted_quantile(values: list[float], weights: list[float], quantile: float
     return float(sorted_values[min(index, len(sorted_values) - 1)])
 
 
+def closure_edge_audit(graph: nx.MultiDiGraph) -> dict[str, Any]:
+    matches = [
+        (u, v, data)
+        for u, v, data in graph.edges(data=True)
+        if str(data.get("way_id")) == CLOSURE_WAY_ID
+        and {str(u), str(v)} == CLOSURE_NODE_PAIR
+    ]
+    if not matches:
+        raise ValueError(
+            "Configured N5 closure edge was not found by exact way and endpoint IDs."
+        )
+    lengths = {round(float(data["length_m"]), 3) for _, _, data in matches}
+    if len(lengths) != 1:
+        raise ValueError(f"Conflicting lengths found for the N5 closure edge: {lengths}")
+    length_m = lengths.pop()
+    if abs(length_m - EXPECTED_CLOSURE_LENGTH_M) > CLOSURE_LENGTH_TOLERANCE_M:
+        raise ValueError(
+            f"Configured N5 edge length {length_m:.3f} m differs from expected "
+            f"{EXPECTED_CLOSURE_LENGTH_M:.3f} m by more than "
+            f"{CLOSURE_LENGTH_TOLERANCE_M:.3f} m."
+        )
+    return {
+        "way_id": CLOSURE_WAY_ID,
+        "from_node_id": CLOSURE_FROM_NODE_ID,
+        "to_node_id": CLOSURE_TO_NODE_ID,
+        "directed_edge_count": len(matches),
+        "physical_segment_count": 1,
+        "segment_length_m": length_m,
+    }
+
+
 def build_simple_digraph(graph: nx.MultiDiGraph, closed: bool) -> tuple[nx.DiGraph, int]:
     directed = nx.DiGraph()
     removed = 0
     for u, v, data in graph.edges(data=True):
-        if closed and data.get("way_id") == CLOSURE_WAY_ID:
+        if (
+            closed
+            and str(data.get("way_id")) == CLOSURE_WAY_ID
+            and {str(u), str(v)} == CLOSURE_NODE_PAIR
+        ):
             removed += 1
             continue
         length = float(data["length_m"])
@@ -582,7 +626,11 @@ def main() -> None:
         ]["maximum_pairwise_spread_m"],
         "healthcare_facility_buffer_m": network_inventory["network_buffer_m"],
         "directed_edges_removed_for_hypothetical_n5_segment_closure": removed_edges,
+        "closure_physical_segment_count": closure_audit["physical_segment_count"],
+        "closure_segment_length_m": closure_audit["segment_length_m"],
         "closure_way_id": CLOSURE_WAY_ID,
+        "closure_from_node_id": CLOSURE_FROM_NODE_ID,
+        "closure_to_node_id": CLOSURE_TO_NODE_ID,
         "coordinate_reference_system_for_network": METRIC_CRS,
         "population_raster": str(POPULATION_PATH.relative_to(ROOT)),
         "network_inventory": str(NETWORK_INVENTORY_PATH.relative_to(ROOT)),
