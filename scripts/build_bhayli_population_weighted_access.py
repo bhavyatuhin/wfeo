@@ -232,6 +232,12 @@ def weighted_access_metrics(
         [[graph.nodes[node]["x"], graph.nodes[node]["y"]] for node in facility_node_ids],
         dtype=float,
     )
+    component_way_ids: dict[int, set[str]] = {}
+    for source, _target, edge_data in graph.edges(data=True):
+        component_id = component_by_node[str(source)]
+        component_way_ids.setdefault(component_id, set()).add(
+            str(edge_data.get("way_id", "unknown"))
+        )
     component_population: dict[int, float] = {}
     component_cell_counts: dict[int, int] = {}
     component_snap_weighted_sum: dict[int, float] = {}
@@ -361,21 +367,42 @@ def weighted_access_metrics(
                 ],
                 dtype=float,
             )
-            nearest_healthcare_component_m = float(
-                np.sqrt(
-                    np.sum(
-                        (component_xy[:, None, :] - facility_node_xy[None, :, :]) ** 2,
-                        axis=2,
-                    )
-                ).min()
+            distance_matrix = np.sqrt(
+                np.sum(
+                    (component_xy[:, None, :] - facility_node_xy[None, :, :]) ** 2,
+                    axis=2,
+                )
             )
+            nearest_component_index, nearest_facility_index = np.unravel_index(
+                int(np.argmin(distance_matrix)), distance_matrix.shape
+            )
+            nearest_healthcare_component_m = float(
+                distance_matrix[nearest_component_index, nearest_facility_index]
+            )
+            nearest_component_node_id = component_node_ids[nearest_component_index]
+            nearest_facility_node_id = facility_node_ids[nearest_facility_index]
+        if has_healthcare:
+            nearest_component_node_id = None
+            nearest_facility_node_id = None
         component_diagnostics.append({
             "component_id": component_id,
             "population_weight": float(component_pop),
             "population_cell_count": component_cell_counts[component_id],
             "road_graph_node_count": len(component_node_ids),
             "road_graph_directed_edge_count": component_edge_counts.get(component_id, 0),
+            "road_graph_node_ids": sorted(component_node_ids),
+            "road_graph_node_coordinates_m": [
+                {
+                    "node_id": node,
+                    "x_m": float(graph.nodes[node]["x"]),
+                    "y_m": float(graph.nodes[node]["y"]),
+                }
+                for node in sorted(component_node_ids)
+            ],
+            "road_graph_osm_way_ids": sorted(component_way_ids.get(component_id, set())),
             "contains_mapped_healthcare_node": has_healthcare,
+            "nearest_component_node_id_to_healthcare_component": nearest_component_node_id,
+            "nearest_healthcare_component_node_id": nearest_facility_node_id,
             "nearest_healthcare_component_straight_line_distance_m": (
                 nearest_healthcare_component_m
             ),
