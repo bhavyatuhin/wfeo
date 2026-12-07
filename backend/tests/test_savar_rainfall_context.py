@@ -16,9 +16,7 @@ SPEC.loader.exec_module(RAINFALL)
 def test_savar_rainfall_sample_points_are_inside_boundary():
     locations, metadata = RAINFALL.sample_locations()
     assert len(locations) == 5
-    assert {item["sample_id"] for item in locations} == {
-        "centre", "north", "south", "east", "west"
-    }
+    assert {item["sample_id"] for item in locations} == {"centre", "north", "south", "east", "west"}
     assert metadata["boundary_geometry_type"] == "Polygon"
 
 
