@@ -390,16 +390,26 @@ def weighted_access_metrics(
             "population_cell_count": component_cell_counts[component_id],
             "road_graph_node_count": len(component_node_ids),
             "road_graph_directed_edge_count": component_edge_counts.get(component_id, 0),
-            "road_graph_node_ids": sorted(component_node_ids),
-            "road_graph_node_coordinates_m": [
-                {
-                    "node_id": node,
-                    "x_m": float(graph.nodes[node]["x"]),
-                    "y_m": float(graph.nodes[node]["y"]),
-                }
-                for node in sorted(component_node_ids)
-            ],
-            "road_graph_osm_way_ids": sorted(component_way_ids.get(component_id, set())),
+            "road_graph_node_ids": (
+                sorted(component_node_ids) if not has_healthcare else []
+            ),
+            "road_graph_node_coordinates_m": (
+                [
+                    {
+                        "node_id": node,
+                        "x_m": float(graph.nodes[node]["x"]),
+                        "y_m": float(graph.nodes[node]["y"]),
+                    }
+                    for node in sorted(component_node_ids)
+                ]
+                if not has_healthcare
+                else []
+            ),
+            "road_graph_osm_way_ids": (
+                sorted(component_way_ids.get(component_id, set()))
+                if not has_healthcare
+                else []
+            ),
             "contains_mapped_healthcare_node": has_healthcare,
             "nearest_component_node_id_to_healthcare_component": nearest_component_node_id,
             "nearest_healthcare_component_node_id": nearest_facility_node_id,
