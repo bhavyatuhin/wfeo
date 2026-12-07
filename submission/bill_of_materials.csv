@@ -1,0 +1,13 @@
+component,quantity,unit_price_inr,extended_price_inr,source_url,price_checked_utc,notes
+ESP32 Wi-Fi/Bluetooth development board,2,450.00,900.00,https://amelectronics.in/shop/?filter_category=solar-panel%2Clora-module-iot-and-wireless-modules%2Clithium-ion%2Cespressif,2026-12-07,One sensing node and one gateway; development grade
+JSN-SR04T waterproof ultrasonic sensor,1,899.00,899.00,https://www.horizocart.com/,2026-12-07,Outdoor non-contact distance sensor; field calibration required
+SX1278 LoRa radio module,2,479.00,958.00,https://www.horizocart.com/,2026-12-07,One at node and one at gateway; local spectrum compliance required
+12V 10W solar panel,1,899.00,899.00,https://www.indianhobbycenter.com/products/12v-10w-solar-panel-345-x-305-x-19-mm,2026-12-07,Illustrative only; final power sizing not completed
+10A solar charge controller,1,429.00,429.00,https://www.indianhobbycenter.com/pages/battery-power-centre,2026-12-07,Confirm battery chemistry and panel compatibility
+12V 7Ah sealed battery,1,890.00,890.00,https://starcomp.in/product/zebronics-zeb-ub5127-12v-7ah-sealed-maintenance-free-lead-acid-battery/,2026-12-07,Illustrative storage only; autonomy not validated
+ABS IP65 enclosure 122x125x75mm,2,370.52,741.04,https://www.dnatechindia.com/ip65-abs-enclosure-cabinet-electronic-circuit-mounting.html,2026-12-07,One enclosure per node and gateway
+Listed-price subtotal,,,"5716.04",,2026-12-07,Excludes unpriced accessories and installation
+Ancillary planning allowance (low),1,1500.00,1500.00,,2026-12-07,Assumption not a vendor quote; mounting cable glands wiring protection
+Ancillary planning allowance (high),1,3000.00,3000.00,,2026-12-07,Assumption not a vendor quote; mounting cable glands wiring protection
+Prototype hardware planning total (low),,,"7216.04",,2026-12-07,Listed subtotal plus low allowance; excludes labour shipping connectivity and commissioning
+Prototype hardware planning total (high),,,"8716.04",,2026-12-07,Listed subtotal plus high allowance; excludes labour shipping connectivity and commissioning
