@@ -38,7 +38,7 @@ type TabId = 'project' | 'layers' | 'measure' | 'scenarios';
 type ToolId = 'pointer' | 'pan' | 'distance' | 'area' | 'radius';
 type BasemapId = 'dark' | 'light' | 'satellite' | 'modis';
 type BackendState = 'checking' | 'online' | 'offline';
-type ApiLayer = 'study-area' | 'roads' | 'intersections' | 'facilities' | 'waterways' | 'waterbodies' | 'reported-floods' | 'bhayli-reported-waterlogging';
+type ApiLayer = 'study-area' | 'roads' | 'intersections' | 'facilities' | 'waterways' | 'waterbodies' | 'water-level-stations' | 'reported-floods' | 'bhayli-reported-waterlogging';
 type InspTab = 'inspect' | 'hydro' | 'data';
 type Tone = 'ok' | 'warn' | 'bad' | 'off';
 
@@ -170,6 +170,7 @@ const LAYERS: LayerDef[] = [
   { id: 'facilities', name: 'Essential facilities', api: 'facilities' },
   { id: 'waterways', name: 'Mapped waterways', api: 'waterways' },
   { id: 'waterbodies', name: 'Mapped waterbodies', api: 'waterbodies' },
+  { id: 'water-level-stations', name: 'BWDB river gauge station (SW69)', api: 'water-level-stations', localPath: '/data/bwdb_sw69_savar_station.geojson', studyId: 'savar', hint: 'Savar only · official tidal Dhaleswari river gauge metadata; data availability dates are known, but the time series is not yet acquired. River-stage context, not a local drain or street-water sensor.' },
   { id: 'reported-floods', name: 'Reported road waterlogging (2023)', api: 'reported-floods', localPath: '/data/savar_reported_waterlogging_evidence_2023.geojson', studyId: 'savar', hint: 'Savar only · media-reported event near Savar bus stand; landmark-based location proxy, not a surveyed flood polygon.' },
   { id: 'bhayli-reported-waterlogging', name: 'Bhayli TP-3/TP-4 waterlogging context (2019)', api: 'bhayli-reported-waterlogging', localPath: '/data/bhayli_tp3_tp4_waterlogging_context_2019.geojson', studyId: 'bhayli', hint: 'Area-level media report only · RERA parcel points are representative anchors, nearby roads are candidates, not confirmed flooded road locations.' },
   {
@@ -182,7 +183,7 @@ const LAYERS: LayerDef[] = [
   { id: 'disruption', name: 'Simulated disruption', api: null, hint: 'Scenario disruption layers are not connected to map rendering yet.' },
 ];
 
-const STACK_ORDER: ApiLayer[] = ['study-area', 'waterbodies', 'waterways', 'roads', 'reported-floods', 'bhayli-reported-waterlogging', 'intersections', 'facilities'];
+const STACK_ORDER: ApiLayer[] = ['study-area', 'waterbodies', 'waterways', 'roads', 'water-level-stations', 'reported-floods', 'bhayli-reported-waterlogging', 'intersections', 'facilities'];
 const FEATURE_TITLE: Record<ApiLayer, string> = {
   'study-area': 'Study area',
   roads: 'Road segment',
@@ -190,6 +191,7 @@ const FEATURE_TITLE: Record<ApiLayer, string> = {
   facilities: 'Facility',
   waterways: 'Waterway',
   waterbodies: 'Waterbody',
+  'water-level-stations': 'BWDB river gauge station',
   'reported-floods': 'Reported flood evidence',
   'bhayli-reported-waterlogging': 'Bhayli reported waterlogging context',
 };
@@ -253,6 +255,13 @@ const FEATURE_LABELS: [string, string][] = [
   ['waterway', 'Waterway tag'],
   ['natural', 'Natural tag'],
   ['water', 'Water tag'],
+  ['station_id', 'BWDB station ID'],
+  ['river', 'River'],
+  ['tidal_status', 'Tidal status'],
+  ['first_data_date', 'First available observation'],
+  ['last_data_date', 'Last available observation'],
+  ['source_agency', 'Source agency'],
+  ['role', 'Station role'],
   ['maxspeed', 'Max speed'],
   ['lanes', 'Lanes'],
   ['oneway', 'One-way'],
@@ -473,6 +482,9 @@ function styleFor(id: ApiLayer, basemap: BasemapId, k = 1): StyleFn {
   if (id === 'waterways') {
     return () => ({ color: '#4db6e5', weight: 2.4, opacity: 0.9 * k, lineCap: 'round', lineJoin: 'round' });
   }
+  if (id === 'water-level-stations') {
+    return () => ({ radius: 8, color: '#f8fafc', weight: 2, fillColor: '#2563eb', fillOpacity: 1 * k, opacity: k } as L.PathOptions);
+  }
   if (id === 'reported-floods') {
     return (f) => {
       const role = String(props(f).feature_role ?? '');
@@ -543,7 +555,7 @@ function buildGeo(id: ApiLayer, fc: FeatureCollection, ctx: BuildCtx): { layer: 
     ).sort();
     legend = cats.map((name) => ({ name, color: facilityColor(name) }));
   }
-  if (id === 'facilities' || id === 'intersections' || id === 'reported-floods' || id === 'bhayli-reported-waterlogging') {
+  if (id === 'facilities' || id === 'intersections' || id === 'water-level-stations' || id === 'reported-floods' || id === 'bhayli-reported-waterlogging') {
     pointToLayer = (_f, ll) => L.circleMarker(ll, { renderer });
   }
 
