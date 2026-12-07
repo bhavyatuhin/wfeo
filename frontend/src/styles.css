@@ -2187,3 +2187,13 @@ input.select {
   .ops-footer-grid { grid-template-columns: 1fr; }
   .ops-thresholds { grid-template-columns: 1fr 1fr; }
 }
+
+.ops-source-link {
+  display: inline-block;
+  margin-top: 9px;
+  color: var(--signal);
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ops-source-link:hover { color: var(--text); }
