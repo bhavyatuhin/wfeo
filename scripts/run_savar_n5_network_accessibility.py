@@ -1,0 +1,402 @@
+"""Savar N5 reported-event location: baseline vs hypothetical road-segment closure.
+
+This is a network stress test anchored to a media-reported 2023 waterlogging location.
+It is NOT evidence that the selected OSM segment was fully closed during the event.
+Run from the repository root or use the companion GitHub Actions workflow.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import geopandas as gpd
+import networkx as nx
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+ROADS_PATH = ROOT / "data/processed/transport_network/savar_roads_enriched.geojson"
+FACILITIES_PATH = ROOT / "data/processed/essential_facilities/savar_healthcare_facilities_enriched.geojson"
+EVENT_PATH = ROOT / "data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson"
+OUT = ROOT / "data/processed/savar/network_resilience/n5_event_accessibility_v1"
+
+TARGET_CRS = "EPSG:32646"
+TARGET_WAY_ID = "384957857"
+EVENT_ID = "SAV-FLOOD-2023-001"
+MAX_EVENT_SNAP_M = 200.0
+MAX_EDGE_MATCH_HAUSDORFF_M = 1.0
+
+
+def normalize_id(value: Any) -> str | None:
+    if value is None or pd.isna(value):
+        return None
+    try:
+        number = float(value)
+        if math.isfinite(number) and number.is_integer():
+            return str(int(number))
+    except (TypeError, ValueError):
+        pass
+    return str(value)
+
+
+def oneway_direction(value: Any) -> str:
+    """Return forward, reverse or both for the OSM oneway tag."""
+    if value is None or pd.isna(value):
+        return "both"
+    normalized = str(value).strip().lower()
+    if normalized in {"yes", "true", "1"}:
+        return "forward"
+    if normalized == "-1":
+        return "reverse"
+    if normalized in {"no", "false", "0"}:
+        return "both"
+    return "both"
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any]]:
+    graph = nx.MultiDiGraph()
+    node_samples: dict[str, list[tuple[float, float]]] = {}
+    skipped = 0
+
+    for segment_id, row in roads.iterrows():
+        geom = row.geometry
+        if geom is None or geom.is_empty or geom.geom_type != "LineString":
+            skipped += 1
+            continue
+        u = normalize_id(row.get("u"))
+        v = normalize_id(row.get("v"))
+        coords = list(geom.coords)
+        if u is None or v is None or len(coords) < 2:
+            skipped += 1
+            continue
+        start = (float(coords[0][0]), float(coords[0][1]))
+        end = (float(coords[-1][0]), float(coords[-1][1]))
+        node_samples.setdefault(u, []).append(start)
+        node_samples.setdefault(v, []).append(end)
+        length_m = float(geom.length)
+        if not math.isfinite(length_m) or length_m <= 0:
+            skipped += 1
+            continue
+
+        way_id = normalize_id(row.get("id"))
+        highway = str(row.get("highway") or "")
+        direction = oneway_direction(row.get("oneway"))
+        edge = {
+            "length_m": length_m,
+            "osm_way_id": way_id,
+            "segment_id": str(segment_id),
+            "highway": highway,
+        }
+        if direction in {"forward", "both"}:
+            graph.add_edge(u, v, **edge)
+        if direction in {"reverse", "both"}:
+            graph.add_edge(v, u, **edge)
+
+    spreads = []
+    for node_id, samples in node_samples.items():
+        xs = [point[0] for point in samples]
+        ys = [point[1] for point in samples]
+        x = float(pd.Series(xs).median())
+        y = float(pd.Series(ys).median())
+        graph.add_node(node_id, x=x, y=y)
+        spread = max(math.hypot(px - x, py - y) for px, py in samples)
+        spreads.append(spread)
+
+    spread_summary = {
+        "nodes": len(node_samples),
+        "nodes_spread_over_1m": sum(value > 1 for value in spreads),
+        "nodes_spread_over_5m": sum(value > 5 for value in spreads),
+        "nodes_spread_over_10m": sum(value > 10 for value in spreads),
+        "nodes_spread_over_30m": sum(value > 30 for value in spreads),
+        "maximum_node_coordinate_spread_m": max(spreads, default=0.0),
+        "skipped_road_features": skipped,
+    }
+    if graph.number_of_nodes() == 0 or graph.number_of_edges() == 0:
+        raise RuntimeError("The Savar road dataset did not produce a routable graph.")
+    return graph, spread_summary
+
+
+def nearest_node(point: Any, graph: nx.MultiDiGraph) -> tuple[str, float]:
+    best_id = None
+    best_distance = float("inf")
+    x, y = float(point.x), float(point.y)
+    for node_id, attrs in graph.nodes(data=True):
+        distance = math.hypot(x - attrs["x"], y - attrs["y"])
+        if distance < best_distance:
+            best_id = node_id
+            best_distance = distance
+    if best_id is None:
+        raise RuntimeError("Cannot snap to an empty road graph.")
+    return str(best_id), float(best_distance)
+
+
+def route_result(
+    graph: nx.MultiDiGraph,
+    source: str,
+    target: str,
+    target_segment_id: str | None = None,
+) -> dict[str, Any]:
+    try:
+        path = nx.shortest_path(graph, source, target, weight="length_m")
+        distance = float(nx.shortest_path_length(graph, source, target, weight="length_m"))
+        uses_target = False
+        for u, v in zip(path[:-1], path[1:]):
+            options = graph.get_edge_data(u, v, default={})
+            if not options:
+                continue
+            chosen = min(options.values(), key=lambda edge: edge["length_m"])
+            if target_segment_id is not None and chosen.get("segment_id") == target_segment_id:
+                uses_target = True
+        return {
+            "status": "reachable",
+            "distance_m": distance,
+            "edge_count": max(0, len(path) - 1),
+            "uses_event_segment": uses_target,
+        }
+    except (nx.NetworkXNoPath, nx.NodeNotFound):
+        return {
+            "status": "unreachable",
+            "distance_m": None,
+            "edge_count": None,
+            "uses_event_segment": None,
+        }
+
+
+def compare_routes(
+    baseline: dict[str, Any], disrupted: dict[str, Any]
+) -> tuple[float | None, float | None, str]:
+    if baseline["status"] != "reachable":
+        return None, None, "baseline_unreachable"
+    if disrupted["status"] != "reachable":
+        return None, None, "newly_unreachable"
+    delta = float(disrupted["distance_m"] - baseline["distance_m"])
+    pct = (
+        100.0 * delta / baseline["distance_m"]
+        if baseline["distance_m"] and baseline["distance_m"] > 0
+        else None
+    )
+    effect = "longer" if delta > 0.01 else "unchanged_or_shorter"
+    return delta, pct, effect
+
+
+def main() -> int:
+    if OUT.exists():
+        raise FileExistsError(
+            f"Output already exists: {OUT}. Use a new version folder; do not overwrite evidence."
+        )
+    for path in (ROADS_PATH, FACILITIES_PATH, EVENT_PATH):
+        if not path.is_file():
+            raise FileNotFoundError(path)
+
+    roads = gpd.read_file(ROADS_PATH)
+    facilities = gpd.read_file(FACILITIES_PATH)
+    events = gpd.read_file(EVENT_PATH)
+    for name, frame in (("roads", roads), ("facilities", facilities), ("events", events)):
+        if frame.crs is None:
+            raise ValueError(f"{name} input has no CRS.")
+
+    required = {"u", "v", "id", "oneway"}
+    missing = required - set(roads.columns)
+    if missing:
+        raise ValueError(f"Road input is missing columns: {sorted(missing)}")
+
+    landmark = events.loc[events["feature_role"] == "reported_event_landmark_reference"]
+    event_edge = events.loc[events["feature_role"] == "nearest_osm_road_edge"]
+    if len(landmark) != 1 or len(event_edge) != 1:
+        raise ValueError("Expected exactly one reported-event landmark and one nearest OSM road edge.")
+    if str(landmark.iloc[0].get("evidence_id")) != EVENT_ID:
+        raise ValueError("Unexpected event ID in Savar evidence layer.")
+    if normalize_id(event_edge.iloc[0].get("osm_way_id")) != TARGET_WAY_ID:
+        raise ValueError("The event evidence no longer references the expected N5 OSM way.")
+
+    roads_m = roads.to_crs(TARGET_CRS)
+    facilities_m = facilities.to_crs(TARGET_CRS)
+    events_m = events.to_crs(TARGET_CRS)
+    landmark_m = events_m.loc[
+        events_m["feature_role"] == "reported_event_landmark_reference"
+    ].geometry.iloc[0]
+    event_line_m = events_m.loc[
+        events_m["feature_role"] == "nearest_osm_road_edge"
+    ].geometry.iloc[0]
+
+    candidate_rows = roads_m.loc[roads_m["id"].map(normalize_id) == TARGET_WAY_ID]
+    if candidate_rows.empty:
+        raise RuntimeError(f"OSM way {TARGET_WAY_ID} is absent from the current road inventory.")
+    distances = candidate_rows.geometry.apply(lambda geom: geom.hausdorff_distance(event_line_m))
+    target_index = distances.idxmin()
+    edge_match_distance = float(distances.loc[target_index])
+    if edge_match_distance > MAX_EDGE_MATCH_HAUSDORFF_M:
+        raise RuntimeError(
+            f"Could not uniquely match the reported N5 road segment: "
+            f"Hausdorff distance {edge_match_distance:.2f} m exceeds "
+            f"{MAX_EDGE_MATCH_HAUSDORFF_M:.2f} m."
+        )
+
+    target_row = roads_m.loc[target_index]
+    target_segment_id = str(target_index)
+    target_u = normalize_id(target_row["u"])
+    target_v = normalize_id(target_row["v"])
+    target_oneway = oneway_direction(target_row.get("oneway"))
+    target_length_m = float(target_row.geometry.length)
+
+    graph, node_spread = build_graph(roads_m)
+    event_node, event_snap_m = nearest_node(landmark_m, graph)
+    if event_snap_m > MAX_EVENT_SNAP_M:
+        raise RuntimeError(
+            f"Reported event landmark snaps {event_snap_m:.1f} m from the road graph, "
+            f"exceeding the {MAX_EVENT_SNAP_M:.0f} m review threshold."
+        )
+
+    graph_closed = graph.copy()
+    removed_edges = []
+    for u, v, key, data in list(graph_closed.edges(keys=True, data=True)):
+        if data.get("segment_id") == target_segment_id:
+            removed_edges.append((u, v, key))
+            graph_closed.remove_edge(u, v, key)
+    if not removed_edges:
+        raise RuntimeError("The matched event road segment was not present in the routing graph.")
+
+    facility_rows = []
+    for row in facilities_m.itertuples():
+        if row.geometry is None or row.geometry.is_empty:
+            continue
+        facility_node, snap_m = nearest_node(row.geometry, graph)
+        facility_id = normalize_id(getattr(row, "id", None)) or "unknown"
+        facility_name = getattr(row, "name", None)
+        amenity = getattr(row, "amenity", None)
+        healthcare = getattr(row, "healthcare", None)
+        category = str(healthcare or amenity or "unspecified")
+        forward_base = route_result(graph, event_node, facility_node, target_segment_id)
+        forward_closed = route_result(graph_closed, event_node, facility_node)
+        reverse_base = route_result(graph, facility_node, event_node, target_segment_id)
+        reverse_closed = route_result(graph_closed, facility_node, event_node)
+        f_delta, f_pct, f_effect = compare_routes(forward_base, forward_closed)
+        r_delta, r_pct, r_effect = compare_routes(reverse_base, reverse_closed)
+        facility_rows.append({
+            "facility_id": facility_id,
+            "facility_name": str(facility_name) if facility_name and not pd.isna(facility_name) else "Unnamed facility",
+            "facility_category": category,
+            "facility_node": facility_node,
+            "facility_snap_distance_m": snap_m,
+            "event_to_facility_baseline_status": forward_base["status"],
+            "event_to_facility_baseline_distance_m": forward_base["distance_m"],
+            "event_to_facility_baseline_uses_n5_segment": forward_base["uses_event_segment"],
+            "event_to_facility_closure_status": forward_closed["status"],
+            "event_to_facility_closure_distance_m": forward_closed["distance_m"],
+            "event_to_facility_detour_m": f_delta,
+            "event_to_facility_detour_percent": f_pct,
+            "event_to_facility_effect": f_effect,
+            "facility_to_event_baseline_status": reverse_base["status"],
+            "facility_to_event_baseline_distance_m": reverse_base["distance_m"],
+            "facility_to_event_baseline_uses_n5_segment": reverse_base["uses_event_segment"],
+            "facility_to_event_closure_status": reverse_closed["status"],
+            "facility_to_event_closure_distance_m": reverse_closed["distance_m"],
+            "facility_to_event_detour_m": r_delta,
+            "facility_to_event_detour_percent": r_pct,
+            "facility_to_event_effect": r_effect,
+        })
+
+    df = pd.DataFrame(facility_rows)
+    if df.empty:
+        raise RuntimeError("No healthcare facilities were available for route analysis.")
+
+    def direction_summary(prefix: str) -> dict[str, Any]:
+        base_status = f"{prefix}_baseline_status"
+        closure_status = f"{prefix}_closure_status"
+        delta = f"{prefix.replace('_baseline', '')}_detour_m"
+        reachable_base = int((df[base_status] == "reachable").sum())
+        reachable_after = int((df[closure_status] == "reachable").sum())
+        newly_unreachable = int(
+            ((df[base_status] == "reachable") & (df[closure_status] == "unreachable")).sum()
+        )
+        longer = int((df[f"{prefix.replace('_baseline', '')}_effect"] == "longer").sum())
+        detours = df.loc[df[f"{prefix.replace('_baseline', '')}_detour_m"].notna(),
+                         f"{prefix.replace('_baseline', '')}_detour_m"]
+        return {
+            "baseline_reachable": reachable_base,
+            "closure_reachable": reachable_after,
+            "newly_unreachable": newly_unreachable,
+            "facilities_with_longer_routes": longer,
+            "median_detour_m": float(detours.median()) if len(detours) else None,
+            "maximum_detour_m": float(detours.max()) if len(detours) else None,
+        }
+
+    event_to_facility = direction_summary("event_to_facility_baseline")
+    facility_to_event = direction_summary("facility_to_event_baseline")
+    summary = {
+        "analysis": "Savar reported N5 waterlogging location: OSM baseline versus hypothetical single-segment closure",
+        "event_id": EVENT_ID,
+        "event_date": str(landmark.iloc[0].get("event_date")),
+        "event_source_url": str(landmark.iloc[0].get("source_url")),
+        "event_evidence_class": str(landmark.iloc[0].get("evidence_class")),
+        "event_location_basis": str(landmark.iloc[0].get("location_source")),
+        "study_id": "savar",
+        "target_osm_way_id": TARGET_WAY_ID,
+        "target_osm_segment_id": target_segment_id,
+        "target_segment_length_m": target_length_m,
+        "target_segment_oneway": target_oneway,
+        "target_segment_u": target_u,
+        "target_segment_v": target_v,
+        "target_edge_hausdorff_match_m": edge_match_distance,
+        "event_landmark_snap_node": event_node,
+        "event_landmark_snap_distance_m": event_snap_m,
+        "graph_nodes": graph.number_of_nodes(),
+        "graph_directed_edges_before_closure": graph.number_of_edges(),
+        "directed_edges_removed": len(removed_edges),
+        "healthcare_facility_count": len(df),
+        "event_to_facility": event_to_facility,
+        "facility_to_event": facility_to_event,
+        "node_coordinate_quality": node_spread,
+        "scenario_assumption": (
+            "One OSM road segment nearest the media-reported event landmark is removed completely. "
+            "The source reports waterlogging-related traffic disruption but does not establish a full road closure."
+        ),
+        "limitations": [
+            "The 2023 event location is a media-reported landmark proxy, not exact event GPS.",
+            "The selected N5 segment is the nearest OSM road-edge proxy, not a surveyed flooded segment.",
+            "The full edge removal is hypothetical; no source confirms that the road was fully closed.",
+            "OSM roads, one-way tags, facility points and network connectivity are not field verified.",
+            "Routes are network distances, not travel times; traffic, capacity and emergency-vehicle rules are not modelled.",
+            "The network is clipped to the project-defined study area; routes beyond the boundary are not represented.",
+            "Nearest-node snapping introduces positional error; per-facility snap distances are reported.",
+            "The analysis does not establish water depth, hydraulic cause, flood extent or drain connectivity.",
+        ],
+    }
+
+    OUT.mkdir(parents=True, exist_ok=False)
+    df.to_csv(OUT / "healthcare_route_closure_comparison.csv", index=False)
+    (OUT / "analysis_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    metadata = {
+        "generated_utc": datetime.now(UTC).isoformat(),
+        "target_crs": TARGET_CRS,
+        "road_source": str(ROADS_PATH.relative_to(ROOT)),
+        "facility_source": str(FACILITIES_PATH.relative_to(ROOT)),
+        "event_source": str(EVENT_PATH.relative_to(ROOT)),
+        "road_source_sha256": sha256_file(ROADS_PATH),
+        "facility_source_sha256": sha256_file(FACILITIES_PATH),
+        "event_source_sha256": sha256_file(EVENT_PATH),
+        "network_method": "OSM u/v endpoint-node MultiDiGraph; oneway tags respected",
+        "distance_method": "Projected LineString geometry length in metres",
+        "closure_method": "Remove only the matched road feature segment, not every segment in the parent OSM way",
+        "target_segment_match": "Minimum Hausdorff distance to the event evidence road-edge geometry; must be <= 1 m",
+        "route_directions": ["reported event location to healthcare facility", "healthcare facility to reported event location"],
+    }
+    (OUT / "analysis_metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(summary, indent=2))
+    print(f"Outputs written to {OUT}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
