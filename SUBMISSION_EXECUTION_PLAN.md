@@ -174,7 +174,7 @@ This is a deadline-driven sequence. A work package is not complete until its out
 - Provide a clear event log and recovery/reopen workflow.
 - Include an always-visible DEMO / SYNTHETIC DATA label when using test values.
 
-**Exit gate:** a fresh user can complete the synthetic alert → human review → precomputed network-result demonstration without developer tools; automated tests cover thresholds, minimum samples, stale/outage unknown states and approval invalidation. Dynamic graph recalculation is a separate future implementation, not a claimed current capability.
+**Exit gate:** a fresh user can complete the synthetic alert → human review → precomputed network-result demonstration without developer tools; automated tests cover thresholds, minimum samples, outage/unknown states and approval invalidation. Dynamic graph recalculation is a separate future implementation, not a claimed current capability.
 
 ### WP4 — Case-study analysis
 - Complete the defensible Bhayli access-continuity worked example.
