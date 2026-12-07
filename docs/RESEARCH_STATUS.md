@@ -1,7 +1,7 @@
 # Research status and evidence register
 
 Last updated: 2026-12-07  
-Repository revision at time of update: a597038
+Repository revision at time of update: f21176f
 
 ## 1. Scope and geography
 
@@ -51,6 +51,26 @@ One mapped OSM ford feature intersects a candidate residential road. A network t
 
 This demonstrates a conditional network detour effect for the mapped graph. It does not establish that the ford is a culvert, that it floods, that it was closed in a real event, or that emergency vehicles use the route. OSM topology and facility completeness remain limitations.
 
+### Four-scenario candidate catchment delineation (2026-12-07)
+
+The three leading P1 road-screening candidates now have upstream D8 catchment polygons delineated in all four existing depression-conditioning scenarios. The workflow uses the same 30 m EPSG:32643 grid and holds each outlet cell fixed across scenarios. Each representative candidate point was snapped to the nearest mapped road/flow-overlap cell meeting its cross-scenario persistence rule; snap distances were 14.8–20.3 m. The selected cells met either the 10 ha threshold in all four scenarios or the 100 ha threshold in at least three scenarios.
+
+| Candidate | Road | 0.5 m fill | 1.0 m fill | 2.0 m fill | Unlimited fill | Median pairwise basin IoU |
+|---|---|---:|---:|---:|---:|---:|
+| BHY-30M-C29FA48608 | way:918117103 | 11.16 ha | 101.61 ha | 148.95 ha | 179.82 ha | 0.337 |
+| BHY-30M-C6941365ED | way:371443349 | 0.63 ha | 540.36 ha | 719.91 ha | 6,239.61 ha | 0.044 |
+| BHY-30M-37070D13C7 | way:927080317 | 1.53 ha | 538.20 ha | 717.75 ha | 6,237.09 ha | 0.045 |
+
+None of the delineated basins touches the outer edge of the 15 km processing grid. This is only an edge-truncation screen; it does not prove that the DEM extent captures the full real-world watershed.
+
+**Important cross-candidate result:** C6941365ED and C37070D13C7 delineate almost the same upstream area in the 1.0 m, 2.0 m and unlimited-fill scenarios. The C37070D13C7 basin is fully contained within the C6941365ED basin in those three scenarios (about 99.6%, 99.7% and 100% overlap respectively). They have no overlap in the 0.5 m scenario. C29FA48608 is separate from both in all four tested scenarios. These two nearby road candidates should therefore not be treated as independent catchments without further network/hydrologic review.
+
+The result exposes strong conditioning sensitivity rather than establishing validated catchment areas. C694/C370 change from less than 2 ha under 0.5 m fill to roughly 538–720 ha under 1–2 m fill and over 6,200 ha under unlimited fill. Unlimited filling is clearly an extreme scenario for these outlets. Even the finite-fill scenarios do not agree closely enough to justify selecting one area as a design catchment. The polygons are simplified by 15 m for display; reported areas are calculated from original 30 m raster cells.
+
+Reproducible outputs are in data/processed/bhayli/engineering/candidate_catchment_delineation_v2/: 12 scenario polygons, outlet points, per-scenario area checks, pairwise scenario IoU and cross-candidate overlap. The workflow is https://github.com/bhavyatuhin/wfeo/actions/runs/47842678217.
+
+These remain terrain-derived D8 contributing areas, not surveyed watersheds, measured discharge, observed flood extent, confirmed drains or culverts, or evidence that a road floods. The next step is to investigate why the outlet routing changes so sharply with fill depth and verify the physical road/flow intersections before any runoff or design-discharge calculation.
+
 ### Rainfall evidence
 
 - The Gujarat telemetry series has substantial quality and temporal-coverage concerns. The nearest Padra_1 station is about 6.99 km away, but 85.8% of its 4,164 records are at or above 400 mm and the series has repeated values/cadence issues. It is rejected for design use pending source clarification.
@@ -80,13 +100,13 @@ The CI checkout does not hydrate the 2 GB Git LFS archive. The dataset catalog n
 
 ## 7. Immediate next research priorities
 
-1. Validate the two candidate boundaries visually and document why each geography is suitable.
-2. Audit the raw source packages and produce a checksum-backed source manifest with retrieval dates, licences and extraction extents.
-3. Build comparable road/facility graph baselines for Savar and Bhayli, including topology and OSM completeness audits.
-4. Conduct field or authoritative-source verification of the highest-priority Bhayli candidate crossings before assigning engineering risk.
-5. Obtain defensible event-based rainfall and flood observations; keep rejected telemetry out of design calculations.
-6. Wire validated terrain/road evidence into the application with clear evidence labels, provenance and uncertainty.
-7. Repair backend CI lint failures and then run the complete backend test suite. Frontend typecheck, tests and production build passed in the 2026-12-07 GitHub Actions run.
+1. Investigate the large change in C694/C370 contributing area between 0.5 m, 1 m, 2 m and unlimited depression filling; do not choose a design catchment from the current range.
+2. Verify the three snapped road/flow-overlap locations against higher-resolution imagery, mapped waterways and field or authoritative drainage evidence.
+3. Treat C694 and C370 as potentially overlapping sites in the 1–2 m scenarios; establish whether they are two road crossings on one drainage corridor before counting independent catchments or impacts.
+4. Only after outlet and catchment assumptions are defensible, run bounded rainfall–runoff sensitivity using the regional IDF data, explicit runoff coefficients and time-of-concentration assumptions. Do not label outputs as design discharge without applicable standards and validation.
+5. Build comparable road/facility graph baselines and terrain-screening outputs for Savar, keeping its case study separate from Bhayli.
+6. Validate the two project-defined study boundaries and produce a checksum-backed source manifest with retrieval dates, licences and extraction extents.
+7. Integrate the verified catchment and road evidence into the map with scenario controls, provenance, uncertainty and clear distinctions between screening, observations and hypothetical scenarios.
 
 ## 8. Evidence language
 
