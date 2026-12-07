@@ -204,8 +204,8 @@ Reproducible distances and source geometry are attached to the N5 road-reference
 A 1 July 2019 Times of India report states that residents in Vasna-Bhayli TP-3 and TP-4 were experiencing waterlogging while the drainage network remained incomplete. The report is **area-level**: it does not identify a particular street, event GPS point, water depth or duration. It therefore cannot be used to label a specific road as observed flooded.
 
 To narrow the search spatially, two representative parcel locations were taken from Gujarat RERA project records (not event coordinates):
-- TP-3 FP-118 reference parcel: 22.2866 N, 73.1355 E; approximately 979.9 m from the centre of the project's candidate circle.
-- TP-4 FP-134 reference parcel: 22.2817 N, 73.1269 E; approximately 980.8 m from the centre.
+- TP-3 FP-118 reference parcel: 22.2866 N, 73.1355 E; approximately 979.9 m from the centre of the project's candidate circle. Coordinate reference: [public RERA project record](https://gethorizon.in/projects/pmay-ews-tp-03-fp-118-bhayli-vadodara-9ymo8p97).
+- TP-4 FP-134 reference parcel: 22.2817 N, 73.1269 E; approximately 980.8 m from the centre. Coordinate reference: [public RERA project record](https://gethorizon.in/projects/pmay-ews-tp-04-fp-134-bhayli-vadodara-1zoj5ia9).
 
 Both parcel anchors lie inside the project-defined 14 km² candidate circle. They are not the official TP scheme boundaries and are not event locations.
 
