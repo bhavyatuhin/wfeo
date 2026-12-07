@@ -142,6 +142,24 @@ def classify_area(rel_path: str) -> str:
     return "other"
 
 
+def find_duplicate_groups(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Return exact byte-identical file groups; this is not archive-content deduplication."""
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        digest = row.get("worktree_sha256")
+        if digest:
+            groups.setdefault(digest, []).append(row)
+    duplicates = []
+    for digest, members in sorted(groups.items()):
+        if len(members) > 1:
+            duplicates.append({
+                "sha256": digest,
+                "size_bytes": members[0].get("worktree_size_bytes"),
+                "paths": sorted(member["path"] for member in members),
+            })
+    return duplicates
+
+
 def inventory(root: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     paths = tracked_data_paths(root)
     lfs_paths = lfs_attributes(root, paths)
@@ -160,6 +178,7 @@ def inventory(root: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
 
     statuses = Counter(row["status"] for row in rows)
     areas = Counter(row["area"] for row in rows)
+    duplicates = find_duplicate_groups(rows)
     commit = run_git(root, ["rev-parse", "HEAD"]).decode().strip()
     summary = {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
@@ -175,6 +194,9 @@ def inventory(root: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         "lfs_metadata_missing": statuses.get("lfs_pointer_metadata_missing", 0),
         "missing_from_worktree": statuses.get("missing_from_worktree", 0),
         "non_lfs_files_hashed": statuses.get("verified_non_lfs", 0),
+        "exact_duplicate_groups": len(duplicates),
+        "files_in_exact_duplicate_groups": sum(len(group["paths"]) for group in duplicates),
+        "exact_duplicates": duplicates,
         "strict_pass": all(row["status"] in {"verified_lfs", "verified_non_lfs"} for row in rows),
         "verification_note": (
             "An LFS object is verified only when hydrated working-tree bytes match both "
@@ -216,6 +238,13 @@ def write_outputs(output_dir: Path, rows: list[dict[str, Any]], summary: dict[st
     lines.extend(f"| {area} | {count} |" for area, count in summary["files_by_area"].items())
     lines += ["", "## Status counts", "", "| Status | Files |", "|---|---:|"]
     lines.extend(f"| {status} | {count} |" for status, count in summary["status_counts"].items())
+    lines += ["", "## Exact duplicate files", ""]
+    if summary["exact_duplicates"]:
+        for group in summary["exact_duplicates"]:
+            lines.append(f"- SHA-256 `{group['sha256']}` ({group['size_bytes']} bytes):")
+            lines.extend(f"  - `{path}`" for path in group["paths"])
+    else:
+        lines.append("No exact duplicate files found.")
     lines += [
         "",
         "The CSV contains one row per tracked data file. LFS hashes are compared with the "
