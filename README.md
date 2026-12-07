@@ -1,34 +1,86 @@
-# Urban flood transport resilience - Savar, Bangladesh
+# WFEO 2027 · Challenge 4 — Transport Resilience Research Platform
 
-WFEO 2027 Sustainable Transport Engineering, Challenge 4: Resilient Urban and Territorial
-Transport Systems. (Working repository; the project has deliberately not been named yet.)
+An evidence-led geospatial engineering project for the WFEO 2027 Sustainable Transport Engineering Challenge, Challenge 4: Resilient Urban and Territorial Transport Systems.
 
-The system will acquire real road-network data for one 5-15 km2 study area in Savar, analyse
-connectivity and criticality, combine terrain, rainfall and SAR-detected flood observations,
-simulate road disruptions, measure essential-service accessibility and population impact, and
-optimise affordable interventions under a fixed budget.
+The project investigates how water-related disruption could affect road connectivity and access to essential services in two independent study areas:
 
-**Status:** Phase 0 (foundation) complete, awaiting review. No study area chosen and no real data
-acquired yet. See [PHASE_TRACKER.md](PHASE_TRACKER.md).
+1. **Savar, Bangladesh**
+2. **Bhayli, Vadodara, India**
+
+The case studies remain separate. Their boundaries, coordinate reference systems, source data, assumptions and results are not merged into a single score.
+
+## Research question
+
+> When flooding or waterlogging occurs, which transport links may be vulnerable, and how could disruption affect access to essential services?
+
+The platform combines mapped transport and facility context, terrain and hydrology-derived screening, rainfall-source evaluation, and explicitly hypothetical network-disruption scenarios. It exposes evidence, provenance, assumptions and limitations rather than presenting proxy indicators as confirmed flood observations.
+
+## Current research status
+
+**Research data and first engineering analyses are now in the repository.** The two working study boundaries are project-defined circular areas of approximately 14 km² each. They are not official administrative boundaries and remain subject to visual and geographic validation.
+
+Available work includes:
+- OpenStreetMap regional extracts and mapped road/facility context.
+- Copernicus DEM terrain inputs and derived terrain/hydrology rasters.
+- ESA WorldCover 2021 land-cover input for Bhayli.
+- Savar and Bhayli terrain/hydrology screening and sensitivity outputs.
+- Bhayli candidate road-investigation zones and candidate-site prioritisation at multiple grouping distances.
+- Bhayli mapped-ford evidence review and a hypothetical network-closure accessibility comparison.
+- Rainfall station quality audits and a regional IIT Madras IDF portal capture for Bhayli.
+- Research inventory and processed engineering outputs stored in Git LFS.
+
+**Important evidence boundary:** no Sentinel-1/GFM observed flood-event layer is currently established in this repository. Terrain-derived flow accumulation, mapped waterways, candidate corridors and hypothetical closures are not proof of observed inundation, road flooding, culvert failure or actual road closure. The Gujarat telemetry rainfall series has documented quality and coverage problems and is not accepted as design rainfall. The IDF capture is regional context, not a site-calibrated rainfall model.
+
+See [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) for detailed status, key results and caveats.
+
+## Platform
+
+- **Backend:** Python, FastAPI, GeoPandas/Rasterio and NetworkX.
+- **Frontend:** React, TypeScript, Vite and Leaflet.
+- **Data:** GeoJSON, CSV, GeoTIFF and OSM PBF; large binary assets are versioned with Git LFS.
+- **Evidence classes:** context, environmental susceptibility and simulated disruption remain distinct from observed flood evidence.
+
+The current web interface supports study-area discovery, mapped context layers, map inspection, measurement tools, basemap selection and dataset-integrity reporting. Terrain screening, candidate-site investigations and scenario analyses exist as research outputs; not every output is yet wired into interactive map controls.
 
 ## Read first
 
 | File | Purpose |
 |---|---|
-| [PROJECT_MASTERPLAN.md](PROJECT_MASTERPLAN.md) | Scope, architecture, phases |
-| [SCIENTIFIC_METHOD.md](SCIENTIFIC_METHOD.md) | Methods, definitions, validation, limits of claims |
-| [DATA_SOURCES.md](DATA_SOURCES.md) | Every dataset: source, licence, resolution, limitations |
-| [API_INVENTORY.md](API_INVENTORY.md) | Internal and external APIs |
+| [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) | Current datasets, results, caveats and next research priorities |
+| [PROJECT_MASTERPLAN.md](PROJECT_MASTERPLAN.md) | Research scope and system architecture |
+| [SCIENTIFIC_METHOD.md](SCIENTIFIC_METHOD.md) | Evidence rules, methods, validation and limitations |
+| [DATA_SOURCES.md](DATA_SOURCES.md) | Data provenance, access routes and quality status |
+| [API_INVENTORY.md](API_INVENTORY.md) | Backend and external API inventory |
 | [PROJECT_DECISIONS.md](PROJECT_DECISIONS.md) | Decision log |
-| [PHASE_TRACKER.md](PHASE_TRACKER.md) | Progress, gates, next task |
-| [CLAUDE.md](CLAUDE.md) | Persistent instructions for Claude Code |
-| [docs/SETUP.md](docs/SETUP.md) | Install and run |
+| [PHASE_TRACKER.md](PHASE_TRACKER.md) | Progress and next review gates |
+| [docs/SETUP.md](docs/SETUP.md) | Local setup and run instructions |
 
 ## Quick start
 
-```bash
-make setup      # uv sync + npm install
-make backend    # http://localhost:8000  (docs at /docs)
+~~~bash
+make setup
+make backend    # http://localhost:8000  (API docs: /docs)
 make frontend   # http://localhost:5173
 make test
-```
+~~~
+
+See docs/SETUP.md for prerequisites and environment configuration.
+
+## Reproducibility and data
+
+Large source and processed files are stored through Git LFS. After cloning, install Git LFS and retrieve the objects:
+
+~~~bash
+git lfs install
+git lfs pull
+~~~
+
+A successful code checkout does not prove that every large data object has been downloaded. Confirm the local LFS checkout before running data-dependent workflows.
+
+## Research integrity
+
+- Observations, mapped context, terrain-derived proxies and hypothetical simulations must remain distinguishable.
+- Candidate priorities are investigation priorities, not validated hazard rankings.
+- Missing mapped drainage does not prove that a physical drain is absent.
+- Model outputs are conditional on DEM resolution, conditioning choices, OSM completeness and network assumptions.
+- Every new dataset or result must have source, retrieval details, processing parameters, checksums where available, and limitations recorded.
