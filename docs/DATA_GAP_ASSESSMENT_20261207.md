@@ -49,6 +49,36 @@ The workflow, outputs and site-specific field protocol are now committed. It ver
 
 **Immediate engineering decision:** do not use these catchment polygons to calculate peak discharge. The next physical investigation is to locate the real drainage feature and survey its road/ditch/culvert/outfall levels at each P1 site. The field protocol is `docs/BHAYLI_P1_FIELD_VALIDATION_PROTOCOL.md`. No field observations are claimed.
 
+### Bhayli network topology and population weighting update (2026-12-08)
+
+**Road-network topology — fixed for the active Bhayli routing input**
+- The earlier clipped road layer retained original OSM node IDs after geometry clipping. Audit: 12 node IDs with endpoint spread over 1 m; maximum 110.74 m. The worst node's two clipped endpoints lie on the project-circle boundary while its original PBF node is about 9.76 m outside the circle.
+- Rebuilt from the regional Western Zone OSM PBF with a 3 km acquisition bbox and a 2 km analysis buffer. Complete road segments are retained; no geometry clipping at the study boundary.
+- Corrected inventory: 23,302 road segments, 5,150 unique ways, 20,749 graph nodes, 41,828 directed edges, 88 mapped healthcare/emergency features. Node endpoint spread >1 m: zero; maximum: 0.00 m.
+- Bhayli network disruption API and population analysis now use the buffered graph. The old clipped layer is retained for historical reproducibility.
+
+**Population-weighted access — first modelled baseline**
+- WorldPop Global2 R2025A constrained population, 100 m, 2025, CC BY 4.0, exact project polygon total 73,123.52.
+- 72,843.40 modelled residents (99.62%) have a route to a mapped healthcare/emergency feature in the current OSM graph; 280.12 (0.38%) do not. This is graph reachability, not verified real-world access.
+- Under the hypothetical ford closure, no additional population becomes unreachable; 83.01 modelled residents have a longer nearest-healthcare network distance, and 54.30 have a detour above 100 m. The population-weighted mean distance changes from 922.77 m to 922.86 m.
+- The 280.12 with no route are in two small disconnected residential OSM components: way 1305401271 (217.14 population weight; nearest healthcare-connected component 214 m away) and way 929704232 (62.98; 1,112 m away). These are priority road-connectivity verification sites, not proof that the residents are isolated.
+- About 2,397 modelled people are in population cells more than 100 m from the nearest mapped driving-road node; about 60 are more than 250 m away. This remains an OSM coverage and raster-allocation warning.
+
+**Recomputed ford scenario**
+- Uses 88 mapped healthcare/emergency features in the 2 km buffer.
+- Origin-to-facility: 87/88 reachable in baseline and closure; 0 newly unreachable; 87 routes longer, with positive detours 105.47–274.51 m.
+- Facility-to-origin: 88/88 reachable in baseline and closure; 0 newly unreachable; 88 routes longer, with positive detours 108.80–274.51 m.
+- Closure is still hypothetical and does not establish an observed flood closure, watercourse, hydraulic significance or travel time.
+
+**Remaining Bhayli gaps**
+1. Field-check the two disconnected residential components and the cells with high road snap distances; do not invent connector links.
+2. Verify all mapped healthcare features, public entrances and service status.
+3. Obtain VMC-approved/as-built drainage and culvert records, georeference them and survey invert/crown/outfall levels.
+4. Verify the ford's physical structure, connected watercourse and passability.
+5. Keep walking access as a separate network mode; the current analysis is emergency-driving-network distance only.
+
+Detailed report: `reports/BHAYLI_NETWORK_TOPOLOGY_REMEDIATION_20261208.md`.
+
 ### Savar, Bangladesh
 
 **Available**
