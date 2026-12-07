@@ -5,11 +5,12 @@
 | 1. The access problem | 0:00–0:30 | Real project map, two study-area labels | “A local disruption can become an access problem” | Savar and Bhayli are separate candidate study areas |
 | 2. The system | 0:30–1:00 | Original architecture diagram | “R-ACCESS” | Proposed system design, not deployed |
 | 3. How monitoring works | 1:00–1:50 | Sensor/gateway block diagram and alert state machine | “Measure → quality-check → alert → verify” | Site datum and thresholds require survey/authority approval |
-| 4. What the network analysis shows | 1:50–2:35 | Bhayli map + route impact result | “10 healthcare destinations remain reachable in the tested graph” | Hypothetical mapped-ford closure, not observed flood/closure |
-| 5. What uncertainty tells us | 2:35–3:10 | Catchment area scenario table/chart | “Terrain-derived screening is sensitive to conditioning” | Do not call the catchments validated |
-| 6. Prototype demonstration | 3:10–4:10 | Browser recording of Operations tab | “Synthetic demonstration input” | Keep demo banner visible; show outage → UNKNOWN |
-| 7. Feasibility | 4:10–4:40 | BOM and deployment checklist | “Indicative prototype hardware: ₹7.2k–₹8.7k” | Excludes labour, connectivity, shipping, commissioning |
-| 8. Close | 4:40–5:00 | Return to architecture and title | “Preserve access through accountable response” | No lives-saved or forecast claim |
+| 4. Savar event and route stress test | 1:50–2:35 | Savar N5 event landmark, selected segment, SW69 gauge point and route impact result | “30 of 95 event-side routes become longer in the hypothetical N5 closure” | Landmark is 57 m from road segment; SW69 is tidal river-stage context; no observed closure or time series acquired |
+| 5. Bhayli evidence and network test | 2:35–3:15 | TP-3/TP-4 anchors, 2026 area-level reports, mapped-ford result | “10 healthcare destinations remain reachable in the tested graph” | 2026 reports are not geocoded; hypothetical mapped-ford closure |
+| 6. Terrain uncertainty | 3:15–3:40 | Catchment area scenario table/chart | “Terrain-derived screening is sensitive to conditioning” | Do not call the catchments validated |
+| 7. Prototype demonstration | 3:40–4:30 | Browser recording of Operations tab; show both precomputed scenarios and sensor outage | “Synthetic input · precomputed network scenarios” | Keep demo banner visible; browser does not dynamically recalculate routes; show outage → UNKNOWN |
+| 8. Feasibility | 4:30–4:50 | BOM and deployment checklist | “Indicative prototype hardware: ₹7.2k–₹8.7k” | Excludes labour, connectivity, shipping, commissioning |
+| 9. Close | 4:50–5:00 | Return to architecture and title | “Preserve access through accountable response” | No lives-saved or forecast claim |
 
 ## Production notes
 
