@@ -89,7 +89,7 @@ The Savar N5 network scenario removes one 111.08 m one-way OSM road segment (way
 
 Facility snapping is a known uncertainty: median snap distance is 18.99 m, maximum 102.94 m, seven features are snapped over 50 m and one over 100 m. Polygon facilities use representative points, not verified public entrances. The event location is a landmark proxy, not event GPS. The route outputs are in data/processed/savar/network_resilience/n5_event_accessibility_v2/.
 
-Savar still lacks an authoritative drain/culvert inventory, actual SW69 time series, georeferenced flood extent, verified road/bridge levels and population-weighted service-access analysis. Do not present the N5 scenario as field validation.
+Savar still lacks an authoritative drain/culvert inventory, actual SW69 time series, georeferenced flood extent, verified road/bridge levels and population-weighted service-access analysis. A reusable FastAPI network disruption service now exposes GET /api/network/scenarios and POST /api/network/scenarios/{scenario_id}/run; both Savar and Bhayli real-data scenarios are covered by integration tests. The Operations browser panel still displays precomputed results and the backend is not yet deployed to production. Do not present the N5 scenario as field validation.
 
 ## 5. What is not established
 
