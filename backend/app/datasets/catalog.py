@@ -202,8 +202,17 @@ def _extract_polygon_geometry(geojson_obj: dict[str, Any]) -> dict[str, Any] | N
     return None
 
 
+def _is_git_lfs_pointer(path: Path) -> bool:
+    """Return True when checkout contains an LFS pointer instead of the hydrated asset."""
+    try:
+        with path.open("rb") as stream:
+            return stream.read(128).startswith(b"version https://git-lfs.github.com/spec/v1")
+    except OSError:
+        return False
+
+
 def _validate_json_file(path: Path, label: str) -> _FileValidation:
-    if not path.is_file():
+    if not path.is_file() or _is_git_lfs_pointer(path):
         return _FileValidation(status="missing")
     try:
         raw = path.read_text(encoding="utf-8")
@@ -263,7 +272,7 @@ def _validate_geojson_file(path: Path, label: str) -> _FileValidation:
 
 
 def _validate_csv_file(path: Path, label: str) -> _FileValidation:
-    if not path.is_file():
+    if not path.is_file() or _is_git_lfs_pointer(path):
         return _FileValidation(status="missing")
     try:
         with path.open("r", encoding="utf-8-sig", newline="") as fh:
@@ -282,7 +291,7 @@ def _validate_csv_file(path: Path, label: str) -> _FileValidation:
 
 
 def _validate_geotiff_file(path: Path, label: str) -> _FileValidation:
-    if not path.is_file():
+    if not path.is_file() or _is_git_lfs_pointer(path):
         return _FileValidation(status="missing")
     try:
         with rasterio.open(path) as ds:
