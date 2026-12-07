@@ -30,7 +30,7 @@ const SAVAR_STRESS_TEST = {
   maxDetourM: 322.77,
   detourLabel: "median detour among affected routes",
   sourceUrl: "https://github.com/bhavyatuhin/wfeo/blob/main/data/processed/savar/network_resilience/n5_event_accessibility_v2/analysis_summary.json",
-  note: "Precomputed directed OSM graph result · one hypothetical 111.08 m N5 segment removed · event landmark is 57.24 m from the selected segment · not an observed road closure.",
+  note: "Precomputed directed OSM graph result · one hypothetical 111.08 m N5 segment removed · event landmark is 57.24 m from the selected segment. Reverse direction: 93/95 facilities reach the event endpoint in baseline; two are already unreachable. Facility snap median 18.99 m, maximum 102.94 m; polygon facilities use representative points, not verified entrances. Not an observed road closure.",
 };
 
 function classify(samples: number[], watch: number, warning: number): AlertState {
