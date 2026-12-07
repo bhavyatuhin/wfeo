@@ -5,7 +5,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import networkx as nx
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Point
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -107,4 +107,55 @@ def test_buffered_drainage_candidates_require_explicit_osm_tags():
     assert result["drainage_candidate_type"].tolist() == [
         "mapped_open_drain_or_ditch",
         "mapped_culvert_tag",
+    ]
+
+
+
+def test_healthcare_feature_snap_audit_distinguishes_features_from_unique_nodes():
+    graph = nx.MultiDiGraph()
+    graph.add_node("n1", x=0.0, y=0.0)
+    graph.add_node("n2", x=1000.0, y=0.0)
+    facilities = gpd.GeoDataFrame(
+        [
+            {"id": 1, "amenity": "hospital"},
+            {"id": 2, "amenity": "clinic"},
+            {"id": 3, "amenity": "pharmacy"},
+            {"id": 4, "amenity": "dentist"},
+            {"id": 5, "emergency": "yes"},
+            {"id": 6},
+        ],
+        geometry=[
+            Point(10, 0),
+            Point(100, 0),
+            Point(200, 0),
+            Point(500, 0),
+            Point(900, 0),
+            None,
+        ],
+        crs="EPSG:32646",
+    )
+
+    seeds, diagnostics = ACCESS.facility_seeds(
+        facilities,
+        graph,
+        lambda geometry: geometry if geometry is not None else None,
+    )
+
+    assert len(diagnostics) == 6
+    assert len(seeds) == 2
+    assert [item["facility_category"] for item in diagnostics] == [
+        "hospital",
+        "clinic",
+        "pharmacy",
+        "dentist",
+        "emergency_tagged_unclassified",
+        "unclassified",
+    ]
+    assert [item["snap_status"] for item in diagnostics] == [
+        "within_50m",
+        "50_to_100m",
+        "100_to_250m",
+        "over_250m",
+        "within_50m",
+        "no_access_point",
     ]
