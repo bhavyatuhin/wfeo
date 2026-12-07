@@ -211,6 +211,43 @@ function mockResponse(
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  it("loads the Savar reported road-waterlogging evidence as a separate map layer", async () => {
+    const fetchMock = vi.fn().mockImplementation((input: string) => {
+      if (input.endsWith("/api/health")) return Promise.resolve(mockResponse({ status: "ok" }));
+      if (input.endsWith("/api/datasets")) return Promise.resolve(mockResponse(dualDatasetList));
+      if (input.includes("/api/datasets/savar/summary")) return Promise.resolve(mockResponse(summaryFor("savar")));
+      if (input.includes("/api/datasets/") && input.includes("/layers/")) {
+        return Promise.resolve(mockResponse({ type: "FeatureCollection", features: [] }));
+      }
+      if (input === "/data/savar_reported_waterlogging_evidence_2023.geojson") {
+        return Promise.resolve(mockResponse({
+          type: "FeatureCollection",
+          features: [
+            { type: "Feature", properties: { feature_role: "reported_event_landmark_reference" }, geometry: { type: "Point", coordinates: [90.25786, 23.85056] } },
+            { type: "Feature", properties: { feature_role: "nearest_mapped_road_reference" }, geometry: { type: "Point", coordinates: [90.25839, 23.8504] } },
+            { type: "Feature", properties: { feature_role: "nearest_osm_road_edge" }, geometry: { type: "LineString", coordinates: [[90.25834, 23.85025], [90.25868, 23.8512]] } },
+          ],
+        }));
+      }
+      return Promise.resolve(mockResponse({ detail: "Not found" }, 404));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<App />);
+
+    const layerLabel = await screen.findByText("Reported road waterlogging (2023)");
+    const row = layerLabel.closest("label") as HTMLElement;
+    const checkbox = within(row).getByRole("checkbox");
+    expect(checkbox).toBeEnabled();
+
+    fireEvent.click(checkbox);
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith("/data/savar_reported_waterlogging_evidence_2023.geojson", undefined);
+      expect(within(row).getByText("Loaded · 3 features")).toBeInTheDocument();
+    });
+  });
+
 });
 
 describe("App", () => {
