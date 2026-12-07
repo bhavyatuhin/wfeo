@@ -53,7 +53,7 @@ No verified event-specific flood extent, field-measured road water depth, confir
 
 ## 6. Prototype
 
-The web prototype demonstrates the operational logic using synthetic test readings. An operator can add samples, change illustrative thresholds, observe the alert state, simulate a sensor outage, acknowledge an advisory, record a demonstration field-check step and run the existing hypothetical Bhayli closure scenario. The prototype clearly labels synthetic input and does not change a real road status or send public warnings.
+The web prototype demonstrates the operational logic using synthetic test readings. An operator can add samples, change illustrative thresholds, observe the alert state, simulate a sensor outage, acknowledge an advisory, record a demonstration field-check step and reveal the precomputed hypothetical Bhayli closure result. The current browser prototype does not dynamically recalculate the road graph; it presents the documented output from the earlier network analysis. It clearly labels synthetic input and does not change a real road status or send public warnings.
 
 This digital prototype demonstrates the workflow and the integration between monitoring logic and network consequences. It does not represent a deployed sensor, live data feed or field-validated warning service.
 
