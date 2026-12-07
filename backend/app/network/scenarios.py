@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 BHYLI_BUFFERED_FACILITIES_PATH = (
-    "processed/bhayli/essential_facilities/"
-    "bhayli_healthcare_facilities_buffer_2km.geojson"
+    "processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson"
 )
 
 SCENARIOS: dict[str, dict] = {
