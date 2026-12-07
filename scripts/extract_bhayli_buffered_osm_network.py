@@ -24,6 +24,7 @@ METRIC_CRS = "EPSG:32643"
 SOURCE_CRS = "EPSG:4326"
 BUFFER_M = 2000
 ACQUISITION_BUFFER_M = 3000
+# Hydrography features are extracted separately from roads and are never treated as field-verified drains.
 
 ROADS_OUTPUT = NETWORK_DIR / "bhayli_roads_buffer_2km.geojson"
 NODES_OUTPUT = NETWORK_DIR / "bhayli_road_nodes_buffer_2km.geojson"
