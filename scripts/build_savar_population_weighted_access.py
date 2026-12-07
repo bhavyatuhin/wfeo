@@ -579,10 +579,13 @@ def main() -> None:
     facilities_m = facilities.to_crs(METRIC_CRS)
     build_graph, facility_access_point = load_network_helpers()
     graph, graph_quality = build_graph(roads_m, coordinate_method="mean")
+    closure_audit = closure_edge_audit(graph)
     baseline_graph, _ = build_simple_digraph(graph, closed=False)
     closure_graph, removed_edges = build_simple_digraph(graph, closed=True)
-    if removed_edges == 0:
-        raise ValueError(f"Configured N5 event-segment way {CLOSURE_WAY_ID} was not found.")
+    if removed_edges != closure_audit["directed_edge_count"]:
+        raise ValueError(
+            "Applied N5 closure edge count differs from the exact endpoint audit."
+        )
 
     seeds = facility_seeds(facilities_m, graph, facility_access_point)
     baseline_distances = multi_source_distances(baseline_graph, seeds, reverse=True)
