@@ -1,0 +1,290 @@
+import { useMemo, useState } from "react";
+
+type AlertState = "unknown" | "normal" | "watch" | "warning";
+
+type Props = {
+  studyName: string;
+  isBhayli: boolean;
+};
+
+const BHAYLI_STRESS_TEST = {
+  name: "Mapped-ford closure stress test",
+  reachable: 10,
+  unreachable: 0,
+  minDetourM: 109,
+  maxDetourM: 275,
+};
+
+function classify(samples: number[], watch: number, warning: number): AlertState {
+  const recent = samples.slice(-5);
+  if (recent.length === 0) return "unknown";
+  const warningHits = recent.filter((value) => value >= warning).length;
+  const watchHits = recent.filter((value) => value >= watch).length;
+  if (warningHits >= 3) return "warning";
+  if (watchHits >= 3) return "watch";
+  return "normal";
+}
+
+export default function OperationsPrototype({ studyName, isBhayli }: Props) {
+  const [reading, setReading] = useState(18);
+  const [watchThreshold, setWatchThreshold] = useState(30);
+  const [warningThreshold, setWarningThreshold] = useState(45);
+  const [samples, setSamples] = useState<number[]>([]);
+  const [sensorAvailable, setSensorAvailable] = useState(true);
+  const [reviewed, setReviewed] = useState(false);
+  const [fieldChecked, setFieldChecked] = useState(false);
+  const [closureRun, setClosureRun] = useState(false);
+  const [log, setLog] = useState<string[]>([
+    "Prototype session opened · no live device connected",
+  ]);
+
+  const thresholdsValid =
+    Number.isFinite(watchThreshold) &&
+    Number.isFinite(warningThreshold) &&
+    watchThreshold >= 0 &&
+    warningThreshold > watchThreshold;
+  const alertState = useMemo(
+    () =>
+      !sensorAvailable || !thresholdsValid
+        ? "unknown"
+        : classify(samples, watchThreshold, warningThreshold),
+    [samples, sensorAvailable, thresholdsValid, watchThreshold, warningThreshold],
+  );
+  const lastReading = samples.length ? samples[samples.length - 1] : null;
+
+  function addLog(message: string) {
+    setLog((current) => [message, ...current].slice(0, 8));
+  }
+
+  function addSample() {
+    if (!sensorAvailable || !thresholdsValid) return;
+    setSamples((current) => [...current, reading].slice(-20));
+    setReviewed(false);
+    setFieldChecked(false);
+    setClosureRun(false);
+    addLog(`Synthetic water-level sample recorded · ${reading} cm`);
+  }
+
+  function acknowledge() {
+    setReviewed(true);
+    addLog("Operator acknowledged advisory · demonstration only");
+  }
+
+  function completeFieldCheck() {
+    setFieldChecked(true);
+    addLog("Field-check step completed in prototype · not a real inspection");
+  }
+
+  function runClosureScenario() {
+    setClosureRun(true);
+    addLog("Hypothetical mapped-ford closure analysis executed");
+  }
+
+  function completeRecovery() {
+    setClosureRun(false);
+    setFieldChecked(false);
+    setReviewed(false);
+    addLog("Reopening workflow completed in prototype · no real road status changed");
+  }
+
+  function toggleSensor() {
+    setSensorAvailable((available) => !available);
+    setReviewed(false);
+    setFieldChecked(false);
+    setClosureRun(false);
+    addLog(sensorAvailable ? "Sensor feed interrupted · status becomes UNKNOWN" : "Synthetic sensor feed restored");
+  }
+
+  const stateLabel: Record<AlertState, string> = {
+    unknown: "UNKNOWN",
+    normal: "NORMAL",
+    watch: "WATCH",
+    warning: "WARNING",
+  };
+
+  return (
+    <section className="ops-workspace" aria-label="R-ACCESS incident operations prototype">
+      <div className="ops-banner">
+        <span className="ops-demo-dot" />
+        <div>
+          <strong>DEMONSTRATION MODE · SYNTHETIC INPUTS</strong>
+          <p>No live sensor is connected. No real road status or public warning is changed by this prototype.</p>
+        </div>
+      </div>
+
+      <div className="ops-heading">
+        <div>
+          <p className="ops-eyebrow">R-ACCESS / INCIDENT WORKFLOW</p>
+          <h2>From water-level signal to access continuity</h2>
+          <p>{studyName} · A human-supervised operational sequence</p>
+        </div>
+        <span className="ops-state" data-state={alertState} role="status">
+          <i />
+          {stateLabel[alertState]}
+        </span>
+      </div>
+
+      <div className="ops-grid">
+        <article className="ops-card ops-sensor">
+          <div className="ops-card-head">
+            <div>
+              <span className="ops-step">01 / MONITOR</span>
+              <h3>Water-level node</h3>
+            </div>
+            <span className="ops-tag">SIMULATED</span>
+          </div>
+          <div className="ops-reading">
+            <strong>{lastReading === null ? "—" : lastReading.toFixed(0)}</strong>
+            <span>cm</span>
+          </div>
+          <p className="ops-muted">
+            {lastReading === null
+              ? "No sample recorded in this session."
+              : "Latest synthetic reading · relative level only"}
+          </p>
+          <label className="ops-field">
+            <span>Test reading <b>{reading} cm</b></span>
+            <input
+              aria-label="Synthetic water level reading"
+              type="range"
+              min="0"
+              max="100"
+              step="1"
+              value={reading}
+              onChange={(event) => setReading(Number(event.target.value))}
+            />
+          </label>
+          <button className="ops-primary" type="button" onClick={addSample} disabled={!sensorAvailable || !thresholdsValid}>
+            Add synthetic sample
+          </button>
+          <button className="ops-secondary" type="button" onClick={toggleSensor}>
+            {sensorAvailable ? "Simulate sensor outage" : "Restore demo feed"}
+          </button>
+          <div className="ops-sample-meta">
+            <span>Samples in rolling window</span>
+            <strong>{samples.slice(-5).length} / 5</strong>
+          </div>
+        </article>
+
+        <article className="ops-card">
+          <div className="ops-card-head">
+            <div>
+              <span className="ops-step">02 / INTERPRET</span>
+              <h3>Alert configuration</h3>
+            </div>
+            <span className="ops-tag ops-tag-warn">NOT CALIBRATED</span>
+          </div>
+          <p className="ops-muted">
+            Illustrative thresholds for software testing only. A surveyed road datum and authority-approved safe-passage criteria are required before deployment.
+          </p>
+          <div className="ops-thresholds">
+            <label className="ops-field">
+              <span>Watch threshold (cm)</span>
+              <input type="number" min="0" max="99" value={watchThreshold} onChange={(event) => setWatchThreshold(Number(event.target.value))} />
+            </label>
+            <label className="ops-field">
+              <span>Warning threshold (cm)</span>
+              <input type="number" min="1" max="100" value={warningThreshold} onChange={(event) => setWarningThreshold(Number(event.target.value))} />
+            </label>
+          </div>
+          {!thresholdsValid && <p className="ops-error" role="alert">Warning threshold must be greater than the watch threshold. Alert state is UNKNOWN.</p>}
+          <div className="ops-rule">
+            <strong>3 of the last 5 valid samples</strong>
+            <span>are required to enter Watch or Warning. Missing/stale data never means safe.</span>
+          </div>
+          <div className="ops-sample-strip" aria-label="Recent synthetic samples">
+            {samples.slice(-5).map((sample, index) => (
+              <span key={`${samples.length - 5 + index}-${sample}`} data-level={sample >= warningThreshold ? "warning" : sample >= watchThreshold ? "watch" : "normal"}>
+                {sample}
+              </span>
+            ))}
+            {samples.length === 0 && <span className="ops-empty-sample">Awaiting test samples</span>}
+          </div>
+        </article>
+
+        <article className="ops-card ops-action">
+          <div className="ops-card-head">
+            <div>
+              <span className="ops-step">03 / VERIFY</span>
+              <h3>Human review</h3>
+            </div>
+            <span className="ops-tag">AUTHORITY CONTROL</span>
+          </div>
+          <p className="ops-muted">
+            Sensor thresholds create an advisory, not a road closure. A designated person must review the signal and verify conditions on site.
+          </p>
+          <div className="ops-checklist">
+            <div data-done={reviewed}><i>{reviewed ? "✓" : "1"}</i><span>Operator reviews alert and data quality</span></div>
+            <div data-done={fieldChecked}><i>{fieldChecked ? "✓" : "2"}</i><span>Field-check step is recorded</span></div>
+            <div data-done={closureRun}><i>{closureRun ? "✓" : "3"}</i><span>Access impact scenario is run</span></div>
+          </div>
+          <button className="ops-primary" type="button" onClick={acknowledge} disabled={alertState === "normal" || alertState === "unknown" || reviewed}>
+            Acknowledge advisory
+          </button>
+          <button className="ops-secondary" type="button" onClick={completeFieldCheck} disabled={!reviewed || fieldChecked}>
+            Record demo field check
+          </button>
+        </article>
+
+        <article className="ops-card ops-network">
+          <div className="ops-card-head">
+            <div>
+              <span className="ops-step">04 / PRESERVE ACCESS</span>
+              <h3>Road-network response</h3>
+            </div>
+            <span className="ops-tag">SCENARIO MODEL</span>
+          </div>
+          {isBhayli ? (
+            <>
+              <p className="ops-muted">
+                Run the existing Bhayli mapped-ford stress test as a separate hypothetical scenario. It is not automatically inferred from the synthetic water reading.
+              </p>
+              <button className="ops-primary" type="button" onClick={runClosureScenario} disabled={!fieldChecked || closureRun}>
+                Run hypothetical closure analysis
+              </button>
+              {closureRun ? (
+                <div className="ops-results" aria-live="polite">
+                  <div><strong>{BHAYLI_STRESS_TEST.reachable}</strong><span>healthcare destinations remain reachable</span></div>
+                  <div><strong>{BHAYLI_STRESS_TEST.unreachable}</strong><span>destinations become unreachable in this graph</span></div>
+                  <div><strong>+{BHAYLI_STRESS_TEST.minDetourM}–{BHAYLI_STRESS_TEST.maxDetourM} m</strong><span>shortest-route distance increase across tested destinations</span></div>
+                  <p>Mapped OSM ford closure · hypothetical graph test · not observed flood evidence or emergency travel-time validation.</p>
+                </div>
+              ) : (
+                <div className="ops-placeholder">Complete the review and demo field-check steps to unlock the route-impact demonstration.</div>
+              )}
+              <button className="ops-secondary" type="button" onClick={completeRecovery} disabled={!closureRun}>
+                Complete reopening drill
+              </button>
+            </>
+          ) : (
+            <div className="ops-placeholder">
+              The Savar study is kept separate. Its comparable validated closure/access scenario is not yet available; no Bhayli result is copied into this region.
+            </div>
+          )}
+        </article>
+      </div>
+
+      <div className="ops-footer-grid">
+        <section className="ops-card ops-log">
+          <div className="ops-card-head">
+            <div>
+              <span className="ops-step">AUDIT TRAIL</span>
+              <h3>Session event log</h3>
+            </div>
+            <button className="ops-text-button" type="button" onClick={() => { setSamples([]); setReviewed(false); setFieldChecked(false); setClosureRun(false); setLog(["Prototype session reset · no live device connected"]); }}>
+              Reset session
+            </button>
+          </div>
+          <ol>
+            {log.map((entry, index) => <li key={`${entry}-${index}`}>{entry}</li>)}
+          </ol>
+        </section>
+        <section className="ops-card ops-integrity">
+          <span className="ops-step">SAFETY BOUNDARY</span>
+          <h3>Unknown is not safe</h3>
+          <p>Sensor loss, stale timestamps, invalid readings or a failed gateway must produce an UNKNOWN state and a maintenance escalation. Only an authorised road authority can approve a real closure or reopening.</p>
+        </section>
+      </div>
+    </section>
+  );
+}
