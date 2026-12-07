@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import urllib.request
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,7 @@ from typing import Any
 import geopandas as gpd
 import networkx as nx
 import numpy as np
+import pandas as pd
 import rasterio
 from pyproj import Transformer
 from shapely.geometry import box
@@ -169,14 +171,80 @@ def build_simple_digraph(graph: nx.MultiDiGraph, closed: bool) -> tuple[nx.DiGra
     return directed, removed
 
 
+def clean_tag(value: Any) -> str | None:
+    if value is None or pd.isna(value):
+        return None
+    return str(value).strip()
+
+
+def healthcare_feature_category(row: Any) -> str:
+    amenity = (clean_tag(row.get("amenity")) or "").lower()
+    healthcare = (clean_tag(row.get("healthcare")) or "").lower()
+    emergency = (clean_tag(row.get("emergency")) or "").lower()
+    if amenity == "hospital" or healthcare == "hospital":
+        return "hospital"
+    if amenity == "clinic" or healthcare in {"clinic", "community_clinic"}:
+        return "clinic"
+    if amenity == "pharmacy" or healthcare == "pharmacy":
+        return "pharmacy"
+    if amenity == "dentist" or healthcare == "dentist":
+        return "dentist"
+    if healthcare in {"lab", "laboratory"}:
+        return "laboratory"
+    if emergency == "yes":
+        return "emergency_tagged_unclassified"
+    if amenity or healthcare:
+        return "other_tagged_healthcare"
+    return "unclassified"
+
+
+def facility_snap_status(distance_m: float | None) -> str:
+    if distance_m is None:
+        return "no_access_point"
+    if distance_m <= 50:
+        return "within_50m"
+    if distance_m <= 100:
+        return "50_to_100m"
+    if distance_m <= 250:
+        return "100_to_250m"
+    return "over_250m"
+
+
 def facility_seeds(
     facilities: gpd.GeoDataFrame, graph: nx.MultiDiGraph, facility_access_point: Any
-) -> list[tuple[str, float]]:
+) -> tuple[list[tuple[str, float]], list[dict[str, Any]]]:
     seeds: dict[str, float] = {}
-    for _, row in facilities.iterrows():
-        point = facility_access_point(row.geometry)
+    diagnostics = []
+    for index, row in facilities.iterrows():
+        geometry = row.geometry
+        point = facility_access_point(geometry)
+        geometry_type = geometry.geom_type if geometry is not None else None
+        access_method = (
+            "point"
+            if geometry_type == "Point"
+            else "representative_point"
+            if geometry_type in {"Polygon", "MultiPolygon"}
+            else "unavailable"
+        )
+        diagnostic = {
+            "facility_row": str(index),
+            "osm_type": clean_tag(row.get("osm_type")),
+            "osm_id": clean_tag(row.get("id")),
+            "name": clean_tag(row.get("name")),
+            "amenity": clean_tag(row.get("amenity")),
+            "healthcare": clean_tag(row.get("healthcare")),
+            "emergency": clean_tag(row.get("emergency")),
+            "facility_category": healthcare_feature_category(row),
+            "source_geometry_type": geometry_type,
+            "access_point_method": access_method,
+            "nearest_network_node_id": None,
+            "snap_distance_m": None,
+            "snap_status": "no_access_point",
+        }
         if point is None:
+            diagnostics.append(diagnostic)
             continue
+
         best_node: str | None = None
         best_distance = float("inf")
         x, y = float(point.x), float(point.y)
@@ -187,9 +255,14 @@ def facility_seeds(
                 best_distance = distance
         if best_node is not None:
             seeds[best_node] = min(seeds.get(best_node, float("inf")), best_distance)
+            diagnostic["nearest_network_node_id"] = best_node
+            diagnostic["snap_distance_m"] = round(best_distance, 3)
+            diagnostic["snap_status"] = facility_snap_status(best_distance)
+        diagnostics.append(diagnostic)
+
     if not seeds:
-        raise ValueError("No healthcare facilities could be snapped to the road graph.")
-    return sorted(seeds.items())
+        raise ValueError("No healthcare-related OSM features could be snapped to the road graph.")
+    return sorted(seeds.items()), diagnostics
 
 
 def multi_source_distances(
@@ -587,7 +660,9 @@ def main() -> None:
             "Applied N5 closure edge count differs from the exact endpoint audit."
         )
 
-    seeds = facility_seeds(facilities_m, graph, facility_access_point)
+    seeds, facility_snap_diagnostics = facility_seeds(
+        facilities_m, graph, facility_access_point
+    )
     baseline_distances = multi_source_distances(baseline_graph, seeds, reverse=True)
     closure_distances = multi_source_distances(closure_graph, seeds, reverse=True)
 
@@ -614,8 +689,21 @@ def main() -> None:
         "population_raster_sum_before_scaling": raster_population,
         "population_raster_to_api_scale_factor": scale_factor,
         "study_area_km2_api": api_metadata["area_km2_api"],
-        "healthcare_facility_count": int(len(facilities_m)),
-        "snapped_healthcare_facility_count": int(len(seeds)),
+        "healthcare_related_osm_feature_count": int(len(facilities_m)),
+        "healthcare_feature_type_counts": dict(
+            Counter(item["facility_category"] for item in facility_snap_diagnostics)
+        ),
+        "healthcare_feature_snap_status_counts": dict(
+            Counter(item["snap_status"] for item in facility_snap_diagnostics)
+        ),
+        "healthcare_features_with_access_point": sum(
+            item["snap_distance_m"] is not None for item in facility_snap_diagnostics
+        ),
+        "healthcare_features_within_250m_of_road_network": sum(
+            item["snap_distance_m"] is not None and item["snap_distance_m"] <= 250
+            for item in facility_snap_diagnostics
+        ),
+        "unique_healthcare_network_seed_node_count": int(len(seeds)),
         "road_graph": graph_quality,
         "analysis_revision": ANALYSIS_REVISION,
         "analysis_config": str(CONFIG_PATH.relative_to(ROOT)),
@@ -657,6 +745,13 @@ def main() -> None:
     })
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    snap_diagnostics_path = OUTPUT_DIR / "healthcare_feature_snap_diagnostics.csv"
+    pd.DataFrame(facility_snap_diagnostics).to_csv(
+        snap_diagnostics_path, index=False
+    )
+    metrics["healthcare_feature_snap_diagnostics_file"] = str(
+        snap_diagnostics_path.relative_to(ROOT)
+    )
     (OUTPUT_DIR / "population_access_metrics.json").write_text(
         json.dumps(metrics, indent=2), encoding="utf-8"
     )
@@ -692,6 +787,12 @@ def main() -> None:
         "roads_sha256": sha256_file(ROADS_PATH),
         "healthcare_facilities": str(FACILITIES_PATH.relative_to(ROOT)),
         "healthcare_facilities_sha256": sha256_file(FACILITIES_PATH),
+        "healthcare_feature_snap_diagnostics": str(
+            snap_diagnostics_path.relative_to(ROOT)
+        ),
+        "healthcare_feature_snap_diagnostics_sha256": sha256_file(
+            snap_diagnostics_path
+        ),
         "waterways": "data/processed/savar/transport_network/savar_waterways_buffer_2km.geojson",
         "waterways_sha256": sha256_file(
             ROOT / "data/processed/savar/transport_network/savar_waterways_buffer_2km.geojson"
