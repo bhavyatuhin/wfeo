@@ -144,3 +144,16 @@ A reproducible no-key Open-Meteo Historical Weather API query is committed in sc
 Tests cover point placement inside the project boundary, daily aggregation and missing-hour counts. A workflow at .github/workflows/savar-rainfall-context.yml validates and commits the result.
 
 **No rainfall values are claimed yet.** The workflow must complete first. ECMWF IFS is a model-based regional historical estimate, not a Savar or BMD gauge record. A ~9 km grid may cover most of the 14 km² study circle with only one cell. It is context for the event chronology, not a local IDF curve, design rainfall or hydraulic model input. Daily totals are not directly equated with the BMD-reported 24-hour windows until the hourly interval convention is checked.
+
+
+## 12. Field validation protocol
+
+A safe and reproducible A1 field protocol is committed at docs/SAVAR_A1_FIELD_VALIDATION_PROTOCOL.md, together with a blank flood incident schema at data/templates/flood_incident_template.csv. The protocol covers:
+
+- Separate N5 and Tongi–Ashulia–EPZ event corridors.
+- OSM drainage candidates, road/waterway intersections and candidate culverts/outfalls.
+- Healthcare facility entrances and actual access roads.
+- Evidence classes, GPS accuracy, timestamps, measurement methods, vertical datum, photo provenance, confidence and verification status.
+- Safe survey rules: no entry into drains/culverts/confined spaces, no walking through floodwater, no unsafe traffic exposure and no collection of personal identifiers.
+
+The existing data/templates/drainage_asset_register_template.csv remains the drainage-asset schema. The protocol and templates are not observations. No field survey, measured depth, verified culvert or observed road closure is claimed.
