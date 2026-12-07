@@ -14,7 +14,8 @@ The controlling deadline and judging-aligned work packages are in [SUBMISSION_EX
 - [x] Preliminary India retail-based BOM and feasibility study documented in `docs/FEASIBILITY_STUDY.md` and `submission/bill_of_materials.csv`; installation and recurring costs remain unquoted.
 - [x] Human-supervised synthetic incident workflow implemented in the Operations tab with alert thresholds, outage/unknown handling, operator review, demo field-check and Bhayli hypothetical closure result; frontend tests pass.
 - [x] English submission draft, evidence register, five-minute script and storyboard committed under `submission/`.
-- [x] Local documentary context reviewed: Savar Municipality Climate Action Plan 2024, Savar/Ashulia 2023 waterlogging report, Bhayli 2024 waterlogging report and Vadodara District Disaster Management Plan 2024–25. These remain non-georeferenced context, not candidate-site flood evidence.
+- [x] Local documentary context reviewed for both study areas.
+- [x] First road-specific Savar event geolocated: 6 Oct 2023 reported waterlogging/traffic disruption near Mushroom Development Institute on N5; landmark-based location proxy and nearest OSM road reference committed as GeoJSON and added to the map layer. Exact event GPS/depth/polygon remain unavailable.
 - [ ] Record final five-minute video, add registered team photo, verify team eligibility and upload/confirm the Zealous submission.
 
 Do not mark a work package complete until the corresponding output is committed and verified. The challenge deadline is 2026-12-12 23:59 UTC (2026-12-13 05:59 Bangladesh time).
@@ -25,7 +26,7 @@ Do not mark a work package complete until the corresponding output is committed 
 
 Two independent working candidate study areas are now in the repository: Savar, Bangladesh and Bhayli, Vadodara, India (approximately 14 km² each). Both boundaries are project-defined circles and remain pending visual/geographic validation.
 
-Raw source data and processed engineering outputs are committed, with large files stored in Git LFS. Bhayli currently has the more extensive engineering investigation: terrain-conditioning sensitivity, candidate road-investigation zones, candidate-site prioritisation, mapped-ford review and a hypothetical healthcare-route closure comparison. Savar has terrain/hydrology and sensitivity outputs, but its comparable road-network and service-access analysis remains a priority.
+Raw source data and processed engineering outputs are committed, with large files stored in Git LFS. Bhayli currently has the more extensive engineering investigation: terrain-conditioning sensitivity, candidate road-investigation zones, candidate-site prioritisation, mapped-ford review and a hypothetical healthcare-route closure comparison. Savar has a 5,930-segment road inventory, 95 healthcare facilities, terrain/hydrology sensitivity and road/waterway proximity screening; one reported N5 waterlogging event is now mapped. Event-level flood polygons, road-closure records and road-network service-access analysis still need validation.
 
 See [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) for the evidence register, current numerical results and limitations.
 
@@ -71,7 +72,7 @@ Candidates and cost sources (D-018); budget-constrained solver; sensitivity.
 ## Phase 7 - Integration, validation, reporting
 UI for layers/scenarios/results with evidence labels; validation and sensitivity; reproducibility audit; write-up.
 
-## Next work package — Bhayli catchment interpretation and engineering validation
+## Next work package — road-level flood evidence and exposure validation
 
 1. [x] Delineate the three leading Bhayli candidate upstream basins across four D8 depression-conditioning scenarios; outputs are committed in candidate_catchment_delineation_v2.
 2. Investigate the large catchment-area and boundary sensitivity for C694/C370; unlimited-fill areas are extreme and must not be selected as design catchments.
@@ -104,7 +105,7 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 - [x] Raw and processed research data committed using Git LFS
 - [ ] Verify source licences, retrieval metadata and checksums in a complete manifest register
 - [ ] Establish observed flood-event evidence from an authoritative dated source; do not substitute susceptibility for observation
-- [ ] Build comparable Savar road/facility and service-access analyses
+- [ ] Complete event-specific flood evidence and road-network service-access analysis for both areas
 
 ## CI status (2026-12-07)
 
@@ -129,3 +130,11 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 - [ ] Record/inspect video and team photo; finalize and submit.
 
 **Deployment note:** Vercel currently reports no project linked to `bhavyatuhin/wfeo`. The repository's FastAPI backend is not configured as a Vercel function, so a frontend-only Vercel deployment would show the API as offline. No misleading partial deployment has been created.
+
+
+## Road-specific flood evidence log (2026-12-07)
+
+- [x] Savar N5 reported waterlogging point and nearest mapped road centreline added to `data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson`.
+- [x] Static frontend asset and selectable map layer added: `Reported road waterlogging (2023)`.
+- [ ] Validate the event location against satellite imagery and an independent official/municipal source before treating it as a surveyed site coordinate.
+- [ ] Expand event inventory to additional Savar and Bhayli road segments; do not assign unreported depths or extents.
