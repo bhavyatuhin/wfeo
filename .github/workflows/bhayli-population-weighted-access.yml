@@ -47,7 +47,7 @@ jobs:
 
       - name: Validate the raster, population totals and access outputs
         run: |
-          python - <<'PY'
+          uv run --project backend python - <<'PY'
           import json
           from pathlib import Path
           import rasterio
