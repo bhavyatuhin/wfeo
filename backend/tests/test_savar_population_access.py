@@ -112,9 +112,7 @@ def test_buffered_drainage_candidates_require_explicit_osm_tags():
         "mapped_culvert_candidate",
         "mapped_ditch_candidate",
     ]
-    assert result.iloc[2]["drainage_evidence_tags"] == (
-        "waterway=drain;tunnel=culvert"
-    )
+    assert result.iloc[2]["drainage_evidence_tags"] == "waterway=drain;tunnel=culvert"
 
 
 def test_healthcare_feature_snap_audit_distinguishes_features_from_unique_nodes():
