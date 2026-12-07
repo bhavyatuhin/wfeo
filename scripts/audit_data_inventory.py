@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Create a reproducible inventory and verify hydrated Git LFS assets.
 
+Inventory report schema v2 also records exact byte-identical file groups.
+
 Run: python scripts/audit_data_inventory.py --strict
 Uses only the Python standard library. Git pointer metadata is read from HEAD;
 working-tree bytes are hashed independently after Git LFS hydration.
