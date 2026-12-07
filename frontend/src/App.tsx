@@ -271,6 +271,12 @@ const FEATURE_LABELS: [string, string][] = [
   ['distance_from_landmark_m', 'Landmark-to-road distance (m)'],
   ['evidence_class', 'Evidence class'],
   ['source_url', 'Source URL'],
+  ['nearest_sensitive_10ha_road_corridor_m', 'Nearest sensitive 10 ha road corridor'],
+  ['nearest_stable_10ha_road_corridor_m', 'Nearest stable 10 ha road corridor'],
+  ['nearest_sensitive_100ha_road_corridor_m', 'Nearest sensitive 100 ha road corridor'],
+  ['nearest_stable_100ha_road_corridor_m', 'Nearest stable 100 ha road corridor'],
+  ['nearest_mapped_osm_waterway_m', 'Nearest mapped OSM waterway'],
+  ['terrain_context_note', 'Terrain-context limitation'],
 ];
 
 const SOURCES: { name: string; what: string; href: string }[] = [
