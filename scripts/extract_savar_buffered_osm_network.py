@@ -32,6 +32,7 @@ FACILITIES_OUTPUT = FACILITY_DIR / "savar_healthcare_facilities_buffer_2km.geojs
 INVENTORY_OUTPUT = NETWORK_DIR / "savar_osm_buffer_2km_inventory.json"
 WATERWAYS_OUTPUT = NETWORK_DIR / "savar_waterways_buffer_2km.geojson"
 WATERBODIES_OUTPUT = NETWORK_DIR / "savar_waterbodies_buffer_2km.geojson"
+DRAINAGE_OUTPUT = NETWORK_DIR / "savar_drainage_assets_buffer_2km.geojson"
 
 ROAD_FIELDS = [
     "id", "u", "v", "highway", "name", "ref", "oneway", "lanes",
@@ -47,7 +48,8 @@ FACILITY_FIELDS = [
 HYDRO_FIELDS = [
     "id", "name", "waterway", "natural", "water", "landuse", "man_made",
     "width", "depth", "intermittent", "seasonal", "layer", "tunnel",
-    "culvert", "bridge", "operator", "source", "osm_type", "version", "timestamp",
+    "culvert", "covered", "substance", "bridge", "operator", "source",
+    "osm_type", "version", "timestamp",
 ]
 
 
@@ -130,6 +132,74 @@ def node_coordinate_audit(edges: gpd.GeoDataFrame) -> dict[str, Any]:
     }
 
 
+
+DRAINAGE_WATERWAY_VALUES = {"drain", "ditch"}
+POSITIVE_TAG_VALUES = {"yes", "true", "1", "culvert", "pipe", "box", "arch"}
+WATER_PIPE_SUBSTANCES = {"water", "stormwater", "rainwater"}
+
+
+def _tag_text(value: Any) -> str:
+    if value is None or pd.isna(value):
+        return ""
+    return str(value).strip().lower()
+
+
+def classify_drainage_candidates(frame: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Keep only OSM features with explicit drainage-related tags."""
+    if frame.empty:
+        result = frame.copy()
+        result["drainage_candidate_type"] = pd.Series(dtype="string")
+        result["drainage_evidence_tags"] = pd.Series(dtype="string")
+        return result
+
+    selected = []
+    candidate_types = []
+    evidence_tags = []
+    for _, row in frame.iterrows():
+        waterway = _tag_text(row.get("waterway"))
+        culvert = _tag_text(row.get("culvert"))
+        tunnel = _tag_text(row.get("tunnel"))
+        man_made = _tag_text(row.get("man_made"))
+        substance = _tag_text(row.get("substance"))
+        covered = _tag_text(row.get("covered"))
+        tags = []
+        candidate_type = None
+
+        if waterway in DRAINAGE_WATERWAY_VALUES:
+            candidate_type = "mapped_open_drain_or_ditch"
+            tags.append(f"waterway={waterway}")
+        elif culvert in POSITIVE_TAG_VALUES:
+            candidate_type = "mapped_culvert_tag"
+            tags.append(f"culvert={culvert}")
+        elif tunnel == "culvert":
+            candidate_type = "mapped_culvert_tunnel"
+            tags.append("tunnel=culvert")
+        elif man_made == "pipeline" and substance in WATER_PIPE_SUBSTANCES:
+            candidate_type = "mapped_water_or_stormwater_pipeline"
+            tags.extend(["man_made=pipeline", f"substance={substance}"])
+
+        if candidate_type:
+            if covered in POSITIVE_TAG_VALUES:
+                tags.append(f"covered={covered}")
+            selected.append(row)
+            candidate_types.append(candidate_type)
+            evidence_tags.append(";".join(tags))
+
+    if not selected:
+        result = frame.iloc[0:0].copy()
+        result["drainage_candidate_type"] = pd.Series(dtype="string")
+        result["drainage_evidence_tags"] = pd.Series(dtype="string")
+        return result
+
+    result = gpd.GeoDataFrame(selected, geometry=frame.geometry.name, crs=frame.crs)
+    result["drainage_candidate_type"] = candidate_types
+    result["drainage_evidence_tags"] = evidence_tags
+    identity = [field for field in ["osm_type", "id", "version"] if field in result.columns]
+    if identity:
+        result = result.drop_duplicates(subset=identity)
+    return result
+
+
 def main() -> None:
     required = (BOUNDARY_PATH, PBF_PATH)
     missing = [str(path) for path in required if not path.is_file()]
@@ -142,6 +212,7 @@ def main() -> None:
         INVENTORY_OUTPUT,
         WATERWAYS_OUTPUT,
         WATERBODIES_OUTPUT,
+        DRAINAGE_OUTPUT,
     )
     existing = [str(path) for path in outputs if path.exists()]
     if existing:
@@ -241,7 +312,10 @@ def main() -> None:
 
     print("Extracting mapped OSM waterways and waterbodies...")
     hydro_raw = osm.get_data_by_custom_criteria(
-        osm_keys_to_keep=["waterway", "natural", "water", "landuse", "man_made"],
+        osm_keys_to_keep=[
+            "waterway", "natural", "water", "landuse", "man_made",
+            "culvert", "tunnel", "substance", "covered",
+        ],
         keep_nodes=False,
         keep_ways=True,
         keep_relations=True,
@@ -293,15 +367,21 @@ def main() -> None:
         )
         waterways = hydro_raw[line_mask].copy()
         waterbodies = hydro_raw[polygon_mask].copy()
+        drainage_assets = classify_drainage_candidates(hydro_raw)
     else:
         waterways = hydro_raw.copy()
         waterbodies = hydro_raw.copy()
+        drainage_assets = classify_drainage_candidates(hydro_raw)
 
     roads_out = select_fields(edges, ROAD_FIELDS)
     nodes_out = select_fields(nodes, NODE_FIELDS)
     facilities_out = select_fields(facilities, FACILITY_FIELDS)
     waterways_out = select_fields(waterways, HYDRO_FIELDS)
     waterbodies_out = select_fields(waterbodies, HYDRO_FIELDS)
+    drainage_out = select_fields(
+        drainage_assets,
+        HYDRO_FIELDS + ["drainage_candidate_type", "drainage_evidence_tags"],
+    )
     for path in outputs:
         path.parent.mkdir(parents=True, exist_ok=True)
     roads_out.to_file(ROADS_OUTPUT, driver="GeoJSON", index=False)
@@ -310,6 +390,7 @@ def main() -> None:
     for frame, path in (
         (waterways_out, WATERWAYS_OUTPUT),
         (waterbodies_out, WATERBODIES_OUTPUT),
+        (drainage_out, DRAINAGE_OUTPUT),
     ):
         if frame.empty:
             path.write_text(
@@ -363,6 +444,10 @@ def main() -> None:
             waterways.get("waterway", pd.Series(dtype="object"))
         ),
         "waterbody_feature_count": int(len(waterbodies_out)),
+        "drainage_candidate_count": int(len(drainage_out)),
+        "drainage_candidate_type_counts": category_counts(
+            drainage_assets.get("drainage_candidate_type", pd.Series(dtype="object"))
+        ),
         "waterbody_tag_counts": category_counts(
             waterbodies.get("water", pd.Series(dtype="object"))
         ),
@@ -380,6 +465,7 @@ def main() -> None:
             str(FACILITIES_OUTPUT.relative_to(ROOT)),
             str(WATERWAYS_OUTPUT.relative_to(ROOT)),
             str(WATERBODIES_OUTPUT.relative_to(ROOT)),
+            str(DRAINAGE_OUTPUT.relative_to(ROOT)),
         ],
         "limitations": [
             "OSM completeness varies; this is not an official road or healthcare register.",
@@ -400,6 +486,8 @@ def main() -> None:
         "healthcare_features": inventory["healthcare_feature_count"],
         "waterway_features": inventory["waterway_feature_count"],
         "waterbody_features": inventory["waterbody_feature_count"],
+        "drainage_candidates": inventory["drainage_candidate_count"],
+        "drainage_candidate_types": inventory["drainage_candidate_type_counts"],
         "node_spread_over_1m": coordinate_audit["nodes_with_spread_over_1m"],
         "maximum_node_spread_m": coordinate_audit["maximum_pairwise_spread_m"],
         "outputs": inventory["outputs"],
