@@ -6,7 +6,6 @@ from shapely.geometry import shape
 
 from app.core.geometry import (
     check_study_area,
-    metric_crs_for_geometry,
     polygon_area_km2,
 )
 from tests.conftest import square_geojson
