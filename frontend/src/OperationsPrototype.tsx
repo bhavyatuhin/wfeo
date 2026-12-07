@@ -9,15 +9,15 @@ type Props = {
 
 const BHAYLI_STRESS_TEST = {
   name: "Mapped-ford closure stress test",
-  tested: 10,
-  reachable: 10,
+  tested: 88,
+  reachable: 87,
   unreachable: 0,
-  longer: 10,
-  minDetourM: 109,
+  longer: 87,
+  minDetourM: 105,
   maxDetourM: 275,
   detourLabel: "shortest-route distance increase",
-  sourceUrl: "https://github.com/bhavyatuhin/wfeo/blob/main/data/processed/bhayli/engineering/ford_network_accessibility_v1/analysis_summary.json",
-  note: "Precomputed OSM road-graph result · hypothetical mapped-ford closure · not observed flood evidence or emergency travel-time validation.",
+  sourceUrl: "https://github.com/bhavyatuhin/wfeo/blob/main/data/processed/bhayli/engineering/ford_network_accessibility_v2/analysis_summary.json",
+  note: "Precomputed 2 km buffered OSM driving-network result · 88 mapped healthcare/emergency features · one origin-to-facility route was already unreachable in baseline · hypothetical mapped-ford closure only · not observed flood evidence or emergency travel-time validation.",
 };
 
 const SAVAR_STRESS_TEST = {
@@ -278,7 +278,14 @@ export default function OperationsPrototype({ studyName, isBhayli }: Props) {
                     <div><strong>{scenario.longer} / {scenario.tested}</strong><span>routes become longer after the hypothetical closure</span></div>
                     <div><strong>+{scenario.minDetourM === scenario.maxDetourM ? scenario.minDetourM.toFixed(2) : `${scenario.minDetourM}–${scenario.maxDetourM}`} m</strong><span>{scenario.detourLabel}</span></div>
                     <p>{scenario.note} No live sensor data or dynamic browser-side recalculation is involved.</p>
-                    <a className="ops-source-link" href={scenario.sourceUrl} target="_blank" rel="noreferrer">Open source analysis summary ↗</a>
+                    {isBhayli && (
+                      <>
+                        <div><strong>72,843 / 73,124</strong><span>modelled residents have a route to a mapped healthcare feature in the current OSM graph; 280 have no route in this graph, which is not proof of no real-world access</span></div>
+                        <div><strong>83 / 73,124</strong><span>modelled residents have a longer nearest-healthcare network distance under this hypothetical closure</span></div>
+                        <a className="ops-source-link" href="https://github.com/bhavyatuhin/wfeo/blob/main/data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json" target="_blank" rel="noreferrer">Open WorldPop population-weighted analysis ↗</a>
+                      </>
+                    )}
+                    <a className="ops-source-link" href={scenario.sourceUrl} target="_blank" rel="noreferrer">Open source route analysis summary ↗</a>
                   </div>
                 ) : (
                   <div className="ops-placeholder">Complete the review and demo field-check steps to unlock this precomputed route-impact demonstration.</div>
