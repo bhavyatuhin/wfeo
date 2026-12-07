@@ -128,6 +128,16 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
     return graph, spread_summary
 
 
+def facility_access_point(geometry: Any) -> Any:
+    """Use mapped point locations directly; use a polygon representative point otherwise.
+
+    Representative points are only location proxies, not verified facility entrances.
+    """
+    if geometry is None or geometry.is_empty:
+        return None
+    return geometry if geometry.geom_type == "Point" else geometry.representative_point()
+
+
 def nearest_node(point: Any, graph: nx.MultiDiGraph) -> tuple[str, float]:
     best_id = None
     best_distance = float("inf")
@@ -270,9 +280,10 @@ def main() -> int:
 
     facility_rows = []
     for row in facilities_m.itertuples():
-        if row.geometry is None or row.geometry.is_empty:
+        access_point = facility_access_point(row.geometry)
+        if access_point is None:
             continue
-        facility_node, snap_m = nearest_node(row.geometry, graph)
+        facility_node, snap_m = nearest_node(access_point, graph)
         facility_id = normalize_id(getattr(row, "id", None)) or "unknown"
         facility_name = getattr(row, "name", None)
         amenity = getattr(row, "amenity", None)
@@ -299,6 +310,9 @@ def main() -> int:
             "facility_category": category,
             "facility_node": facility_node,
             "facility_snap_distance_m": snap_m,
+            "facility_snap_method": (
+                "mapped_point" if row.geometry.geom_type == "Point" else "polygon_representative_point"
+            ),
             "event_to_facility_baseline_status": forward_base["status"],
             "event_to_facility_baseline_distance_m": forward_base["distance_m"],
             "event_to_facility_baseline_uses_n5_segment": forward_base["uses_event_segment"],
@@ -380,6 +394,7 @@ def main() -> int:
             "Routes are network distances, not travel times; traffic, capacity and emergency-vehicle rules are not modelled.",
             "The network is clipped to the project-defined study area; routes beyond the boundary are not represented.",
             "Nearest-node snapping introduces positional error; per-facility snap distances are reported.",
+            "Polygon facility features use representative points, not verified public entrances or driveway access points.",
             "The analysis does not establish water depth, hydraulic cause, flood extent or drain connectivity.",
         ],
     }
