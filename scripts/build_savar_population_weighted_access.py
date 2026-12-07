@@ -492,7 +492,9 @@ def weighted_access_metrics(
             "Healthcare facility points and polygon representative points are not verified public entrances or service availability.",
             "The road graph extends 2 km beyond the project boundary; journeys beyond that buffer may be omitted.",
             "Population cells without a directed route may reflect incomplete OSM roads, disconnected graph components or one-way topology, not real-world inaccessibility.",
-            "The N5 segment closure is a hypothetical stress test, not an observed flood closure.",
+            "The Bangladesh OSM PBF is a current snapshot, not a reconstruction of the October 2023 road/facility network.",
+            "OSM element edit timestamps are not construction dates or proof of historical facility operation.",
+            "The N5 segment closure is a hypothetical stress test on the current mapped graph, not an observed flood closure or a reconstruction of the 2023 event.",
             "A route becoming longer does not prove that a resident loses access to healthcare.",
         ],
     }
@@ -650,6 +652,7 @@ def main() -> None:
             "Constrained product allocates population to mapped settlement areas.",
             "2025 is the latest modelled year selected for the current network analysis; it is not 2026 observed population.",
             "Project study boundary is a candidate 14 km2 circle, not an official administrative boundary.",
+            "The road and healthcare network is a current OSM snapshot; historical road existence, facility opening dates and service availability are not established.",
         ],
     }
     manifest_text = json.dumps(manifest, indent=2)
