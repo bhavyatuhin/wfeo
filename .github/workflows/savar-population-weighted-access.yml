@@ -59,6 +59,7 @@ jobs:
           rm -f data/processed/savar/transport_network/savar_waterways_buffer_2km.geojson
           rm -f data/processed/savar/transport_network/savar_waterbodies_buffer_2km.geojson
           rm -f data/processed/savar/transport_network/savar_drainage_assets_buffer_2km.geojson
+          rm -f data/processed/savar/transport_network/savar_drainage_candidate_field_priority_2km.csv
           rm -f data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson
           uv run --project backend python scripts/extract_savar_buffered_osm_network.py
 
@@ -95,6 +96,7 @@ jobs:
           waterways = json.loads((base / "transport_network/savar_waterways_buffer_2km.geojson").read_text(encoding="utf-8"))
           waterbodies = json.loads((base / "transport_network/savar_waterbodies_buffer_2km.geojson").read_text(encoding="utf-8"))
           drainage_assets = json.loads((base / "transport_network/savar_drainage_assets_buffer_2km.geojson").read_text(encoding="utf-8"))
+          drainage_priority = pd.read_csv(base / "transport_network/savar_drainage_candidate_field_priority_2km.csv")
           assert len(roads["features"]) == inventory["road_segment_count"]
           assert len(facilities["features"]) == inventory["healthcare_feature_count"]
           assert len(waterways["features"]) == inventory["waterway_feature_count"]
@@ -145,6 +147,7 @@ jobs:
             data/processed/savar/transport_network/savar_waterways_buffer_2km.geojson
             data/processed/savar/transport_network/savar_waterbodies_buffer_2km.geojson
             data/processed/savar/transport_network/savar_drainage_assets_buffer_2km.geojson
+            data/processed/savar/transport_network/savar_drainage_candidate_field_priority_2km.csv
             data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson
           if-no-files-found: error
           retention-days: 30
@@ -164,6 +167,7 @@ jobs:
           git add -f data/processed/savar/transport_network/savar_waterways_buffer_2km.geojson
           git add -f data/processed/savar/transport_network/savar_waterbodies_buffer_2km.geojson
           git add -f data/processed/savar/transport_network/savar_drainage_assets_buffer_2km.geojson
+          git add -f data/processed/savar/transport_network/savar_drainage_candidate_field_priority_2km.csv
           git add -f data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson
           git commit -m "data: add Savar WorldPop population-weighted access analysis"
           for attempt in 1 2 3 4 5; do
