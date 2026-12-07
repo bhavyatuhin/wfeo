@@ -5,7 +5,10 @@ on:
     branches: [main]
     paths:
       - "scripts/query_savar_sentinel1_catalog.py"
+      - "scripts/analyze_savar_sentinel1_catalog.py"
       - "backend/tests/test_savar_sentinel1_catalog.py"
+      - "backend/tests/test_savar_sentinel1_analysis.py"
+      - "data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson"
       - "data/boundaries/savar_study_area.geojson"
       - ".github/workflows/savar-sentinel1-catalog.yml"
   workflow_dispatch:
