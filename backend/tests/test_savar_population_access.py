@@ -78,7 +78,6 @@ def test_buffered_osm_node_audit_reports_endpoint_disagreement():
     assert audit["maximum_pairwise_spread_m"] == 1.5
 
 
-
 def test_buffered_drainage_candidates_require_explicit_osm_tags():
     source = gpd.GeoDataFrame(
         [
