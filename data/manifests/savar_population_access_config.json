@@ -1,10 +1,14 @@
 {
   "analysis_id": "savar_population_weighted_access_v1",
-  "analysis_revision": 1,
+  "analysis_revision": 2,
   "population_year": 2025,
   "population_resolution": "100m",
   "network_buffer_m": 2000,
   "closure_way_id": "384957857",
   "metric_crs": "EPSG:32646",
-  "revision_reason": "First Savar population-weighted healthcare access baseline using complete 2 km buffered OSM road segments, mapped hydrography, healthcare facilities and the existing hypothetical N5 event-segment closure. This is not an observed flood closure."
+  "revision_reason": "Corrected the first run's closure logic: remove only the 111.4 m directed N5 segment between OSM nodes 5619406354 and 2987573545 on way 384957857, not every edge belonging to the 5.245 km OSM way. Adds exact edge audit before computing population-weighted access.",
+  "closure_from_node_id": "5619406354",
+  "closure_to_node_id": "2987573545",
+  "expected_closure_segment_length_m": 111.4,
+  "closure_segment_length_tolerance_m": 1
 }
