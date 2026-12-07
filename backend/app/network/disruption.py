@@ -1,0 +1,381 @@
+"""Recompute road-network disruption scenarios from committed OSM GeoJSON inputs.
+
+This module measures network distance only. It does not infer flood extent, road passability,
+hydraulic capacity, emergency travel time or a real-world road closure.
+"""
+from __future__ import annotations
+
+import math
+from collections import defaultdict
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import geopandas as gpd
+import networkx as nx
+import pandas as pd
+
+from app.network.scenarios import SCENARIOS
+
+
+def normalize_id(value: Any) -> str | None:
+    if value is None or pd.isna(value):
+        return None
+    try:
+        number = float(value)
+        if math.isfinite(number) and number.is_integer():
+            return str(int(number))
+    except (TypeError, ValueError):
+        pass
+    return str(value)
+
+
+def oneway_direction(value: Any) -> str:
+    if value is None or pd.isna(value):
+        return "both"
+    value = str(value).strip().lower()
+    if value in {"yes", "true", "1"}:
+        return "forward"
+    if value == "-1":
+        return "reverse"
+    return "both"
+
+
+def facility_access_point(geometry: Any) -> Any:
+    if geometry is None or geometry.is_empty:
+        return None
+    return geometry if geometry.geom_type == "Point" else geometry.representative_point()
+
+
+def build_graph(
+    roads: gpd.GeoDataFrame, *, coordinate_method: str = "median"
+) -> tuple[nx.MultiDiGraph, dict[str, Any]]:
+    if coordinate_method not in {"mean", "median"}:
+        raise ValueError("coordinate_method must be 'mean' or 'median'")
+    graph = nx.MultiDiGraph()
+    samples: dict[str, list[tuple[float, float]]] = defaultdict(list)
+    skipped = 0
+
+    for index, row in roads.iterrows():
+        geom = row.geometry
+        if geom is None or geom.is_empty or geom.geom_type != "LineString":
+            skipped += 1
+            continue
+        u = normalize_id(row.get("u"))
+        v = normalize_id(row.get("v"))
+        coords = list(geom.coords)
+        if u is None or v is None or len(coords) < 2:
+            skipped += 1
+            continue
+        start = (float(coords[0][0]), float(coords[0][1]))
+        end = (float(coords[-1][0]), float(coords[-1][1]))
+        samples[u].append(start)
+        samples[v].append(end)
+        length_m = float(geom.length)
+        if not math.isfinite(length_m) or length_m <= 0:
+            skipped += 1
+            continue
+
+        way_id = normalize_id(row.get("id"))
+        direction = oneway_direction(row.get("oneway"))
+        segment_key = f"{way_id}:{u}:{v}:{index}"
+        edge = {
+            "length_m": length_m,
+            "way_id": way_id,
+            "source_u": u,
+            "source_v": v,
+            "segment_key": segment_key,
+            "highway": str(row.get("highway") or ""),
+        }
+        if direction in {"forward", "both"}:
+            graph.add_edge(u, v, **edge)
+        if direction in {"reverse", "both"}:
+            graph.add_edge(v, u, **edge)
+
+    spreads = []
+    outliers = []
+    for node_id, points in samples.items():
+        xs = [point[0] for point in points]
+        ys = [point[1] for point in points]
+        if coordinate_method == "mean":
+            x = sum(xs) / len(xs)
+            y = sum(ys) / len(ys)
+        else:
+            x = float(pd.Series(xs).median())
+            y = float(pd.Series(ys).median())
+        spread = max(math.hypot(px - x, py - y) for px, py in points)
+        graph.add_node(
+            node_id,
+            x=float(x),
+            y=float(y),
+            coordinate_spread_m=float(spread),
+            coordinate_sample_count=len(points),
+        )
+        spreads.append(spread)
+        if spread > 1.0:
+            outliers.append(
+                {"node_id": node_id, "spread_m": float(spread), "sample_count": len(points)}
+            )
+
+    if graph.number_of_nodes() == 0 or graph.number_of_edges() == 0:
+        raise ValueError("Road GeoJSON did not produce a routable graph.")
+    return graph, {
+        "nodes": graph.number_of_nodes(),
+        "directed_edges": graph.number_of_edges(),
+        "skipped_road_features": skipped,
+        "nodes_spread_over_1m": len(outliers),
+        "maximum_node_coordinate_spread_m": max(spreads, default=0.0),
+        "node_coordinate_outliers": outliers,
+    }
+
+
+def nearest_node(point: Any, graph: nx.MultiDiGraph) -> tuple[str, float]:
+    best_id = None
+    best_distance = float("inf")
+    x, y = float(point.x), float(point.y)
+    for node_id, attrs in graph.nodes(data=True):
+        distance = math.hypot(x - attrs["x"], y - attrs["y"])
+        if distance < best_distance:
+            best_id = node_id
+            best_distance = distance
+    if best_id is None:
+        raise ValueError("Cannot snap to an empty road graph.")
+    return str(best_id), float(best_distance)
+
+
+def route_result(
+    graph: nx.MultiDiGraph, source: str, target: str, closure_segment_keys: set[str] | None = None
+) -> dict[str, Any]:
+    try:
+        path = nx.shortest_path(graph, source, target, weight="length_m")
+        distance = float(nx.shortest_path_length(graph, source, target, weight="length_m"))
+        uses_closed = False
+        for u, v in zip(path[:-1], path[1:]):
+            options = graph.get_edge_data(u, v, default={})
+            if not options:
+                continue
+            chosen = min(options.values(), key=lambda edge: edge["length_m"])
+            if closure_segment_keys and chosen.get("segment_key") in closure_segment_keys:
+                uses_closed = True
+        return {
+            "status": "reachable",
+            "distance_m": distance,
+            "edge_count": max(0, len(path) - 1),
+            "uses_closure_segment": uses_closed,
+        }
+    except (nx.NetworkXNoPath, nx.NodeNotFound):
+        return {
+            "status": "unreachable",
+            "distance_m": None,
+            "edge_count": None,
+            "uses_closure_segment": None,
+        }
+
+
+def compare_routes(
+    baseline: dict[str, Any], disrupted: dict[str, Any]
+) -> tuple[float | None, float | None, str]:
+    if baseline["status"] != "reachable":
+        return None, None, "baseline_unreachable"
+    if disrupted["status"] != "reachable":
+        return None, None, "newly_unreachable"
+    delta = float(disrupted["distance_m"] - baseline["distance_m"])
+    pct = 100.0 * delta / baseline["distance_m"] if baseline["distance_m"] > 0 else None
+    return delta, pct, "longer" if delta > 0.01 else "unchanged_or_shorter"
+
+
+def _direction_summary(rows: list[dict[str, Any]], direction: str) -> dict[str, Any]:
+    base_key = f"{direction}_baseline_status"
+    closure_key = f"{direction}_closure_status"
+    effect_key = f"{direction}_effect"
+    detour_key = f"{direction}_detour_m"
+    detours = [float(row[detour_key]) for row in rows if row[detour_key] is not None]
+    affected = [float(row[detour_key]) for row in rows if row[effect_key] == "longer"]
+    return {
+        "baseline_reachable": sum(row[base_key] == "reachable" for row in rows),
+        "closure_reachable": sum(row[closure_key] == "reachable" for row in rows),
+        "newly_unreachable": sum(
+            row[base_key] == "reachable" and row[closure_key] == "unreachable" for row in rows
+        ),
+        "facilities_with_longer_routes": len(affected),
+        "median_detour_m_all_routes": float(pd.Series(detours).median()) if detours else None,
+        "median_detour_m_affected_routes": (
+            float(pd.Series(affected).median()) if affected else None
+        ),
+        "maximum_detour_m": max(detours) if detours else None,
+    }
+
+
+def list_scenarios(data_dir: Path) -> dict[str, Any]:
+    scenarios = []
+    for scenario_id, config in SCENARIOS.items():
+        required = [config["roads_path"], config["facilities_path"]]
+        if config.get("origin_path"):
+            required.append(config["origin_path"])
+        missing = [path for path in required if not (data_dir / path).is_file()]
+        scenarios.append(
+            {
+                "scenario_id": scenario_id,
+                "name": config["name"],
+                "study_id": config["study_id"],
+                "description": config["description"],
+                "available": not missing,
+                "missing_inputs": missing,
+                "closure": config["closure"],
+                "limitations": config["limitations"],
+            }
+        )
+    return {"scenarios": scenarios}
+
+
+def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
+    if scenario_id not in SCENARIOS:
+        raise KeyError(scenario_id)
+    config = SCENARIOS[scenario_id]
+    roads_path = data_dir / config["roads_path"]
+    facilities_path = data_dir / config["facilities_path"]
+    origin_path = data_dir / config["origin_path"] if config.get("origin_path") else None
+    for path in (roads_path, facilities_path, origin_path):
+        if path is not None and not path.is_file():
+            raise FileNotFoundError(path)
+
+    roads = gpd.read_file(roads_path)
+    facilities = gpd.read_file(facilities_path)
+    if roads.crs is None or facilities.crs is None:
+        raise ValueError("Road and facility GeoJSON files must declare a CRS.")
+    metric_crs = config["metric_crs"]
+    roads_m = roads.to_crs(metric_crs)
+    facilities_m = facilities.to_crs(metric_crs)
+    graph, graph_quality = build_graph(
+        roads_m, coordinate_method=config.get("node_coordinate_method", "median")
+    )
+
+    if config.get("origin_node_id"):
+        origin_node = str(config["origin_node_id"])
+        origin_snap_m = float(config.get("origin_snap_distance_m", 0.0))
+        if origin_node not in graph:
+            raise ValueError(f"Configured origin node {origin_node} is absent from the road graph.")
+    else:
+        origin_gdf = gpd.read_file(origin_path)
+        if origin_gdf.crs is None or origin_gdf.empty:
+            raise ValueError("Origin point file is empty or has no CRS.")
+        origin_geom = origin_gdf.to_crs(metric_crs).geometry.iloc[0]
+        if origin_geom.geom_type != "Point":
+            origin_geom = origin_geom.representative_point()
+        origin_node, origin_snap_m = nearest_node(origin_geom, graph)
+
+    closure = config["closure"]
+    closure_edges = []
+    for u, v, key, data in list(graph.edges(keys=True, data=True)):
+        if data.get("way_id") != str(closure["way_id"]):
+            continue
+        if closure.get("u") and closure.get("v"):
+            pair = {str(closure["u"]), str(closure["v"])}
+            if {str(data["source_u"]), str(data["source_v"])} != pair:
+                continue
+        closure_edges.append((u, v, key, data))
+    if not closure_edges:
+        raise ValueError("Configured closure edge/way was not found in the road graph.")
+
+    closure_segment_keys = {data["segment_key"] for _, _, _, data in closure_edges}
+    graph_closed = graph.copy()
+    for u, v, key, _ in closure_edges:
+        graph_closed.remove_edge(u, v, key)
+
+    facilities_rows = []
+    for _, row in facilities_m.iterrows():
+        access_point = facility_access_point(row.geometry)
+        if access_point is None:
+            continue
+        facility_node, snap_m = nearest_node(access_point, graph)
+        facility_id = normalize_id(row.get("id")) or normalize_id(row.get("osm_id")) or "unknown"
+        name = row.get("name")
+        category = row.get("facility_category")
+        if category is None or pd.isna(category) or not str(category).strip():
+            category = row.get("healthcare")
+        if category is None or pd.isna(category) or not str(category).strip():
+            category = row.get("amenity")
+        facilities_rows.append(
+            {
+                "facility_id": facility_id,
+                "facility_name": (
+                    str(name)
+                    if name is not None and not pd.isna(name) and str(name).strip()
+                    else "Unnamed facility"
+                ),
+                "facility_category": str(category) if category is not None and not pd.isna(category) else "unspecified",
+                "facility_node": facility_node,
+                "facility_snap_distance_m": snap_m,
+                "facility_snap_method": (
+                    "mapped_point" if row.geometry.geom_type == "Point" else "polygon_representative_point"
+                ),
+            }
+        )
+
+    results = []
+    for facility in facilities_rows:
+        origin_to_facility_base = route_result(
+            graph, origin_node, facility["facility_node"], closure_segment_keys
+        )
+        origin_to_facility_closed = route_result(
+            graph_closed, origin_node, facility["facility_node"]
+        )
+        facility_to_origin_base = route_result(
+            graph, facility["facility_node"], origin_node, closure_segment_keys
+        )
+        facility_to_origin_closed = route_result(
+            graph_closed, facility["facility_node"], origin_node
+        )
+        for direction, baseline, disrupted in (
+            ("origin_to_facility", origin_to_facility_base, origin_to_facility_closed),
+            ("facility_to_origin", facility_to_origin_base, facility_to_origin_closed),
+        ):
+            delta, pct, effect = compare_routes(baseline, disrupted)
+            facility[f"{direction}_baseline_status"] = baseline["status"]
+            facility[f"{direction}_baseline_distance_m"] = baseline["distance_m"]
+            facility[f"{direction}_baseline_uses_closure_segment"] = baseline["uses_closure_segment"]
+            facility[f"{direction}_closure_status"] = disrupted["status"]
+            facility[f"{direction}_closure_distance_m"] = disrupted["distance_m"]
+            facility[f"{direction}_detour_m"] = delta
+            facility[f"{direction}_detour_percent"] = pct
+            facility[f"{direction}_effect"] = effect
+        results.append(facility)
+
+    target_length = sum(data["length_m"] for _, _, _, data in closure_edges)
+    closure_oneway = sorted({oneway_direction(row.get("oneway")) for _, row in roads_m.iterrows()
+                             if normalize_id(row.get("id")) == str(closure["way_id"])})
+    return {
+        "scenario_id": scenario_id,
+        "scenario_name": config["name"],
+        "study_id": config["study_id"],
+        "generated_utc": datetime.now(UTC).isoformat(),
+        "scenario_assumption": config["description"],
+        "origin": {
+            "node_id": origin_node,
+            "snap_distance_m": origin_snap_m,
+            "location_basis": config["origin_basis"],
+        },
+        "closure": {
+            **closure,
+            "directed_edges_removed": len(closure_edges),
+            "physical_segments_removed": len(closure_segment_keys),
+            "total_removed_edge_length_m": target_length,
+            "oneway_tags": closure_oneway,
+        },
+        "graph": {
+            **graph_quality,
+            "directed_edges_after_closure": graph_closed.number_of_edges(),
+        },
+        "facility_count": len(results),
+        "directions": {
+            "origin_to_facility": _direction_summary(results, "origin_to_facility"),
+            "facility_to_origin": _direction_summary(results, "facility_to_origin"),
+        },
+        "routes": results,
+        "limitations": config["limitations"],
+        "input_paths": {
+            "roads": str(roads_path.relative_to(data_dir)),
+            "facilities": str(facilities_path.relative_to(data_dir)),
+            "origin": str(origin_path.relative_to(data_dir)) if origin_path else None,
+        },
+    }
