@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           git lfs install
-          git lfs pull --include="data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_0_5m/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_0_5m/flow_accumulation_ha.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_1_0m/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_1_0m/flow_accumulation_ha.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_2_0m/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_2_0m/flow_accumulation_ha.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_unlimited/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_unlimited/flow_accumulation_ha.tif" --exclude=""
+          git lfs pull --include="data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_0_5m/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_0_5m/flow_accumulation_ha.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_1_0m/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_1_0m/flow_accumulation_ha.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_2_0m/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_2_0m/flow_accumulation_ha.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_unlimited/flow_direction_d8.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/fill_unlimited/flow_accumulation_ha.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/scenario_frequency_ge_10ha.tif,data/processed/bhayli/engineering/conditioning_sensitivity_15km_v1/scenario_frequency_ge_100ha.tif" --exclude=""
 
       - name: Delineate three priority candidate catchments
         run: uv run --project backend python scripts/delineate_bhayli_candidate_catchments.py
@@ -44,7 +44,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/processed/bhayli/engineering/candidate_catchment_delineation_v1
+          git add -f data/processed/bhayli/engineering/candidate_catchment_delineation_v1
           git commit -m "Add four-scenario Bhayli candidate catchment delineation"
           git push
 
