@@ -174,3 +174,17 @@ A further official data pathway is now documented:
 - CEGIS's Comprehensive Resource Database exposes metadata, data explorer, statistical, model, survey and image-index resources and links to NWRD/BRIMS/BDP2100.
 
 A detailed request is committed at docs/requests/WARPO_NWRD_BDP2100_SAVAR_DATA_REQUEST.md. It asks for native GIS/time-series files, source dates, CRS, accuracy, data-quality reports and a clear distinction between observed/surveyed, proposed and modelled features. This is an acquisition route, not a claim that those datasets are already integrated.
+
+
+## 15. Exact CI status after code changes
+
+The latest completed code CI run available during this audit is 47901719047 on commit eeeb6692:
+
+- Backend Ruff lint: passed.
+- Backend Ruff format check: failed because backend/tests/test_savar_population_access.py had three formatting differences.
+- Backend pytest: skipped because the preceding lint/format step failed.
+- Frontend typecheck, tests and production build: passed.
+
+The reported formatting differences were corrected in commits 6cdc749, f410698, 3002a14 and b7a424e. The later Savar Sentinel-1, rainfall and WARPO documentation changes are also committed, but there is no subsequent completed CI run on the current HEAD. Do not call the backend test suite green yet.
+
+Separately, Savar population workflow run 47901067305 ended at startup_failure before a job was created, and the Savar drainage extraction run 47900218047 remained queued at the time of the check. No data-acquisition output from these workflows is claimed as generated.
