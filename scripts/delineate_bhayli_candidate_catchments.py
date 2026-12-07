@@ -27,7 +27,7 @@ ROAD_FLOW_CELLS_FILE = (
 )
 FREQUENCY_10HA_FILE = SCENARIO_ROOT / "scenario_frequency_ge_10ha.tif"
 FREQUENCY_100HA_FILE = SCENARIO_ROOT / "scenario_frequency_ge_100ha.tif"
-OUTPUT_DIR = ENGINEERING / "candidate_catchment_delineation_v1"
+OUTPUT_DIR = ENGINEERING / "candidate_catchment_delineation_v2"
 
 SCENARIOS = {
     "fill_0_5m": 0.5,
