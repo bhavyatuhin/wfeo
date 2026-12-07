@@ -50,4 +50,4 @@ them into issues, or log them. `Settings` stores them as `SecretStr`.
 git remote add origin git@github.com:<org>/<repo>.git
 git push -u origin main
 ```
-GitHub Actions CI is active. The latest recorded run for the current repository revision is [run 47854419075](https://github.com/bhavyatuhin/wfeo/actions/runs/47854419075) on `main` (2026-12-07), and it completed successfully. CI validates code and tests; it does not hydrate or verify the contents of the Git LFS data objects.
+GitHub Actions CI is active. The audited code revision passed [run 47854419075](https://github.com/bhavyatuhin/wfeo/actions/runs/47854419075) on `main` (2026-12-07). CI validates code and tests; it does not hydrate or verify the contents of the Git LFS data objects. Documentation-only WP01 updates are recorded in `reports/WP01_REPRODUCIBILITY_AUDIT_20261207.md`.
