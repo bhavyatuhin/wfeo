@@ -20,7 +20,7 @@ WINDOWS = {
         "start": "2023-09-01T00:00:00Z",
         "end": "2023-10-03T23:59:59Z",
     },
-    "event_window": {
+    "event_search_window": {
         "start": "2023-10-04T00:00:00Z",
         "end": "2023-10-09T23:59:59Z",
     },
@@ -72,7 +72,7 @@ def search_window(name: str, window: dict[str, str], wkt: str) -> dict[str, Any]
         "end": window["end"],
         "intersectsWith": wkt,
         "output": "geojson",
-        "maxResults": 100,
+        "maxResults": 500,
     }
     url = SEARCH_ENDPOINT + "?" + urlencode(parameters)
     request = Request(
