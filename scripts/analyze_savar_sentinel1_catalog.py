@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import json
 from collections import Counter
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +20,7 @@ OUTPUT_PATH = (
     ROOT / "data/processed/savar/sentinel1_scene_pair_candidates_2023-10.json"
 )
 EVENT_DATE_LOCAL = date(2023, 10, 6)
-UTC_OFFSET = timedelta(hours=6)
+LOCAL_TIMEZONE = ZoneInfo("Asia/Dhaka")
 
 
 def to_local_time(value: str | None) -> str | None:
@@ -28,7 +29,7 @@ def to_local_time(value: str | None) -> str | None:
     timestamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if timestamp.tzinfo is None:
         timestamp = timestamp.replace(tzinfo=UTC)
-    return (timestamp.astimezone(UTC) + UTC_OFFSET).isoformat()
+    return timestamp.astimezone(LOCAL_TIMEZONE).isoformat()
 
 
 def temporal_relation(value: str | None) -> str:
