@@ -145,13 +145,23 @@ Do not fill unknown attributes with assumed values. An unknown drain invert is n
 - Add Savar transferability and a Bangladesh-specific cost/maintenance comparison; do not reuse India prices as Bangladesh quotes.
 - Measure the prototype's actual test performance and document limitations.
 
-## 7. Decision on hydraulic modelling
+## 7. Field data collection package
+
+A field-survey protocol and three blank, machine-readable CSV templates have been added:
+- docs/FIELD_SURVEY_PROTOCOL.md
+- data/templates/drainage_asset_register_template.csv
+- data/templates/road_crossing_survey_template.csv
+- data/templates/flood_incident_observation_template.csv
+
+They intentionally contain headers only. No drain, culvert, road level or flood observation has been invented. Records should be added only after an authorised source or safe field survey supports them.
+
+## 8. Decision on hydraulic modelling
 
 Do **not** build an EPA-SWMM/HEC-RAS model yet and do not publish design discharge or flood-depth outputs from the present 30 m DEM alone. The current project lacks a verified drain network with invert levels and cross-sections, reliable local rainfall inputs, outfall boundary conditions, pump/gate operating data and calibration observations.
 
 A defensible near-term engineering output is a **drainage and road-structure investigation plan**, linked to road-network consequences. A hydraulic model can follow when those measurements exist.
 
-## 8. Acceptance criteria before calling the project engineering-ready
+## 9. Acceptance criteria before calling the project engineering-ready
 
 - Every major map layer and result has an input source, acquisition date, processing script, parameters, software version, output path and SHA-256.
 - Required LFS assets hydrate and match their Git pointer SHA-256 and declared size.
@@ -162,7 +172,7 @@ A defensible near-term engineering output is a **drainage and road-structure inv
 - The feasibility study distinguishes quoted prices, planning allowances, excluded costs and unknown deployment costs.
 - The five-minute demo shows a complete, reproducible scenario without presenting synthetic data as live.
 
-## 9. Sources checked
+## 10. Sources checked
 
 - WFEO Challenge 4: https://worldengineeringday.net/hackathon/2027-challenge-4/
 - LGED GIS public map: https://gis.lged.gov.bd/Map/Public/published-map
