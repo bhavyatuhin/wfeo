@@ -12,6 +12,19 @@ The system is designed around an operational chain:
 
 This follows the four interrelated pillars of people-centred early warning systems: risk knowledge; monitoring and analysis; warning communication; and preparedness/response. A warning is not complete merely because a sensor has crossed a threshold; the information must reach an accountable person who can act. See the UNDRR/WMO Early Warnings for All framework: https://earlywarningsforall.org/site/early-warnings-all and https://www.undrr.org/words-into-action/guide-multi-hazard-early-warning.
 
+## 1.1 Resilience logic: the 4Rs
+
+The Challenge 4 brief discusses resilience through robustness, redundancy, resourcefulness and rapidity. R-ACCESS maps to each dimension as follows:
+
+| Resilience dimension | R-ACCESS design contribution | Evidence boundary |
+|---|---|---|
+| **Robustness** | Repeated sensor samples, range/timestamp checks, surveyed site datum, human confirmation before closure | Robustness of a real installation is untested until field validation |
+| **Redundancy** | Alternate road paths to essential facilities; optional alternate communications; store-and-forward and manual reporting fallback | The Bhayli ford result is a hypothetical graph test, not proof that an alternate route is safe in an event |
+| **Resourcefulness** | Modular replaceable components, locally maintainable hardware, named caretaker/operator roles and low-cost pilot design | Local maintenance capacity and procurement are not yet confirmed |
+| **Rapidity** | Timestamped ingestion, explicit alert states, rapid route-impact calculation and an auditable reopening workflow | No end-to-end latency or recovery-time target has yet been measured |
+
+The four dimensions are design objectives, not achieved performance claims. Pilot evaluation should measure uptime and alert latency for robustness/rapidity, verified alternative-route availability for redundancy, and maintenance/repair time and local ownership for resourcefulness.
+
 ## 2. System boundary
 
 ### Included
