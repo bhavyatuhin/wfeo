@@ -26,8 +26,12 @@ Available work includes:
 - Savar and Bhayli terrain/hydrology screening and sensitivity outputs.
 - Bhayli candidate road-investigation zones and candidate-site prioritisation at multiple grouping distances.
 - Bhayli mapped-ford evidence review and a hypothetical network-closure accessibility comparison.
+- A reproducible Savar N5 event-location network stress test across 95 mapped healthcare features; 30 event-side routes lengthen under a hypothetical one-segment closure, with no new disconnections.
+- Official BWDB SW69 tidal Dhaleswari gauge station metadata, mapped as river-stage context in Savar; its historical observations are not yet acquired.
+- Recent 2026 area-level Bhayli waterlogging reports, kept separate from georeferenced event evidence.
+- Blank drainage, road-crossing and flood-incident survey templates with a field protocol.
 - Rainfall station quality audits and a regional IIT Madras IDF portal capture for Bhayli.
-- Research inventory and processed engineering outputs stored in Git LFS.
+- A full LFS SHA-256 integrity audit and generated data inventory.
 
 **Important evidence boundary:** no Sentinel-1/GFM observed flood-event layer is currently established in this repository. Terrain-derived flow accumulation, mapped waterways, candidate corridors and hypothetical closures are not proof of observed inundation, road flooding, culvert failure or actual road closure. The Gujarat telemetry rainfall series has documented quality and coverage problems and is not accepted as design rainfall. The IDF capture is regional context, not a site-calibrated rainfall model.
 
@@ -48,7 +52,7 @@ The existing repository is a strong research/platform foundation, not yet a comp
 - **Data:** GeoJSON, CSV, GeoTIFF and OSM PBF; large binary assets are versioned with Git LFS.
 - **Evidence classes:** context, environmental susceptibility and simulated disruption remain distinct from observed flood evidence.
 
-The current web interface supports study-area discovery, mapped context layers, map inspection, measurement tools, basemap selection, dataset-integrity reporting and an R-ACCESS Operations prototype. The Operations view demonstrates synthetic sensor readings, alert-state handling, human review and the precomputed hypothetical Bhayli closure result. It is a digital workflow demonstration, not a live sensor service or authority-grade road-status system.
+The current web interface supports study-area discovery, mapped context layers (including the BWDB SW69 station in Savar), map inspection, measurement tools, basemap selection, dataset-integrity reporting and an R-ACCESS Operations prototype. The Operations view demonstrates synthetic sensor readings, alert-state handling, human review and the precomputed hypothetical Bhayli closure result. It is a digital workflow demonstration, not a live sensor service or authority-grade road-status system.
 
 ## Read first
 
@@ -57,6 +61,9 @@ The current web interface supports study-area discovery, mapped context layers, 
 | [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) | Current datasets, results, caveats and next research priorities |
 | [docs/DATA_GAP_ASSESSMENT_20261207.md](docs/DATA_GAP_ASSESSMENT_20261207.md) | Challenge-aligned data gaps, authoritative source leads and engineering work packages |
 | [docs/FIELD_SURVEY_PROTOCOL.md](docs/FIELD_SURVEY_PROTOCOL.md) | Safe, repeatable drainage, road-crossing and flood-event field evidence collection |
+| [reports/data_audit/data_inventory_report.md](reports/data_audit/data_inventory_report.md) | Current tracked-data inventory, LFS verification and exact duplicate report |
+| [reports/DATA_DUPLICATE_REVIEW_20261207.md](reports/DATA_DUPLICATE_REVIEW_20261207.md) | Exact duplicate file review; no evidence deleted |
+| [Savar N5 v2 analysis](data/processed/savar/network_resilience/n5_event_accessibility_v2/analysis_summary.json) | Reproducible Savar event-location road-disruption scenario and caveats |
 | [PROJECT_MASTERPLAN.md](PROJECT_MASTERPLAN.md) | Research scope and system architecture |
 | [SCIENTIFIC_METHOD.md](SCIENTIFIC_METHOD.md) | Evidence rules, methods, validation and limitations |
 | [DATA_SOURCES.md](DATA_SOURCES.md) | Data provenance, access routes and quality status |
@@ -85,7 +92,7 @@ git lfs install
 git lfs pull
 ~~~
 
-A successful code checkout does not prove that every large data object has been downloaded. Confirm the local LFS checkout before running data-dependent workflows. To generate a SHA-256 inventory and verify every tracked LFS object against its Git pointer, run `python scripts/audit_data_inventory.py --strict`. The GitHub Actions workflow `Data integrity audit` performs the full LFS pull and publishes an inventory artifact.
+The code CI and data-integrity audit are separate. The `Data integrity audit` GitHub Actions workflow pulls the complete LFS archive, verifies each hydrated object against its committed SHA-256 and declared size, hashes ordinary data files, and commits the generated inventory under `reports/data_audit/`. To repeat the check locally after `git lfs pull`, run `python scripts/audit_data_inventory.py --strict`.
 
 ## Research integrity
 
