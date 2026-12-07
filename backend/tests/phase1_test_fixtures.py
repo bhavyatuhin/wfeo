@@ -9,6 +9,7 @@ _TO_UTM = Transformer.from_crs("EPSG:4326", "EPSG:32646", always_xy=True)
 _TO_LL = Transformer.from_crs("EPSG:32646", "EPSG:4326", always_xy=True)
 _CX, _CY = _TO_UTM.transform(ANCHOR_LON, ANCHOR_LAT)
 
+
 def square_geojson(side_m: float, *, lon: float = ANCHOR_LON, lat: float = ANCHOR_LAT):
     """Return a square GeoJSON Polygon in lon/lat, centred on a test anchor."""
     cx, cy = _TO_UTM.transform(lon, lat)
