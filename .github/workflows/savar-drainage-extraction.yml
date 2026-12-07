@@ -16,7 +16,7 @@ on:
     branches: [main]
     paths:
       - scripts/extract_waterways.py
-      - scripts/tests/test_extract_drainage_candidates.py
+      - backend/tests/test_extract_drainage_candidates.py
       - .github/workflows/savar-drainage-extraction.yml
 
 permissions:
