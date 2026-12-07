@@ -61,6 +61,7 @@ The current web interface supports study-area discovery, mapped context layers (
 | [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) | Current datasets, results, caveats and next research priorities |
 | [docs/DATA_GAP_ASSESSMENT_20261207.md](docs/DATA_GAP_ASSESSMENT_20261207.md) | Challenge-aligned data gaps, authoritative source leads and engineering work packages |
 | [docs/FIELD_SURVEY_PROTOCOL.md](docs/FIELD_SURVEY_PROTOCOL.md) | Safe, repeatable drainage, road-crossing and flood-event field evidence collection |
+| [docs/NETWORK_DISRUPTION_ENGINE.md](docs/NETWORK_DISRUPTION_ENGINE.md) | Recomputed backend road-closure scenarios, API endpoints and limitations |
 | [reports/data_audit/data_inventory_report.md](reports/data_audit/data_inventory_report.md) | Current tracked-data inventory, LFS verification and exact duplicate report |
 | [reports/DATA_DUPLICATE_REVIEW_20261207.md](reports/DATA_DUPLICATE_REVIEW_20261207.md) | Exact duplicate file review; no evidence deleted |
 | [Savar N5 v2 analysis](data/processed/savar/network_resilience/n5_event_accessibility_v2/analysis_summary.json) | Reproducible Savar event-location road-disruption scenario and caveats |
