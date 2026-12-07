@@ -144,3 +144,37 @@ These sources establish that water-related transport disruption is a locally rel
 - Keep Bhayli as the primary worked engineering case because its network analysis is more developed, while using the local report and district plan only for context.
 - Use the Savar Climate Action Plan as the strongest local context source for heavy-rainfall/waterlogging and transport vulnerability; do not claim ward overlap with the project boundary until the boundary/ward overlay is checked.
 - Prioritise obtaining the official ward boundary and the plan's hazard/transport layers, plus a georeferenced local event source, before making site-specific claims.
+
+
+## Road-specific reported flood evidence — Savar (2026-12-07)
+
+A road-level event was geolocated within the project-defined Savar candidate study circle.
+
+### SAV-FLOOD-2023-001 — Dhaka–Aricha Highway (N5), near Savar bus stand
+
+- **Event date:** 6 October 2023.
+- **Primary report:** Dhaka Tribune reported that vehicular movement was disrupted by waterlogging in front of the Mushroom Development Institute near Savar bus stand on the Dhaka–Aricha Highway. The same report separately describes knee-deep water on Tongi–Ashulia–EPZ Road from Baipail towards Jamgora–Narsinghpur; that depth must not be transferred to the N5 location.
+- **Landmark geolocation:** National Mushroom Development and Extension Center / Mushroom Development Institute, approximately 23.85056 N, 90.25786 E, using the mapped OSM/Mapcarta landmark location. This is not an event GPS coordinate.
+- **Nearest mapped N5 centerline:** approximately 23.850398 N, 90.258393 E; nearest OSM road edge is 57.17 m from the landmark coordinate in the project's Savar road inventory. Road feature is OSM way 384957857, tagged N5 / Dhaka–Aricha Highway.
+- **Project boundary relation:** landmark is inside the project's 14 km² candidate circle and approximately 388 m from its centre. The circle is project-defined, not an official municipal boundary.
+- **Evidence class:** media-reported, road-specific waterlogging and traffic disruption. The article does not give exact flood depth at this N5 location, duration, water polygon or precise GPS location.
+
+Reproducible GIS output: `data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson`. The feature collection stores the reported landmark, nearest N5 centerline reference and the corresponding OSM road edge separately, with explicit location-proxy caveats. Evidence register: E-016.
+
+### Additional reported Savar locations — outside / not yet boundary-checked
+
+The same Dhaka Tribune report records knee-deep water on Tongi–Ashulia–EPZ Road from Baipail intersection towards Jamgora–Narsinghpur, and waterlogging in Baipail. These are valuable corroborating road locations, but they must be geocoded and tested against the project circle before they are counted as in-study sites.
+
+### Independent documentary engineering context — Dhaka–Aricha R&H–Mugrakanda Road
+
+A 2003 LGED / World Bank Rural Transport Improvement Project environmental management plan describes a 4.5 km Dhaka–Aricha R&H–Mugrakanda Road subproject in Savar. It states that 4 km traverses floodplain lowland, annual monsoon river flooding occurs for 6–8 months, and the road was damaged by flooding. It also records a road reduced level of 10.3 m versus high flood level of 10.0 m and says no part of the road falls below HFL and the road remained operational year-round. This mixed, historical engineering record is useful context, not proof of present-day inundation or a current road closure. The subproject alignment has not yet been spatially matched to the project's candidate circle.
+
+### Immediate analytical consequence
+
+The N5 location is now the first road-specific, in-boundary event lead. It should be compared with:
+1. the existing DEM-derived drainage sensitivity and road-corridor layers;
+2. mapped waterways and road/waterway intersections;
+3. the Savar Climate Action Plan's ward-level flood and drainage maps; and
+4. independent event records or field observations.
+
+Do not label every terrain-sensitive road as flooded. Keep observed/report-derived event points, terrain-derived screening corridors, mapped waterway proximity and hypothetical closure impacts as distinct evidence layers.
