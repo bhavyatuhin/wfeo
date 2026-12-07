@@ -1,0 +1,55 @@
+name: Data integrity audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit_data_inventory.py"
+      - "scripts/tests/test_audit_data_inventory.py"
+      - ".github/workflows/data-integrity-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Hydrate and verify research data
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository without LFS smudge
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test inventory verifier
+        run: python -m unittest discover -s scripts/tests -v
+
+      - name: Hydrate all Git LFS objects
+        id: lfs
+        continue-on-error: true
+        run: git lfs pull
+
+      - name: Generate inventory and integrity report
+        if: always()
+        run: python scripts/audit_data_inventory.py --output-dir reports/data_audit
+
+      - name: Upload inventory and integrity evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wfeo-data-integrity-audit
+          path: reports/data_audit/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Enforce complete LFS integrity
+        if: always()
+        run: python scripts/audit_data_inventory.py --strict --output-dir reports/data_audit
