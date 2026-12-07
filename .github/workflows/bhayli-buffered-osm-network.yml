@@ -1,0 +1,103 @@
+name: Bhayli buffered OSM network rebuild
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/extract_bhayli_buffered_osm_network.py"
+      - "data/boundaries/bhayli_study_area.geojson"
+      - "data/raw/osm_extracts/western-zone-latest.osm.pbf"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wfeo-bhayli-buffered-osm-network-main
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    name: Rebuild full road segments and nearby healthcare features
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v5
+      - name: Install locked project dependencies
+        run: uv sync --project backend --locked
+      - name: Hydrate the regional Western Zone OSM PBF only
+        run: |
+          git lfs install
+          git lfs pull --include="data/raw/osm_extracts/western-zone-latest.osm.pbf"
+          test -s data/raw/osm_extracts/western-zone-latest.osm.pbf
+          if head -c 80 data/raw/osm_extracts/western-zone-latest.osm.pbf | grep -q "version https://git-lfs.github.com/spec"; then
+            echo "Western Zone PBF was not hydrated."
+            exit 1
+          fi
+      - name: Rebuild buffered road and healthcare layers
+        run: |
+          rm -f data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson
+          rm -f data/processed/bhayli/transport_network/bhayli_road_nodes_buffer_2km.geojson
+          rm -f data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json
+          rm -f data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson
+          uv run --project backend python scripts/extract_bhayli_buffered_osm_network.py
+      - name: Validate network topology and outputs
+        run: |
+          uv run --project backend python - <<'PY'
+          import json
+          from pathlib import Path
+          import geopandas as gpd
+          base = Path("data/processed/bhayli")
+          roads = gpd.read_file(base / "transport_network/bhayli_roads_buffer_2km.geojson")
+          nodes = gpd.read_file(base / "transport_network/bhayli_road_nodes_buffer_2km.geojson")
+          facilities = gpd.read_file(base / "essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson")
+          inventory = json.loads((base / "transport_network/bhayli_osm_buffer_2km_inventory.json").read_text())
+          assert len(roads) > 0 and len(nodes) > 0 and len(facilities) > 0
+          assert {"u", "v", "id", "oneway"}.issubset(roads.columns)
+          audit = inventory["road_node_coordinate_audit"]
+          assert audit["maximum_pairwise_spread_m"] < 1.0, audit
+          assert inventory["network_buffer_m"] == 2000
+          print({
+              "roads": len(roads),
+              "nodes": len(nodes),
+              "healthcare_features": len(facilities),
+              "max_node_spread_m": audit["maximum_pairwise_spread_m"],
+          })
+          PY
+      - name: Upload buffered network package
+        uses: actions/upload-artifact@v4
+        with:
+          name: bhayli-buffered-osm-network
+          path: |
+            data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson
+            data/processed/bhayli/transport_network/bhayli_road_nodes_buffer_2km.geojson
+            data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json
+            data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson
+          if-no-files-found: error
+          retention-days: 30
+      - name: Commit rebuilt network inputs
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson
+          git add -f data/processed/bhayli/transport_network/bhayli_road_nodes_buffer_2km.geojson
+          git add -f data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json
+          git add -f data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson
+          git commit -m "data: add buffered Bhayli OSM network and healthcare layers"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another main update; retrying ($attempt/5)."
+          done
+          echo "Could not publish after five rebases."
+          exit 1
