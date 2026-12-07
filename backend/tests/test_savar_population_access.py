@@ -32,17 +32,28 @@ def test_weighted_quantile_uses_population_weights():
     assert ACCESS.weighted_quantile([100, 200, 300], [1, 8, 1], 0.5) == 200
 
 
-def test_n5_hypothetical_closure_removes_only_configured_way():
+def test_n5_hypothetical_closure_removes_only_configured_111m_edge():
     graph = nx.MultiDiGraph()
-    graph.add_edge("a", "b", length_m=10.0, way_id="384957857")
-    graph.add_edge("b", "a", length_m=10.0, way_id="384957857")
+    graph.add_edge("a", "b", length_m=50.0, way_id="384957857")
+    graph.add_edge(
+        "5619406354",
+        "2987573545",
+        length_m=111.4,
+        way_id="384957857",
+    )
+    graph.add_edge("2987573545", "c", length_m=50.0, way_id="384957857")
     graph.add_edge("b", "c", length_m=15.0, way_id="other")
 
+    audit = ACCESS.closure_edge_audit(graph)
     disrupted, removed = ACCESS.build_simple_digraph(graph, closed=True)
 
-    assert removed == 2
-    assert not disrupted.has_edge("a", "b")
-    assert not disrupted.has_edge("b", "a")
+    assert audit["directed_edge_count"] == 1
+    assert audit["physical_segment_count"] == 1
+    assert audit["segment_length_m"] == 111.4
+    assert removed == 1
+    assert not disrupted.has_edge("5619406354", "2987573545")
+    assert disrupted.has_edge("a", "b")
+    assert disrupted.has_edge("2987573545", "c")
     assert disrupted.has_edge("b", "c")
 
 
