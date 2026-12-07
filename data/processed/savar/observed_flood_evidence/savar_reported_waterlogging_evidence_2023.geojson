@@ -1,0 +1,84 @@
+{
+  "type": "FeatureCollection",
+  "name": "savar_reported_waterlogging_evidence_2023",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "evidence_id": "SAV-FLOOD-2023-001",
+        "feature_role": "reported_event_landmark_reference",
+        "event_date": "2023-10-06",
+        "reported_location": "In front of the Mushroom Development Institute near Savar bus stand, Dhaka-Aricha Highway",
+        "reported_condition": "Vehicular movement disrupted by waterlogging; report does not state water depth at this exact location",
+        "evidence_class": "media_reported_event",
+        "location_source": "OpenStreetMap/Mapcarta landmark coordinate; not event GPS",
+        "source_url": "https://www.dhakatribune.com/bangladesh/327241/waterlogging",
+        "source_title": "Dhaka Tribune, People suffer as heavy rain causes waterlogging in Savar, Ashulia",
+        "study_boundary_relation": "Inside project-defined 14 km² candidate circle; boundary is not an official administrative boundary"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          90.25786,
+          23.85056
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "evidence_id": "SAV-FLOOD-2023-001",
+        "feature_role": "nearest_mapped_road_reference",
+        "road_name": "Dhaka-Aricha Highway",
+        "road_ref": "N5",
+        "osm_way_id": 384957857,
+        "road_class": "trunk",
+        "distance_from_landmark_m": 57.17,
+        "measurement_method": "Nearest point on the project's OSM road centerline geometry to the mapped Mushroom Development Institute landmark",
+        "interpretation": "Road identified by the report as waterlogged near the landmark; this is an approximate mapped road-location proxy, not an exact surveyed flood point",
+        "source_url": "https://www.dhakatribune.com/bangladesh/327241/waterlogging"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          90.25839340871674,
+          23.850398343359664
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "evidence_id": "SAV-FLOOD-2023-001",
+        "feature_role": "nearest_osm_road_edge",
+        "road_name": "Dhaka-Aricha Highway",
+        "road_ref": "N5",
+        "osm_way_id": 384957857,
+        "road_class": "trunk",
+        "edge_length_m": 111.4,
+        "source_dataset": "data/processed/transport_network/savar_roads_enriched.geojson",
+        "source_attribution": "© OpenStreetMap contributors",
+        "source_url": "https://www.dhakatribune.com/bangladesh/327241/waterlogging"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            90.2583397,
+            23.850248
+          ],
+          [
+            90.2586799,
+            23.8512003
+          ]
+        ]
+      }
+    }
+  ]
+}
