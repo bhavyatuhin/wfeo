@@ -1,7 +1,7 @@
 """Road-network screening metrics (Phase 1).
 
-All lengths come from edge geometry in a *local projected metric CRS* selected for the study area, not from
-latitude/longitude. Graphs passed in must already be projected.
+All lengths come from edge geometry in a *local projected metric CRS* selected for the study
+area, not from latitude/longitude. Graphs passed in must already be projected.
 
 Terminology used in the screening table (also written next to every comparison table):
 see METRIC_DEFINITIONS.
@@ -20,7 +20,10 @@ import shapely
 from pyproj import CRS
 
 METRIC_DEFINITIONS: dict[str, str] = {
-    "area_km2": "Area of the study polygon, computed in the study area's projected metric CRS (not the buffered area).",
+    "area_km2": (
+        "Area of the study polygon, computed in the study area's projected metric CRS "
+        "(not the buffered area)."
+    ),
     "total_road_length_km": (
         "Sum of physical road-segment geometry clipped to the study polygon (km). "
         "Reciprocal directed edges of a two-way road are counted once. Length is measured on "
@@ -76,7 +79,9 @@ def _has_value(value: Any) -> bool:
 def require_projected(G: nx.MultiDiGraph) -> None:
     crs = G.graph.get("crs")
     if crs is None or not CRS.from_user_input(crs).is_projected:
-        raise ValueError("graph must be projected to a metric CRS (e.g. the appropriate local UTM zone) first")
+        raise ValueError(
+            "graph must be projected to a metric CRS (e.g. the appropriate local UTM zone) first"
+        )
 
 
 def street_counts(G: nx.MultiDiGraph) -> dict[int, int]:
