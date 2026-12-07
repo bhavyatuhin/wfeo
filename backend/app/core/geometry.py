@@ -1,4 +1,4 @@
-﻿"""Study-area geometry checks.
+"""Study-area geometry checks.
 
 GeoJSON uses EPSG:4326 (longitude, latitude).
 Metric calculations use the appropriate local UTM zone.
@@ -42,15 +42,11 @@ def metric_crs_for_geometry(geom: BaseGeometry) -> str:
     return f"EPSG:{32700 + zone}"
 
 
-def polygon_area_km2(
-    geom_wgs84: BaseGeometry, metric_crs: str | None = None
-) -> float:
+def polygon_area_km2(geom_wgs84: BaseGeometry, metric_crs: str | None = None) -> float:
     if metric_crs is None:
         metric_crs = metric_crs_for_geometry(geom_wgs84)
 
-    transformer = Transformer.from_crs(
-        STORAGE_CRS, metric_crs, always_xy=True
-    )
+    transformer = Transformer.from_crs(STORAGE_CRS, metric_crs, always_xy=True)
 
     def project(coords: np.ndarray) -> np.ndarray:
         x, y = transformer.transform(coords[:, 0], coords[:, 1])
@@ -65,7 +61,9 @@ def check_study_area(geojson_geometry: dict) -> StudyAreaCheck:
         geom = shape(geojson_geometry)
     except Exception as exc:
         return StudyAreaCheck(
-            False, None, False,
+            False,
+            None,
+            False,
             errors=[f"unreadable geometry: {exc}"],
         )
 
@@ -77,10 +75,7 @@ def check_study_area(geojson_geometry: dict) -> StudyAreaCheck:
 
     min_x, min_y, max_x, max_y = geom.bounds
 
-    if not (
-        -180 <= min_x and max_x <= 180
-        and -90 <= min_y and max_y <= 90
-    ):
+    if not (-180 <= min_x and max_x <= 180 and -90 <= min_y and max_y <= 90):
         return StudyAreaCheck(
             False, None, False,
             errors=["coordinates outside lon/lat range; GeoJSON order is [longitude, latitude]"],
@@ -108,8 +103,7 @@ def check_study_area(geojson_geometry: dict) -> StudyAreaCheck:
     warnings = []
     if min_x < zone_west or max_x > zone_east:
         warnings.append(
-            f"polygon extends outside its selected UTM zone; "
-            f"{metric_crs} distortion may increase"
+            f"polygon extends outside its selected UTM zone; {metric_crs} distortion may increase"
         )
 
     lo, hi = TARGET_AREA_KM2
