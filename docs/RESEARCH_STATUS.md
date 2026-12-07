@@ -1,7 +1,7 @@
 # Research status and evidence register
 
 Last updated: 2026-12-07  
-Repository revision at time of update: f21176f
+Repository revision at time of update: f51d39f
 
 ## 1. Scope and geography
 
@@ -94,9 +94,10 @@ The current committed analysis set is less developed than Bhayli's engineering i
 
 ## 6. CI verification (2026-12-07)
 
-Latest GitHub Actions run: [47840569972](https://github.com/bhavyatuhin/wfeo/actions/runs/47840569972) — **success** on commit `be3e022`. Frontend typecheck, tests and production build passed. Backend Ruff lint and format checks passed; pytest passed with 117 tests and 2 opt-in live-network tests deselected. The default test command excludes tests marked `network`; run those separately and deliberately when external OSM services can be queried safely.
+Latest GitHub Actions run for the current `main` revision: [47854419075](https://github.com/bhavyatuhin/wfeo/actions/runs/47854419075) — **success** on commit `f51d39f`. The preceding main-branch runs also completed successfully. CI runs the backend and frontend code-quality/test/build checks defined in `.github/workflows/ci.yml`.
 
-The CI checkout does not hydrate the 2 GB Git LFS archive. The dataset catalog now treats unhydrated LFS pointer stubs as unavailable rather than malformed. Local users should run `git lfs pull` to make those datasets available. This keeps normal CI fast and avoids downloading the entire archive on every code push.
+The CI checkout does not hydrate the Git LFS archive. A successful CI run is therefore evidence that the code checks passed, not proof that every remote LFS object is downloadable or that its hydrated bytes match the pointer's SHA-256. The repository tree contains LFS pointer stubs for representative GeoTIFF, CSV, PBF and ZIP assets; their pointer metadata can be read through GitHub, but the underlying binary objects were not downloaded and independently re-hashed during this audit. Local users should run `git lfs pull` and verify required assets before data-dependent workflows.
+
 
 ## 7. Immediate next research priorities
 
