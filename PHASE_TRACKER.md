@@ -10,15 +10,17 @@ The controlling deadline and judging-aligned work packages are in [SUBMISSION_EX
 - [x] Official Challenge 4 brief reviewed; deliverables, scoring weights, team rules and deadline recorded.
 - [x] Existing research and prototype gaps assessed against the rubric.
 - [x] Submission execution plan committed; README linked to it.
-- [ ] Technical design and transparent feasibility/cost model completed.
-- [ ] End-to-end incident-to-access-continuity digital prototype completed and tested.
-- [ ] Written submission, five-minute video, team photo and final upload completed.
+- [x] R-ACCESS technical design documented in `docs/TECHNICAL_DESIGN.md`.
+- [x] Preliminary India retail-based BOM and feasibility study documented in `docs/FEASIBILITY_STUDY.md` and `submission/bill_of_materials.csv`; installation and recurring costs remain unquoted.
+- [x] Human-supervised synthetic incident workflow implemented in the Operations tab with alert thresholds, outage/unknown handling, operator review, demo field-check and Bhayli hypothetical closure result; frontend tests pass.
+- [x] English submission draft, evidence register, five-minute script and storyboard committed under `submission/`.
+- [ ] Record final five-minute video, add registered team photo, verify team eligibility and upload/confirm the Zealous submission.
 
 Do not mark a work package complete until the corresponding output is committed and verified. The challenge deadline is 2026-12-12 23:59 UTC (2026-12-13 05:59 Bangladesh time).
 
 ## Current state
 
-**Project status: research and platform implementation in progress.** The original Phase 0-only status is obsolete.
+**Project status: research foundation complete; competition prototype and submission drafting in progress.** The original Phase 0-only status is obsolete.
 
 Two independent working candidate study areas are now in the repository: Savar, Bangladesh and Bhayli, Vadodara, India (approximately 14 km² each). Both boundaries are project-defined circles and remain pending visual/geographic validation.
 
@@ -105,10 +107,24 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 
 ## CI status (2026-12-07)
 
-- [x] Backend/frontend CI run 47840569972 passed on commit `be3e022` (117 backend tests; frontend typecheck, tests and build passed).
+- [x] Latest backend/frontend CI run [47849576948](https://github.com/bhavyatuhin/wfeo/actions/runs/47849576948) passed on commit `eab2553` (117 backend tests; frontend typecheck, tests and production build passed).
 - [x] Dedicated Bhayli catchment workflow 47842678217 passed and committed v2 polygons and overlap results.
 - [x] Frontend typecheck, tests and production build passed.
 - [x] Backend Ruff lint and format checks passed.
 - [x] Backend pytest: 117 passed, 2 opt-in live-network tests deselected.
 - [x] Default pytest configuration now excludes `network`-marked tests; run them deliberately with `uv run pytest -m network` when external OSM services are available.
 - [x] Dataset catalog recognises unhydrated Git LFS pointers as unavailable rather than malformed. CI does not download the full 2 GB archive; local data workflows require `git lfs pull`.
+
+
+## Submission implementation log (2026-12-07)
+
+- [x] Official Challenge 4 rubric and deliverables translated into a deadline-controlled execution plan.
+- [x] R-ACCESS system architecture and human-authority safety workflow documented.
+- [x] Indicative India prototype hardware BOM priced from public retail listings; unquoted installation/operating costs explicitly excluded.
+- [x] Operations tab added; synthetic inputs and hypothetical route stress test are visibly labelled; stale/no-data state is UNKNOWN.
+- [x] Four frontend operations tests, existing frontend suite, typecheck and production build passed in CI.
+- [x] Written submission draft, evidence register, video script and storyboard added.
+- [ ] Verify final team roster and eligibility against the registered Zealous entry.
+- [ ] Record/inspect video and team photo; finalize and submit.
+
+**Deployment note:** Vercel currently reports no project linked to `bhavyatuhin/wfeo`. The repository's FastAPI backend is not configured as a Vercel function, so a frontend-only Vercel deployment would show the API as offline. No misleading partial deployment has been created.
