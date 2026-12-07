@@ -2199,3 +2199,6 @@ input.select {
 .ops-source-link:hover { color: var(--text); }
 
 .ops-log-note { margin-top: 3px; color: var(--text-faint); font: 10px var(--font-data); }
+
+.feature-source-link { color: #f0a43a; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.feature-source-link:hover { color: #ffd08a; }
