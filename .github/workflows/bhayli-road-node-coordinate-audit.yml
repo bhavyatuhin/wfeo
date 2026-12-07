@@ -1,0 +1,75 @@
+name: Bhayli road-node coordinate integrity audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit_bhayli_road_node_coordinates.py"
+      - ".github/workflows/bhayli-road-node-coordinate-audit.yml"
+      - "data/processed/bhayli/transport_network/bhayli_roads.geojson"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wfeo-bhayli-road-node-audit-main
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Measure OSM node endpoint consistency
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v5
+      - name: Install locked dependencies
+        run: uv sync --project backend --locked
+      - name: Rebuild node coordinate audit
+        run: |
+          rm -rf data/processed/bhayli/engineering/road_node_coordinate_audit_v1
+          uv run --project backend python scripts/audit_bhayli_road_node_coordinates.py
+      - name: Validate node audit outputs
+        run: |
+          uv run --project backend python - <<'PY'
+          import pandas as pd
+          from pathlib import Path
+          base = Path("data/processed/bhayli/engineering/road_node_coordinate_audit_v1")
+          summary = pd.read_csv(base / "node_coordinate_spread_summary.csv")
+          details = pd.read_csv(base / "node_coordinate_spread_details.csv")
+          assert len(summary) > 0
+          assert {"node_id", "max_pairwise_spread_m"}.issubset(summary.columns)
+          assert {"node_id", "way_id", "endpoint", "node_max_pairwise_spread_m"}.issubset(details.columns)
+          assert summary["max_pairwise_spread_m"].max() >= 0
+          print(f"Validated {len(summary)} graph nodes and {len(details)} discrepant endpoint records.")
+          PY
+      - name: Upload node integrity outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: bhayli-road-node-coordinate-audit
+          path: data/processed/bhayli/engineering/road_node_coordinate_audit_v1/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Commit audit outputs
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/processed/bhayli/engineering/road_node_coordinate_audit_v1
+          git commit -m "data: add Bhayli road-node coordinate integrity audit"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another main update; retrying ($attempt/5)."
+          done
+          echo "Could not publish after five rebases."
+          exit 1
