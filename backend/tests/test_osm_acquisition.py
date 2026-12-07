@@ -55,7 +55,9 @@ def study_metric_crs():
 
 
 def test_classification_priority_semicolons_and_dropped():
-    fac, dropped = classify_facilities(toy_features(), DEFAULT_CATEGORIES, study_metric(), study_metric_crs())
+    fac, dropped = classify_facilities(
+        toy_features(), DEFAULT_CATEGORIES, study_metric(), study_metric_crs()
+    )
     by_id = {r.osm_id: r for r in fac.itertuples()}
     assert by_id[4].category == "fire_station"  # 'fire_station;police': first by priority
     assert by_id[5].category == "hospital"  # amenity=hospital beats healthcare=clinic
@@ -66,7 +68,9 @@ def test_classification_priority_semicolons_and_dropped():
 
 
 def test_study_area_membership_uses_representative_point():
-    fac, _ = classify_facilities(toy_features(), DEFAULT_CATEGORIES, study_metric(), study_metric_crs())
+    fac, _ = classify_facilities(
+        toy_features(), DEFAULT_CATEGORIES, study_metric(), study_metric_crs()
+    )
     inside = {r.osm_id for r in fac.itertuples() if r.in_study_area}
     assert inside == {1, 2, 4, 5, 7}  # node 3 is 2.5 km east: outside 1.5 km half-width
     assert fac.crs.to_string() == "EPSG:4326"
