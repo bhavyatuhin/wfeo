@@ -52,8 +52,26 @@ jobs:
             fi
           done
 
+      - name: Regenerate versioned audit outputs in the clean runner workspace
+        run: rm -rf data/processed/bhayli/engineering/p1_outlet_sensitivity_audit_v1
+
       - name: Run P1 outlet sensitivity diagnostic
         run: uv run --project backend python scripts/audit_bhayli_p1_outlet_sensitivity.py
+
+      - name: Validate exported GeoJSON structure
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("data/processed/bhayli/engineering/p1_outlet_sensitivity_audit_v1/p1_outlet_sensitivity.geojson")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          assert data["type"] == "FeatureCollection"
+          assert len(data["features"]) == 3
+          assert all(feature["type"] == "Feature" for feature in data["features"])
+          assert all("candidate_id" in feature["properties"] for feature in data["features"])
+          assert all(feature["geometry"]["type"] == "Point" for feature in data["features"])
+          print("GeoJSON schema and three P1 features validated.")
+          PY
 
       - name: Upload diagnostic outputs
         uses: actions/upload-artifact@v4
