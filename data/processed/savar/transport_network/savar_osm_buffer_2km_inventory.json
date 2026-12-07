@@ -6,7 +6,7 @@
   "source_file_sha256": "b77e291ff8491f1d6f067c49d1c91f9cba2d333ab0a832ec39f10379e539b2ff",
   "source_license": "Open Database License (ODbL) 1.0",
   "attribution": "© OpenStreetMap contributors",
-  "processed_utc": "2026-12-07T20:05:08.586857+00:00",
+  "processed_utc": "2026-12-07T20:08:34.870742+00:00",
   "network_type": "driving",
   "project_boundary": "data/boundaries/savar_study_area.geojson",
   "project_boundary_crs": "EPSG:4326",
@@ -32,6 +32,11 @@
     "mapped_culvert_candidate": 3,
     "mapped_ditch_candidate": 2
   },
+  "drainage_candidates_within_project_boundary": 2,
+  "drainage_candidates_outside_project_boundary": 11,
+  "drainage_candidates_within_1km_of_reported_n5_landmark": 0,
+  "nearest_drainage_candidate_to_reported_n5_landmark_m": 1113.243,
+  "drainage_candidate_field_priority_csv": "data/processed/savar/transport_network/savar_drainage_candidate_field_priority_2km.csv",
   "waterbody_tag_counts": {
     "pond": 166,
     "lake": 16,
@@ -82,6 +87,8 @@
   "limitations": [
     "OSM completeness varies; this is not an official road or healthcare register.",
     "The Bangladesh latest PBF is a current snapshot, not a historical October 2023 network reconstruction.",
+    "Drainage-candidate distances are measured to a media-landmark proxy, not a surveyed flood location.",
+    "Field-survey priority is a proximity screen only; it does not verify a physical drain, culvert, hydraulic connection or flood pathway.",
     "OSM element timestamps describe database edits, not construction dates, asset installation dates or verified operating dates.",
     "The 2 km buffer is an analytical context extent, not an administrative boundary.",
     "The driving network excludes pedestrian-only links and may not represent every emergency access mode.",
