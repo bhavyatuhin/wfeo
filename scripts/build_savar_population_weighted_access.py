@@ -606,7 +606,7 @@ def weighted_access_metrics(
             "WorldPop is a modelled population estimate, not a census count or household register.",
             "Population cells are areal-weighted at the project boundary; within-cell residential location is unknown.",
             "Routes are network distances, not travel times; no traffic, vehicle restrictions or facility capacity is modelled.",
-            "Healthcare facility points and polygon representative points are not verified public entrances or service availability.",
+            "Healthcare feature groups distinguish hospitals/clinics from pharmacies; neither OSM tags nor representative points verify public entrances, operating status, capacity or service availability.",
             "The road graph extends 2 km beyond the project boundary; journeys beyond that buffer may be omitted.",
             "Population cells without a directed route may reflect incomplete OSM roads, disconnected graph components or one-way topology, not real-world inaccessibility.",
             "The Bangladesh OSM PBF is a current snapshot, not a reconstruction of the October 2023 road/facility network.",
@@ -680,6 +680,74 @@ def main() -> None:
     metrics = weighted_access_metrics(
         cells, graph, baseline_distances, closure_distances, seeds
     )
+    facilities_m = facilities_m.copy()
+    facilities_m["facility_category"] = facilities_m.apply(
+        healthcare_feature_category, axis=1
+    )
+    service_type_access_metrics = {}
+    service_groups = {
+        "hospital_and_clinic": {"hospital", "clinic"},
+        "pharmacy": {"pharmacy"},
+    }
+    for group_name, categories in service_groups.items():
+        group_facilities = facilities_m[
+            facilities_m["facility_category"].isin(categories)
+        ].copy()
+        if group_facilities.empty:
+            continue
+        group_seeds, group_snap_diagnostics = facility_seeds(
+            group_facilities, graph, facility_access_point
+        )
+        group_baseline_distances = multi_source_distances(
+            baseline_graph, group_seeds, reverse=True
+        )
+        group_closure_distances = multi_source_distances(
+            closure_graph, group_seeds, reverse=True
+        )
+        group_result = weighted_access_metrics(
+            cells,
+            graph,
+            group_baseline_distances,
+            group_closure_distances,
+            group_seeds,
+        )
+        service_type_access_metrics[group_name] = {
+            "feature_count": int(len(group_facilities)),
+            "unique_network_seed_node_count": len(group_seeds),
+            "snap_status_counts": dict(
+                Counter(item["snap_status"] for item in group_snap_diagnostics)
+            ),
+            "population_with_baseline_route": group_result[
+                "population_with_baseline_route"
+            ],
+            "population_with_closure_route": group_result[
+                "population_with_closure_route"
+            ],
+            "baseline_unreachable_population": group_result[
+                "baseline_unreachable_population"
+            ],
+            "closure_unreachable_population": group_result[
+                "closure_unreachable_population"
+            ],
+            "population_newly_unreachable_under_hypothetical_closure": group_result[
+                "population_newly_unreachable_under_hypothetical_closure"
+            ],
+            "population_with_longer_nearest_service_route": group_result[
+                "population_with_longer_nearest_healthcare_route"
+            ],
+            "population_weighted_mean_nearest_service_distance_baseline_m": group_result[
+                "population_weighted_mean_nearest_healthcare_distance_baseline_m"
+            ],
+            "population_weighted_mean_nearest_service_distance_closure_m": group_result[
+                "population_weighted_mean_nearest_healthcare_distance_closure_m"
+            ],
+            "population_weighted_mean_detour_m": group_result[
+                "population_weighted_mean_detour_m"
+            ],
+            "population_weighted_p90_detour_m": group_result[
+                "population_weighted_p90_detour_m"
+            ],
+        }
     metrics.update({
         "study_area": "Savar, Dhaka, Bangladesh",
         "study_area_id": "savar",
@@ -690,6 +758,7 @@ def main() -> None:
         "population_raster_to_api_scale_factor": scale_factor,
         "study_area_km2_api": api_metadata["area_km2_api"],
         "healthcare_related_osm_feature_count": int(len(facilities_m)),
+        "service_type_access_metrics": service_type_access_metrics,
         "healthcare_feature_type_counts": dict(
             Counter(item["facility_category"] for item in facility_snap_diagnostics)
         ),
