@@ -10,6 +10,10 @@
   "population_with_detour_over_1000m": 0.0,
   "baseline_unreachable_population": 280.11876593390707,
   "closure_unreachable_population": 280.11876593390707,
+  "population_without_facility_in_weak_component": 280.11876593390707,
+  "population_with_facility_component_but_no_directed_path": 0.0,
+  "weakly_connected_component_count": 40,
+  "weakly_connected_components_containing_healthcare": 1,
   "population_weighted_mean_nearest_healthcare_distance_baseline_m": 922.7739159822478,
   "population_weighted_mean_nearest_healthcare_distance_closure_m": 922.859532470417,
   "population_weighted_mean_nearest_healthcare_distance_baseline_both_reachable_m": 922.7739159822478,
@@ -29,7 +33,8 @@
     "Population cells are areal-weighted at the project boundary; within-cell residential location is unknown.",
     "Routes are network distances, not travel times; no traffic, vehicle restrictions or facility capacity is modelled.",
     "Healthcare facility points and polygon representative points are not verified public entrances or service availability.",
-    "The road graph is clipped to the project study area; journeys that leave the boundary may be omitted.",
+    "The road graph extends 2 km beyond the project boundary; journeys beyond that buffer may be omitted.",
+    "Population cells without a directed route may reflect incomplete OSM roads, disconnected graph components or one-way topology, not real-world inaccessibility.",
     "The ford closure is a hypothetical stress test, not an observed flood closure.",
     "A route becoming longer does not prove that a resident loses access to healthcare."
   ],
@@ -72,7 +77,7 @@
     "nodata": -99999.0,
     "raster_population_sum_before_boundary_fraction": 73123.5199428387
   },
-  "generated_utc": "2026-12-07T19:00:12.002332+00:00",
+  "generated_utc": "2026-12-07T19:02:38.179256+00:00",
   "method": "For each non-zero WorldPop 100 m cell intersecting the project boundary, allocate population by the cell's areal intersection fraction, proportionally normalize the raster weights to WorldPop's exact boundary total, snap the cell centre to the nearest directed OSM road node, and compare shortest network distance to the nearest mapped healthcare facility before/after the hypothetical removal of the mapped ford way.",
   "interpretation": "Population-weighted network-distance stress test only. It is not travel time, healthcare capacity, flood exposure, observed closure impact or a validated estimate of residents who lose access."
 }
