@@ -20,8 +20,5 @@ data/processed/savar/network_resilience/n5_event_accessibility_v2/*.csv -filter 
 # Small documentary design-evidence table; keep reviewable in Git.
 data/processed/bhayli/engineering/documentary_drainage_design_evidence_v1.csv -filter -diff -merge text
 
-# Small population-weighted access metrics are reviewable text, not LFS rasters.
-data/processed/bhayli/engineering/population_weighted_access_v1/*.csv -filter -diff -merge text
-
 # Small road-node diagnostic tables are reviewable text, not LFS assets.
 data/processed/bhayli/engineering/road_node_coordinate_audit_v1/*.csv -filter -diff -merge text
