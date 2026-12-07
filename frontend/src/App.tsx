@@ -38,7 +38,7 @@ type TabId = 'project' | 'layers' | 'measure' | 'scenarios';
 type ToolId = 'pointer' | 'pan' | 'distance' | 'area' | 'radius';
 type BasemapId = 'dark' | 'light' | 'satellite' | 'modis';
 type BackendState = 'checking' | 'online' | 'offline';
-type ApiLayer = 'study-area' | 'roads' | 'intersections' | 'facilities' | 'waterways' | 'waterbodies' | 'reported-floods';
+type ApiLayer = 'study-area' | 'roads' | 'intersections' | 'facilities' | 'waterways' | 'waterbodies' | 'reported-floods' | 'bhayli-reported-waterlogging';
 type InspTab = 'inspect' | 'hydro' | 'data';
 type Tone = 'ok' | 'warn' | 'bad' | 'off';
 
@@ -123,6 +123,7 @@ interface LayerDef {
   api: ApiLayer | null; // null = no backend layer exists yet
   hint?: string;
   localPath?: string;
+  studyId?: string;
 }
 
 interface Measurement {
@@ -169,7 +170,8 @@ const LAYERS: LayerDef[] = [
   { id: 'facilities', name: 'Essential facilities', api: 'facilities' },
   { id: 'waterways', name: 'Mapped waterways', api: 'waterways' },
   { id: 'waterbodies', name: 'Mapped waterbodies', api: 'waterbodies' },
-  { id: 'reported-floods', name: 'Reported road waterlogging (2023)', api: 'reported-floods', localPath: '/data/savar_reported_waterlogging_evidence_2023.geojson', hint: 'Savar only · media-reported event near Savar bus stand; landmark-based location proxy, not a surveyed flood polygon.' },
+  { id: 'reported-floods', name: 'Reported road waterlogging (2023)', api: 'reported-floods', localPath: '/data/savar_reported_waterlogging_evidence_2023.geojson', studyId: 'savar', hint: 'Savar only · media-reported event near Savar bus stand; landmark-based location proxy, not a surveyed flood polygon.' },
+  { id: 'bhayli-reported-waterlogging', name: 'Bhayli TP-3/TP-4 waterlogging context (2019)', api: 'bhayli-reported-waterlogging', localPath: '/data/bhayli_tp3_tp4_waterlogging_context_2019.geojson', studyId: 'bhayli', hint: 'Area-level media report only · RERA parcel points are representative anchors, nearby roads are candidates, not confirmed flooded road locations.' },
   {
     id: 'observed',
     name: 'Observed flood extent',
@@ -180,7 +182,7 @@ const LAYERS: LayerDef[] = [
   { id: 'disruption', name: 'Simulated disruption', api: null, hint: 'Scenario disruption layers are not connected to map rendering yet.' },
 ];
 
-const STACK_ORDER: ApiLayer[] = ['study-area', 'waterbodies', 'waterways', 'roads', 'reported-floods', 'intersections', 'facilities'];
+const STACK_ORDER: ApiLayer[] = ['study-area', 'waterbodies', 'waterways', 'roads', 'reported-floods', 'bhayli-reported-waterlogging', 'intersections', 'facilities'];
 const FEATURE_TITLE: Record<ApiLayer, string> = {
   'study-area': 'Study area',
   roads: 'Road segment',
@@ -189,6 +191,7 @@ const FEATURE_TITLE: Record<ApiLayer, string> = {
   waterways: 'Waterway',
   waterbodies: 'Waterbody',
   'reported-floods': 'Reported flood evidence',
+  'bhayli-reported-waterlogging': 'Bhayli reported waterlogging context',
 };
 
 const TABS: { id: TabId; label: string; title: string; sub: string }[] = [
@@ -277,6 +280,12 @@ const FEATURE_LABELS: [string, string][] = [
   ['nearest_stable_100ha_road_corridor_m', 'Nearest stable 100 ha road corridor'],
   ['nearest_mapped_osm_waterway_m', 'Nearest mapped OSM waterway'],
   ['terrain_context_note', 'Terrain-context limitation'],
+  ['reported_area', 'Reported area'],
+  ['location_source', 'Location source'],
+  ['distance_from_area_anchor_m', 'Distance from area anchor (m)'],
+  ['screening_relation', 'Screening relation'],
+  ['not_confirmed_flooded', 'Confirmed flooded road?'],
+  ['terrain_intersect_length_m', 'Road length in sensitive corridor (m)'],
 ];
 
 const SOURCES: { name: string; what: string; href: string }[] = [
@@ -471,6 +480,14 @@ function styleFor(id: ApiLayer, basemap: BasemapId, k = 1): StyleFn {
       return { color: '#f05a4f', weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round', dashArray: '5 3' };
     };
   }
+  if (id === 'bhayli-reported-waterlogging') {
+    return (f) => {
+      const role = String(props(f).feature_role ?? '');
+      if (role === 'area_report_anchor') return { radius: 8, color: '#fff4e8', weight: 2, fillColor: '#e6a23c', fillOpacity: 1 } as L.PathOptions;
+      if (role === 'terrain_sensitive_road_candidate') return { color: '#a78bfa', weight: 5, opacity: 1, lineCap: 'round', dashArray: '4 3' };
+      return { color: '#e6a23c', weight: 4, opacity: 0.95, lineCap: 'round', dashArray: '3 4' };
+    };
+  }
   if (id === 'waterbodies') {
     return () => ({ color: '#4db6e5', weight: 1.2, opacity: 0.85 * k, fillColor: '#2d8db8', fillOpacity: 0.28 * k });
   }
@@ -525,7 +542,7 @@ function buildGeo(id: ApiLayer, fc: FeatureCollection, ctx: BuildCtx): { layer: 
     ).sort();
     legend = cats.map((name) => ({ name, color: facilityColor(name) }));
   }
-  if (id === 'facilities' || id === 'intersections' || id === 'reported-floods') {
+  if (id === 'facilities' || id === 'intersections' || id === 'reported-floods' || id === 'bhayli-reported-waterlogging') {
     pointToLayer = (_f, ll) => L.circleMarker(ll, { renderer });
   }
 
@@ -1141,7 +1158,7 @@ const roomy =
     (bbox ? [(bbox[1] + bbox[3]) / 2, (bbox[0] + bbox[2]) / 2] : [FALLBACK.lat, FALLBACK.lng]);
   const tabMeta = TABS.find((t) => t.id === tab) ?? TABS[0];
   const isLayerAvailable = useCallback(
-    (l: LayerDef) => l.localPath ? cid === 'savar' : !!l.api && (!selected?.available_layers || selected.available_layers.includes(l.id)),
+    (l: LayerDef) => l.localPath ? cid === l.studyId : !!l.api && (!selected?.available_layers || selected.available_layers.includes(l.id)),
     [selected, cid],
   );
   const activeLayers = LAYERS.filter((l) => isLayerAvailable(l) && layerOn[l.id]).length;
@@ -1521,7 +1538,7 @@ ro?.observe(host);
 
   const layerUi = (l: LayerDef): { tone: Tone; text: string; disabled: boolean; title?: string } => {
     if (l.localPath) {
-      if (cid !== 'savar' || !rid) return { tone: 'off', text: 'Savar only', disabled: true, title: l.hint };
+      if (cid !== l.studyId || !rid) return { tone: 'off', text: `${l.studyId === 'savar' ? 'Savar' : 'Bhayli'} only`, disabled: true, title: l.hint };
       const key = layerKey(cid, rid, l.id);
       const st = layerStatus[key];
       if (st === 'loading') return { tone: 'warn', text: 'Loading', disabled: false };
