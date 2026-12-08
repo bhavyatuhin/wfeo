@@ -76,9 +76,7 @@ def main() -> int:
         if missing:
             raise RuntimeError(f"{study_id} is missing required layers: {sorted(missing)}")
         for layer_id in sorted(layer_ids):
-            layer = request_json(
-                base_url, f"/api/datasets/{study_id}/layers/{layer_id}"
-            )
+            layer = request_json(base_url, f"/api/datasets/{study_id}/layers/{layer_id}")
             if layer.get("type") != "FeatureCollection" or not isinstance(
                 layer.get("features"), list
             ):
