@@ -236,7 +236,10 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   const matrix = facilities.map((facility) => {
     const before = baselineRoutes.get(facility.id) ?? null, after = disruptedRoutes.get(facility.id) ?? null;
     return { facility, before, after, delta: before && after ? after.distance - before.distance : null };
-  }).sort((a, b) => (b.delta ?? (b.before ? 0 : 1e12)) - (a.delta ?? (a.before ? 0 : 1e12)));
+  }).sort((a, b) => {
+    const impact = (row: { before: Route; after: Route; delta: number | null }) => row.before && !row.after ? Number.POSITIVE_INFINITY : row.delta ?? -1;
+    return impact(b) - impact(a);
+  });
   const impacted = matrix.filter((row) => row.before && !row.after).length;
   const detoured = matrix.filter((row) => row.before && row.after && (row.delta ?? 0) > 5).length;
   const rankedInterventions = selectedClosures.map((key) => {
@@ -351,7 +354,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
         <article className="network-card network-matrix">
           <div className="network-card-title"><div><span>FACILITY ACCESSIBILITY IMPACT MATRIX</span><h3>Reachability before and after disruption</h3></div><small>{matrix.length} facilities · healthcare points</small></div>
           <div className="network-table-wrap"><table><thead><tr><th>Facility</th><th>Category</th><th>Baseline</th><th>Disrupted</th><th>Distance change</th><th>Impact</th></tr></thead><tbody>
-            {matrix.map((row) => <tr key={row.facility.id}><td>{row.facility.name}</td><td>{row.facility.category}</td><td>{row.before ? formatKm(row.before.distance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.after ? formatKm(row.after.distance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.delta === null ? '—' : row.delta > 5 ? '+' + formatKm(row.delta) : '0.00 km'}</td><td><span data-impact={!row.after ? 'critical' : (row.delta ?? 0) > 5 ? 'detour' : 'stable'}>{!row.after ? 'DISCONNECTED' : (row.delta ?? 0) > 5 ? 'DETOUR' : 'NO CHANGE'}</span></td></tr>)}
+            {matrix.map((row) => <tr key={row.facility.id}><td>{row.facility.name}</td><td>{row.facility.category}</td><td>{row.before ? formatKm(row.before.distance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.after ? formatKm(row.after.distance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.delta === null ? '—' : row.delta > 5 ? '+' + formatKm(row.delta) : '0.00 km'}</td><td><span data-impact={!row.before ? 'unknown' : !row.after ? 'critical' : (row.delta ?? 0) > 5 ? 'detour' : 'stable'}>{!row.before ? 'NO BASELINE' : !row.after ? 'DISCONNECTED' : (row.delta ?? 0) > 5 ? 'DETOUR' : 'NO CHANGE'}</span></td></tr>)}
           </tbody></table></div>
         </article>
         <p className="network-method">Method: OSM road segments are connected by their u/v node identifiers; facilities and origin are snapped to their nearest graph node; Dijkstra shortest paths are recalculated with selected links removed. Distances are network lengths plus endpoint snap distances. Population served is not inferred because no validated population-to-origin allocation is loaded in this browser module.</p>
