@@ -17,7 +17,7 @@ The remote research pipeline has now generated and committed the following Savar
 6. A revision-4 WorldPop population-weighted network-distance stress test using the exact 111.083 m hypothetical N5 segment closure.
 7. A field-validation protocol and a specific BWDB SW69 historical-data request.
 
-These close several data engineering and reproducibility gaps. They do **not** close the physical validation gap: no verified municipal drain inventory, BWDB historical readings, downloaded/classified Sentinel-1 flood image, field survey, or measured street-water depth has been obtained. Those require agency access, licensed data access, or on-site observation. The project does not manufacture substitutes for them.
+The machine-readable run and output register is `data/manifests/savar_a1_pipeline_status.json`; it records workflow IDs, the exact source PBF checksum, current network inventory, revision-5 access metrics and evidence limits.\n\nThese close several data engineering and reproducibility gaps. They do **not** close the physical validation gap: no verified municipal drain inventory, BWDB historical readings, downloaded/classified Sentinel-1 flood image, field survey, or measured street-water depth has been obtained. Those require agency access, licensed data access, or on-site observation. The project does not manufacture substitutes for them.
 
 ## 1. Drainage evidence — executed
 
