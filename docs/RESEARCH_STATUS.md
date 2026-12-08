@@ -272,3 +272,14 @@ Code CI and the separate data-integrity workflow serve different purposes. The c
 - Local event audit: Savar has media-reported waterlogging and qualitative depth on a different road corridor, but no surveyed N5 depth; Bhayli has TP-3/TP-4 area-level reports with no surveyed road depth. Neither study area currently has matched road depth + passability/speed observations. **No local numerical calibration is claimed.**
 - Flow velocity is not modelled; rainfall is not converted to road depth. DEM flow accumulation remains susceptibility screening, not hydraulic depth or discharge.
 - Full method and required field / gauge / SAR evidence for local calibration: `docs/DEPTH_DISRUPTION_MODEL.md`.
+
+
+## 2026-12-09 — Road-observation pipeline and calibration readiness
+
+- Added `scripts/flood_observation_pipeline.py` and `data/templates/road_flood_observations_template.csv` for provenance-preserving, timestamped road-segment measurements.
+- The validator requires timezone-aware observation timestamps, WGS84 coordinates, stable road-segment IDs, evidence class, verification status and source IDs; depth, velocity and speed are stored in explicit SI-derived units.
+- The calibration gate uses only verified, source-traceable field/agency paired depth-speed observations with vehicle class and event-separated training/validation assignments. Media-reported, satellite-classified, OSM-mapped, rainfall, river-stage and model-derived records are excluded from coefficient fitting.
+- Initial engineering gate: at least 30 training pairs across 3 events, at least 10 holdout pairs from independent event(s), disjoint event IDs and 3 distinct training depth values. Holdout metrics are compared with the published literature baseline; no fitted model is automatically activated.
+- BWDB's public availability register lists SW69 (Savar, Dhaleswari River) with historical water-level availability. This is a potential river-boundary series only; it cannot be used as road-surface depth or speed calibration. See `docs/requests/BWDB_SW69_DATA_REQUEST.md`.
+- **No road-level field measurements have been fabricated or added. Local calibration remains blocked until verified observations are acquired.**
+- Full schema, commands, quality rules and scientific chain: `docs/FLOOD_OBSERVATION_CALIBRATION.md`.
