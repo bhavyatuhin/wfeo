@@ -12,11 +12,30 @@ page.on('pageerror', (error) => pageErrors.push(error.message));
 // the actual application/data flow without depending on a tile provider.
 await page.route(/https:\/\/[^/]*tile\.openstreetmap\.org\//, (route) => route.abort());
 
+async function verifyMapLayers(studyId) {
+  const layerRow = (name) => page.locator('.layers label').filter({ hasText: name }).first();
+  const waitForLoaded = async (name) => {
+    const row = layerRow(name);
+    await row.getByText(/Loaded · [1-9][0-9,]* features/).waitFor({ state: 'visible', timeout: 180_000 });
+    return row.getByText(/Loaded · [1-9][0-9,]* features/).textContent();
+  };
+
+  await waitForLoaded('Road network used in scenario analysis');
+  for (const name of ['Essential facilities', 'Roads intersecting stable flow corridors', 'Roads intersecting sensitive flow corridors']) {
+    const row = layerRow(name);
+    const checkbox = row.locator('input[type="checkbox"]');
+    if (!(await checkbox.isChecked())) await checkbox.check();
+    await waitForLoaded(name);
+  }
+  console.log(`PASS ${studyId}: map roads, facilities, stable-flow and sensitivity-flow layers loaded from committed GeoJSON.`);
+}
+
 async function openOperations(studyId) {
   await page.getByRole('button', { name: 'Map', exact: true }).click();
   const studySelect = page.getByLabel('Study region');
   await studySelect.waitFor({ state: 'visible' });
   await studySelect.selectOption(studyId);
+  await verifyMapLayers(studyId);
   await page.getByRole('button', { name: 'Operations', exact: true }).click();
 
   const workspace = page.getByRole('region', { name: 'Road network disruption analysis' });
