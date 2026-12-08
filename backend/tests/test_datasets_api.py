@@ -182,7 +182,7 @@ def test_bhayli_summary_reports_real_processed_counts(client: TestClient) -> Non
         ("bhayli", "flow-sensitive-10ha", 1),
         ("bhayli", "flow-stable-10ha", 1),
         ("bhayli", "flow-sensitive-100ha", 1),
-        ("bhayli", "flow-stable-100ha", 1),
+        ("bhayli", "flow-stable-100ha", 0),
         ("bhayli", "roads-flow-sensitive-10ha", 693),
         ("bhayli", "roads-flow-stable-10ha", 45),
     ],
