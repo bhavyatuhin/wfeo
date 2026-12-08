@@ -55,8 +55,9 @@ LAYER_SPECS: dict[str, dict[str, str]] = {
         "evidence_class": EvidenceClass.CONTEXT.value,
         "data_kind": "osm_road_network",
         "note": (
-            "Clipped OpenStreetMap drivable road segments inside the study boundary "
-            "(ODbL 1.0). Presence does not establish flood exposure or passability."
+            "OpenStreetMap road segments use the 2 km context-buffer extract when available, "
+            "otherwise the study-area road extract (ODbL 1.0). Road presence does not "
+            "establish flood exposure or passability; the operational scenario graph is separate."
         ),
     },
     "intersections": {
@@ -522,7 +523,13 @@ def _evaluate_study_context(
         "Road intersections with conditioning-stable 10 ha flow corridors",
     )
 
-    roads_chk = _validate_geojson_file(net_dir / f"{study_id}_roads.geojson", "Road network layer")
+    roads_buffer_path = net_dir / f"{study_id}_roads_buffer_2km.geojson"
+    roads_layer_path = (
+        roads_buffer_path if roads_buffer_path.is_file() else net_dir / f"{study_id}_roads.geojson"
+    )
+    roads_chk = _validate_geojson_file(
+        roads_layer_path, "Road network layer (2 km context buffer when available)"
+    )
     nodes_chk = _validate_geojson_file(
         net_dir / f"{study_id}_road_nodes.geojson", "Road nodes layer"
     )
@@ -636,7 +643,7 @@ def _evaluate_study_context(
             f"Boundary GeoJSON is missing for '{study_id}'.",
         ),
         "roads": (
-            net_dir / f"{study_id}_roads.geojson",
+            roads_layer_path,
             roads_chk,
             f"Transport network road edges have not been processed for '{study_id}' yet.",
         ),
