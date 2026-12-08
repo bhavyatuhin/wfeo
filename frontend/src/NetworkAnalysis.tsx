@@ -438,6 +438,19 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   const impacted = matrix.filter((row) => row.beforeDistance !== undefined && row.afterDistance === undefined).length;
   const detoured = matrix.filter((row) => row.beforeDistance !== undefined && row.afterDistance !== undefined && (row.delta ?? 0) > 5).length;
   const rankedInterventions = selectedClosures.map((key) => candidateImpacts.find((item) => item.key === key)).filter((item): item is (typeof candidateImpacts)[number] => Boolean(item)).sort((a, b) => b.disconnected - a.disconnected || b.extra - a.extra || b.exposure - a.exposure);
+  const selectedClosureContributions = useMemo(() => selectedClosures.map((key) => {
+    const restoredClosures = new Set(selectedClosures.filter((selectedKey) => selectedKey !== key));
+    const restoredDistances = shortestDistances(graph, snappedOrigin.node, restoredClosures);
+    let facilitiesRecovered = 0, aggregateDistanceSaved = 0;
+    routedFacilities.forEach((facility) => {
+      const current = disruptedDistanceMap.get(facility.node);
+      const restored = restoredDistances.get(facility.node);
+      if (current === undefined && restored !== undefined) facilitiesRecovered += 1;
+      else if (current !== undefined && restored !== undefined) aggregateDistanceSaved += Math.max(0, current - restored);
+    });
+    const candidate = candidates.find((item) => item.key === key);
+    return { key, label: candidate?.label ?? key, facilitiesRecovered, aggregateDistanceSaved };
+  }).sort((a, b) => b.facilitiesRecovered - a.facilitiesRecovered || b.aggregateDistanceSaved - a.aggregateDistanceSaved), [selectedClosures, graph, snappedOrigin.node, routedFacilities, disruptedDistanceMap, candidates]);
 
   const toggleClosure = (key: string) => setSelectedClosures((current) => current.includes(key) ? current.filter((item) => item !== key) : [...current, key]);
   const exportRows: FacilityImpactExportRow[] = matrix.map((row) => ({
@@ -579,7 +592,13 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           </article>
           <article className="network-card">
             <div className="network-card-title"><div><span>INTERVENTION PRIORITY</span><h3>Selected closure link ranking</h3></div><small>Individual link stress tests</small></div>
-            {rankedInterventions.length ? <ol className="network-priority">{rankedInterventions.map((item, index) => <li key={item.key}><b>{index + 1}. {item.label ?? 'Road link'}</b><span>{item.disconnected} facilities disconnected · {formatKm(item.extra)} aggregate detour</span><small>{interventionRecommendation(item.disconnected, item.extra)}</small></li>)}</ol> : <p className="network-muted">Select exposure-screened links to compare individual single-link stress-test impacts. These scores are not additive and do not represent a combined benefit estimate.</p>}
+            {selectedClosureContributions.length > 0 && <>
+              <p className="network-muted">Marginal contribution in the currently selected multi-closure scenario: each row temporarily restores one selected link while keeping the other selected links closed. Results are context-dependent and not additive.</p>
+              <div className="network-table-wrap"><table><thead><tr><th>Selected link restored</th><th>Facilities recovered</th><th>Aggregate distance saved</th></tr></thead><tbody>
+                {selectedClosureContributions.map((item) => <tr key={item.key}><td>{item.label}</td><td>{item.facilitiesRecovered}</td><td>{formatKm(item.aggregateDistanceSaved)}</td></tr>)}
+              </tbody></table></div>
+            </>}
+            {rankedInterventions.length ? <><p className="network-muted">Single-link stress tests from the active origin, ranked independently. These values are not additive.</p><ol className="network-priority">{rankedInterventions.map((item, index) => <li key={item.key}><b>{index + 1}. {item.label ?? 'Road link'}</b><span>{item.disconnected} facilities disconnected · {formatKm(item.extra)} aggregate detour</span><small>{interventionRecommendation(item.disconnected, item.extra)}</small></li>)}</ol></> : <p className="network-muted">Select exposure-screened links to calculate individual and combined-scenario accessibility impacts.</p>}
           </article>
         </div>
         <article className="network-card network-matrix">
