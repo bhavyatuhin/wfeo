@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import L from 'leaflet';
 import type { FeatureCollection, GeoJsonObject } from 'geojson';
 import OperationsPrototype from './OperationsPrototype';
+import type { NetworkScenarioResult } from './api';
 
 /* ──────────────────────────────────────────────────────────────
    Configuration
@@ -38,7 +39,7 @@ type TabId = 'project' | 'layers' | 'measure' | 'scenarios';
 type ToolId = 'pointer' | 'pan' | 'distance' | 'area' | 'radius';
 type BasemapId = 'dark' | 'light' | 'satellite' | 'modis';
 type BackendState = 'checking' | 'online' | 'offline';
-type ApiLayer = 'study-area' | 'roads' | 'intersections' | 'facilities' | 'waterways' | 'waterbodies' | 'water-level-stations' | 'reported-floods' | 'bhayli-reported-waterlogging';
+type ApiLayer = 'study-area' | 'roads' | 'intersections' | 'facilities' | 'waterways' | 'waterbodies' | 'flow-sensitive-10ha' | 'flow-stable-10ha' | 'flow-sensitive-100ha' | 'flow-stable-100ha' | 'roads-flow-sensitive-10ha' | 'roads-flow-stable-10ha' | 'water-level-stations' | 'reported-floods' | 'bhayli-reported-waterlogging';
 type InspTab = 'inspect' | 'hydro' | 'data';
 type Tone = 'ok' | 'warn' | 'bad' | 'off';
 
@@ -124,6 +125,8 @@ interface LayerDef {
   hint?: string;
   localPath?: string;
   studyId?: string;
+  wmsUrl?: string;
+  wmsLayers?: string;
 }
 
 interface Measurement {
@@ -165,25 +168,31 @@ interface HydroState {
 
 const LAYERS: LayerDef[] = [
   { id: 'study-area', name: 'Study-area boundary', api: 'study-area' },
-  { id: 'roads', name: 'Road network', api: 'roads' },
+  { id: 'roads', name: 'Road network (2 km context buffer)', api: 'roads', hint: 'Mapped OpenStreetMap road segments across the study area and its 2 km context buffer. The configured network used by a disruption scenario is separately documented and may differ; road presence is not proof of passability.' },
   { id: 'intersections', name: 'Road nodes / intersections', api: 'intersections' },
   { id: 'facilities', name: 'Essential facilities', api: 'facilities' },
   { id: 'waterways', name: 'Mapped waterways', api: 'waterways' },
   { id: 'waterbodies', name: 'Mapped waterbodies', api: 'waterbodies' },
+  { id: 'flow-stable-100ha', name: 'Stable flow corridors · 100 ha', api: 'flow-stable-100ha', hint: 'Terrain-derived D8 flow-concentration screening retained across tested depression-conditioning scenarios. Not observed flood extent.' },
+  { id: 'flow-sensitive-100ha', name: 'Conditioning-sensitive flow corridors · 100 ha', api: 'flow-sensitive-100ha', hint: 'Broader terrain-derived D8 flow screening that changes under tested depression-conditioning scenarios. Not observed flood extent.' },
+  { id: 'flow-stable-10ha', name: 'Stable flow corridors · 10 ha', api: 'flow-stable-10ha', hint: 'Higher-resolution terrain-derived D8 flow-concentration screening retained across tested depression-conditioning scenarios. Not observed flood extent.' },
+  { id: 'flow-sensitive-10ha', name: 'Conditioning-sensitive flow corridors · 10 ha', api: 'flow-sensitive-10ha', hint: 'Higher-resolution terrain-derived D8 flow screening that changes under tested depression-conditioning scenarios. Not observed flood extent.' },
+  { id: 'roads-flow-stable-10ha', name: 'Roads intersecting stable flow corridors', api: 'roads-flow-stable-10ha', hint: 'Mapped road segments intersecting stable terrain-derived flow corridors; investigation candidates, not confirmed flooded roads.' },
+  { id: 'roads-flow-sensitive-10ha', name: 'Roads intersecting sensitive flow corridors', api: 'roads-flow-sensitive-10ha', hint: 'Mapped road segments intersecting conditioning-sensitive terrain-derived flow corridors; investigation candidates, not confirmed flooded roads.' },
   { id: 'water-level-stations', name: 'BWDB river gauge station (SW69)', api: 'water-level-stations', localPath: '/data/bwdb_sw69_savar_station.geojson', studyId: 'savar', hint: 'Savar only · official tidal Dhaleswari river gauge metadata; data availability dates are known, but the time series is not yet acquired. River-stage context, not a local drain or street-water sensor.' },
   { id: 'reported-floods', name: 'Reported road waterlogging (2023)', api: 'reported-floods', localPath: '/data/savar_reported_waterlogging_evidence_2023.geojson', studyId: 'savar', hint: 'Savar only · media-reported event near Savar bus stand; landmark-based location proxy, not a surveyed flood polygon.' },
   { id: 'bhayli-reported-waterlogging', name: 'Bhayli TP-3/TP-4 waterlogging context (2019)', api: 'bhayli-reported-waterlogging', localPath: '/data/bhayli_tp3_tp4_waterlogging_context_2019.geojson', studyId: 'bhayli', hint: 'Area-level media report only · RERA parcel points are representative anchors, nearby roads are candidates, not confirmed flooded road locations.' },
   {
-    id: 'observed',
-    name: 'Observed flood extent',
+    id: 'gfm-observed-floods',
+    name: 'Copernicus GFM observed flood extent (Sentinel-1)',
     api: null,
-    hint: 'Copernicus GFM (Sentinel-1) needs a free account. It is not connected yet.',
+    wmsUrl: 'https://geoserver.gfm.eodc.eu/geoserver/gfm/wms',
+    wmsLayers: 'gfm:observed_flood_extent_group_layer',
+    hint: 'External satellite-derived flood observations from Copernicus Global Flood Monitoring. A transparent map on a date may mean no mapped flood product for this area/date. Compare with local evidence; SAR can miss water under dense urban fabric or vegetation.',
   },
-  { id: 'susceptibility', name: 'Flood susceptibility', api: null, hint: 'Terrain susceptibility layers are not connected to map rendering yet.' },
-  { id: 'disruption', name: 'Simulated disruption', api: null, hint: 'Scenario disruption layers are not connected to map rendering yet.' },
 ];
 
-const STACK_ORDER: ApiLayer[] = ['study-area', 'waterbodies', 'waterways', 'roads', 'water-level-stations', 'reported-floods', 'bhayli-reported-waterlogging', 'intersections', 'facilities'];
+const STACK_ORDER: ApiLayer[] = ['study-area', 'flow-stable-100ha', 'flow-sensitive-100ha', 'flow-stable-10ha', 'flow-sensitive-10ha', 'waterbodies', 'waterways', 'roads', 'roads-flow-stable-10ha', 'roads-flow-sensitive-10ha', 'water-level-stations', 'reported-floods', 'bhayli-reported-waterlogging', 'intersections', 'facilities'];
 const FEATURE_TITLE: Record<ApiLayer, string> = {
   'study-area': 'Study area',
   roads: 'Road segment',
@@ -194,6 +203,12 @@ const FEATURE_TITLE: Record<ApiLayer, string> = {
   'water-level-stations': 'BWDB river gauge station',
   'reported-floods': 'Reported flood evidence',
   'bhayli-reported-waterlogging': 'Bhayli reported waterlogging context',
+  'flow-sensitive-10ha': 'Conditioning-sensitive 10 ha flow corridor',
+  'flow-stable-10ha': 'Conditioning-stable 10 ha flow corridor',
+  'flow-sensitive-100ha': 'Conditioning-sensitive 100 ha flow corridor',
+  'flow-stable-100ha': 'Conditioning-stable 100 ha flow corridor',
+  'roads-flow-sensitive-10ha': 'Road / sensitive flow-corridor intersection',
+  'roads-flow-stable-10ha': 'Road / stable flow-corridor intersection',
 };
 
 const TABS: { id: TabId; label: string; title: string; sub: string }[] = [
@@ -484,6 +499,18 @@ function styleFor(id: ApiLayer, basemap: BasemapId, k = 1): StyleFn {
   if (id === 'study-area') {
     return () => ({ color: pal.area, weight: 2, dashArray: '7 5', fill: false, opacity: 0.95, className: 'study-outline' });
   }
+  if (id === 'flow-sensitive-10ha' || id === 'flow-sensitive-100ha') {
+    return () => ({ color: '#f97316', weight: 1.4, opacity: 0.9 * k, fillColor: '#f97316', fillOpacity: (id === 'flow-sensitive-10ha' ? 0.20 : 0.11) * k, lineJoin: 'round' });
+  }
+  if (id === 'flow-stable-10ha' || id === 'flow-stable-100ha') {
+    return () => ({ color: '#22c55e', weight: 1.5, opacity: 0.95 * k, fillColor: '#22c55e', fillOpacity: (id === 'flow-stable-10ha' ? 0.24 : 0.13) * k, lineJoin: 'round' });
+  }
+  if (id === 'roads-flow-sensitive-10ha') {
+    return () => ({ color: '#fb923c', weight: 4.2, opacity: 0.98 * k, lineCap: 'round', lineJoin: 'round', dashArray: '5 2' });
+  }
+  if (id === 'roads-flow-stable-10ha') {
+    return () => ({ color: '#4ade80', weight: 4, opacity: 0.98 * k, lineCap: 'round', lineJoin: 'round' });
+  }
   if (id === 'waterways') {
     return () => ({ color: '#4db6e5', weight: 2.4, opacity: 0.9 * k, lineCap: 'round', lineJoin: 'round' });
   }
@@ -604,36 +631,48 @@ function useBackend(): { state: BackendState; list: DatasetList | null; catalogE
 
   useEffect(() => {
     let alive = true;
+    let checking = false;
     const check = async () => {
-      const ctl = new AbortController();
-      const timer = window.setTimeout(() => ctl.abort(), 6000);
+      if (!alive || checking) return;
+      checking = true;
       try {
-        await getJson<{ status: string }>('/api/health', ctl.signal);
-        if (!alive) return;
-        setState('online');
-      } catch {
-        if (alive) setState('offline');
-        window.clearTimeout(timer);
-        return;
-      }
-
-      try {
-        const data = await getJson<DatasetList>('/api/datasets', ctl.signal);
-        if (!alive) return;
-        const sig = JSON.stringify(data);
-        if (sig !== lastSig.current) {
-          lastSig.current = sig;
-          setList(data);
+        // A free hosted backend may be asleep. Give its cold start time to finish
+        // instead of declaring it offline after the previous six-second cutoff.
+        const healthController = new AbortController();
+        const healthTimer = window.setTimeout(() => healthController.abort(), 90_000);
+        try {
+          await getJson<{ status: string }>('/api/health', healthController.signal);
+          if (!alive) return;
+          setState('online');
+        } catch {
+          if (alive) setState('offline');
+          return;
+        } finally {
+          window.clearTimeout(healthTimer);
         }
-        setCatalogError(null);
-      } catch (err: unknown) {
-        if (alive) setCatalogError(errText(err));
+
+        const catalogController = new AbortController();
+        const catalogTimer = window.setTimeout(() => catalogController.abort(), 60_000);
+        try {
+          const data = await getJson<DatasetList>('/api/datasets', catalogController.signal);
+          if (!alive) return;
+          const sig = JSON.stringify(data);
+          if (sig !== lastSig.current) {
+            lastSig.current = sig;
+            setList(data);
+          }
+          setCatalogError(null);
+        } catch (err: unknown) {
+          if (alive) setCatalogError(errText(err));
+        } finally {
+          window.clearTimeout(catalogTimer);
+        }
       } finally {
-        window.clearTimeout(timer);
+        checking = false;
       }
     };
     void check();
-    const id = window.setInterval(() => void check(), 15000);
+    const id = window.setInterval(() => void check(), 30_000);
     return () => {
       alive = false;
       window.clearInterval(id);
@@ -1132,11 +1171,17 @@ export default function App() {
   const datasets = useMemo(() => list?.datasets ?? [], [list]);
 
   const [tab, setTab] = useState<TabId>('project');
+  const [scenarioMapData, setScenarioMapData] = useState<NetworkScenarioResult['route_geometries'] | null>(null);
+  const handleScenarioResult = useCallback((result: NetworkScenarioResult | null) => {
+    setScenarioMapData(result?.route_geometries ?? null);
+  }, []);
   const [tool, setTool] = useState<ToolId>('pointer');
   const [inspTab, setInspTab] = useState<InspTab>('inspect');
   const [candidateId, setCandidateId] = useState<string | null>(null);
   const [basemap, setBasemap] = useState<BasemapId>('dark');
   const [modisDate, setModisDate] = useState(() => isoDay(-1));
+  const [gfmDate, setGfmDate] = useState(() => isoDay(-1));
+  const [gfmError, setGfmError] = useState<string | null>(null);
   const [layerOn, setLayerOn] = useState<Record<string, boolean>>({ 'study-area': true, roads: true, waterways: true });
 
 const roomy =
@@ -1176,7 +1221,7 @@ const roomy =
     (bbox ? [(bbox[1] + bbox[3]) / 2, (bbox[0] + bbox[2]) / 2] : [FALLBACK.lat, FALLBACK.lng]);
   const tabMeta = TABS.find((t) => t.id === tab) ?? TABS[0];
   const isLayerAvailable = useCallback(
-    (l: LayerDef) => l.localPath ? cid === l.studyId : !!l.api && (!selected?.available_layers || selected.available_layers.includes(l.id)),
+    (l: LayerDef) => l.wmsUrl ? true : l.localPath ? cid === l.studyId : !!l.api && (!selected?.available_layers || selected.available_layers.includes(l.id)),
     [selected, cid],
   );
   const activeLayers = LAYERS.filter((l) => isLayerAvailable(l) && layerOn[l.id]).length;
@@ -1195,6 +1240,8 @@ const roomy =
   const canvasRef = useRef<L.Canvas | null>(null);
   const svgRef = useRef<L.SVG | null>(null);
   const geoRef = useRef(new Map<string, L.GeoJSON>());
+  const scenarioRouteRef = useRef<L.GeoJSON | null>(null);
+  const gfmLayerRef = useRef<L.TileLayer.WMS | null>(null);
   const inflightRef = useRef(new Set<string>());
   const wantRef = useRef(new Set<string>());
   const genRef = useRef(0);
@@ -1405,6 +1452,82 @@ ro?.observe(host);
     return () => ctl.abort();
   }, [backend, cid, rid]);
 
+  /* ---- live Copernicus GFM observed flood extent (public WMS-T) ---- */
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (gfmLayerRef.current && map.hasLayer(gfmLayerRef.current)) {
+      map.removeLayer(gfmLayerRef.current);
+    }
+    gfmLayerRef.current = null;
+    setGfmError(null);
+    if (!layerOn['gfm-observed-floods']) return;
+
+    const gfmDefinition = LAYERS.find((item) => item.id === 'gfm-observed-floods');
+    if (!gfmDefinition?.wmsUrl || !gfmDefinition.wmsLayers) return;
+    const wmsOptions = {
+      layers: gfmDefinition.wmsLayers,
+      format: 'image/png',
+      transparent: true,
+      version: '1.1.1',
+      TIME: gfmDate,
+      opacity: 0.82,
+      attribution: 'Flood observations &copy; Copernicus Emergency Management Service Global Flood Monitoring (GFM), Sentinel-1',
+    };
+    const layer = L.tileLayer.wms(gfmDefinition.wmsUrl, wmsOptions);
+    layer.on('tileerror', () => setGfmError('The Copernicus GFM WMS did not return a tile. Check the date or external service availability.'));
+    layer.on('tileload', () => setGfmError(null));
+    layer.addTo(map);
+    gfmLayerRef.current = layer;
+    scenarioRouteRef.current?.bringToFront();
+
+    return () => {
+      layer.off();
+      if (map.hasLayer(layer)) map.removeLayer(layer);
+      if (gfmLayerRef.current === layer) gfmLayerRef.current = null;
+    };
+  }, [layerOn['gfm-observed-floods'], gfmDate]);
+
+  /* ---- draw backend-recomputed baseline, alternative and closed-link routes ---- */
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (scenarioRouteRef.current && map.hasLayer(scenarioRouteRef.current)) {
+      map.removeLayer(scenarioRouteRef.current);
+    }
+    scenarioRouteRef.current = null;
+    if (!scenarioMapData) return;
+
+    const layer = L.geoJSON(scenarioMapData as unknown as GeoJsonObject, {
+      style: (feature) => {
+        const routeType = String(feature?.properties?.route_type ?? '');
+        if (routeType === 'baseline') {
+          return { color: '#94a3b8', weight: 3, opacity: 0.9, dashArray: '7 5', lineCap: 'round' };
+        }
+        if (routeType === 'alternative') {
+          return { color: '#22c55e', weight: 4.5, opacity: 1, lineCap: 'round' };
+        }
+        return { color: '#fb923c', weight: 5, opacity: 1, dashArray: '3 3', lineCap: 'round' };
+      },
+      onEachFeature: (feature, routeLayer) => {
+        const props = (feature.properties ?? {}) as Record<string, unknown>;
+        const routeType = String(props.route_type ?? '');
+        const label = routeType === 'closed-link'
+          ? 'Hypothetical closed road segment'
+          : `${routeType === 'baseline' ? 'Baseline' : 'Alternative'} route · ${String(props.facility_name ?? 'mapped facility')}`;
+        routeLayer.bindTooltip(label);
+      },
+    }).addTo(map);
+    scenarioRouteRef.current = layer;
+
+    return () => {
+      if (map.hasLayer(layer)) map.removeLayer(layer);
+      if (scenarioRouteRef.current === layer) scenarioRouteRef.current = null;
+    };
+  }, [scenarioMapData, basemap, backend, cid]);
+
   /* ---- frame the study area when selected dataset or summary bounds change ---- */
   useEffect(() => {
     const map = mapRef.current;
@@ -1424,7 +1547,7 @@ ro?.observe(host);
     const want = new Set<string>();
     if (backend === 'online' && cid && rid) {
       for (const l of LAYERS) {
-        if (isLayerAvailable(l) && layerOn[l.id]) want.add(layerKey(cid, rid, l.id));
+        if (!l.wmsUrl && isLayerAvailable(l) && layerOn[l.id]) want.add(layerKey(cid, rid, l.id));
       }
     }
     wantRef.current = want;
@@ -1436,6 +1559,8 @@ ro?.observe(host);
           if (g && key.endsWith(`|${id}`) && map.hasLayer(g)) g.bringToFront();
         });
       }
+      gfmLayerRef.current?.bringToFront();
+      scenarioRouteRef.current?.bringToFront();
     };
 
     geoRef.current.forEach((g, key) => {
@@ -1555,6 +1680,7 @@ ro?.observe(host);
   };
 
   const layerUi = (l: LayerDef): { tone: Tone; text: string; disabled: boolean; title?: string } => {
+    if (l.wmsUrl) return { tone: 'ok', text: 'External WMS', disabled: false, title: l.hint };
     if (l.localPath) {
       if (!cid || cid !== l.studyId || !rid) return { tone: 'off', text: `${l.studyId === 'savar' ? 'Savar' : 'Bhayli'} only`, disabled: true, title: l.hint };
       const key = layerKey(cid, rid, l.id);
@@ -1750,6 +1876,15 @@ ro?.observe(host);
                             <span className="layer-name">{l.name}</span>
                             <Tag tone={ui.tone} title={ui.title}>{ui.text}</Tag>
                           </label>
+                          {l.id === 'gfm-observed-floods' && layerOn[l.id] && (
+                            <div className="layer-extra">
+                              <label>
+                                Observation date
+                                <input type="date" value={gfmDate} onChange={(event) => setGfmDate(event.target.value)} />
+                              </label>
+                              {gfmError && <p className="note note-bad">{gfmError}</p>}
+                            </div>
+                          )}
                         </li>
                       );
                     })}
@@ -1797,7 +1932,7 @@ ro?.observe(host);
           </div>
 
           {tab === 'scenarios' ? (
-            <OperationsPrototype studyName={studyName} isBhayli={cid === 'bhayli'} />
+            <OperationsPrototype studyName={studyName} isBhayli={cid === 'bhayli'} apiBase={API_BASE} onScenarioResult={handleScenarioResult} />
           ) : (
             <>
           <div className="map-frame">

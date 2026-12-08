@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: r-access-api
+    runtime: python
+    region: singapore
+    plan: free
+    buildCommand: apt-get update && apt-get install -y git-lfs && git lfs install && git lfs pull --include="data/processed/savar/terrain/*.tif,data/processed/bhayli/terrain/*.tif,data/processed/savar/susceptibility_indicators/*.tif,data/processed/bhayli/susceptibility_indicators/*.tif,data/processed/savar/hydrology_terrain/*.tif,data/processed/bhayli/hydrology_terrain/*.tif,data/processed/savar/hydrology_robustness/*.tif,data/processed/bhayli/hydrology_robustness/*.tif" && python -m pip install --upgrade uv && uv sync --project backend --locked --no-dev
+    startCommand: cd backend && uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: APP_ENV
+        value: production
+      - key: CORS_ORIGINS
+        value: https://wfeo.vercel.app,http://localhost:5173

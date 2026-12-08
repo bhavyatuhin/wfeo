@@ -18,6 +18,7 @@ jobs:
         working-directory: backend
       - run: uv run pytest ../scripts/tests -q
         working-directory: backend
+      - run: ruby -e "require 'yaml'; YAML.parse_file('render.yaml')"
 
   frontend:
     runs-on: ubuntu-latest
@@ -29,4 +30,6 @@ jobs:
       - run: npm ci
         working-directory: frontend
       - run: npm run typecheck && npm test && npm run build
+        working-directory: frontend
+      - run: node -e "JSON.parse(require('fs').readFileSync('vercel.json', 'utf8'))"
         working-directory: frontend

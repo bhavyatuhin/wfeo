@@ -27,6 +27,7 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 | Copernicus DEM | Terrain -> susceptibility | context (input); derived index is `environmental_susceptibility` | none expected | Yes — Savar/Bhayli DEMs and Bhayli mosaic | Product/source metadata review pending |
 | NASA GPM IMERG V07B | Regional/event rainfall context | context | Earthdata login | No | Official product/access route verified; no local time series acquired |
 | Sentinel-1 (CDSE) | SAR-detected flood extent | `observed_flood` (after classification) | CDSE account | No | Catalogue/product access verified; no event-specific scenes queried or classified |
+| Copernicus Global Flood Monitoring (GFM) | Date-selectable Sentinel-1 observed flood extent via public WMS-T | `observed_flood` (external observation layer) | No account for public WMS-T | Integrated in the web map; not locally archived or validated for either case-study event | 20 m sampling; date/acquisition dependent; inspect exclusion/quality information; urban fabric and vegetation can limit SAR detection; a transparent layer is not proof of no flooding |
 | NASA OPERA DSWx-S1 | Open-water event context | `observed_flood` only after local QA | NASA Earthdata / PO.DAAC | No | Product starts September 2024; minimum mapping target is broad open water, not narrow urban street flooding |
 | ASF Sentinel-1 GRD archive | Event/pre-event/post-event SAR scene inventory for October 2023 | catalogue metadata only until scenes are downloaded and classified | Public ASF catalogue search; free NASA Earthdata Login required for download | 11 unique IW GRD scenes acquired; all 11 footprints cover the N5 landmark proxy; no scene acquired on 6 October local date; two same-orbit pre/post candidate pairs identified | No event flood extent or water depth inferred from scene availability |
 | BWDB SW69 Savar | Dhaleswari river-stage boundary context | context | BWDB account/data request; listed fees apply | Station metadata only | Tidal station and availability verified; historical readings not acquired; 3-hourly tariff is BDT 500/station-year plus BDT 200 account registration fee listed by BWDB |
@@ -89,6 +90,19 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
   cloud-independent but timing is fixed by overpass and rarely coincides with peak flooding; needs a permanent-water mask
   and pre-event reference. The result is "SAR-detected inundation", not ground truth.
 - **Credentials:** free CDSE account (`CDSE_USERNAME`/`CDSE_PASSWORD`).
+
+## 4a. Copernicus Global Flood Monitoring (GFM) — public WMS-T
+
+- **Provider/access:** Copernicus Emergency Management Service Global Flood Monitoring, operated by the Expert Flood Monitoring Alliance. Public WMS-T endpoint: `https://geoserver.gfm.eodc.eu/geoserver/gfm/wms`.
+- **Map layer:** `gfm:observed_flood_extent_group_layer`; requests use the WMS `TIME` dimension with a selected observation date.
+- **Product:** ensemble observed flood extent derived from Sentinel-1 SAR. It is separate from the project's terrain-derived flow-corridor screening and media-reported event evidence.
+- **Attribution:** "Flood observations © Copernicus Emergency Management Service Global Flood Monitoring (GFM), Sentinel-1".
+- **Limitations:** product availability follows Sentinel-1 acquisitions and processing; the layer may be transparent for a date without a mapped product. The GFM exclusion mask identifies areas where SAR water mapping is not technically feasible, including some urban and dense-vegetation settings. Non-detection is not evidence of dryness. Cross-check with local event evidence and national hydro-meteorological sources before interpreting a result.
+- **Status:** connected as an external, date-selectable WMS-T in the frontend; no case-study-specific GFM flood polygon has yet been archived, independently validated or used to calibrate the network scenarios.
+
+Official product and access documentation:
+- https://extwiki.eodc.eu/GFM/PUM/Products
+- https://extwiki.eodc.eu/GFM/PUM/DataAccess/WMS-T
 
 ## 5. NASA OPERA Dynamic Surface Water Extent from Sentinel-1 (DSWx-S1)
 
