@@ -47,7 +47,7 @@ function speedFor(highway: string, maxspeed: unknown) {
 }
 type SnapInput = { id: string; point: Point };
 type SnappedPoint = { node: string; distance: number };
-type SnappedGraph = { adjacency: Map<string, Edge[]>; nodePoints: Map<string, Point>; snapped: Map<string, SnappedPoint> };
+type SnappedGraph = { adjacency: Map<string, Edge[]>; snapped: Map<string, SnappedPoint> };
 
 function projectToSegment(point: Point, a: Point, b: Point) {
   const latScale = 111320;
@@ -61,7 +61,6 @@ function projectToSegment(point: Point, a: Point, b: Point) {
 }
 
 export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): SnappedGraph {
-  const nodePoints = new Map<string, Point>();
   const snapped = new Map<string, SnappedPoint>();
   const assignments = new Map<string, { edge: Edge; along: number; coordinate: Point; distance: number }>();
   const lengths = new Map<Edge, number[]>();
@@ -69,10 +68,6 @@ export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): Snapp
     const segmentLengths: number[] = [];
     for (let i = 1; i < edge.coords.length; i++) segmentLengths.push(haversine(edge.coords[i - 1], edge.coords[i]));
     lengths.set(edge, segmentLengths);
-    if (edge.coords.length >= 2) {
-      if (!nodePoints.has(edge.u)) nodePoints.set(edge.u, edge.coords[0]);
-      if (!nodePoints.has(edge.v)) nodePoints.set(edge.v, edge.coords[edge.coords.length - 1]);
-    }
   }
   for (const input of snapPoints) {
     let best: { edge: Edge; along: number; coordinate: Point; distance: number } | null = null;
@@ -126,7 +121,7 @@ export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): Snapp
       if (!edge.oneway && from.node !== to.node) addDirected({ ...piece, u: to.node, v: from.node, coords: [...piece.coords].reverse() });
     }
   }
-  return { adjacency, nodePoints, snapped };
+  return { adjacency, snapped };
 }
 export function shortestPath(adjacency: Map<string, Edge[]>, start: string, end: string, closed: Set<string>): Route {
   if (!start || !end) return null;
@@ -362,7 +357,6 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   ], [origin, facilities]);
   const snappedNetwork = useMemo(() => buildSnappedGraph(roads, snapInputs), [roads, snapInputs]);
   const graph = snappedNetwork.adjacency;
-  const nodePoints = snappedNetwork.nodePoints;
   const snappedOrigin = snappedNetwork.snapped.get('origin') ?? { node: '', distance: Infinity };
   const routedFacilities = useMemo(() => facilities.map((facility) => {
     const snap = snappedNetwork.snapped.get('facility:' + facility.id);
