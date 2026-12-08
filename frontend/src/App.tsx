@@ -1908,7 +1908,7 @@ ro?.observe(host);
           </div>
 
           {tab === 'scenarios' ? (
-            <><NetworkAnalysis studyId={cid === 'bhayli' ? 'bhayli' : 'savar'} studyName={studyName} /><OperationsPrototype studyName={studyName} isBhayli={cid === 'bhayli'} apiBase={API_BASE} onScenarioResult={handleScenarioResult} /></>
+            <div className="scenario-workspace"><NetworkAnalysis studyId={cid === 'bhayli' ? 'bhayli' : 'savar'} studyName={studyName} /><OperationsPrototype studyName={studyName} isBhayli={cid === 'bhayli'} apiBase={API_BASE} onScenarioResult={handleScenarioResult} /></div>
           ) : (
             <>
           <div className="map-frame">
