@@ -18,6 +18,13 @@ jobs:
         working-directory: backend
       - run: uv run pytest ../scripts/tests -q
         working-directory: backend
+      - name: Smoke test the running HTTP API and committed study data
+        working-directory: backend
+        run: |
+          uv run uvicorn app.main:app --host 127.0.0.1 --port 8765 > /tmp/wfeo-api.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          uv run python scripts/smoke_test_api.py --base-url http://127.0.0.1:8765
       - run: ruby -e "require 'yaml'; YAML.parse_file('render.yaml')"
 
   frontend:
