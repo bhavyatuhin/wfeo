@@ -1459,7 +1459,6 @@ ro?.observe(host);
     if (!scenarioMapData) return;
 
     const layer = L.geoJSON(scenarioMapData as unknown as GeoJsonObject, {
-      renderer: canvasRef.current ?? undefined,
       style: (feature) => {
         const routeType = String(feature?.properties?.route_type ?? '');
         if (routeType === 'baseline') {
