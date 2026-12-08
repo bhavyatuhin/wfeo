@@ -81,7 +81,17 @@ def test_list_datasets_discovers_savar_and_bhayli(client: TestClient) -> None:
     assert savar["domain_availability"]["healthcare_accessibility"] is False
     assert savar["domain_integrity"]["hydrology"] == "ok"
     assert savar["domain_integrity"]["transport_network"] == "missing"
-    assert set(savar["available_layers"]) == {"study-area", "waterways", "waterbodies"}
+    assert set(savar["available_layers"]) == {
+        "study-area",
+        "waterways",
+        "waterbodies",
+        "flow-sensitive-10ha",
+        "flow-stable-10ha",
+        "flow-sensitive-100ha",
+        "flow-stable-100ha",
+        "roads-flow-sensitive-10ha",
+        "roads-flow-stable-10ha",
+    }
     assert "roads" in savar["unavailable_layers"]
     assert "facilities" in savar["unavailable_layers"]
 
@@ -103,6 +113,12 @@ def test_list_datasets_discovers_savar_and_bhayli(client: TestClient) -> None:
         "facilities",
         "waterways",
         "waterbodies",
+        "flow-sensitive-10ha",
+        "flow-stable-10ha",
+        "flow-sensitive-100ha",
+        "flow-stable-100ha",
+        "roads-flow-sensitive-10ha",
+        "roads-flow-stable-10ha",
     }
 
 
@@ -151,12 +167,24 @@ def test_bhayli_summary_reports_real_processed_counts(client: TestClient) -> Non
         ("savar", "study-area", 1),
         ("savar", "waterways", 7),
         ("savar", "waterbodies", 84),
+        ("savar", "flow-sensitive-10ha", 1),
+        ("savar", "flow-stable-10ha", 1),
+        ("savar", "flow-sensitive-100ha", 1),
+        ("savar", "flow-stable-100ha", 1),
+        ("savar", "roads-flow-sensitive-10ha", 591),
+        ("savar", "roads-flow-stable-10ha", 3),
         ("bhayli", "study-area", 1),
         ("bhayli", "roads", 6148),
         ("bhayli", "intersections", 5333),
         ("bhayli", "facilities", 12),
         ("bhayli", "waterways", 0),
         ("bhayli", "waterbodies", 2),
+        ("bhayli", "flow-sensitive-10ha", 1),
+        ("bhayli", "flow-stable-10ha", 1),
+        ("bhayli", "flow-sensitive-100ha", 1),
+        ("bhayli", "flow-stable-100ha", 1),
+        ("bhayli", "roads-flow-sensitive-10ha", 693),
+        ("bhayli", "roads-flow-stable-10ha", 45),
     ],
 )
 def test_available_layers_return_geojson_feature_collections(
