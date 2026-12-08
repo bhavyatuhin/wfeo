@@ -118,13 +118,16 @@ export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): Snapp
     const totalGeometryLength = segmentLengths.reduce((sum, value) => sum + value, 0);
     const splits = (pointsByEdge.get(edge) ?? []).sort((a, b) => a.along - b.along);
     const chain: { node: string; coordinate: Point; along: number }[] = [{ node: edge.u, coordinate: edge.coords[0], along: 0 }];
+    let previousSplit: { node: string; along: number } | null = null;
     for (const split of splits) {
-      let node = split.id;
-      if (split.along <= 0.5) node = edge.u;
+      let node: string;
+      if (previousSplit && Math.abs(split.along - previousSplit.along) <= 0.5) node = previousSplit.node;
+      else if (split.along <= 0.5) node = edge.u;
       else if (totalGeometryLength - split.along <= 0.5) node = edge.v;
-      else { node = 'snap:' + edge.key + ':' + split.id; }
+      else node = 'snap:' + edge.key + ':' + split.id;
       snapped.set(split.id, { node, distance: split.distance });
       if (chain[chain.length - 1].node !== node) chain.push({ node, coordinate: split.coordinate, along: split.along });
+      previousSplit = { node, along: split.along };
     }
     chain.push({ node: edge.v, coordinate: edge.coords[edge.coords.length - 1], along: totalGeometryLength });
     for (let i = 1; i < chain.length; i++) {
