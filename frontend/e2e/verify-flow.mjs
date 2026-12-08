@@ -47,7 +47,13 @@ try {
 
     const closureCount = workspace.locator(':scope > .network-kpis > div:nth-child(4) strong');
     const presetCount = async (label) => {
-      await workspace.getByRole('button', { name: label, exact: true }).click();
+      const button = workspace.getByRole('button', { name: label, exact: true });
+      await button.click();
+      await page.waitForFunction((selectedLabel) => {
+        const selected = Array.from(document.querySelectorAll('.network-condition-buttons button'))
+          .find((item) => item.textContent?.trim() === selectedLabel);
+        return selected?.getAttribute('aria-pressed') === 'true';
+      }, label);
       return Number((await closureCount.textContent())?.trim());
     };
     const baselineCount = await presetCount('Baseline');
