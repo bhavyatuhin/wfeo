@@ -101,7 +101,7 @@ export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): Snapp
       let node = split.id;
       if (split.along <= 0.5) node = edge.u;
       else if (totalGeometryLength - split.along <= 0.5) node = edge.v;
-      else { node = 'snap:' + edge.key + ':' + split.id; nodePoints.set(node, split.coordinate); }
+      else { node = 'snap:' + edge.key + ':' + split.id; }
       snapped.set(split.id, { node, distance: split.distance });
       if (chain[chain.length - 1].node !== node) chain.push({ node, coordinate: split.coordinate, along: split.along });
     }
