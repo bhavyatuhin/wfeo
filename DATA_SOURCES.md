@@ -244,3 +244,12 @@ These are acquisition leads, not claims that the datasets have already been down
 ### Engineering-grade data still required
 
 For a credible drainage and road-resilience assessment, prioritise: (1) drain/culvert centreline and asset ID; (2) inlet/outfall coordinates and receiving waterbody; (3) invert levels and vertical datum; (4) cross-section, material and condition; (5) pump/sluice/gate capacity and operating rules; (6) road and bridge deck levels, culvert openings and approach elevations; (7) dated rainfall and water-level observations; (8) geotagged flood depth/duration and road closure/opening times; and (9) facility operating status and population distribution. OSM tags and 30 m DEMs cannot supply these measurements by themselves.
+
+
+## 11. Published road depth–speed relationship (method source)
+
+- **Source:** Pregnolato et al. (2017), *The impact of flooding on road transport: A depth-disruption function*, Transportation Research Part D 55, 67–81. DOI: https://doi.org/10.1016/j.trd.2017.06.020.
+- **Used for:** literature-transferred standing-water depth to vehicle-speed screening, not local hydrology or observed flood depth.
+- **Evidence class:** method reference; derived scenario calculations remain `simulated_disruption`.
+- **Status:** implemented in `frontend/src/FloodTransportModel.ts`; not locally calibrated. Equation, units, threshold, limitations and calibration gaps are documented in `docs/DEPTH_DISRUPTION_MODEL.md`.
+- **Transferability warning:** the function synthesizes non-local evidence and is not a universal vehicle-safety or road-closure standard. Flow velocity is not represented. No rainfall-to-depth conversion is implemented.

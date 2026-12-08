@@ -262,3 +262,13 @@ Code CI and the separate data-integrity workflow serve different purposes. The c
 8. Continue the P1 outlet/catchment sensitivity investigation and verify candidate road/flow intersections in the field. Do not select design catchments from the current conditioning range.
 9. Request VMC's current stormwater GIS/as-built layers and authorised road/bridge data; confirm sensor station IDs, coordinates and export terms before integrating them.
 10. Review the Bhayli population-weighted access/topology correction and preserve its separate study-area CRS, boundaries, inputs and caveats.
+
+
+## 2026-12-09 — Depth-aware road transport screening
+
+- Implemented a literature-transferred standing-water depth-speed function from Pregnolato et al. (2017), capped by the existing indicative OSM road free-flow speed estimate.
+- Added a minimum-travel-time Dijkstra path that can differ from the minimum-distance path; selected exposure-screened road links receive a user-defined scenario depth, with a 300 mm light-vehicle screening limit.
+- Facility accessibility matrix and exports now report baseline and depth-adjusted travel times. Scenario export schema is version 3 and includes model citation/DOI, assumed depth, passability counts, and explicit local-calibration / flow-velocity status.
+- Local event audit: Savar has media-reported waterlogging and qualitative depth on a different road corridor, but no surveyed N5 depth; Bhayli has TP-3/TP-4 area-level reports with no surveyed road depth. Neither study area currently has matched road depth + passability/speed observations. **No local numerical calibration is claimed.**
+- Flow velocity is not modelled; rainfall is not converted to road depth. DEM flow accumulation remains susceptibility screening, not hydraulic depth or discharge.
+- Full method and required field / gauge / SAR evidence for local calibration: `docs/DEPTH_DISRUPTION_MODEL.md`.

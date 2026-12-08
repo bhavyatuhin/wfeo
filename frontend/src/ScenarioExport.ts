@@ -6,14 +6,31 @@ export type FacilityImpactExportRow = {
   disruptedDistanceM: number | null;
   deltaM: number | null;
   snapOffsetM: number;
+  baselineTravelTimeMinutes: number | null;
+  depthAdjustedTravelTimeMinutes: number | null;
+  travelTimeDeltaMinutes: number | null;
   impact: 'NO BASELINE' | 'DISCONNECTED' | 'DETOUR' | 'NO CHANGE';
 };
 
 export type ScenarioExport = {
-  schemaVersion: 2;
+  schemaVersion: 3;
   generatedAt: string;
   studyArea: { id: string; name: string };
   origin: { longitude: number; latitude: number; roadSnapOffsetM: number };
+  depthScenario: {
+    modelId: string;
+    citation: string;
+    doi: string;
+    equation: string;
+    assumedStandingWaterDepthMm: number;
+    selectedExposedLinkCount: number;
+    slowedLinkCount: number;
+    impassableLinkCount: number;
+    depthSource: 'scenario_assumption';
+    localCalibrationStatus: 'not-calibrated';
+    flowVelocityStatus: 'not-modelled';
+    interpretation: string;
+  };
   scenario: {
     type: 'hypothetical-road-closure' | 'flood-stress-screening';
     conditionPreset: 'baseline' | 'localized' | 'moderate' | 'high' | 'manual';
@@ -64,10 +81,10 @@ function csvCell(value: unknown): string {
 }
 
 export function buildFacilityImpactCsv(rows: FacilityImpactExportRow[]): string {
-  const header = ['facility_id', 'facility_name', 'category', 'baseline_network_distance_m', 'disrupted_network_distance_m', 'distance_change_m', 'road_snap_offset_m', 'impact'];
+  const header = ['facility_id', 'facility_name', 'category', 'baseline_network_distance_m', 'disrupted_network_distance_m', 'distance_change_m', 'road_snap_offset_m', 'baseline_travel_time_min', 'depth_adjusted_travel_time_min', 'travel_time_change_min', 'impact'];
   return [header, ...rows.map((row) => [
     row.id, row.name, row.category, row.baselineDistanceM, row.disruptedDistanceM,
-    row.deltaM, row.snapOffsetM, row.impact,
+    row.deltaM, row.snapOffsetM, row.baselineTravelTimeMinutes, row.depthAdjustedTravelTimeMinutes, row.travelTimeDeltaMinutes, row.impact,
   ])].map((line) => line.map(csvCell).join(',')).join('\r\n') + '\r\n';
 }
 

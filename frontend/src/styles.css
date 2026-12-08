@@ -2333,3 +2333,15 @@ input.select {
 .network-condition-buttons button[aria-pressed="true"] { border-color: var(--signal); color: var(--text); background: color-mix(in srgb, var(--signal) 12%, var(--bg-2)); }
 .network-condition-rule { padding-top: 7px; border-top: 1px solid var(--line); }
 .network-condition-rule b { color: var(--text); }
+
+
+/* Continuous standing-water depth / road-speed screening controls */
+.network-depth-controls { display: grid; gap: 7px; margin: 10px 0; padding: 12px; border: 1px solid var(--line); background: var(--bg-1); }
+.network-depth-controls > strong, .network-depth-result > strong { color: var(--text); font: 600 11px var(--font-data); letter-spacing: .06em; }
+.network-depth-controls label { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--text-dim); font-size: 12px; }
+.network-depth-controls label b { color: var(--text); font: 600 12px var(--font-data); }
+.network-depth-controls input[type="range"] { width: 100%; accent-color: #a779d4; }
+.network-depth-scale { display: flex; justify-content: space-between; gap: 10px; color: var(--text-dim); font: 10px var(--font-data); }
+.network-depth-controls p, .network-depth-controls small, .network-depth-result > small { margin: 0; color: var(--text-dim); font-size: 11px; line-height: 1.55; }
+.network-depth-result { display: grid; gap: 8px; margin: 12px 0; padding: 11px; border-left: 3px solid #a779d4; background: var(--bg-1); }
+.network-depth-result .network-route-stats { margin: 0; }
