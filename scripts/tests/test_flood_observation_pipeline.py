@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import importlib.util
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -85,6 +84,21 @@ class CalibrationGateTests(unittest.TestCase):
         self.assertEqual(result["training"]["events"], 3)
         self.assertEqual(result["independent_validation"]["events"], 2)
         self.assertEqual(result["activation"], "manual_review_required_never_auto_activates")
+
+    def test_does_not_pool_vehicle_classes(self) -> None:
+        records = []
+        for i in range(30):
+            item = row(i, split="train", event=f"train-{i % 3}", depth=10 + i * 5,
+                       speed=40 - i * 0.2)
+            if i == 0:
+                item["vehicle_class"] = "bus"
+            records.append(item)
+        for i in range(10):
+            records.append(row(100 + i, split="validation", event=f"holdout-{i % 2}",
+                               depth=20 + i * 10, speed=35 - i * 0.2))
+        result = MODULE.calibrate(MODULE.validate_rows(records)["records"])
+        self.assertFalse(result["eligible"])
+        self.assertTrue(any("one vehicle class" in blocker for blocker in result["blockers"]))
 
     def test_media_reported_records_never_enter_calibration(self) -> None:
         records = []
