@@ -5,7 +5,7 @@ import { buildFacilityImpactCsv, buildScenarioJson, type FacilityImpactExportRow
 type Point = [number, number];
 type Feature = { type: string; properties: Record<string, unknown>; geometry: { type: string; coordinates: any } };
 type Collection = { type: string; features: Feature[] };
-export type Edge = { key: string; u: string; v: string; length: number; coords: Point[]; highway: string; name: string; speed: number; oneway: boolean };
+export type Edge = { id: string; key: string; u: string; v: string; length: number; coords: Point[]; highway: string; name: string; speed: number; oneway: boolean };
 type Facility = { id: string; name: string; category: string; point: Point; node: string; snapMetres: number };
 type Candidate = { key: string; label: string; exposure: number; highway: string; stable: boolean };
 type Route = { distance: number; minutes: number; nodes: string[]; edges: Edge[] } | null;
@@ -79,6 +79,32 @@ export function normalizeOsmRoadDirection(edge: Edge, onewayValue: unknown): Edg
   return { ...edge, oneway: ['yes', '1', 'true'].includes(tag) };
 }
 
+export function parseRoadFeatures(features: Feature[]): Edge[] {
+  const edges: Edge[] = [];
+  features.forEach((feature, index) => {
+    const properties = feature.properties ?? {};
+    const u = String(properties.u ?? ''), v = String(properties.v ?? '');
+    const coordinates = feature.geometry?.coordinates;
+    if (!u || !v || !Array.isArray(coordinates) || coordinates.length < 2 ||
+        !coordinates.every((point) => Array.isArray(point) && point.length >= 2 &&
+          Number.isFinite(Number(point[0])) && Number.isFinite(Number(point[1])))) return;
+    const key = keyFor(u, v);
+    const highway = String(properties.highway ?? 'unclassified');
+    const edge = normalizeOsmRoadDirection({
+      id: String(properties.osm_type ?? 'way') + ':' + String(properties.id ?? index),
+      key, u, v,
+      length: Number(properties.length) || haversine(coordinates[0] as Point, coordinates[coordinates.length - 1] as Point),
+      coords: coordinates as Point[],
+      highway,
+      name: String(properties.name ?? highway + ' road'),
+      speed: speedFor(highway, properties.maxspeed),
+      oneway: false,
+    }, properties.oneway);
+    edges.push(edge);
+  });
+  return edges;
+}
+
 export function parseFacilityFeatures(features: Feature[]): Facility[] {
   return features.map((feature, index) => {
     const properties = feature.properties ?? {};
@@ -150,7 +176,7 @@ export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): Snapp
       if (previousSplit && Math.abs(split.along - previousSplit.along) <= 0.5) node = previousSplit.node;
       else if (split.along <= 0.5) node = edge.u;
       else if (totalGeometryLength - split.along <= 0.5) node = edge.v;
-      else node = 'snap:' + edge.key + ':' + split.id;
+      else node = 'snap:' + edge.id + ':' + split.id;
       snapped.set(split.id, { node, distance: split.distance });
       if (node !== edge.v && chain[chain.length - 1].node !== node) chain.push({ node, coordinate: split.coordinate, along: split.along });
       previousSplit = { node, along: split.along };
@@ -343,22 +369,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           responses[4].json() as Promise<{ candidates?: { key: string }[] }>,
           responses[5].json() as Promise<PopulationMetrics>,
         ]);
-        const edgeMap = new Map<string, Edge>();
-        for (const feature of roadData.features ?? []) {
-          const p = feature.properties ?? {};
-          const u = String(p.u ?? ''), v = String(p.v ?? '');
-          const coords = feature.geometry?.coordinates;
-          if (!u || !v || !Array.isArray(coords) || coords.length < 2) continue;
-          const key = keyFor(u, v);
-          const highway = String(p.highway ?? 'unclassified');
-          const length = Number(p.length) || haversine(coords[0] as Point, coords[coords.length - 1] as Point);
-          const edge = normalizeOsmRoadDirection(
-            { key, u, v, length, coords: coords as Point[], highway, name: String(p.name ?? highway + ' road'), speed: speedFor(highway, p.maxspeed), oneway: false },
-            p.oneway,
-          );
-          edgeMap.set(key + ':' + edge.u + ':' + edge.v, edge);
-        }
-        const edgeList = Array.from(edgeMap.values());
+        const edgeList = parseRoadFeatures(roadData.features ?? []);
         const facilityList = parseFacilityFeatures(facilityData.features ?? []);
         const edgeKeys = new Set(edgeList.map((edge) => edge.key));
         const candidateMap = new Map<string, Candidate>();
