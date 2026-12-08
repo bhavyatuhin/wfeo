@@ -190,14 +190,6 @@ const LAYERS: LayerDef[] = [
     wmsLayers: 'gfm:observed_flood_extent_group_layer',
     hint: 'External satellite-derived flood observations from Copernicus Global Flood Monitoring. A transparent map on a date may mean no mapped flood product for this area/date. Compare with local evidence; SAR can miss water under dense urban fabric or vegetation.',
   },
-  {
-    id: 'observed',
-    name: 'Observed flood extent',
-    api: null,
-    hint: 'Copernicus GFM (Sentinel-1) needs a free account. It is not connected yet.',
-  },
-  { id: 'susceptibility', name: 'Flood susceptibility', api: null, hint: 'Terrain susceptibility layers are not connected to map rendering yet.' },
-  { id: 'disruption', name: 'Simulated disruption', api: null, hint: 'Scenario disruption layers are not connected to map rendering yet.' },
 ];
 
 const STACK_ORDER: ApiLayer[] = ['study-area', 'flow-stable-100ha', 'flow-sensitive-100ha', 'flow-stable-10ha', 'flow-sensitive-10ha', 'waterbodies', 'waterways', 'roads', 'roads-flow-stable-10ha', 'roads-flow-sensitive-10ha', 'water-level-stations', 'reported-floods', 'bhayli-reported-waterlogging', 'intersections', 'facilities'];
@@ -1472,18 +1464,17 @@ ro?.observe(host);
     setGfmError(null);
     if (!layerOn['gfm-observed-floods']) return;
 
-    const layer = L.tileLayer.wms(
-      'https://geoserver.gfm.eodc.eu/geoserver/gfm/wms',
-      {
-        layers: 'gfm:observed_flood_extent_group_layer',
-        format: 'image/png',
-        transparent: true,
-        version: '1.1.1',
-        time: gfmDate,
-        opacity: 0.82,
-        attribution: 'Flood observations &copy; Copernicus Emergency Management Service Global Flood Monitoring (GFM), Sentinel-1',
-      },
-    );
+    const gfmDefinition = LAYERS.find((item) => item.id === 'gfm-observed-floods');
+    if (!gfmDefinition?.wmsUrl || !gfmDefinition.wmsLayers) return;
+    const layer = L.tileLayer.wms(gfmDefinition.wmsUrl, {
+      layers: gfmDefinition.wmsLayers,
+      format: 'image/png',
+      transparent: true,
+      version: '1.1.1',
+      time: gfmDate,
+      opacity: 0.82,
+      attribution: 'Flood observations &copy; Copernicus Emergency Management Service Global Flood Monitoring (GFM), Sentinel-1',
+    });
     layer.on('tileerror', () => setGfmError('The Copernicus GFM WMS did not return a tile. Check the date or external service availability.'));
     layer.on('tileload', () => setGfmError(null));
     layer.addTo(map);
