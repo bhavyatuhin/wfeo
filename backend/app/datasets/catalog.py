@@ -55,9 +55,10 @@ LAYER_SPECS: dict[str, dict[str, str]] = {
         "evidence_class": EvidenceClass.CONTEXT.value,
         "data_kind": "osm_road_network",
         "note": (
-            "OpenStreetMap road segments use the 2 km context-buffer extract when available, "
-            "otherwise the study-area road extract (ODbL 1.0). Road presence does not "
-            "establish flood exposure or passability; the operational scenario graph is separate."
+            "OpenStreetMap road segments match the configured network used for disruption "
+            "recomputation: Savar uses its study-area enriched graph and Bhayli uses its "
+            "2 km context-buffer graph (ODbL 1.0). Road presence does not establish flood "
+            "exposure or passability."
         ),
     },
     "intersections": {
@@ -524,11 +525,16 @@ def _evaluate_study_context(
     )
 
     roads_buffer_path = net_dir / f"{study_id}_roads_buffer_2km.geojson"
-    roads_layer_path = (
-        roads_buffer_path if roads_buffer_path.is_file() else net_dir / f"{study_id}_roads.geojson"
-    )
+    if study_id == "savar":
+        roads_layer_path = data_dir / "processed/transport_network/savar_roads_enriched.geojson"
+    else:
+        roads_layer_path = (
+            roads_buffer_path
+            if roads_buffer_path.is_file()
+            else net_dir / f"{study_id}_roads.geojson"
+        )
     roads_chk = _validate_geojson_file(
-        roads_layer_path, "Road network layer (2 km context buffer when available)"
+        roads_layer_path, "Road network used by the configured disruption scenario"
     )
     nodes_chk = _validate_geojson_file(
         net_dir / f"{study_id}_road_nodes.geojson", "Road nodes layer"
