@@ -12,6 +12,7 @@ type Props = {
   studyName: string;
   isBhayli: boolean;
   apiBase?: string;
+  onScenarioResult?: (result: NetworkScenarioResult | null) => void;
 };
 
 function classify(samples: number[], watch: number, warning: number): AlertState {
@@ -24,7 +25,7 @@ function classify(samples: number[], watch: number, warning: number): AlertState
   return "normal";
 }
 
-export default function OperationsPrototype({ studyName, isBhayli, apiBase = "" }: Props) {
+export default function OperationsPrototype({ studyName, isBhayli, apiBase = "", onScenarioResult }: Props) {
   const [reading, setReading] = useState(18);
   const [watchThreshold, setWatchThreshold] = useState(30);
   const [warningThreshold, setWarningThreshold] = useState(45);
@@ -74,9 +75,14 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "" 
   }, [apiBase]);
 
   useEffect(() => {
-    setScenarioResult(null);
+    clearScenarioResult();
     setScenarioError(null);
   }, [studyId]);
+
+  function clearScenarioResult() {
+    setScenarioResult(null);
+    onScenarioResult?.(null);
+  }
 
   function addLog(message: string) {
     const actionTime = new Date().toLocaleTimeString();
@@ -110,6 +116,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "" 
     try {
       const result = await runNetworkScenario(selectedScenario.scenario_id, apiBase);
       setScenarioResult(result);
+      onScenarioResult?.(result);
       addLog(`Backend recomputed ${result.scenario_name} · ${result.facility_count} mapped facilities`);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Scenario recomputation failed.";
