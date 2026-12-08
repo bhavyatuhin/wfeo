@@ -216,218 +216,51 @@ afterEach(() => {
 });
 
 describe("App", () => {
-  it("shows the connected state when the backend answers", async () => {
-    const fetchMock = vi.fn().mockImplementation((input: string) => {
-      if (input.endsWith("/api/health")) return Promise.resolve(mockResponse({ status: "ok" }));
-      return Promise.resolve(mockResponse(emptyDatasetList));
-    });
-
+  it("starts ready from committed GitHub data without checking a backend", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      mockResponse({ type: "FeatureCollection", features: [] }),
+    );
     vi.stubGlobal("fetch", fetchMock);
 
     render(<App />);
 
-    expect(await screen.findByRole("status"))
-      .toHaveTextContent("Backend online");
-
-    expect(fetchMock).toHaveBeenCalledWith("/api/health", expect.anything());
-    expect(fetchMock).toHaveBeenCalledWith("/api/datasets", expect.anything());
-  });
-
-  it("shows the offline state when the backend is unreachable", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockRejectedValue(
-        new Error("network down"),
-      ),
-    );
-
-    render(<App />);
-
-    expect(await screen.findByRole("status"))
-      .toHaveTextContent("Backend offline");
-  });
-
-  it("shows the offline state on a non-OK health response", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        mockResponse(
-          { detail: "Internal Server Error" },
-          500,
-        ),
-      ),
-    );
-
-    render(<App />);
-
-    expect(await screen.findByRole("status"))
-      .toHaveTextContent("Backend offline");
-  });
-
-  it("keeps backend online when dataset catalog fails", async () => {
-    const fetchMock = vi.fn().mockImplementation((input: string) => {
-      if (input.endsWith("/api/health")) return Promise.resolve(mockResponse({ status: "ok" }));
-      return Promise.resolve(mockResponse({ detail: "Catalog missing" }, 404));
+    expect(await screen.findByRole("status")).toHaveTextContent("Workspace ready · GitHub data");
+    const studySelect = (await screen.findByLabelText("Study region")) as HTMLSelectElement;
+    await waitFor(() => expect(studySelect.value).toBe("savar"));
+    expect(Array.from(studySelect.options).map((option) => option.text)).toEqual([
+      "Savar, Bangladesh",
+      "Bhayli, Vadodara, India",
+    ]);
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining("savar_study_area.geojson"),
+        expect.anything(),
+      );
     });
+    expect(fetchMock).not.toHaveBeenCalledWith("/api/health", expect.anything());
+    expect(fetchMock).not.toHaveBeenCalledWith("/api/datasets", expect.anything());
+  });
+
+  it("switches between Savar and Bhayli using committed GeoJSON files", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      mockResponse({ type: "FeatureCollection", features: [] }),
+    );
     vi.stubGlobal("fetch", fetchMock);
 
     render(<App />);
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Backend online");
-    fireEvent.click(screen.getByRole("tab", { name: "Dataset" }));
-    expect(await screen.findByText(/Dataset catalog unavailable: 404 Catalog missing/)).toBeInTheDocument();
-  });
+    const studySelect = (await screen.findByLabelText("Study region")) as HTMLSelectElement;
+    await waitFor(() => expect(studySelect.value).toBe("savar"));
+    fireEvent.change(studySelect, { target: { value: "bhayli" } });
 
-  it("shows the orientation map and dash country when no study dataset is loaded", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockImplementation((input: string) => {
-        if (input.endsWith("/api/health")) return Promise.resolve(mockResponse({ status: "ok" }));
-        return Promise.resolve(mockResponse(emptyDatasetList));
-      }),
-    );
-
-    render(<App />);
-
-    expect(
-      await screen.findByText("Study area not loaded"),
-    ).toBeInTheDocument();
-
-    const countryRow = screen.getByText("Country").closest("div");
-    expect(countryRow).toHaveTextContent("—");
-
-    expect(
-      screen.getByRole("application", {
-        name: /Map centred near Savar, orientation only/,
-      }),
-    ).toBeInTheDocument();
-  });
-
-  it("offers Savar and Bhayli, displays limitations and empty layers, and clears stale summary on switch", async () => {
-    const requestedUrls: string[] = [];
-    const delayedSavarSummary: {
-  resolve?: (value: unknown) => void;
-} = {};
-    let savarSummaryCalls = 0;
-
-    const fetchMock = vi.fn().mockImplementation((input: string) => {
-      requestedUrls.push(input);
-      if (input.endsWith("/api/health")) return Promise.resolve(mockResponse({ status: "ok" }));
-      if (input.endsWith("/api/datasets")) return Promise.resolve(mockResponse(dualDatasetList));
-      if (input.includes("/api/datasets/savar/summary")) {
-        savarSummaryCalls += 1;
-        if (savarSummaryCalls === 1) {
-          return Promise.resolve(mockResponse(summaryFor("savar")));
-        }
-        return new Promise((resolve) => {
-        delayedSavarSummary.resolve = resolve;
-        });
-      }
-      if (input.includes("/api/datasets/bhayli/summary")) return Promise.resolve(mockResponse(summaryFor("bhayli")));
-      if (input.includes("/layers/")) {
-        return Promise.resolve(mockResponse({ type: "FeatureCollection", features: [] }));
-      }
-      return Promise.resolve(mockResponse({ detail: "Not found" }, 404));
-    });
-    vi.stubGlobal("fetch", fetchMock);
-
-    render(<App />);
-
-    const select = (await screen.findByLabelText("Study region")) as HTMLSelectElement;
+    await waitFor(() => expect(studySelect.value).toBe("bhayli"));
     await waitFor(() => {
-      expect(Array.from(select.options).map((o) => o.text)).toEqual([
-        "Savar, Bangladesh",
-        "Bhayli, Vadodara, India",
-      ]);
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining("bhayli_roads_buffer_2km.geojson"),
+        expect.anything(),
+      );
     });
-
-    await waitFor(() => {
-      expect(requestedUrls.some((u) => u.includes("/api/datasets/savar/summary"))).toBe(true);
-    });
-    expect(requestedUrls.some((u) => u.includes("/api/datasets/savar/layers/roads"))).toBe(false);
-    expect(screen.getByText("Bangladesh")).toBeInTheDocument();
-
-    // Switch to Bhayli, Vadodara, India
-    fireEvent.change(select, { target: { value: "bhayli" } });
-
-    await waitFor(() => {
-      expect(screen.getByText("India")).toBeInTheDocument();
-    });
-    expect(screen.getByText("EPSG:32643")).toBeInTheDocument();
-    expect(requestedUrls.some((u) => u.startsWith("/api/datasets/bhayli/layers/roads"))).toBe(true);
-    expect(requestedUrls.every((u) => u.startsWith("/api/"))).toBe(true);
-
-    // Valid empty layer (Bhayli waterways) reports "Loaded — 0 features"
-    const waterwaysRow = screen.getByText("Mapped waterways").closest("label");
-    await waitFor(() => {
-      expect(within(waterwaysRow as HTMLElement).getByText("Loaded — 0 features")).toBeInTheDocument();
-    });
-
-    // Limitations render in Dataset inspector
-    fireEvent.click(screen.getByRole("tab", { name: "Dataset" }));
-    expect(
-      await screen.findByText("The closure scenarios are hypothetical stress tests, not observed events."),
-    ).toBeInTheDocument();
-
-    // Switching back to Savar clears Bhayli summary immediately before Savar summary resolves
-    fireEvent.change(select, { target: { value: "savar" } });
-    expect(
-      screen.queryByText("The closure scenarios are hypothetical stress tests, not observed events."),
-    ).not.toBeInTheDocument();
-
-    if (delayedSavarSummary.resolve) {
-  delayedSavarSummary.resolve(mockResponse(summaryFor("savar")));
-} else {
-  throw new Error("Delayed Savar summary resolver was not initialized.");
-}
-    expect(
-      await screen.findByText("OSM features are volunteered mapped records and may be incomplete."),
-    ).toBeInTheDocument();
-  });
-
-  it("displays malformed layers as explicit integrity errors rather than missing layers", async () => {
-    const malformedList = {
-      datasets: [
-        {
-          ...dualDatasetList.datasets[1],
-          integrity: "malformed",
-          integrity_errors: ["essential_facilities (bhayli_healthcare_facilities.geojson): Facilities layer must be a GeoJSON FeatureCollection."],
-          available_layers: ["study-area", "roads", "intersections", "waterways", "waterbodies"],
-          malformed_layers: {
-            facilities: "Facilities layer must be a GeoJSON FeatureCollection.",
-          },
-        },
-      ],
-      skipped_manifests: [],
-      hint: null,
-    };
-
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockImplementation((input: string) => {
-        if (input.endsWith("/api/health")) return Promise.resolve(mockResponse({ status: "ok" }));
-        if (input.endsWith("/api/datasets")) return Promise.resolve(mockResponse(malformedList));
-        if (input.includes("/summary")) {
-          return Promise.resolve(
-            mockResponse({
-              ...summaryFor("bhayli"),
-              integrity: { status: "malformed" },
-              integrity_errors: malformedList.datasets[0].integrity_errors,
-              malformed_layers: malformedList.datasets[0].malformed_layers,
-            }),
-          );
-        }
-        return Promise.resolve(mockResponse({ type: "FeatureCollection", features: [] }));
-      }),
-    );
-
-    render(<App />);
-
-    const facRow = (await screen.findByText("Essential facilities")).closest("label");
-    await waitFor(() => {
-      expect(within(facRow as HTMLElement).getByText("Malformed")).toBeInTheDocument();
-    });
-    expect(screen.getByText(/Integrity error \(facilities\):/)).toBeInTheDocument();
+    expect(await screen.findByRole("status")).toHaveTextContent("Workspace ready · GitHub data");
   });
 
   it("loads the Savar reported road-waterlogging evidence as a separate map layer", async () => {
