@@ -8,6 +8,28 @@ type Collection = { type: string; features: Feature[] };
 export type Edge = { id: string; key: string; endpointKey: string; wayId: string; osmType: string; onewayTag: string; u: string; v: string; length: number; coords: Point[]; highway: string; name: string; speed: number; oneway: boolean };
 type Facility = { id: string; name: string; category: string; point: Point; node: string; snapMetres: number };
 type Candidate = { key: string; endpointKey: string; wayId: string; label: string; exposure: number; highway: string; stable: boolean };
+export type FloodConditionPreset = 'baseline' | 'localized' | 'moderate' | 'high' | 'manual';
+
+export const FLOOD_CONDITION_RULES: Record<Exclude<FloodConditionPreset, 'manual'>, string> = {
+  baseline: 'No road links are removed. This is the undisrupted network reference.',
+  localized: 'Remove the highest-overlap quartile of links intersecting conditioning-stable flow corridors; if none are available, use the highest-overlap quartile overall.',
+  moderate: 'Remove all links intersecting conditioning-stable flow corridors plus the highest-overlap quartile of conditioning-sensitive links.',
+  high: 'Remove every uniquely matched road link intersecting the available stable or sensitivity-tested flow-corridor layers.',
+};
+
+export function selectFloodConditionCandidateKeys(
+  candidates: Array<{ key: string; exposure: number; stable: boolean }>,
+  preset: Exclude<FloodConditionPreset, 'manual'>,
+): string[] {
+  if (preset === 'baseline' || candidates.length === 0) return [];
+  const byExposure = (items: typeof candidates) => [...items].sort((a, b) => b.exposure - a.exposure || a.key.localeCompare(b.key));
+  const topQuartile = (items: typeof candidates) => byExposure(items).slice(0, Math.max(1, Math.ceil(items.length * 0.25)));
+  const stable = candidates.filter((item) => item.stable);
+  const sensitive = candidates.filter((item) => !item.stable);
+  if (preset === 'localized') return topQuartile(stable.length ? stable : candidates).map((item) => item.key);
+  if (preset === 'moderate') return [...new Set([...stable, ...topQuartile(sensitive)].map((item) => item.key))];
+  return byExposure(candidates).map((item) => item.key);
+}
 type RankedCandidate = { key: string; u?: string; v?: string; way_id?: string; name?: string; highway?: string; oneway?: string };
 type PopulationCell = { node_id: string; population: number; snap_distance_m: number };
 type PopulationCellDataset = { schema_version: number; study_area_id: string; population_year: number; population_total: number; population_source: string; cells: PopulationCell[] };
@@ -472,6 +494,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   const [populationMetrics, setPopulationMetrics] = useState<PopulationMetrics | null>(null);
   const [populationCells, setPopulationCells] = useState<PopulationCell[]>([]);
   const [selectedClosures, setSelectedClosures] = useState<string[]>([]);
+  const [conditionPreset, setConditionPreset] = useState<FloodConditionPreset>('localized');
   const [autoScenarioApplied, setAutoScenarioApplied] = useState(false);
   const [selectedFacility, setSelectedFacility] = useState('');
   const [loading, setLoading] = useState(true);
@@ -484,7 +507,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true); setError(''); setRoads([]); setFacilities([]); setCandidates([]); setPopulationMetrics(null); setPopulationCells([]); setSelectedClosures([]); setAutoScenarioApplied(false);
+    setLoading(true); setError(''); setRoads([]); setFacilities([]); setCandidates([]); setPopulationMetrics(null); setPopulationCells([]); setSelectedClosures([]); setConditionPreset('localized'); setAutoScenarioApplied(false);
     const source = SOURCES[studyId];
     async function load() {
       try {
@@ -583,7 +606,8 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   }, [candidates, graph, snappedOrigin.node, routedFacilities, baselineDistanceMap]);
   useEffect(() => {
     if (loading || error || autoScenarioApplied || !candidateImpacts.length) return;
-    setSelectedClosures([candidateImpacts[0].key]);
+    setSelectedClosures(selectFloodConditionCandidateKeys(candidateImpacts, 'localized'));
+    setConditionPreset('localized');
     setAutoScenarioApplied(true);
   }, [loading, error, autoScenarioApplied, candidateImpacts]);
 
@@ -629,7 +653,17 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     return { key, label: candidate?.label ?? key, facilitiesRecovered, aggregateDistanceSaved };
   }).sort((a, b) => b.facilitiesRecovered - a.facilitiesRecovered || b.aggregateDistanceSaved - a.aggregateDistanceSaved), [selectedClosures, graph, snappedOrigin.node, routedFacilities, disruptedDistanceMap, candidates]);
 
-  const toggleClosure = (key: string) => setSelectedClosures((current) => current.includes(key) ? current.filter((item) => item !== key) : [...current, key]);
+  const toggleClosure = (key: string) => {
+    setConditionPreset('manual');
+    setSelectedClosures((current) => current.includes(key) ? current.filter((item) => item !== key) : [...current, key]);
+  };
+  const applyConditionPreset = (preset: Exclude<FloodConditionPreset, 'manual'>) => {
+    setConditionPreset(preset);
+    setSelectedClosures(selectFloodConditionCandidateKeys(candidateImpacts, preset));
+  };
+  const conditionLabel: Record<FloodConditionPreset, string> = {
+    baseline: 'Baseline / no disruption', localized: 'Localized runoff stress', moderate: 'Moderate runoff stress', high: 'Widespread runoff stress', manual: 'Manual link selection',
+  };
   const exportRows: FacilityImpactExportRow[] = matrix.map((row) => ({
     id: row.facility.id, name: row.facility.name, category: row.facility.category,
     baselineDistanceM: row.beforeDistance === undefined ? null : row.beforeDistance + row.facility.snapMetres + snappedOrigin.distance,
@@ -639,10 +673,10 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     impact: row.beforeDistance === undefined ? 'NO BASELINE' : row.afterDistance === undefined ? 'DISCONNECTED' : (row.delta ?? 0) > 5 ? 'DETOUR' : 'NO CHANGE',
   }));
   const scenarioReport: ScenarioExport = {
-    schemaVersion: 1, generatedAt: new Date().toISOString(),
+    schemaVersion: 2, generatedAt: new Date().toISOString(),
     studyArea: { id: studyId, name: studyName },
     origin: { longitude: origin[0], latitude: origin[1], roadSnapOffsetM: snappedOrigin.distance },
-    scenario: { type: 'hypothetical-road-closure', closureLinkKeys: [...selectedClosures], selectedClosureCount: selectedClosures.length, disconnectedFacilityCount: impacted, detouredFacilityCount: detoured, facilityCount: matrix.length, interpretation: 'Interactive scenario calculated from the selected origin and hypothetical road-link closures. It is a network stress test, not an observed flood or live road condition.' },
+    scenario: { type: conditionPreset === 'manual' ? 'hypothetical-road-closure' : 'flood-stress-screening', conditionPreset, conditionLabel: conditionLabel[conditionPreset], selectionRule: conditionPreset === 'manual' ? 'Operator-selected road links; each selected link is hypothetically removed from the directed road graph.' : FLOOD_CONDITION_RULES[conditionPreset], candidateCounts: { stable: candidateImpacts.filter((item) => item.stable).length, sensitivity: candidateImpacts.filter((item) => !item.stable).length, selected: selectedClosures.length }, closureLinkKeys: [...selectedClosures], selectedClosureCount: selectedClosures.length, disconnectedFacilityCount: impacted, detouredFacilityCount: detoured, facilityCount: matrix.length, interpretation: 'The selected condition is a relative terrain-flow exposure screening stress test. It does not represent measured flood depth, hydraulic inundation, or observed road closures.' },
     ...(populationMetrics ? { populationReference: { year: populationMetrics.population_year, source: populationMetrics.population_source, estimatedStudyPopulation: populationMetrics.population_estimate_exact_boundary, newlyUnreachablePopulation: populationMetrics.population_newly_unreachable_under_hypothetical_closure, referenceClosureWayId: populationMetrics.closure_way_id, activeScenario: dynamicPopulationMetrics, note: populationCells.length ? 'Population metrics recalculated for the active selected road closures.' : 'Per-cell WorldPop data has not yet been generated; only the precomputed reference remains available.' } } : {}),
     selectedLinkScreening: rankedInterventions.map((item) => ({ key: item.key, label: item.label, disconnectedFacilities: item.disconnected, aggregateAdditionalDistanceM: item.extra, exposureOverlapM: item.exposure, flowEvidence: item.stable ? 'stable' : 'sensitivity' })),
     facilityImpacts: exportRows,
@@ -718,13 +752,24 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           <div className="network-closure">
             <strong>SIMULATE FLOOD-RELATED ROAD CLOSURES</strong>
             <p>Select pre-screened road links that intersect stable or sensitivity-tested flow corridors. Their access impacts are recalculated for the active origin; these are hypothetical closures, not observed floods.</p>
+            <div className="network-condition-controls" aria-label="Flood condition screening scenarios">
+              <strong>FLOOD-CONDITION STRESS TEST</strong>
+              <p>These presets progressively apply road-link removal rules to mapped flow-corridor intersections. They are relative exposure scenarios, not calibrated water depths or observed flood extents.</p>
+              <div className="network-condition-buttons">
+                <button type="button" aria-pressed={conditionPreset === 'baseline'} onClick={() => applyConditionPreset('baseline')}>Baseline</button>
+                <button type="button" aria-pressed={conditionPreset === 'localized'} onClick={() => applyConditionPreset('localized')}>Lower stress</button>
+                <button type="button" aria-pressed={conditionPreset === 'moderate'} onClick={() => applyConditionPreset('moderate')}>Moderate stress</button>
+                <button type="button" aria-pressed={conditionPreset === 'high'} onClick={() => applyConditionPreset('high')}>High stress</button>
+              </div>
+              <p className="network-condition-rule" role="status"><b>{conditionLabel[conditionPreset]}</b> · {conditionPreset === 'manual' ? 'Closures are controlled by the individual road-link checkboxes below.' : FLOOD_CONDITION_RULES[conditionPreset]} {selectedClosures.length} link(s) currently selected.</p>
+            </div>
             <div className="network-candidate-list">
               {candidateImpacts.slice(0, 12).map((candidate) => <label key={candidate.key}>
                 <input type="checkbox" checked={selectedClosures.includes(candidate.key)} onChange={() => toggleClosure(candidate.key)} />
                 <span><b>{candidate.label}</b><small>{candidate.highway} · {Math.round(candidate.exposure)} m overlap · {candidate.disconnected} facilities disconnected · {formatKm(candidate.extra)} aggregate detour · {candidate.stable ? 'stable flow' : 'sensitivity'}</small></span>
               </label>)}
             </div>
-            <button type="button" className="network-clear" onClick={() => setSelectedClosures([])} disabled={!selectedClosures.length}>Clear simulated closures</button>
+            <button type="button" className="network-clear" onClick={() => applyConditionPreset('baseline')} disabled={!selectedClosures.length}>Clear simulated closures</button>
           </div>
         </div>
         <div className="network-kpis">
@@ -784,7 +829,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
             {matrix.map((row) => <tr key={row.facility.id}><td>{row.facility.name}</td><td>{row.facility.category}</td><td>{row.beforeDistance !== undefined ? formatKm(row.beforeDistance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.afterDistance !== undefined ? formatKm(row.afterDistance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.delta === null ? '—' : row.delta > 5 ? '+' + formatKm(row.delta) : '0.00 km'}</td><td>{Math.round(row.facility.snapMetres)} m{row.facility.snapMetres > 250 ? ' · verify' : ''}</td><td><span data-impact={row.beforeDistance === undefined ? 'unknown' : row.afterDistance === undefined ? 'critical' : (row.delta ?? 0) > 5 ? 'detour' : 'stable'}>{row.beforeDistance === undefined ? 'NO BASELINE' : row.afterDistance === undefined ? 'DISCONNECTED' : (row.delta ?? 0) > 5 ? 'DETOUR' : 'NO CHANGE'}</span></td></tr>)}
           </tbody></table></div>
         </article>
-        <p className="network-method">Method: OSM road segments retain unique source-feature identities; selected closures remove only the matching source road segment. Population cells are boundary-weighted WorldPop estimates snapped to their nearest road node by the reproducible data build; nearest-healthcare network distances are recalculated for the active closure set. This remains a hypothetical network stress test, not an observed flood impact.</p>
+        <p className="network-method">Method: OSM road segments retain unique source-feature identities; selected closures remove only the matching source road segment. Condition presets use overlap-ranked intersections with stable and conditioning-sensitive terrain-flow corridors; no flood depth or road passability threshold has been calibrated. Population cells are boundary-weighted WorldPop estimates snapped to their nearest road node by the reproducible data build; nearest-healthcare network distances are recalculated for the active closure set. This remains a hypothetical network stress test, not an observed flood impact.</p>
       </>}
     </section>
   );
