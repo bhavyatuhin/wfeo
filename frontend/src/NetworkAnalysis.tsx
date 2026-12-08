@@ -8,7 +8,7 @@ type Collection = { type: string; features: Feature[] };
 export type Edge = { key: string; u: string; v: string; length: number; coords: Point[]; highway: string; name: string; speed: number; oneway: boolean };
 type Facility = { id: string; name: string; category: string; point: Point; node: string; snapMetres: number };
 type Candidate = { key: string; label: string; exposure: number; highway: string; stable: boolean };
-type Route = { distance: number; minutes: number; nodes: string[] } | null;
+type Route = { distance: number; minutes: number; nodes: string[]; edges: Edge[] } | null;
 type Props = { studyId: 'savar' | 'bhayli'; studyName: string };
 type PopulationMetrics = {
   population_year: number;
@@ -226,11 +226,14 @@ export function shortestPath(adjacency: Map<string, Edge[]>, start: string, end:
     nodes.push(cursor);
   }
   nodes.reverse();
-  const minutes = nodes.slice(1).reduce((sum, node) => {
-    const edge = previous.get(node)?.edge;
-    return sum + (edge ? edge.length / 1000 / edge.speed * 60 : 0);
-  }, 0);
-  return { distance, minutes, nodes };
+  const edges: Edge[] = [];
+  for (let i = 1; i < nodes.length; i++) {
+    const edge = previous.get(nodes[i])?.edge;
+    if (!edge) return null;
+    edges.push(edge);
+  }
+  const minutes = edges.reduce((sum, edge) => sum + edge.length / 1000 / edge.speed * 60, 0);
+  return { distance, minutes, nodes, edges };
 }
 
 export function shortestDistances(adjacency: Map<string, Edge[]>, start: string, closed: Set<string>) {
@@ -288,13 +291,10 @@ function interventionRecommendation(disconnected: number, extra: number) {
   return 'Verify the flow-corridor intersection on site before committing capital works; monitor and maintain local drainage.';
 }
 
-function routeGeometry(route: Route, adjacency: Map<string, Edge[]>) {
-  if (!route || route.nodes.length < 2) return [] as Point[];
+export function routeGeometry(route: Route) {
+  if (!route || route.edges.length === 0) return [] as Point[];
   const points: Point[] = [];
-  for (let i = 1; i < route.nodes.length; i++) {
-    const from = route.nodes[i - 1], to = route.nodes[i];
-    const edge = (adjacency.get(from) ?? []).find((candidate) => candidate.v === to);
-    if (!edge) continue;
+  for (const edge of route.edges) {
     if (!points.length) points.push(...edge.coords);
     else points.push(...edge.coords.slice(1));
   }
@@ -495,8 +495,8 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return;
     setOrigin([lon, lat]);
   };
-  const routeLine = routeGeometry(selectedDisrupted, graph);
-  const baseLine = routeGeometry(selectedBaseline, graph);
+  const routeLine = routeGeometry(selectedDisrupted);
+  const baseLine = routeGeometry(selectedBaseline);
   useEffect(() => {
     if (loading || error || !mapHost.current || mapRef.current) return;
     const map = L.map(mapHost.current, { zoomControl: true, preferCanvas: true }).setView([origin[1], origin[0]], 14);
