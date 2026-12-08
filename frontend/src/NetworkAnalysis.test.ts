@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSnappedGraph, calculatePopulationScenario, nearestFacilityDistances, normalizeOsmRoadDirection, parseRoadFeatures, parseFacilityFeatures, resolveRankedCandidateEdge, routeGeometry, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
+import { buildSnappedGraph, calculatePopulationScenario, nearestFacilityDistances, normalizeOsmRoadDirection, parseRoadFeatures, parseFacilityFeatures, resolveRankedCandidateEdge, routeGeometry, selectFloodConditionCandidateKeys, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
 
 function edge(u: string, v: string, length: number, key: string): Edge {
   return { id: key, u, v, length, key, endpointKey: [u, v].sort().join('|'), wayId: key, osmType: 'way', onewayTag: '', coords: [], highway: 'residential', name: key, speed: 20, oneway: false };
@@ -277,3 +277,39 @@ describe('population-weighted scenario recalculation', () => {
   });
 });
 
+
+
+describe('flood-condition screening presets', () => {
+  const candidates = [
+    { key: 'stable-a', exposure: 100, stable: true },
+    { key: 'stable-b', exposure: 80, stable: true },
+    { key: 'stable-c', exposure: 60, stable: true },
+    { key: 'stable-d', exposure: 40, stable: true },
+    { key: 'sensitive-a', exposure: 120, stable: false },
+    { key: 'sensitive-b', exposure: 90, stable: false },
+    { key: 'sensitive-c', exposure: 30, stable: false },
+    { key: 'sensitive-d', exposure: 10, stable: false },
+  ];
+
+  it('keeps the baseline network intact', () => {
+    expect(selectFloodConditionCandidateKeys(candidates, 'baseline')).toEqual([]);
+  });
+
+  it('selects the highest-overlap stable corridor links for localized stress', () => {
+    expect(selectFloodConditionCandidateKeys(candidates, 'localized')).toEqual(['stable-a']);
+  });
+
+  it('adds only the highest-overlap sensitive links to the stable set for moderate stress', () => {
+    expect(selectFloodConditionCandidateKeys(candidates, 'moderate')).toEqual(['stable-a', 'stable-b', 'stable-c', 'stable-d', 'sensitive-a']);
+  });
+
+  it('uses every available matched exposure candidate for widespread stress', () => {
+    expect(selectFloodConditionCandidateKeys(candidates, 'high')).toHaveLength(candidates.length);
+  });
+
+  it('does not invent closures when there are no matched exposure candidates', () => {
+    expect(selectFloodConditionCandidateKeys([], 'localized')).toEqual([]);
+    expect(selectFloodConditionCandidateKeys([], 'moderate')).toEqual([]);
+    expect(selectFloodConditionCandidateKeys([], 'high')).toEqual([]);
+  });
+});
