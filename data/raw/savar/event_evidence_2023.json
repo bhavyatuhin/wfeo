@@ -109,5 +109,7 @@
     "Search and classify event-date Sentinel-1 scenes with pre-event reference imagery; inspect acquisition time and urban SAR limitations before using any detected water.",
     "Obtain a BMD rainfall station identity, coordinates and actual time series for the event window if available.",
     "Field-survey the N5 landmark, reported road corridor and drainage outlets; record water depth, time, photos, GPS and road passability."
-  ]
+  ],
+  "register_reviewed_utc": "2026-12-08T15:38:00+06:00",
+  "register_scope": "Savar 6 October 2023 reported waterlogging event; source records retain their individual evidence classes and spatial/temporal limitations."
 }
