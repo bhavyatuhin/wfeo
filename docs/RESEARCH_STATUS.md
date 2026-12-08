@@ -244,141 +244,18 @@ Code CI and the separate data-integrity workflow serve different purposes. The c
 
 ## 7. Immediate next research priorities
 
-1. Complete and validate the Savar OSM drainage-candidate extraction run. Cross-check the 2 km buffered road, small-river/khal, bridge/culvert and healthcare layers against LGED GIS/RSDMS; do not treat the public map as an as-built drain inventory.
-2. Complete the Sentinel-1 catalogue and Open-Meteo rainfall-context workflows. Inspect acquisition times and returned rainfall grid-cell identity before deciding whether event SAR classification or a rainfall comparison is feasible.
-3. Use the WARPO/NWRD and BDP2100 request to obtain native drainage, river/khal, catchment, embankment, rainfall/water-level station, flood-zone and historical inundation layers. Ask for the fee estimate and data-quality metadata; for a student project, confirm whether supervisor recommendation is required.
-4. Obtain DWASA Annex-B/Annex-K Savar maps and Annex-J project implementation status, plus LGED road/structure extracts. Digitise only traceable geometry and distinguish proposed from as-built infrastructure.
-5. Request SW69 3-hourly observations for 1–10 October 2023 if WARPO/NWRD cannot provide the same station series; verify datum, timezone, sampling, missingness and quality flags before using river-stage context.
-6. Compare Savar Copernicus GLO-30 against FABDEM V1-2 on a common grid; quantify elevation differences and D8 corridor sensitivity. Review FABDEM's CC BY-NC-SA 4.0 terms before use.
-7. Complete the committed Savar WorldPop workflow; inspect the population total, raster footprint, road-node diagnostics, facility snaps, disconnected components and hypothetical N5 closure effect before interpreting the population-weighted access metrics.
-8. Conduct the A1 field validation round using docs/SAVAR_A1_FIELD_VALIDATION_PROTOCOL.md. Keep present-day observations separate from retrospective 2023 event claims.
-9. After A1's drainage, event and network evidence is strengthened, continue Bhayli's outlet/catchment sensitivity investigation and verify the candidate road/flow intersections. Do not choose design catchments from the current conditioning range.
-10. Request VMC's current stormwater GIS/as-built layers and authorised road/bridge data for Bhayli; confirm sensor station IDs, coordinates and export before integrating them.
+### A1 — Savar (keep first priority)
 
-## 8. Evidence language
+1. **Obtain authoritative drainage and road assets:** submit the prepared LGED GIS/RSDMS and WARPO/NWRD requests; ask for native GIS, metadata, dates, coordinate reference system, positional accuracy, licence and as-built/implementation status. Request DWASA Savar master-plan annexes and current project implementation records. Do not digitise proposed assets as built infrastructure.
+2. **Acquire BWDB SW69 observations:** submit the prepared request for 1–10 October 2023 and request datum, gauge zero, timezone, sampling interval, quality flags, missing-data codes and station history. Use river stage only as boundary context.
+3. **Try SAR scene acquisition and document suitability:** obtain the two same-geometry ASF pre/post candidate pairs if access permits. Because there is no 6 October acquisition and the post-event scenes are 8 and 11 days later, report a non-detection or unusable result if transient water is not observable. Do not force an observed-flood layer.
+4. **Conduct targeted field validation:** use `docs/SAVAR_A1_FIELD_VALIDATION_PROTOCOL.md` to survey the N5 event corridor and Tongi–Ashulia–EPZ corridor separately; inspect the 13 buffered OSM drainage candidates, crossings/outfalls and healthcare access points. Collect GPS accuracy, photos, time, road passability and measured dimensions only when safe.
+5. **Validate terrain locally:** obtain benchmark/level survey at road low points and drainage structures. Consider FABDEM V1-2 only after confirming CC BY-NC-SA 4.0 compatibility; a 30 m comparison is supplementary, not a substitute for survey.
+6. **Improve access analysis with verified inputs:** update OSM road/facility context from LGED/field evidence, verify facility entrances and test larger network buffers. Keep the 111.083 m N5 closure hypothetical until an authoritative/field closure record exists.
+7. **Do not start hydraulic design calculations yet:** no defensible drain dimensions, invert levels, outfall conditions, local rainfall gauge series or calibration data are available. Avoid invented runoff coefficients, discharge, flood probabilities and drain capacities.
 
-Use:
-- “terrain-derived drainage screening”
-- “candidate road-investigation zone”
-- “mapped OSM ford”
-- “hypothetical edge-closure scenario”
-- “regional IDF portal estimate”
-- “mapped facility context”
+### Bhayli — second priority after A1 evidence acquisition
 
-Do not use “observed flood hotspot”, “confirmed flood-prone road”, “validated catchment”, “culvert failure”, “flood prediction” or “design discharge” unless new evidence and validation support those claims.
-
-
-## Documentary hazard and transport-disruption context (2026-12-07)
-
-A targeted review found locally relevant documentary evidence for both candidate study areas. This strengthens the problem context, but it does **not** replace georeferenced event observations or field verification.
-
-### Bhayli / Vadodara
-
-- The Government of Gujarat's **Vadodara District Disaster Management Plan 2024–25** identifies the district as flood- and heavy-rainfall-prone and lists major flood years including 1978, 1994, 2005, 2006, 2013, 2014, 2019 and 2023. The plan also documents institutional response roles and district emergency coordination. This is district-level context, not a Bhayli-specific road inventory. Source: https://gsdma.org/uploads/Assets/ddmp2024/vadodara-ddmp-202406202024042349171.pdf
-- A 25 July 2024 local report describes waterlogging and stranded school buses/vehicles in Bhayli and other Vadodara localities after heavy rain. It is useful as reported local event context, but it does not geolocate a particular candidate road or establish a measured water depth. Source: https://timesofindia.indiatimes.com/city/vadodara/kids-stranded-on-waterlogged-roads-due-to-heavy-rain/articleshow/111999460.cms
-
-### Savar
-
-- The 2024 **Savar Municipality Climate Action Plan** identifies heavy rainfall and waterlogging as important municipal hazards. It reports that low-lying or poorly drained areas, including Wards 5, 6 and 9, are prone to prolonged waterlogging and associated transport disruption. Its ward-level hazard-exposure table reports heavy-rainfall/waterlogging component values of 3.93 (Ward 5), 3.62 (Ward 6) and 3.74 (Ward 9); its overall ward exposure index is highest in Ward 6 (13.15) and Ward 9 (13.04). These are the plan's own index values, not values calculated by R-ACCESS. Its ward-level findings are municipal context; they have not yet been spatially joined to the project's candidate circular boundary. Source: https://wasteconcern.org/wp-content/uploads/2026/01/Savar-Climate-Action-Plan-Book_compressed.pdf
-- A 6 October 2023 report describes waterlogging in Savar and Ashulia, including disruption along the Tongi–Ashulia–EPZ Road and near the Savar bus stand / Dhaka–Aricha Highway. This is reported event context without a georeferenced flood polygon or measured road depth. Source: https://www.dhakatribune.com/bangladesh/327241/waterlogging
-
-### Evidence interpretation
-
-These sources establish that water-related transport disruption is a locally relevant problem in both municipalities/areas. They do **not** establish that any one of the project's three Bhayli candidate road sites flooded, that the mapped ford was closed, that a candidate D8 basin is a surveyed watershed, or that a specific road segment lies within a documented event footprint. Do not convert these sources into observed-flood GeoJSON or site-calibrated thresholds. Their appropriate role is problem justification and local institutional context.
-
-### Research consequence
-
-- Keep Bhayli as the primary worked engineering case because its network analysis is more developed, while using the local report and district plan only for context.
-- Use the Savar Climate Action Plan as the strongest local context source for heavy-rainfall/waterlogging and transport vulnerability; do not claim ward overlap with the project boundary until the boundary/ward overlay is checked.
-- Prioritise obtaining the official ward boundary and the plan's hazard/transport layers, plus a georeferenced local event source, before making site-specific claims.
-
-
-## Road-specific reported flood evidence — Savar (2026-12-07)
-
-A road-level event was geolocated within the project-defined Savar candidate study circle.
-
-### SAV-FLOOD-2023-001 — Dhaka–Aricha Highway (N5), near Savar bus stand
-
-- **Event date:** 6 October 2023.
-- **Primary report:** Dhaka Tribune reported that vehicular movement was disrupted by waterlogging in front of the Mushroom Development Institute near Savar bus stand on the Dhaka–Aricha Highway. The same report separately describes knee-deep water on Tongi–Ashulia–EPZ Road from Baipail towards Jamgora–Narsinghpur; that depth must not be transferred to the N5 location.
-- **Landmark geolocation:** National Mushroom Development and Extension Center / Mushroom Development Institute, approximately 23.85056 N, 90.25786 E, using the mapped OSM/Mapcarta landmark location. This is not an event GPS coordinate.
-- **Nearest mapped N5 centerline:** approximately 23.850398 N, 90.258393 E; nearest OSM road edge is 57.17 m from the landmark coordinate in the project's Savar road inventory. Road feature is OSM way 384957857, tagged N5 / Dhaka–Aricha Highway.
-- **Project boundary relation:** landmark is inside the project's 14 km² candidate circle and approximately 388 m from its centre. The circle is project-defined, not an official municipal boundary.
-- **Evidence class:** media-reported, road-specific waterlogging and traffic disruption. The article does not give exact flood depth at this N5 location, duration, water polygon or precise GPS location.
-
-Reproducible GIS output: `data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson`. The feature collection stores the reported landmark, nearest N5 centerline reference and the corresponding OSM road edge separately, with explicit location-proxy caveats. Evidence register: E-016.
-
-### Additional reported Savar locations — outside the candidate circle
-
-The same 6 October 2023 report records knee-deep water on the Tongi–Ashulia–EPZ corridor from Baipail towards Jamgora–Narsinghpur. Geocoded locality anchors place Baipail at approximately 23.93835 N, 90.27123 E (10.24 km from the Savar project-circle centre) and Jamgora at approximately 23.93685 N, 90.29048 E (10.54 km from the centre). Both are well outside the 2.111 km-radius candidate circle. They should not be counted as in-boundary event sites.
-
-The Roads and Highways Department identifies N302 as Tongi–Ashulia–Zerabo–EPZ Road and lists its terminal intersection at Baipail with N540. Therefore the report's onward Baipail–Jamgora–Narsinghpur stretch needs its own road-ID/geometry match; do not automatically label the entire reported corridor as N302. Source: RHD N302 road record and LRP table: https://rhd.gov.bd/RoadDatabase/roaddetail.asp?RoadID=1620 and https://rhd.gov.bd/OnlineRoadNetwork/roadlrp.asp?RoadID=2001&RoadName=Tongi-Ashulia-Zerabo-EPZ+Road&RoadNo=N302.
-
-
-
-The same Dhaka Tribune report records knee-deep water on Tongi–Ashulia–EPZ Road from Baipail intersection towards Jamgora–Narsinghpur, and waterlogging in Baipail. These are valuable corroborating road locations, but they must be geocoded and tested against the project circle before they are counted as in-study sites.
-
-### Independent documentary engineering context — Dhaka–Aricha R&H–Mugrakanda Road
-
-A 2003 LGED / World Bank Rural Transport Improvement Project environmental management plan describes a 4.5 km Dhaka–Aricha R&H–Mugrakanda Road subproject in Savar. It states that 4 km traverses floodplain lowland, annual monsoon river flooding occurs for 6–8 months, and the road was damaged by flooding. It also records a road reduced level of 10.3 m versus high flood level of 10.0 m and says no part of the road falls below HFL and the road remained operational year-round. This mixed, historical engineering record is useful context, not proof of present-day inundation or a current road closure. The subproject alignment has not yet been spatially matched to the project's candidate circle.
-
-### Immediate analytical consequence
-
-The N5 location is now the first road-specific, in-boundary event lead. It should be compared with:
-1. the existing DEM-derived drainage sensitivity and road-corridor layers;
-2. mapped waterways and road/waterway intersections;
-3. the Savar Climate Action Plan's ward-level flood and drainage maps; and
-4. independent event records or field observations.
-
-Do not label every terrain-sensitive road as flooded. Keep observed/report-derived event points, terrain-derived screening corridors, mapped waterway proximity and hypothetical closure impacts as distinct evidence layers.
-
-
-### Spatial cross-check of the reported N5 event against existing Savar screening
-
-The mapped N5 road-reference point was compared with the project's existing road/corridor intersection outputs and mapped OSM waterways. Distances below are from the N5 reference coordinate (the nearest road-centreline proxy), not from an exact event GPS point.
-
-| Existing screening feature | Nearest distance from N5 event-road proxy | Interpretation |
-|---|---:|---|
-| Conditioning-sensitive 10 ha terrain corridor intersecting a road | 278.5 m | Nearby terrain-derived contributing-area corridor; the event road point itself is not on the extracted corridor-road geometry |
-| Stable 10 ha corridor intersecting a road | 1,830.1 m | No close stable corridor intersection |
-| Conditioning-sensitive 100 ha corridor intersecting a road | 925.0 m | No direct intersection at the event location |
-| Stable 100 ha corridor intersecting a road | 1,830.1 m | No close stable corridor intersection |
-| Mapped OSM waterway | 1,163.2 m | No nearby mapped waterway in the incomplete seven-feature line inventory |
-
-**Interpretation:** the media-reported N5 waterlogging point does not coincide with the current DEM-derived road-corridor intersections or mapped OSM waterways. This does not disprove the reported event. It suggests that local surface runoff, roadside drainage, an unmapped/undersized drain, or local low-point storage may be more relevant than the larger terrain-derived corridors at this location. These are hypotheses to test, not established causes.
-
-This cross-check is particularly important because the Savar OSM hydrology inventory contains only seven mapped waterway line features (4 rivers, 2 drains and 1 canal), and its own metadata warns that it is incomplete. Absence of a mapped waterway cannot be used as evidence that no drain exists.
-
-Reproducible distances and source geometry are attached to the N5 road-reference features in the reported-event GeoJSON and shown in the map inspector. The distances are screening context only; they are not hydraulic connectivity, flood depth or event-extent measurements.
-
-
-## Bhayli TP-3 / TP-4 road-level narrowing from reported waterlogging (2026-12-07)
-
-A 1 July 2019 Times of India report states that residents in Vasna-Bhayli TP-3 and TP-4 were experiencing waterlogging while the drainage network remained incomplete. The report is **area-level**: it does not identify a particular street, event GPS point, water depth or duration. It therefore cannot be used to label a specific road as observed flooded.
-
-To narrow the search spatially, two representative parcel locations were taken from Gujarat RERA project records (not event coordinates):
-- TP-3 FP-118 reference parcel: 22.2866 N, 73.1355 E; approximately 979.9 m from the centre of the project's candidate circle. Coordinate reference: [public RERA project record](https://gethorizon.in/projects/pmay-ews-tp-03-fp-118-bhayli-vadodara-9ymo8p97).
-- TP-4 FP-134 reference parcel: 22.2817 N, 73.1269 E; approximately 980.8 m from the centre. Coordinate reference: [public RERA project record](https://gethorizon.in/projects/pmay-ews-tp-04-fp-134-bhayli-vadodara-1zoj5ia9).
-
-Both parcel anchors lie inside the project-defined 14 km² candidate circle. They are not the official TP scheme boundaries and are not event locations.
-
-| Reported area anchor | Nearest mapped local road | Nearest named road | Nearest road segment in conditioning-sensitive 10 ha corridor |
-|---|---|---|---|
-| TP-3 FP-118 | Unnamed residential OSM way 371308402, 74.7 m | Vasna–Bhayli Main Road, 551.3 m | OSM way 371308402, 148.9 m from parcel anchor |
-| TP-4 FP-134 | Unnamed residential OSM way 915001647, 12.4 m | Vasna–Bhayli Main Road, 133.9 m | Vasna–Bhayli Main Road, OSM way 743167225, 138.9 m from parcel anchor; 5.31 m of the mapped road edge overlaps the extracted sensitive corridor |
-
-**Engineering interpretation:** TP-4's nearby Vasna–Bhayli Main Road is a priority inspection candidate because it is the closest named road and has a small mapped overlap with a conditioning-sensitive terrain corridor. TP-3's nearest local road (way 371308402) is a candidate for inspection. Neither road is confirmed flooded by the 2019 report. The parcel anchors are proxies used to locate the reported TP zones, not surveyed event coordinates.
-
-Reproducible GIS context: `data/processed/bhayli/observed_flood_evidence/bhayli_tp3_tp4_waterlogging_context_2019.geojson`. A separate selectable map layer displays the two area anchors and nearby candidate roads, clearly distinguished from the Savar road-specific 2023 event. Evidence register: E-017.
-
-
-
-## Data and LFS integrity review (2026-12-07)
-
-- The full-data workflow is .github/workflows/data-integrity-audit.yml. It hydrates Git LFS, hashes the working-tree files and compares each LFS payload with its committed pointer SHA-256 and declared size.
-- The successful full audit verified 139 LFS objects (1,980,495,504 declared bytes) and hashed 157 non-LFS data files in the audited snapshot; there were zero missing files, unhydrated pointers, hash mismatches or size mismatches.
-- The audit found seven exact duplicate-content groups (15 file paths), including v1/v2 Bhayli catchment outputs, a duplicated DEM mosaic, a raw/processed IDF copy and three empty GeoJSON outputs. No files were deleted; see reports/DATA_DUPLICATE_REVIEW_20261207.md.
-- The audit inventory and exact duplicate groups are generated by scripts/audit_data_inventory.py and committed under reports/data_audit/. The inventory is refreshed after new case-study outputs are added.
-- A small 509-byte Savar evidence CSV and the submission evidence tables are explicitly excluded from LFS because they are ordinary human-readable Git text files.
-- Official source leads and ranked evidence gaps are in DATA_SOURCES.md and docs/DATA_GAP_ASSESSMENT_20261207.md. The major remaining engineering gaps are actual drainage/culvert geometry and levels, official road/asset extracts, dated local rainfall/water-level observations, event-specific flood extent and population-weighted accessibility.
-- This repository review verifies files and code; it does not establish hydraulic calibration, field truth or engineering certification.
+8. Continue the P1 outlet/catchment sensitivity investigation and verify candidate road/flow intersections in the field. Do not select design catchments from the current conditioning range.
+9. Request VMC's current stormwater GIS/as-built layers and authorised road/bridge data; confirm sensor station IDs, coordinates and export terms before integrating them.
+10. Review the Bhayli population-weighted access/topology correction and preserve its separate study-area CRS, boundaries, inputs and caveats.
