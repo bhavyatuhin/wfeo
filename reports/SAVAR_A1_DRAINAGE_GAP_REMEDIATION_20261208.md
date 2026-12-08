@@ -190,7 +190,7 @@ Record exact coordinates and time. Do not infer water depth, invert level, capac
 | River boundary condition | BWDB station metadata is not the observation series | SW69 historical water levels with datum, interval, flags and station history |
 | Local rainfall observation | 9 km model grid and regional media reports are not a local gauge | BMD station identity/coordinates and hourly record for the event window |
 | Observed flood footprint | No event-date Sentinel-1 acquisition; pre/post pairs are separated by days | Downloaded SAR scenes, documented processing and independent local validation; accept that transient flood may not be detectable |
-| Terrain vertical accuracy | Global 30 m DEM specifications do not validate local road/drain elevations | Benchmarked GNSS/level survey and cross-sections at critical low points |
+| Terrain vertical accuracy | Global 30 m DEM specifications do not validate local road/drain elevations | Survey of Bangladesh / NSDI topographic sheets and nearby MSL control points (coverage request prepared), plus benchmarked GNSS/level survey and cross-sections at critical low points |
 | Road passability and facility entrances | OSM geometry does not prove physical access | Field-verified road status, entrance coordinates and service status |
 
 ## 9. Next sequence
