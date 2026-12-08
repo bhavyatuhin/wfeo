@@ -103,9 +103,8 @@ try {
     assert.ok(mostAffectedFacility);
     await workspace.getByLabel('Facility destination').selectOption({ label: mostAffectedFacility });
     const routeStats = workspace.locator('.network-route-grid > .network-card:first-child .network-route-stats > div');
-    const baselineRoute = await routeStats.nth(0).innerText();
-    const disruptedRoute = await routeStats.nth(1).innerText();
-    assert.notEqual(disruptedRoute, baselineRoute, `${studyId}: most affected facility route did not change under high stress`);
+    const accessImpact = await routeStats.nth(2).innerText();
+    assert.match(accessImpact, /Disconnected|\+/i, `${studyId}: most affected facility route did not change under high stress`);
     const highScenarioDownloadPromise = page.waitForEvent('download');
     await workspace.getByRole('button', { name: 'Export scenario JSON' }).click();
     const highScenarioDownload = await highScenarioDownloadPromise;
