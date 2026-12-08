@@ -200,6 +200,22 @@ describe('healthcare facility data loading', () => {
     expect(facilities[1].point).toEqual([22, 22]);
   });
 
+  it('places polygon healthcare access points outside interior holes', () => {
+    const facilities = parseFacilityFeatures([{
+      type: 'Feature',
+      properties: { id: 'courtyard-clinic', name: 'Courtyard Clinic' },
+      geometry: { type: 'Polygon', coordinates: [
+        [[0, 0], [0, 10], [10, 10], [10, 0], [0, 0]],
+        [[3, 3], [7, 3], [7, 7], [3, 7], [3, 3]],
+      ] },
+    }]);
+    expect(facilities).toHaveLength(1);
+    const [x, y] = facilities[0].point;
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(x).toBeLessThanOrEqual(10);
+    expect(y).toBeLessThan(3);
+  });
+
   it('retains valid facility points before their graph snap is assigned', () => {
     const facilities = parseFacilityFeatures([
       { type: 'Feature', properties: { id: 'clinic-1', name: 'North Clinic', amenity: 'clinic' }, geometry: { type: 'Point', coordinates: [90.25, 23.84] } },
