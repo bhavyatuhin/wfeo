@@ -9,6 +9,25 @@ type Facility = { id: string; name: string; category: string; point: Point; node
 type Candidate = { key: string; label: string; exposure: number; highway: string; stable: boolean };
 type Route = { distance: number; minutes: number; nodes: string[] } | null;
 type Props = { studyId: 'savar' | 'bhayli'; studyName: string };
+type PopulationMetrics = {
+  population_year: number;
+  population_source: string;
+  population_estimate_exact_boundary: number;
+  population_with_baseline_route: number;
+  population_with_closure_route: number;
+  population_newly_unreachable_under_hypothetical_closure: number;
+  baseline_unreachable_population: number;
+  population_with_longer_nearest_healthcare_route: number;
+  population_weighted_mean_nearest_healthcare_distance_baseline_m: number;
+  population_weighted_mean_nearest_healthcare_distance_closure_m: number;
+  population_weighted_mean_detour_m: number;
+  population_weighted_p90_nearest_road_snap_m: number;
+  maximum_population_cell_snap_distance_m: number;
+  closure_way_id: string;
+  closure_segment_length_m?: number;
+  interpretation: string;
+  limitations: string[];
+};
 
 const RAW = 'https://raw.githubusercontent.com/bhavyatuhin/wfeo/main/';
 const SOURCES = {
@@ -18,6 +37,7 @@ const SOURCES = {
     stable: 'data/processed/savar/hydrology_robustness/transport_evidence/roads_stable_10ha.geojson',
     sensitive: 'data/processed/savar/hydrology_robustness/transport_evidence/roads_sensitive_10ha.geojson',
     priority: 'data/processed/savar/network_resilience/route_criticality_candidates.json',
+    population: 'data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json',
     origin: [90.25718, 23.84713] as Point,
   },
   bhayli: {
@@ -26,6 +46,7 @@ const SOURCES = {
     stable: 'data/processed/bhayli/hydrology_robustness/transport_evidence/roads_stable_10ha.geojson',
     sensitive: 'data/processed/bhayli/hydrology_robustness/transport_evidence/roads_sensitive_10ha.geojson',
     priority: 'data/processed/bhayli/network_resilience/route_criticality_candidates.json',
+    population: 'data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json',
     origin: [73.12697, 22.29052] as Point,
   },
 };
@@ -263,6 +284,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   const [roads, setRoads] = useState<Edge[]>([]);
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [populationMetrics, setPopulationMetrics] = useState<PopulationMetrics | null>(null);
   const [selectedClosures, setSelectedClosures] = useState<string[]>([]);
   const [autoScenarioApplied, setAutoScenarioApplied] = useState(false);
   const [selectedFacility, setSelectedFacility] = useState('');
@@ -276,20 +298,21 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true); setError(''); setRoads([]); setFacilities([]); setCandidates([]); setSelectedClosures([]); setAutoScenarioApplied(false);
+    setLoading(true); setError(''); setRoads([]); setFacilities([]); setCandidates([]); setPopulationMetrics(null); setSelectedClosures([]); setAutoScenarioApplied(false);
     const source = SOURCES[studyId];
     async function load() {
       try {
-        const paths = [source.roads, source.facilities, source.stable, source.sensitive, source.priority];
+        const paths = [source.roads, source.facilities, source.stable, source.sensitive, source.priority, source.population];
         const responses = await Promise.all(paths.map((path) => fetch(RAW + path)));
         const failed = responses.find((response) => !response.ok);
         if (failed) throw new Error('A committed GeoJSON dataset could not be loaded (HTTP ' + failed.status + ').');
-        const [roadData, facilityData, stableData, sensitiveData, priorityData] = await Promise.all([
+        const [roadData, facilityData, stableData, sensitiveData, priorityData, populationData] = await Promise.all([
           responses[0].json() as Promise<Collection>,
           responses[1].json() as Promise<Collection>,
           responses[2].json() as Promise<Collection>,
           responses[3].json() as Promise<Collection>,
           responses[4].json() as Promise<{ candidates?: { key: string }[] }>,
+          responses[5].json() as Promise<PopulationMetrics>,
         ]);
         const edgeMap = new Map<string, Edge>();
         for (const feature of roadData.features ?? []) {
@@ -330,7 +353,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           ? priorityKeys.map((key) => candidateMap.get(key)).filter((item): item is Candidate => Boolean(item))
           : [...stableCandidates, ...sensitiveCandidates];
         if (cancelled) return;
-        setRoads(edgeList); setFacilities(facilityList); setCandidates(candidateList);
+        setRoads(edgeList); setFacilities(facilityList); setCandidates(candidateList); setPopulationMetrics(populationData);
         if (facilityList.length) setSelectedFacility(facilityList[0].id);
 
         if (!edgeList.length) throw new Error('The road dataset loaded but did not contain routable u/v segments.');
@@ -492,6 +515,24 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           <div><span>FACILITIES WITH DETOUR</span><strong>{detoured}</strong></div>
           <div><span>SIMULATED CLOSURES</span><strong>{selectedClosures.length}</strong></div>
         </div>
+        {populationMetrics && <article className="network-card network-population">
+          <div className="network-card-title"><div><span>POPULATION-WEIGHTED HEALTHCARE ACCESS · ${populationMetrics.population_year}</span><h3>Study-wide population access baseline</h3></div><small>WorldPop model · 100 m cells</small></div>
+          <p className="network-muted">Precomputed reference stress test for this study area. This panel is independent of the interactive origin and closure checkboxes above; its reference closure is not the currently selected scenario.</p>
+          <div className="network-kpis network-population-kpis">
+            <div><span>ESTIMATED STUDY POPULATION</span><strong>{Math.round(populationMetrics.population_estimate_exact_boundary).toLocaleString()}</strong></div>
+            <div><span>POPULATION WITH BASELINE ROUTE</span><strong>{Math.round(populationMetrics.population_with_baseline_route).toLocaleString()}</strong></div>
+            <div><span>NEWLY UNREACHABLE IN REFERENCE TEST</span><strong>{Math.round(populationMetrics.population_newly_unreachable_under_hypothetical_closure).toLocaleString()}</strong></div>
+            <div><span>BASELINE UNREACHABLE</span><strong>{Math.round(populationMetrics.baseline_unreachable_population).toLocaleString()}</strong></div>
+          </div>
+          <div className="network-route-stats">
+            <div><small>WEIGHTED MEAN NETWORK DISTANCE · BASELINE</small><b>{formatKm(populationMetrics.population_weighted_mean_nearest_healthcare_distance_baseline_m)}</b></div>
+            <div><small>WEIGHTED MEAN NETWORK DISTANCE · REFERENCE CLOSURE</small><b>{formatKm(populationMetrics.population_weighted_mean_nearest_healthcare_distance_closure_m)}</b></div>
+            <div><small>POPULATION-WEIGHTED MEAN DETOUR</small><b>{formatKm(populationMetrics.population_weighted_mean_detour_m)}</b></div>
+          </div>
+          <p className="network-route-note">Reference closure: OSM way {populationMetrics.closure_way_id}{populationMetrics.closure_segment_length_m ? ' · ' + Math.round(populationMetrics.closure_segment_length_m) + ' m segment' : ''} · {Math.round(populationMetrics.population_with_longer_nearest_healthcare_route).toLocaleString()} people have a longer nearest-healthcare route · population-weighted P90 road snap: {Math.round(populationMetrics.population_weighted_p90_nearest_road_snap_m)} m · maximum cell snap: {Math.round(populationMetrics.maximum_population_cell_snap_distance_m)} m.</p>
+          <details className="details"><summary>Population model and interpretation limits</summary><p>{populationMetrics.interpretation}</p><ul>{populationMetrics.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul></details>
+          <p className="network-method">Source: {populationMetrics.population_source}. Population is modelled and boundary-weighted, not a census count. Distances are network distances, not travel times; this precomputed closure is hypothetical, not an observed flood impact.</p>
+        </article>}
         <div className="network-route-grid">
           <article className="network-card">
             <div className="network-card-title"><div><span>ROUTE COMPARISON</span><h3>Baseline vs disrupted access</h3></div><select aria-label="Facility destination" value={selected?.id ?? ''} onChange={(event) => setSelectedFacility(event.target.value)}>{facilities.map((facility) => <option key={facility.id} value={facility.id}>{facility.name}</option>)}</select></div>
