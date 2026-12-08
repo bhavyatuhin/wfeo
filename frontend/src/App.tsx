@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import L from 'leaflet';
 import type { FeatureCollection, GeoJsonObject } from 'geojson';
 import OperationsPrototype from './OperationsPrototype';
+import type { NetworkScenarioResult } from './api';
 
 /* ──────────────────────────────────────────────────────────────
    Configuration
@@ -1168,6 +1169,10 @@ export default function App() {
   const datasets = useMemo(() => list?.datasets ?? [], [list]);
 
   const [tab, setTab] = useState<TabId>('project');
+  const [scenarioMapData, setScenarioMapData] = useState<NetworkScenarioResult['route_geometries'] | null>(null);
+  const handleScenarioResult = useCallback((result: NetworkScenarioResult | null) => {
+    setScenarioMapData(result?.route_geometries ?? null);
+  }, []);
   const [tool, setTool] = useState<ToolId>('pointer');
   const [inspTab, setInspTab] = useState<InspTab>('inspect');
   const [candidateId, setCandidateId] = useState<string | null>(null);
@@ -1231,6 +1236,7 @@ const roomy =
   const canvasRef = useRef<L.Canvas | null>(null);
   const svgRef = useRef<L.SVG | null>(null);
   const geoRef = useRef(new Map<string, L.GeoJSON>());
+  const scenarioRouteRef = useRef<L.GeoJSON | null>(null);
   const inflightRef = useRef(new Set<string>());
   const wantRef = useRef(new Set<string>());
   const genRef = useRef(0);
@@ -1440,6 +1446,46 @@ ro?.observe(host);
       });
     return () => ctl.abort();
   }, [backend, cid, rid]);
+
+  /* ---- draw backend-recomputed baseline, alternative and closed-link routes ---- */
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (scenarioRouteRef.current && map.hasLayer(scenarioRouteRef.current)) {
+      map.removeLayer(scenarioRouteRef.current);
+    }
+    scenarioRouteRef.current = null;
+    if (!scenarioMapData) return;
+
+    const layer = L.geoJSON(scenarioMapData as unknown as GeoJsonObject, {
+      renderer: canvasRef.current ?? undefined,
+      style: (feature) => {
+        const routeType = String(feature?.properties?.route_type ?? '');
+        if (routeType === 'baseline') {
+          return { color: '#94a3b8', weight: 3, opacity: 0.9, dashArray: '7 5', lineCap: 'round' };
+        }
+        if (routeType === 'alternative') {
+          return { color: '#22c55e', weight: 4.5, opacity: 1, lineCap: 'round' };
+        }
+        return { color: '#fb923c', weight: 5, opacity: 1, dashArray: '3 3', lineCap: 'round' };
+      },
+      onEachFeature: (feature, routeLayer) => {
+        const props = (feature.properties ?? {}) as Record<string, unknown>;
+        const routeType = String(props.route_type ?? '');
+        const label = routeType === 'closed-link'
+          ? 'Hypothetical closed road segment'
+          : `${routeType === 'baseline' ? 'Baseline' : 'Alternative'} route · ${String(props.facility_name ?? 'mapped facility')}`;
+        routeLayer.bindTooltip(label);
+      },
+    }).addTo(map);
+    scenarioRouteRef.current = layer;
+
+    return () => {
+      if (map.hasLayer(layer)) map.removeLayer(layer);
+      if (scenarioRouteRef.current === layer) scenarioRouteRef.current = null;
+    };
+  }, [scenarioMapData, basemap, backend, cid]);
 
   /* ---- frame the study area when selected dataset or summary bounds change ---- */
   useEffect(() => {
@@ -1833,7 +1879,7 @@ ro?.observe(host);
           </div>
 
           {tab === 'scenarios' ? (
-            <OperationsPrototype studyName={studyName} isBhayli={cid === 'bhayli'} apiBase={API_BASE} />
+            <OperationsPrototype studyName={studyName} isBhayli={cid === 'bhayli'} apiBase={API_BASE} onScenarioResult={handleScenarioResult} />
           ) : (
             <>
           <div className="map-frame">
