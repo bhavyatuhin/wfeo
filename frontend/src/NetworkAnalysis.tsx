@@ -71,6 +71,23 @@ type SnapInput = { id: string; point: Point };
 type SnappedPoint = { node: string; distance: number };
 type SnappedGraph = { adjacency: Map<string, Edge[]>; snapped: Map<string, SnappedPoint> };
 
+export function parseFacilityFeatures(features: Feature[]): Facility[] {
+  return features.map((feature, index) => {
+    const properties = feature.properties ?? {};
+    const coordinates = feature.geometry?.coordinates as Point;
+    if (!Array.isArray(coordinates) || coordinates.length < 2 ||
+        !Number.isFinite(Number(coordinates[0])) || !Number.isFinite(Number(coordinates[1]))) return null;
+    return {
+      id: String(properties.id ?? index),
+      name: String(properties.name ?? properties.amenity ?? 'Unnamed healthcare facility'),
+      category: String(properties.facility_category ?? properties.amenity ?? properties.healthcare ?? 'healthcare'),
+      point: coordinates,
+      node: '',
+      snapMetres: 0,
+    };
+  }).filter((facility): facility is Facility => facility !== null);
+}
+
 function projectToSegment(point: Point, a: Point, b: Point) {
   const latScale = 111320;
   const lonScale = 111320 * Math.cos(point[1] * Math.PI / 180);
@@ -331,11 +348,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           edgeMap.set(key + ':' + u + ':' + v, edge);
         }
         const edgeList = Array.from(edgeMap.values());
-        const facilityList: Facility[] = (facilityData.features ?? []).map((feature, index) => {
-          const p = feature.properties ?? {}, coords = feature.geometry?.coordinates as Point;
-          if (!Array.isArray(coords) || coords.length < 2) return null;
-          return { id: String(p.id ?? index), name: String(p.name ?? p.amenity ?? 'Unnamed healthcare facility'), category: String(p.facility_category ?? p.amenity ?? p.healthcare ?? 'healthcare'), point: coords, node: '', snapMetres: 0 };
-        }).filter((item): item is Facility => Boolean(item?.node));
+        const facilityList = parseFacilityFeatures(facilityData.features ?? []);
         const edgeKeys = new Set(edgeList.map((edge) => edge.key));
         const candidateMap = new Map<string, Candidate>();
         for (const [data, stable] of [[stableData, true], [sensitiveData, false]] as [Collection, boolean][]) {
