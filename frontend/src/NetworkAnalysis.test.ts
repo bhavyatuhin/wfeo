@@ -177,6 +177,29 @@ describe('road-segment snapping', () => {
 
 
 describe('healthcare facility data loading', () => {
+  it('converts polygon and multipolygon healthcare facilities to interior snap points', () => {
+    const facilities = parseFacilityFeatures([
+      {
+        type: 'Feature',
+        properties: { id: 42, osm_type: 'way', name: 'Polygon Clinic', amenity: 'clinic' },
+        geometry: { type: 'Polygon', coordinates: [[[0, 0], [0, 4], [4, 4], [4, 0], [0, 0]]] },
+      },
+      {
+        type: 'Feature',
+        properties: { id: 43, osm_type: 'relation', name: 'Large Hospital', healthcare: 'hospital' },
+        geometry: { type: 'MultiPolygon', coordinates: [
+          [[ [10, 10], [10, 11], [11, 11], [11, 10], [10, 10] ]],
+          [[ [20, 20], [20, 24], [24, 24], [24, 20], [20, 20] ]],
+        ] },
+      },
+    ]);
+    expect(facilities).toHaveLength(2);
+    expect(facilities[0].id).toBe('way:42');
+    expect(facilities[0].point).toEqual([2, 2]);
+    expect(facilities[1].id).toBe('relation:43');
+    expect(facilities[1].point).toEqual([22, 22]);
+  });
+
   it('retains valid facility points before their graph snap is assigned', () => {
     const facilities = parseFacilityFeatures([
       { type: 'Feature', properties: { id: 'clinic-1', name: 'North Clinic', amenity: 'clinic' }, geometry: { type: 'Point', coordinates: [90.25, 23.84] } },
