@@ -1,10 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  fetchNetworkScenarios,
-  runNetworkScenario,
-  type NetworkScenarioAvailability,
-  type NetworkScenarioResult,
-} from "./api";
 
 type AlertState = "unknown" | "normal" | "watch" | "warning";
 
@@ -33,11 +27,6 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
   const [sensorAvailable, setSensorAvailable] = useState(true);
   const [reviewed, setReviewed] = useState(false);
   const [fieldChecked, setFieldChecked] = useState(false);
-  const [scenarioList, setScenarioList] = useState<NetworkScenarioAvailability[]>([]);
-  const [scenarioResult, setScenarioResult] = useState<NetworkScenarioResult | null>(null);
-  const [scenarioLoading, setScenarioLoading] = useState(false);
-  const [scenarioError, setScenarioError] = useState<string | null>(null);
-  const [scenarioListLoading, setScenarioListLoading] = useState(true);
   const [log, setLog] = useState<string[]>([
     "Prototype session opened · synthetic input only · no live device connected",
   ]);
@@ -55,32 +44,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
     [samples, sensorAvailable, thresholdsValid, watchThreshold, warningThreshold],
   );
   const lastReading = samples.length ? samples[samples.length - 1] : null;
-  const studyId = isBhayli ? "bhayli" : "savar";
-  const selectedScenario = scenarioList.find((scenario) => scenario.study_id === studyId) ?? null;
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setScenarioListLoading(true);
-    setScenarioError(null);
-    fetchNetworkScenarios(apiBase, controller.signal)
-      .then((response) => setScenarioList(response.scenarios))
-      .catch((error: unknown) => {
-        if (error instanceof Error && error.name === "AbortError") return;
-        setScenarioError(error instanceof Error ? error.message : "Could not load network scenarios.");
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setScenarioListLoading(false);
-      });
-    return () => controller.abort();
-  }, [apiBase]);
-
-  useEffect(() => {
-    clearScenarioResult();
-    setScenarioError(null);
-  }, [studyId]);
-
   function clearScenarioResult() {
-    setScenarioResult(null);
     onScenarioResult?.(null);
   }
 
@@ -108,30 +72,10 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
     addLog("Field-check step completed in prototype · not a real inspection");
   }
 
-  async function runClosureScenario() {
-    if (!selectedScenario?.available || scenarioLoading) return;
-    setScenarioLoading(true);
-    setScenarioError(null);
-    clearScenarioResult();
-    try {
-      const result = await runNetworkScenario(selectedScenario.scenario_id, apiBase);
-      setScenarioResult(result);
-      onScenarioResult?.(result);
-      addLog(`Backend recomputed ${result.scenario_name} · ${result.facility_count} mapped facilities`);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Scenario recomputation failed.";
-      setScenarioError(message);
-      addLog(`Network scenario failed · ${message}`);
-    } finally {
-      setScenarioLoading(false);
-    }
-  }
-
   function completeRecovery() {
-    clearScenarioResult();
     setFieldChecked(false);
     setReviewed(false);
-    addLog("Reopening drill completed in prototype · no real road status changed");
+    addLog("Demonstration workflow reset · no real road status changed");
   }
 
   function toggleSensor() {
@@ -149,11 +93,6 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
     watch: "WATCH",
     warning: "WARNING",
   };
-  const direction = scenarioResult?.directions.origin_to_facility;
-  const affectedRoutes = scenarioResult?.routes
-    .filter((route) => route.origin_to_facility_effect === "longer")
-    .sort((a, b) => (b.origin_to_facility_detour_m ?? 0) - (a.origin_to_facility_detour_m ?? 0))
-    .slice(0, 5) ?? [];
 
   return (
     <section className="ops-workspace" aria-label="R-ACCESS incident operations prototype">
@@ -221,7 +160,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
           <div className="ops-checklist">
             <div data-done={reviewed}><i>{reviewed ? "✓" : "1"}</i><span>Operator reviews alert and data quality</span></div>
             <div data-done={fieldChecked}><i>{fieldChecked ? "✓" : "2"}</i><span>Field-check step is recorded</span></div>
-            <div data-done={Boolean(scenarioResult)}><i>{scenarioResult ? "✓" : "3"}</i><span>Backend access-impact scenario is recomputed</span></div>
+            
           </div>
           <button className="ops-primary" type="button" onClick={acknowledge} disabled={alertState === "normal" || alertState === "unknown" || reviewed}>Acknowledge advisory</button>
           <button className="ops-secondary" type="button" onClick={completeFieldCheck} disabled={!reviewed || fieldChecked}>Record demo field check</button>
@@ -230,42 +169,16 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
         <article className="ops-card ops-network">
           <div className="ops-card-head">
             <div><span className="ops-step">04 / PRESERVE ACCESS</span><h3>Road-network response</h3></div>
-            <span className="ops-tag">LIVE API RECOMPUTATION</span>
+            <span className="ops-tag">STATIC WORKSPACE</span>
           </div>
-          <p className="ops-muted">The selected study area's versioned hypothetical closure is sent to the FastAPI service. The backend rebuilds the directed road graph and recomputes baseline and closure routes; results are not inferred from the synthetic reading.</p>
-          {scenarioListLoading && <div className="ops-placeholder" role="status">Checking backend scenario availability…</div>}
-          {!scenarioListLoading && !scenarioError && selectedScenario && (
-            <div className="ops-scenario-meta">
-              <strong>{selectedScenario.name}</strong>
-              <span>{selectedScenario.available ? "Required research inputs available" : "Scenario inputs unavailable in this deployment"}</span>
-              <p>{selectedScenario.description}</p>
-              {selectedScenario.missing_inputs.length > 0 && <p>Missing inputs: {selectedScenario.missing_inputs.join(", ")}</p>}
-            </div>
-          )}
-          {!scenarioListLoading && !selectedScenario && !scenarioError && <div className="ops-placeholder">No configured scenario is listed for this study area.</div>}
-          {scenarioError && <p className="ops-error" role="alert">{scenarioError}</p>}
-          <button className="ops-primary" type="button" onClick={runClosureScenario} disabled={!fieldChecked || !selectedScenario?.available || scenarioLoading}>
-            {scenarioLoading ? "Recomputing road network…" : `Run ${isBhayli ? "Bhayli mapped-ford" : "Savar N5"} scenario`}
+          <p className="ops-muted">This GitHub-hosted workspace uses committed study data and does not contact a backend service.</p>
+          <div className="ops-placeholder" role="status">
+            Live road-closure recomputation is not available in this static build. The map layers, measurements, study selection and demonstration workflow remain usable.
+          </div>
+          <button className="ops-secondary" type="button" onClick={completeRecovery} disabled={!reviewed && !fieldChecked}>
+            Reset demonstration workflow
           </button>
-          {scenarioResult && direction && (
-            <div className="ops-results" aria-live="polite">
-              <div><strong>{direction.closure_reachable} / {direction.baseline_reachable}</strong><span>destinations remain reachable in the tested origin-to-facility graph</span></div>
-              <div><strong>{direction.newly_unreachable}</strong><span>destinations become newly unreachable after the hypothetical closure</span></div>
-              <div><strong>{direction.facilities_with_longer_routes} / {scenarioResult.facility_count}</strong><span>routes become longer after recomputation</span></div>
-              <div><strong>{direction.median_detour_m_affected_routes === null ? "—" : `+${direction.median_detour_m_affected_routes.toFixed(1)} m`}</strong><span>median detour among affected routes</span></div>
-              <div><strong>{direction.maximum_detour_m === null ? "—" : `+${direction.maximum_detour_m.toFixed(1)} m`}</strong><span>maximum detour among routes with a longer path</span></div>
-              <p>Recomputed {new Date(scenarioResult.generated_utc).toLocaleString()} · {scenarioResult.graph.nodes.toLocaleString()} nodes · {scenarioResult.graph.directed_edges.toLocaleString()} directed edges before closure · {scenarioResult.closure.physical_segments_removed} physical segment(s) removed.</p>
-              <div className="ops-scenario-meta"><strong>Largest route increases in this direction</strong>
-                {affectedRoutes.length ? <ol>{affectedRoutes.map((route) => <li key={route.facility_id}>{route.facility_name} · +{route.origin_to_facility_detour_m?.toFixed(1)} m ({route.origin_to_facility_detour_percent?.toFixed(1)}%)</li>)}</ol> : <p>No longer routes were identified.</p>}
-              </div>
-              <p className="ops-map-legend">Map overlay: dashed grey = baseline route · solid green = alternative route · dashed orange = hypothetical closed link. The overlay is drawn on the study-area map.</p>
-              <p>{scenarioResult.scenario_assumption}</p>
-              <ul>{scenarioResult.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul>
-            </div>
-          )}
-          <button className="ops-secondary" type="button" onClick={completeRecovery} disabled={!scenarioResult}>Complete reopening drill</button>
-        </article>
-      </div>
+        </article>      </div>
 
       <div className="ops-footer-grid">
         <section className="ops-card ops-log">
