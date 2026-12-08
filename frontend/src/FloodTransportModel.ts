@@ -137,23 +137,23 @@ export function shortestTravelTimes(
   return distances;
 }
 
-export type TimeRoute = {
+export type TimeRoute<T extends TravelEdge = TravelEdge> = {
   minutes: number;
   distance: number;
   nodes: string[];
-  edges: TravelEdge[];
+  edges: T[];
 } | null;
 
 /** Shortest-time route; may differ from the shortest-distance route. */
-export function shortestTimePath(
-  adjacency: ReadonlyMap<string, TravelEdge[]>,
+export function shortestTimePath<T extends TravelEdge>(
+  adjacency: ReadonlyMap<string, T[]>,
   start: string,
   end: string,
   depthByEdge: ReadonlyMap<string, number>,
-): TimeRoute {
+): TimeRoute<T> {
   if (!start || !end) return null;
   const distances = new Map<string, number>([[start, 0]]);
-  const previous = new Map<string, { node: string; edge: TravelEdge }>();
+  const previous = new Map<string, { node: string; edge: T }>();
   const heap: HeapItem[] = [];
   heapPush(heap, { node: start, minutes: 0 });
   while (heap.length) {
