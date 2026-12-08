@@ -24,7 +24,7 @@ async function openOperations(studyId) {
   await page.waitForFunction(() => {
     const status = document.querySelector('.network-status')?.textContent ?? '';
     return /ROAD LINKS$/.test(status) || status === 'DATA ERROR';
-  }, { timeout: 180_000 });
+  }, undefined, { timeout: 180_000 });
   const status = await workspace.locator('.network-status').textContent();
   assert.match(status ?? '', /ROAD LINKS$/, `${studyId}: network data did not load: ${status}`);
   await workspace.locator('.network-population').waitFor({ state: 'visible' });
