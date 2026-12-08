@@ -2311,3 +2311,5 @@ input.select {
 .scenario-workspace { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
 .scenario-workspace > .network-analysis,
 .scenario-workspace > .ops-workspace { flex: none; min-height: auto; overflow: visible; width: 100%; }
+
+.network-table-wrap [data-impact="unknown"] { color: var(--text-faint); }
