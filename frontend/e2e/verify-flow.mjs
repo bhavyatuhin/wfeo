@@ -86,6 +86,16 @@ try {
       return Number((await closureCount.textContent())?.trim());
     };
     const baselineCount = await presetCount('Baseline');
+    const baselineScenarioDownloadPromise = page.waitForEvent('download');
+    await workspace.getByRole('button', { name: 'Export scenario JSON' }).click();
+    const baselineScenarioDownload = await baselineScenarioDownloadPromise;
+    const baselineScenarioPath = await baselineScenarioDownload.path();
+    assert.ok(baselineScenarioPath);
+    const baselineScenario = JSON.parse(await readFile(baselineScenarioPath, 'utf8'));
+    assert.equal(baselineScenario.scenario.conditionPreset, 'baseline');
+    const baselinePopulation = baselineScenario.populationReference?.activeScenario;
+    assert.ok(baselinePopulation?.cellCount > 0, `${studyId}: baseline population cells were not recalculated`);
+    assert.equal(baselinePopulation.closureReachable, baselinePopulation.baselineReachable);
     const localizedCount = await presetCount('Lower stress');
     const localizedImpacts = await workspace.locator('.network-matrix [data-impact="detour"], .network-matrix [data-impact="critical"]').count();
     const moderateCount = await presetCount('Moderate stress');
@@ -113,6 +123,11 @@ try {
     const highScenario = JSON.parse(await readFile(highScenarioPath, 'utf8'));
     assert.equal(highScenario.scenario.conditionPreset, 'high');
     assert.equal(highScenario.scenario.selectedClosureCount, highCount);
+    const highPopulation = highScenario.populationReference?.activeScenario;
+    assert.ok(highPopulation?.cellCount > 0, `${studyId}: high-stress population cells were not recalculated`);
+    assert.equal(highPopulation.cellCount, baselinePopulation.cellCount);
+    assert.ok(highPopulation.closureReachable <= baselinePopulation.closureReachable, `${studyId}: high stress increased population reachability`);
+    assert.ok(highPopulation.newlyUnreachable >= baselinePopulation.newlyUnreachable, `${studyId}: high stress reduced newly unreachable population`);
     await workspace.getByRole('button', { name: 'Baseline', exact: true }).click();
     await page.waitForFunction(() => {
       const node = document.querySelector('.network-analysis > .network-kpis > div:nth-child(4) strong');
