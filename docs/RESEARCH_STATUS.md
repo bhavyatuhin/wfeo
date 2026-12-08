@@ -137,7 +137,7 @@ Savar has a project-defined candidate boundary, Copernicus DEM input, terrain/sl
 
 The 6 October 2023 Dhaka Tribune report describes waterlogging and traffic disruption on the Dhaka–Aricha Highway near the Mushroom Development Institute / Savar bus-stand landmark. A separate knee-deep-water report applies to the Tongi–Ashulia–EPZ Road; that depth is not transferred to the N5 landmark.
 
-The N5 scenario removes one 111.083 m one-way OSM segment on way `384957857`, between nodes `5619406354` and `2987573545`. In the event-side direction, all 95 mapped healthcare features remain reachable and 30 routes become longer; the reverse direction already has two unreachable facilities in the baseline graph and the closure causes no additional loss. This remains a hypothetical full-segment closure, not an observed closure.
+The N5 scenario removes one 111.083 m one-way OSM segment on way `384957857`, between nodes `5619406354` and `2987573545`. In the event-side direction, all 95 mapped healthcare features remain reachable and 30 routes become longer; the reverse direction already has two unreachable facilities in the baseline graph and the closure causes no additional loss. This remains a hypothetical full-segment closure, not an observed closure. The event-landmark terrain cross-check places the proxy 278.5 m from a sensitive 10 ha terrain-derived road corridor, 925.0 m from a sensitive 100 ha corridor, 1,830.1 m from the stable 10 ha/100 ha corridors, and 1,163.2 m from the nearest mapped OSM waterway. These are screening distances, not proof of inundation or hydraulic connectivity; see `data/processed/savar/observed_flood_evidence/n5_event_terrain_context.csv`.
 
 ### 4.2 Drainage evidence — generated and committed
 
