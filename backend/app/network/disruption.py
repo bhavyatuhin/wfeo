@@ -15,6 +15,7 @@ from typing import Any
 import geopandas as gpd
 import networkx as nx
 import pandas as pd
+from pyproj import Transformer
 
 from app.network.scenarios import SCENARIOS
 
@@ -90,10 +91,11 @@ def build_graph(
             "segment_key": segment_key,
             "highway": highway,
         }
+        coordinates = [(float(x), float(y)) for x, y in coords]
         if direction in {"forward", "both"}:
-            graph.add_edge(u, v, **edge)
+            graph.add_edge(u, v, **edge, geometry_coords=coordinates)
         if direction in {"reverse", "both"}:
-            graph.add_edge(v, u, **edge)
+            graph.add_edge(v, u, **edge, geometry_coords=list(reversed(coordinates)))
 
     spreads = []
     outliers = []
@@ -153,6 +155,7 @@ def route_result(
         path = nx.shortest_path(graph, source, target, weight="length_m")
         distance = float(nx.shortest_path_length(graph, source, target, weight="length_m"))
         uses_closed = False
+        path_coordinates: list[tuple[float, float]] = []
         for u, v in zip(path[:-1], path[1:], strict=False):
             options = graph.get_edge_data(u, v, default={})
             if not options:
@@ -160,11 +163,20 @@ def route_result(
             chosen = min(options.values(), key=lambda edge: edge["length_m"])
             if closure_segment_keys and chosen.get("segment_key") in closure_segment_keys:
                 uses_closed = True
+            segment_coordinates = chosen.get("geometry_coords") or [
+                (graph.nodes[u]["x"], graph.nodes[u]["y"]),
+                (graph.nodes[v]["x"], graph.nodes[v]["y"]),
+            ]
+            if path_coordinates and segment_coordinates:
+                path_coordinates.extend(segment_coordinates[1:])
+            else:
+                path_coordinates.extend(segment_coordinates)
         return {
             "status": "reachable",
             "distance_m": distance,
             "edge_count": max(0, len(path) - 1),
             "uses_closure_segment": uses_closed,
+            "path_coordinates": path_coordinates,
         }
     except (nx.NetworkXNoPath, nx.NodeNotFound):
         return {
@@ -172,6 +184,7 @@ def route_result(
             "distance_m": None,
             "edge_count": None,
             "uses_closure_segment": None,
+            "path_coordinates": [],
         }
 
 
@@ -351,12 +364,73 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
             facility[f"{direction}_detour_m"] = delta
             facility[f"{direction}_detour_percent"] = pct
             facility[f"{direction}_effect"] = effect
+            facility[f"{direction}_baseline_path_coordinates"] = baseline["path_coordinates"]
+            facility[f"{direction}_closure_path_coordinates"] = disrupted["path_coordinates"]
         results.append(facility)
+
+    transformer = Transformer.from_crs(metric_crs, "EPSG:4326", always_xy=True)
+
+    def to_lon_lat(coordinates: list[tuple[float, float]]) -> list[list[float]]:
+        transformed = []
+        for x, y in coordinates:
+            lon, lat = transformer.transform(x, y)
+            transformed.append([round(float(lon), 7), round(float(lat), 7)])
+        return transformed
+
+    route_features: list[dict[str, Any]] = []
+    affected = sorted(
+        (row for row in results if row["origin_to_facility_effect"] == "longer"),
+        key=lambda row: float(row["origin_to_facility_detour_m"] or 0.0),
+        reverse=True,
+    )
+    for facility in affected[:5]:
+        for route_type, path_key, distance_key in (
+            ("baseline", "origin_to_facility_baseline_path_coordinates", "origin_to_facility_baseline_distance_m"),
+            ("alternative", "origin_to_facility_closure_path_coordinates", "origin_to_facility_closure_distance_m"),
+        ):
+            coordinates = facility[path_key]
+            if len(coordinates) < 2:
+                continue
+            route_features.append(
+                {
+                    "type": "Feature",
+                    "geometry": {"type": "LineString", "coordinates": to_lon_lat(coordinates)},
+                    "properties": {
+                        "route_type": route_type,
+                        "facility_id": facility["facility_id"],
+                        "facility_name": facility["facility_name"],
+                        "distance_m": facility[distance_key],
+                        "detour_m": facility["origin_to_facility_detour_m"],
+                    },
+                }
+            )
 
     unique_closed_segments = {
         data["segment_key"]: data["length_m"] for _, _, _, data in closure_edges
     }
     target_length = sum(unique_closed_segments.values())
+    for segment_key in unique_closed_segments:
+        edge_data = next(
+            data for _, _, _, data in closure_edges if data["segment_key"] == segment_key
+        )
+        coordinates = edge_data.get("geometry_coords", [])
+        if len(coordinates) >= 2:
+            route_features.append(
+                {
+                    "type": "Feature",
+                    "geometry": {"type": "LineString", "coordinates": to_lon_lat(coordinates)},
+                    "properties": {
+                        "route_type": "closed-link",
+                        "way_id": edge_data.get("way_id"),
+                        "segment_key": segment_key,
+                    },
+                }
+            )
+    for row in results:
+        for direction in ("origin_to_facility", "facility_to_origin"):
+            row.pop(f"{direction}_baseline_path_coordinates", None)
+            row.pop(f"{direction}_closure_path_coordinates", None)
+            row.pop("facility_node", None)
     closure_oneway = sorted(
         {
             oneway_direction(row.get("oneway"))
@@ -392,6 +466,7 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
             "facility_to_origin": _direction_summary(results, "facility_to_origin"),
         },
         "routes": results,
+        "route_geometries": {"type": "FeatureCollection", "features": route_features},
         "limitations": config["limitations"],
         "input_paths": {
             "roads": str(roads_path.relative_to(data_dir)),
