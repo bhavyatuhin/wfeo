@@ -8,12 +8,6 @@ import {
 } from "vitest";
 import App from "./App";
 
-const emptyDatasetList = {
-  datasets: [],
-  skipped_manifests: [],
-  hint: null,
-};
-
 const dualDatasetList = {
   datasets: [
     {
