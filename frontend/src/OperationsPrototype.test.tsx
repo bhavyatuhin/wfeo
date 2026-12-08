@@ -107,7 +107,7 @@ describe("OperationsPrototype", () => {
     fireEvent.click(add);
     fireEvent.click(add);
     fireEvent.click(add);
-    expect(screen.getByText("UNKNOWN")).toHaveTextContent("WARNING");
+    expect(screen.getByText("WARNING")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Simulate feed outage" }));
     expect(screen.getByText("UNKNOWN")).toHaveTextContent("UNKNOWN");
     fireEvent.click(screen.getByRole("button", { name: "Restore demo feed" }));
