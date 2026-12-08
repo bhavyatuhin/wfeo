@@ -18,7 +18,7 @@ Last updated: 2026-12-09
 - Precomputed top-50 one-link stress-test shortlists were added at `data/processed/savar/network_resilience/route_criticality_candidates.json` and `data/processed/bhayli/network_resilience/route_criticality_candidates.json`. They are ranked by facility disconnections and aggregate detour from each region's reference origin; the browser recalculates those candidate impacts for the active origin.
 - Leaflet route map: blue baseline path, red disrupted path, amber dashed simulated closures, green trip origin, healthcare facility markers.
 - Healthcare facility accessibility matrix comparing baseline/disrupted network distance and reachability.
-- Intervention ranking for selected closure links using facilities disconnected and aggregate extra network distance.
+- Intervention ranking for selected closure links using facilities disconnected and aggregate extra network distance, with action recommendations that change according to modeled access impact.
 - Synthetic water-level/incident workflow remains below the network analysis.
 - Styles added to `frontend/src/styles.css`.
 - Deterministic routing and all-destination distance tests added in `frontend/src/NetworkAnalysis.test.ts`.
@@ -48,7 +48,7 @@ The four road/facility/exposure datasets plus the region-specific ranked-candida
 - The intervention rank is a screening priority for the selected closure candidates, not a construction-ready engineering design.
 
 ## Validation status
-- Frontend typecheck, 15 tests, and production build passed in GitHub Actions run `48145930819` (commit `a8a8d830c9c0150768110ce567ee4316dd1c127a`).
+- Frontend typecheck, all 15 tests, and production build passed in GitHub Actions run `48146133312` (commit `52d734d7e03639d320e8def41b7a4d93df8d6e12`).
 - The frontend job is green; the unrelated backend job was still running when this handoff was updated. Backend remains outside the requested scope.
 - Browser-level testing is still required for raw GeoJSON loading, Leaflet tiles, Savar/Bhayli switching, and whether the selected closure changes routes in the live UI.
 
