@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import L from 'leaflet';
 import type { FeatureCollection, GeoJsonObject } from 'geojson';
 import OperationsPrototype from './OperationsPrototype';
+import NetworkAnalysis from './NetworkAnalysis';
 import type { NetworkScenarioResult } from './api';
 
 /* ──────────────────────────────────────────────────────────────
@@ -1907,7 +1908,7 @@ ro?.observe(host);
           </div>
 
           {tab === 'scenarios' ? (
-            <OperationsPrototype studyName={studyName} isBhayli={cid === 'bhayli'} apiBase={API_BASE} onScenarioResult={handleScenarioResult} />
+            <><NetworkAnalysis studyId={cid === 'bhayli' ? 'bhayli' : 'savar'} studyName={studyName} /><OperationsPrototype studyName={studyName} isBhayli={cid === 'bhayli'} apiBase={API_BASE} onScenarioResult={handleScenarioResult} /></>
           ) : (
             <>
           <div className="map-frame">
