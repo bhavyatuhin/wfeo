@@ -105,39 +105,32 @@ export function parseRoadFeatures(features: Feature[]): Edge[] {
   return edges;
 }
 
-function pointInRing(point: Point, ring: Point[]) {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const a = ring[i], b = ring[j];
-    if ((a[1] > point[1]) !== (b[1] > point[1]) &&
-        point[0] < ((b[0] - a[0]) * (point[1] - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
-  }
-  return inside;
-}
-
 function polygonInteriorPoint(rings: unknown): Point | null {
   if (!Array.isArray(rings) || !Array.isArray(rings[0])) return null;
-  const outer = (rings[0] as unknown[]).filter((value): value is Point =>
-    Array.isArray(value) && value.length >= 2 &&
-    Number.isFinite(Number(value[0])) && Number.isFinite(Number(value[1])),
-  );
-  if (outer.length < 4) return null;
-  const holes = rings.slice(1).map((ring) => Array.isArray(ring) ? ring as Point[] : []);
-  const ys = [...new Set(outer.map((point) => point[1]))].sort((a, b) => a - b);
+  const validRings = rings.map((ring) => Array.isArray(ring)
+    ? ring.filter((value): value is Point =>
+        Array.isArray(value) && value.length >= 2 &&
+        Number.isFinite(Number(value[0])) && Number.isFinite(Number(value[1])),
+      )
+    : []).filter((ring) => ring.length >= 4);
+  const outer = validRings[0];
+  if (!outer) return null;
+  const ys = [...new Set(validRings.flatMap((ring) => ring.map((point) => point[1])))].sort((a, b) => a - b);
   let best: { point: Point; width: number } | null = null;
   for (let i = 1; i < ys.length; i++) {
     const y = (ys[i - 1] + ys[i]) / 2;
     const intersections: number[] = [];
-    for (let j = 0; j < outer.length; j++) {
-      const a = outer[j], b = outer[(j + 1) % outer.length];
-      if ((a[1] > y) !== (b[1] > y)) intersections.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]));
+    for (const ring of validRings) {
+      for (let j = 0; j < ring.length; j++) {
+        const a = ring[j], b = ring[(j + 1) % ring.length];
+        if ((a[1] > y) !== (b[1] > y)) intersections.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]));
+      }
     }
     intersections.sort((a, b) => a - b);
     for (let j = 1; j < intersections.length; j += 2) {
       const width = intersections[j] - intersections[j - 1];
       const point: Point = [(intersections[j] + intersections[j - 1]) / 2, y];
-      if (width > 0 && !holes.some((hole) => hole.length >= 4 && pointInRing(point, hole)) &&
-          (!best || width > best.width)) best = { point, width };
+      if (width > 0 && (!best || width > best.width)) best = { point, width };
     }
   }
   return best?.point ?? null;
