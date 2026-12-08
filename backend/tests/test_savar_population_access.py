@@ -38,7 +38,7 @@ def test_n5_hypothetical_closure_removes_only_configured_111m_edge():
     graph.add_edge(
         "5619406354",
         "2987573545",
-        length_m=111.4,
+        length_m=111.083,
         way_id="384957857",
     )
     graph.add_edge("2987573545", "c", length_m=50.0, way_id="384957857")
@@ -49,7 +49,7 @@ def test_n5_hypothetical_closure_removes_only_configured_111m_edge():
 
     assert audit["directed_edge_count"] == 1
     assert audit["physical_segment_count"] == 1
-    assert audit["segment_length_m"] == 111.4
+    assert audit["segment_length_m"] == 111.083
     assert removed == 1
     assert not disrupted.has_edge("5619406354", "2987573545")
     assert disrupted.has_edge("a", "b")
