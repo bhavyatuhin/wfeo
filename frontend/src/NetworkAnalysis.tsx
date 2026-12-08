@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
+import { buildFacilityImpactCsv, buildScenarioJson, type FacilityImpactExportRow, type ScenarioExport } from './ScenarioExport';
 
 type Point = [number, number];
 type Feature = { type: string; properties: Record<string, unknown>; geometry: { type: string; coordinates: any } };
@@ -436,9 +437,33 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   });
   const impacted = matrix.filter((row) => row.beforeDistance !== undefined && row.afterDistance === undefined).length;
   const detoured = matrix.filter((row) => row.beforeDistance !== undefined && row.afterDistance !== undefined && (row.delta ?? 0) > 5).length;
-  const rankedInterventions = selectedClosures.map((key) => candidateImpacts.find((item) => item.key === key)).filter((item): item is (typeof candidateImpacts)[number] => Boolean(item));
+  const rankedInterventions = selectedClosures.map((key) => candidateImpacts.find((item) => item.key === key)).filter((item): item is (typeof candidateImpacts)[number] => Boolean(item)).sort((a, b) => b.disconnected - a.disconnected || b.extra - a.extra || b.exposure - a.exposure);
 
   const toggleClosure = (key: string) => setSelectedClosures((current) => current.includes(key) ? current.filter((item) => item !== key) : [...current, key]);
+  const exportRows: FacilityImpactExportRow[] = matrix.map((row) => ({
+    id: row.facility.id, name: row.facility.name, category: row.facility.category,
+    baselineDistanceM: row.beforeDistance === undefined ? null : row.beforeDistance + row.facility.snapMetres + snappedOrigin.distance,
+    disruptedDistanceM: row.afterDistance === undefined ? null : row.afterDistance + row.facility.snapMetres + snappedOrigin.distance,
+    deltaM: row.beforeDistance !== undefined && row.afterDistance !== undefined ? row.afterDistance - row.beforeDistance : null,
+    snapOffsetM: row.facility.snapMetres,
+    impact: row.beforeDistance === undefined ? 'NO BASELINE' : row.afterDistance === undefined ? 'DISCONNECTED' : (row.delta ?? 0) > 5 ? 'DETOUR' : 'NO CHANGE',
+  }));
+  const scenarioReport: ScenarioExport = {
+    schemaVersion: 1, generatedAt: new Date().toISOString(),
+    studyArea: { id: studyId, name: studyName },
+    origin: { longitude: origin[0], latitude: origin[1], roadSnapOffsetM: snappedOrigin.distance },
+    scenario: { type: 'hypothetical-road-closure', closureLinkKeys: [...selectedClosures], selectedClosureCount: selectedClosures.length, disconnectedFacilityCount: impacted, detouredFacilityCount: detoured, facilityCount: matrix.length, interpretation: 'Interactive scenario calculated from the selected origin and hypothetical road-link closures. It is a network stress test, not an observed flood or live road condition.' },
+    ...(populationMetrics ? { populationReference: { year: populationMetrics.population_year, source: populationMetrics.population_source, estimatedStudyPopulation: populationMetrics.population_estimate_exact_boundary, newlyUnreachablePopulation: populationMetrics.population_newly_unreachable_under_hypothetical_closure, referenceClosureWayId: populationMetrics.closure_way_id, note: 'Precomputed study-wide reference stress test; not recalculated for the interactive origin or selected closure set.' } } : {}),
+    selectedLinkScreening: rankedInterventions.map((item) => ({ key: item.key, label: item.label, disconnectedFacilities: item.disconnected, aggregateAdditionalDistanceM: item.extra, exposureOverlapM: item.exposure, flowEvidence: item.stable ? 'stable' : 'sensitivity' })),
+    facilityImpacts: exportRows,
+  };
+  const downloadExport = (filename: string, content: string, mime: string) => {
+    const blob = new Blob([content], { type: mime }); const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a'); anchor.href = url; anchor.download = filename;
+    document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+  };
+  const exportScenarioJson = () => downloadExport('r-access-' + studyId + '-scenario.json', buildScenarioJson(scenarioReport), 'application/json;charset=utf-8');
+  const exportFacilityCsv = () => downloadExport('r-access-' + studyId + '-facility-impacts.csv', buildFacilityImpactCsv(exportRows), 'text/csv;charset=utf-8');
   const applyOrigin = () => {
     const lat = Number(originText.lat), lon = Number(originText.lon);
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return;
@@ -518,6 +543,10 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           <div><span>FACILITIES WITH DETOUR</span><strong>{detoured}</strong></div>
           <div><span>SIMULATED CLOSURES</span><strong>{selectedClosures.length}</strong></div>
         </div>
+        <div className="network-export-bar">
+          <div><strong>SCENARIO OUTPUT</strong><small>Export the active origin, closure selection and facility-level results</small></div>
+          <div><button type="button" onClick={exportScenarioJson}>Export scenario JSON</button><button type="button" onClick={exportFacilityCsv}>Export facility CSV</button></div>
+        </div>
         {populationMetrics && <article className="network-card network-population">
           <div className="network-card-title"><div><span>POPULATION-WEIGHTED HEALTHCARE ACCESS · {populationMetrics.population_year}</span><h3>Study-wide population access baseline</h3></div><small>WorldPop model · 100 m cells</small></div>
           <p className="network-muted">Precomputed reference stress test for this study area. This panel is independent of the interactive origin and closure checkboxes above; its reference closure is not the currently selected scenario.</p>
@@ -549,8 +578,8 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
             <div ref={mapHost} className="network-map" aria-label="Map showing baseline and disrupted routes" />
           </article>
           <article className="network-card">
-            <div className="network-card-title"><div><span>INTERVENTION PRIORITY</span><h3>Selected closure link ranking</h3></div></div>
-            {rankedInterventions.length ? <ol className="network-priority">{rankedInterventions.map((item, index) => <li key={item.key}><b>{index + 1}. {item.label ?? 'Road link'}</b><span>{item.disconnected} facilities disconnected · {formatKm(item.extra)} aggregate detour</span><small>{interventionRecommendation(item.disconnected, item.extra)}</small></li>)}</ol> : <p className="network-muted">Select one or more exposure-screened links to calculate their individual accessibility impact and intervention priority.</p>}
+            <div className="network-card-title"><div><span>INTERVENTION PRIORITY</span><h3>Selected closure link ranking</h3></div><small>Individual link stress tests</small></div>
+            {rankedInterventions.length ? <ol className="network-priority">{rankedInterventions.map((item, index) => <li key={item.key}><b>{index + 1}. {item.label ?? 'Road link'}</b><span>{item.disconnected} facilities disconnected · {formatKm(item.extra)} aggregate detour</span><small>{interventionRecommendation(item.disconnected, item.extra)}</small></li>)}</ol> : <p className="network-muted">Select exposure-screened links to compare individual single-link stress-test impacts. These scores are not additive and do not represent a combined benefit estimate.</p>}
           </article>
         </div>
         <article className="network-card network-matrix">
