@@ -106,6 +106,9 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   const [error, setError] = useState('');
   const [origin, setOrigin] = useState<Point>(SOURCES[studyId].origin);
   const [originText, setOriginText] = useState({ lat: String(SOURCES[studyId].origin[1]), lon: String(SOURCES[studyId].origin[0]) });
+  const mapHost = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const overlayRef = useRef<L.LayerGroup | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -230,6 +233,40 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   };
   const routeLine = routeGeometry(selectedDisrupted, nodePoints);
   const baseLine = routeGeometry(selectedBaseline, nodePoints);
+  useEffect(() => {
+    if (!mapHost.current || mapRef.current) return;
+    const map = L.map(mapHost.current, { zoomControl: true, preferCanvas: true }).setView([origin[1], origin[0]], 14);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+    mapRef.current = map;
+    overlayRef.current = L.layerGroup().addTo(map);
+    const resize = window.setTimeout(() => map.invalidateSize(), 120);
+    return () => {
+      window.clearTimeout(resize);
+      map.remove();
+      mapRef.current = null;
+      overlayRef.current = null;
+    };
+  }, [studyId]);
+
+  useEffect(() => {
+    const map = mapRef.current, overlay = overlayRef.current;
+    if (!map || !overlay || loading || error) return;
+    overlay.clearLayers();
+    const bounds = L.latLngBounds([]);
+    const draw = (points: Point[], color: string, weight: number, dash?: string) => {
+      if (points.length < 2) return;
+      const line = L.polyline(points.map((point) => [point[1], point[0]] as L.LatLngTuple), { color, weight, opacity: 0.92, dashArray: dash });
+      line.addTo(overlay);
+      bounds.extend(line.getBounds());
+    };
+    roads.filter((edge) => closures.has(edge.key)).forEach((edge) => draw(edge.coords, '#e8a63d', 5, '7 6'));
+    draw(baseLine, '#55b8dc', 4);
+    draw(routeLine, '#ef6b5f', 5);
+    facilities.forEach((facility) => L.circleMarker([facility.point[1], facility.point[0]], { radius: 4, color: '#dce8ef', weight: 1, fillColor: '#526a7a', fillOpacity: 0.9 }).bindTooltip(facility.name).addTo(overlay));
+    if (bounds.isValid()) map.fitBounds(bounds.pad(0.12), { maxZoom: 16 });
+    else map.setView([origin[1], origin[0]], 14);
+  }, [loading, error, roads, closures, baseLine, routeLine, facilities, origin]);
+
 
   return (
     <section className="network-analysis" aria-label="Road network disruption analysis">
@@ -276,7 +313,8 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
               <div><small>ACCESS IMPACT</small><b>{selectedBaseline && selectedDisrupted ? (selectedDisrupted.distance - selectedBaseline.distance > 0 ? '+' + formatKm(selectedDisrupted.distance - selectedBaseline.distance) : 'No detour') : selectedBaseline ? 'Disconnected' : 'No baseline'}</b><small>Network distance change</small></div>
             </div>}
             <div className="network-route-legend"><span><i className="network-line-base" /> Baseline shortest path</span><span><i className="network-line-alt" /> Disrupted shortest path</span></div>
-            <div className="network-route-note">Route node count: {baseLine.length} baseline / {routeLine.length} disrupted · route geometry is available for map rendering in the next integration step.</div>
+            <div className="network-route-note">Route node count: {baseLine.length} baseline / {routeLine.length} disrupted · blue = baseline, red = disrupted, amber dashed = simulated closure.</div>
+            <div ref={mapHost} className="network-map" aria-label="Map showing baseline and disrupted routes" />
           </article>
           <article className="network-card">
             <div className="network-card-title"><div><span>INTERVENTION PRIORITY</span><h3>Selected closure link ranking</h3></div></div>
