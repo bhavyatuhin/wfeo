@@ -38,7 +38,7 @@ const AMBER = '#e8a63d';
 type TabId = 'project' | 'layers' | 'measure' | 'scenarios';
 type ToolId = 'pointer' | 'pan' | 'distance' | 'area' | 'radius';
 type BasemapId = 'dark' | 'light' | 'satellite' | 'modis';
-type BackendState = 'checking' | 'online' | 'offline';
+type BackendState = 'checking' | 'online' | 'static';
 type ApiLayer = 'study-area' | 'roads' | 'intersections' | 'facilities' | 'waterways' | 'waterbodies' | 'flow-sensitive-10ha' | 'flow-stable-10ha' | 'flow-sensitive-100ha' | 'flow-stable-100ha' | 'roads-flow-sensitive-10ha' | 'roads-flow-stable-10ha' | 'water-level-stations' | 'reported-floods' | 'bhayli-reported-waterlogging';
 type InspTab = 'inspect' | 'hydro' | 'data';
 type Tone = 'ok' | 'warn' | 'bad' | 'off';
@@ -73,6 +73,30 @@ interface DatasetList {
   skipped_manifests: { file: string; reason: string }[];
   hint: string | null;
 }
+
+const STATIC_DATA_BASE = 'https://raw.githubusercontent.com/bhavyatuhin/wfeo/main/';
+const STATIC_DATASET_LIST: DatasetList = {
+  datasets: [
+    {
+      study_id: 'savar', candidate_id: 'savar', name: 'Savar, Bangladesh', country: 'Bangladesh',
+      run_id: 'static-main', run_ids: ['static-main'], data_origin: 'derived',
+      retrieved_utc: '2026-12-08T00:00:00Z', study_area_km2: 14,
+      center_lat_lng: [23.84713, 90.25718], bbox_wsen: [90.236, 23.828, 90.278, 23.866],
+      integrity: 'partial',
+      available_layers: ['study-area','roads','intersections','facilities','waterways','waterbodies','flow-sensitive-10ha','flow-stable-10ha','flow-sensitive-100ha','flow-stable-100ha','roads-flow-sensitive-10ha','roads-flow-stable-10ha'],
+    },
+    {
+      study_id: 'bhayli', candidate_id: 'bhayli', name: 'Bhayli, Vadodara, India', country: 'India',
+      run_id: 'static-main', run_ids: ['static-main'], data_origin: 'derived',
+      retrieved_utc: '2026-12-08T00:00:00Z', study_area_km2: 14,
+      center_lat_lng: [22.29052, 73.12697], bbox_wsen: [73.106, 22.271, 73.147, 22.310],
+      integrity: 'partial',
+      available_layers: ['study-area','roads','intersections','facilities','waterways','waterbodies','flow-sensitive-10ha','flow-stable-10ha','flow-sensitive-100ha','flow-stable-100ha','roads-flow-sensitive-10ha','roads-flow-stable-10ha'],
+    },
+  ],
+  skipped_manifests: [],
+  hint: 'Static repository data mode. API summaries and live network recomputation are unavailable.',
+};
 
 // GET /api/datasets/{id}/summary (only the parts this UI reads)
 interface Summary {
@@ -125,6 +149,7 @@ interface LayerDef {
   hint?: string;
   localPath?: string;
   studyId?: string;
+  staticPaths?: Partial<Record<'savar' | 'bhayli', string>>;
   wmsUrl?: string;
   wmsLayers?: string;
 }
