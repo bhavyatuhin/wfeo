@@ -45,11 +45,6 @@ function speedFor(highway: string, maxspeed: unknown) {
   const defaults: Record<string, number> = { motorway: 70, trunk: 50, primary: 40, secondary: 35, tertiary: 30, residential: 20, living_street: 10, service: 15, unclassified: 20 };
   return defaults[highway] ?? 20;
 }
-function nearestNode(point: Point, nodePoints: Map<string, Point>) {
-  let best = '', distance = Infinity;
-  nodePoints.forEach((p, id) => { const d = haversine(point, p); if (d < distance) { best = id; distance = d; } });
-  return { node: best, distance };
-}
 type SnapInput = { id: string; point: Point };
 type SnappedPoint = { node: string; distance: number };
 type SnappedGraph = { adjacency: Map<string, Edge[]>; nodePoints: Map<string, Point>; snapped: Map<string, SnappedPoint> };
@@ -119,7 +114,14 @@ export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): Snapp
     for (let i = 1; i < chain.length; i++) {
       const from = chain[i - 1], to = chain[i];
       const fraction = totalGeometryLength > 0 ? (to.along - from.along) / totalGeometryLength : 0;
-      const piece: Edge = { ...edge, u: from.node, v: to.node, length: edge.length * fraction, coords: [from.coordinate, to.coordinate] };
+      const pieceCoords: Point[] = [from.coordinate];
+      let traversed = 0;
+      for (let vertex = 1; vertex < edge.coords.length - 1; vertex++) {
+        traversed += segmentLengths[vertex - 1] ?? 0;
+        if (traversed > from.along && traversed < to.along) pieceCoords.push(edge.coords[vertex]);
+      }
+      pieceCoords.push(to.coordinate);
+      const piece: Edge = { ...edge, u: from.node, v: to.node, length: edge.length * fraction, coords: pieceCoords };
       addDirected(piece);
       if (!edge.oneway && from.node !== to.node) addDirected({ ...piece, u: to.node, v: from.node, coords: [...piece.coords].reverse() });
     }
@@ -249,8 +251,17 @@ function interventionRecommendation(disconnected: number, extra: number) {
   return 'Verify the flow-corridor intersection on site before committing capital works; monitor and maintain local drainage.';
 }
 
-function routeGeometry(route: Route, nodePoints: Map<string, Point>) {
-  return route?.nodes.map((node) => nodePoints.get(node)).filter((p): p is Point => Boolean(p)) ?? [];
+function routeGeometry(route: Route, adjacency: Map<string, Edge[]>) {
+  if (!route || route.nodes.length < 2) return [] as Point[];
+  const points: Point[] = [];
+  for (let i = 1; i < route.nodes.length; i++) {
+    const from = route.nodes[i - 1], to = route.nodes[i];
+    const edge = (adjacency.get(from) ?? []).find((candidate) => candidate.v === to);
+    if (!edge) continue;
+    if (!points.length) points.push(...edge.coords);
+    else points.push(...edge.coords.slice(1));
+  }
+  return points;
 }
 
 export default function NetworkAnalysis({ studyId, studyName }: Props) {
@@ -285,7 +296,6 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           responses[3].json() as Promise<Collection>,
           responses[4].json() as Promise<{ candidates?: { key: string }[] }>,
         ]);
-        const nodes = new Map<string, Point>();
         const edgeMap = new Map<string, Edge>();
         for (const feature of roadData.features ?? []) {
           const p = feature.properties ?? {};
@@ -297,15 +307,12 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           const length = Number(p.length) || haversine(coords[0] as Point, coords[coords.length - 1] as Point);
           const edge: Edge = { key, u, v, length, coords: coords as Point[], highway, name: String(p.name ?? highway + ' road'), speed: speedFor(highway, p.maxspeed), oneway: ['yes', '1', 'true'].includes(String(p.oneway).toLowerCase()) };
           edgeMap.set(key + ':' + u + ':' + v, edge);
-          if (!nodes.has(u)) nodes.set(u, coords[0] as Point);
-          if (!nodes.has(v)) nodes.set(v, coords[coords.length - 1] as Point);
         }
         const edgeList = Array.from(edgeMap.values());
         const facilityList: Facility[] = (facilityData.features ?? []).map((feature, index) => {
           const p = feature.properties ?? {}, coords = feature.geometry?.coordinates as Point;
           if (!Array.isArray(coords) || coords.length < 2) return null;
-          const snap = nearestNode(coords, nodes);
-          return { id: String(p.id ?? index), name: String(p.name ?? p.amenity ?? 'Unnamed healthcare facility'), category: String(p.facility_category ?? p.amenity ?? p.healthcare ?? 'healthcare'), point: coords, node: snap.node, snapMetres: snap.distance };
+          return { id: String(p.id ?? index), name: String(p.name ?? p.amenity ?? 'Unnamed healthcare facility'), category: String(p.facility_category ?? p.amenity ?? p.healthcare ?? 'healthcare'), point: coords, node: '', snapMetres: 0 };
         }).filter((item): item is Facility => Boolean(item?.node));
         const edgeKeys = new Set(edgeList.map((edge) => edge.key));
         const candidateMap = new Map<string, Candidate>();
@@ -417,8 +424,8 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return;
     setOrigin([lon, lat]);
   };
-  const routeLine = routeGeometry(selectedDisrupted, nodePoints);
-  const baseLine = routeGeometry(selectedBaseline, nodePoints);
+  const routeLine = routeGeometry(selectedDisrupted, graph);
+  const baseLine = routeGeometry(selectedBaseline, graph);
   useEffect(() => {
     if (loading || error || !mapHost.current || mapRef.current) return;
     const map = L.map(mapHost.current, { zoomControl: true, preferCanvas: true }).setView([origin[1], origin[0]], 14);
