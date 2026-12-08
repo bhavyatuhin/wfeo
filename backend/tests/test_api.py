@@ -65,9 +65,10 @@ def test_network_scenario_run_recomputes_savar_routes(client):
     assert result["directions"]["origin_to_facility"]["facilities_with_longer_routes"] == 30
     geometry = result["route_geometries"]
     assert geometry["type"] == "FeatureCollection"
-    assert any(feature["properties"]["route_type"] == "baseline" for feature in geometry["features"])
-    assert any(feature["properties"]["route_type"] == "alternative" for feature in geometry["features"])
-    assert any(feature["properties"]["route_type"] == "closed-link" for feature in geometry["features"])
+    route_types = {feature["properties"]["route_type"] for feature in geometry["features"]}
+    assert "baseline" in route_types
+    assert "alternative" in route_types
+    assert "closed-link" in route_types
     for feature in geometry["features"]:
         for longitude, latitude in feature["geometry"]["coordinates"]:
             assert -180 <= longitude <= 180
