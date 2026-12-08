@@ -183,7 +183,7 @@ No SAR imagery has yet been downloaded and classified. There is no observed-floo
 
 ### 4.5 Population-weighted service-access context — revision 5 generated
 
-The Savar population workflow uses WorldPop Global2 R2025A constrained 2025 population at 100 m, a 2 km buffered OSM driving graph and 98 mapped healthcare-related features. The N5 closure removes only the exact 111.083 m segment described above.
+The Savar population workflow (revision 5) uses WorldPop Global2 R2025A constrained 2025 population at 100 m and a rebuilt 2 km buffered OSM driving graph with 13,993 road segments, 1,523 OSM ways, 13,041 nodes and 98 mapped healthcare-related features (21 hospitals/clinics and 72 pharmacies). The buffered inventory also contains 29 waterways, 308 waterbodies and 13 explicit drainage candidates. The N5 closure removes only the exact 111.083 m segment described above.
 
 | Metric | Result |
 |---|---:|
