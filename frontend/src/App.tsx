@@ -1471,7 +1471,7 @@ ro?.observe(host);
       format: 'image/png',
       transparent: true,
       version: '1.1.1',
-      time: gfmDate,
+      TIME: gfmDate,
       opacity: 0.82,
       attribution: 'Flood observations &copy; Copernicus Emergency Management Service Global Flood Monitoring (GFM), Sentinel-1',
     };
