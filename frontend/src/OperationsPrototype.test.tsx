@@ -47,6 +47,11 @@ const result = {
     origin_to_facility_baseline_status: "reachable", origin_to_facility_baseline_distance_m: 600, origin_to_facility_closure_status: "reachable", origin_to_facility_closure_distance_m: 720, origin_to_facility_detour_m: 120, origin_to_facility_detour_percent: 20, origin_to_facility_effect: "longer",
     facility_to_origin_baseline_status: "reachable", facility_to_origin_baseline_distance_m: 600, facility_to_origin_closure_status: "reachable", facility_to_origin_closure_distance_m: 650, facility_to_origin_detour_m: 50, facility_to_origin_detour_percent: 8.3, facility_to_origin_effect: "longer",
   }],
+  route_geometries: { type: "FeatureCollection", features: [{
+    type: "Feature",
+    geometry: { type: "LineString", coordinates: [[73.1, 22.2], [73.11, 22.21]] },
+    properties: { route_type: "alternative", facility_id: "f1", facility_name: "Central Clinic", distance_m: 680, detour_m: 180 },
+  }] },
   limitations: ["Hypothetical only.", "Distances are not travel times."],
   input_paths: { roads: "roads.geojson", facilities: "facilities.geojson", origin: null },
 };
