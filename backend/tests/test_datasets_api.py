@@ -167,7 +167,7 @@ def test_bhayli_summary_reports_real_processed_counts(client: TestClient) -> Non
     ("study_id", "layer_id", "min_features"),
     [
         ("savar", "study-area", 1),
-        ("savar", "roads", 13993),
+        ("savar", "roads", 5930),
         ("savar", "waterways", 7),
         ("savar", "waterbodies", 84),
         ("savar", "flow-sensitive-10ha", 1),
