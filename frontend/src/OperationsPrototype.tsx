@@ -94,7 +94,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
     setSamples((current) => [...current, reading].slice(-20));
     setReviewed(false);
     setFieldChecked(false);
-    setScenarioResult(null);
+    clearScenarioResult();
     addLog(`Synthetic water-level sample recorded · ${reading} cm`);
   }
 
@@ -112,7 +112,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
     if (!selectedScenario?.available || scenarioLoading) return;
     setScenarioLoading(true);
     setScenarioError(null);
-    setScenarioResult(null);
+    clearScenarioResult();
     try {
       const result = await runNetworkScenario(selectedScenario.scenario_id, apiBase);
       setScenarioResult(result);
@@ -128,7 +128,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
   }
 
   function completeRecovery() {
-    setScenarioResult(null);
+    clearScenarioResult();
     setFieldChecked(false);
     setReviewed(false);
     addLog("Reopening drill completed in prototype · no real road status changed");
@@ -139,7 +139,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
     setSensorAvailable((available) => !available);
     setReviewed(false);
     setFieldChecked(false);
-    setScenarioResult(null);
+    clearScenarioResult();
     addLog(sensorAvailable ? "Synthetic feed interrupted · status becomes UNKNOWN" : "Synthetic demo feed restored");
   }
 
@@ -201,8 +201,8 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
           </div>
           <p className="ops-muted">Illustrative thresholds for software testing only. A surveyed road datum and authority-approved safe-passage criteria are required before deployment.</p>
           <div className="ops-thresholds">
-            <label className="ops-field"><span>Watch threshold (cm)</span><input type="number" min="0" max="99" value={watchThreshold} onChange={(event) => { setWatchThreshold(Number(event.target.value)); setReviewed(false); setFieldChecked(false); setScenarioResult(null); }} /></label>
-            <label className="ops-field"><span>Warning threshold (cm)</span><input type="number" min="1" max="100" value={warningThreshold} onChange={(event) => { setWarningThreshold(Number(event.target.value)); setReviewed(false); setFieldChecked(false); setScenarioResult(null); }} /></label>
+            <label className="ops-field"><span>Watch threshold (cm)</span><input type="number" min="0" max="99" value={watchThreshold} onChange={(event) => { setWatchThreshold(Number(event.target.value)); setReviewed(false); setFieldChecked(false); clearScenarioResult(); }} /></label>
+            <label className="ops-field"><span>Warning threshold (cm)</span><input type="number" min="1" max="100" value={warningThreshold} onChange={(event) => { setWarningThreshold(Number(event.target.value)); setReviewed(false); setFieldChecked(false); clearScenarioResult(); }} /></label>
           </div>
           {!thresholdsValid && <p className="ops-error" role="alert">Warning threshold must be greater than the watch threshold. Alert state is UNKNOWN.</p>}
           <div className="ops-rule"><strong>Minimum 3 valid samples · 3 of the last 5</strong><span>are required to classify Watch or Warning. Fewer samples or stale data means UNKNOWN, never safe.</span></div>
@@ -269,7 +269,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
       <div className="ops-footer-grid">
         <section className="ops-card ops-log">
           <div className="ops-card-head"><div><span className="ops-step">AUDIT TRAIL</span><h3>Session event log</h3><p className="ops-log-note">Local browser action time · session only, not persistent</p></div>
-            <button className="ops-text-button" type="button" onClick={() => { setSamples([]); setReviewed(false); setFieldChecked(false); setScenarioResult(null); setLog(["Prototype session reset · no live device connected"]); }}>Reset session</button>
+            <button className="ops-text-button" type="button" onClick={() => { setSamples([]); setReviewed(false); setFieldChecked(false); clearScenarioResult(); setLog(["Prototype session reset · no live device connected"]); }}>Reset session</button>
           </div>
           <ol>{log.map((entry, index) => <li key={`${entry}-${index}`}>{entry}</li>)}</ol>
         </section>
