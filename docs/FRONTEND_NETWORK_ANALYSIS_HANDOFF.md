@@ -52,8 +52,8 @@ The four road/facility/exposure datasets plus the region-specific ranked-candida
 - The intervention rank is a screening priority for the selected closure candidates, not a construction-ready engineering design.
 
 ## Validation status
-- The merged feature branch passed frontend typecheck, all 22 tests, and production build, plus backend checks, in GitHub Actions run `48149247158` (PR head `e4507808894a940e4c12e8bd594ac24e266be551`).
-- Post-merge code review found and fixed a facility-loader filter that discarded valid points before snapping. A regression test now verifies valid point features survive loading while invalid geometries are rejected; this hotfix is tracked separately and must pass CI before being considered complete.
+- The segment-snapping and scenario-export feature was merged via PR #2 (merge commit `0a8ad8ee4b2af4182ccd85761116341c0e3d9b2f`). Its frontend and backend CI checks passed in run `48149247158` (PR head `e4507808894a940e4c12e8bd594ac24e266be551`).
+- Post-merge review found a facility-loader filter that discarded valid points before snapping. Fixed and merged via PR #3 (merge commit `20ee5ea3dff7dd31ff098b2302af60f5a83d17b2`). The hotfix frontend typecheck, all 23 tests, and production build passed in run `48149916252`; the backend job was still running at merge time.
 - The frontend job is green; the unrelated backend job was still running when this handoff was updated. Backend remains outside the requested scope.
 - Browser-level testing is still required for raw GeoJSON loading, Leaflet tiles, Savar/Bhayli switching, and whether the selected closure changes routes in the live UI.
 
