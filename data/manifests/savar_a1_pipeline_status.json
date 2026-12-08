@@ -1,0 +1,109 @@
+{
+  "study_id": "savar",
+  "priority": "A1",
+  "status": "remote_data_pipeline_generated; field_and_agency_validation_outstanding",
+  "reviewed_utc": "2026-12-08T15:52:00+06:00",
+  "repository": "https://github.com/bhavyatuhin/wfeo",
+  "generated_outputs_commit": "bed2dd51d3a1f4d892defe4a5138708e18eb9bd9",
+  "workflows": {
+    "drainage_extraction": {
+      "run_id": 47905992652,
+      "status": "success"
+    },
+    "sentinel1_catalogue": {
+      "run_id": 47907482232,
+      "status": "success"
+    },
+    "population_weighted_access": {
+      "run_id": 48033351365,
+      "status": "success"
+    },
+    "code_ci": {
+      "run_id": 48033351329,
+      "status": "success"
+    },
+    "latest_full_data_integrity_audit_before_revision5_outputs": {
+      "run_id": 48032833306,
+      "status": "success",
+      "note": "This audit predates the newly regenerated revision-5 population-access outputs; the data-integrity workflow is triggered by this manifest update to verify the latest data snapshot."
+    }
+  },
+  "osm_source": {
+    "path": "data/raw/osm_extracts/bangladesh-latest.osm.pbf",
+    "bytes": 356255036,
+    "sha256": "b77e291ff8491f1d6f067c49d1c91f9cba2d333ab0a832ec39f10379e539b2ff",
+    "licence": "ODbL 1.0"
+  },
+  "network_inventory": {
+    "path": "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json",
+    "road_segments": 13993,
+    "unique_osm_ways": 1523,
+    "road_nodes": 13041,
+    "healthcare_features": 98,
+    "waterways": 29,
+    "waterbodies": 308,
+    "explicit_drainage_candidates": 13,
+    "drainage_candidates_inside_project_boundary": 2,
+    "drainage_candidates_outside_project_boundary": 11,
+    "drainage_candidates_within_1km_of_reported_n5_landmark": 0,
+    "nearest_drainage_candidate_to_reported_n5_landmark_m": 1113.243,
+    "maximum_road_node_coordinate_spread_m": 0
+  },
+  "population_access": {
+    "analysis_revision": 5,
+    "metrics_path": "data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json",
+    "configuration_path": "data/manifests/savar_population_access_config.json",
+    "population_source": "WorldPop Global2 R2025A constrained 2025, 100 m, CC BY 4.0",
+    "estimated_population_in_project_boundary": 362679.87,
+    "population_with_baseline_directed_healthcare_route": 362598.3913892217,
+    "baseline_disconnected_population_weight": 81.47861077785069,
+    "hypothetical_n5_closure": {
+      "osm_way_id": "384957857",
+      "from_node_id": "5619406354",
+      "to_node_id": "2987573545",
+      "segment_length_m": 111.083,
+      "directed_edges_removed": 1,
+      "newly_unreachable_population": 0,
+      "people_weighted_with_longer_nearest_hospital_or_clinic_route": 0,
+      "people_weighted_with_longer_nearest_pharmacy_route": 518.5042223674525,
+      "pharmacy_mean_detour_m": 0.27354236211315275
+    },
+    "snap_quality": {
+      "population_weighted_median_snap_m": 27.014922064104784,
+      "population_weighted_p90_snap_m": 65.87652929931832,
+      "maximum_snap_m": 252.20451314314198,
+      "healthcare_features_within_50m": 91,
+      "healthcare_features_50_to_100m": 6,
+      "healthcare_features_100_to_250m": 1
+    }
+  },
+  "output_paths": [
+    "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson",
+    "data/processed/savar/transport_network/savar_road_nodes_buffer_2km.geojson",
+    "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson",
+    "data/processed/savar/transport_network/savar_waterways_buffer_2km.geojson",
+    "data/processed/savar/transport_network/savar_waterbodies_buffer_2km.geojson",
+    "data/processed/savar/transport_network/savar_drainage_assets_buffer_2km.geojson",
+    "data/processed/savar/transport_network/savar_drainage_candidate_field_priority_2km.csv",
+    "data/raw/population/worldpop/savar_2025_100m.tif",
+    "data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json",
+    "data/processed/savar/engineering/population_weighted_access_v1/healthcare_feature_snap_diagnostics.csv"
+  ],
+  "interpretation_limits": [
+    "The OSM network is a current snapshot, not an October 2023 historical network.",
+    "The N5 segment removal is hypothetical, not an observed flood closure.",
+    "The WorldPop surface is a modelled population estimate, not a census.",
+    "Facility points are not verified entrances, operating status or service capacity.",
+    "The 2 km network buffer may omit longer external routes.",
+    "OSM drainage candidates are not field-verified assets or evidence of hydraulic connectivity.",
+    "No flood depth, event flood polygon, drain capacity, invert elevation or field passability is established."
+  ],
+  "external_validation_still_required": [
+    "LGED/RSDMS and DWASA as-built drainage/road/structure records",
+    "WARPO/NWRD hydrology, rainfall and flood evidence",
+    "BWDB SW69 October 2023 observed water levels with datum and quality metadata",
+    "Survey of Bangladesh 1:2500/1:25000 mapping and MSL control point coverage",
+    "Sentinel-1 scene download and classification, if candidate acquisitions are suitable",
+    "Targeted field survey of roads, drains, outfalls and healthcare entrances"
+  ]
+}
