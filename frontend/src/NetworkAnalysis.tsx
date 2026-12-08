@@ -71,6 +71,14 @@ type SnapInput = { id: string; point: Point };
 type SnappedPoint = { node: string; distance: number };
 type SnappedGraph = { adjacency: Map<string, Edge[]>; snapped: Map<string, SnappedPoint> };
 
+export function normalizeOsmRoadDirection(edge: Edge, onewayValue: unknown): Edge {
+  const tag = String(onewayValue ?? '').trim().toLowerCase();
+  if (tag === '-1') {
+    return { ...edge, u: edge.v, v: edge.u, coords: [...edge.coords].reverse(), oneway: true };
+  }
+  return { ...edge, oneway: ['yes', '1', 'true'].includes(tag) };
+}
+
 export function parseFacilityFeatures(features: Feature[]): Facility[] {
   return features.map((feature, index) => {
     const properties = feature.properties ?? {};
@@ -344,8 +352,11 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           const key = keyFor(u, v);
           const highway = String(p.highway ?? 'unclassified');
           const length = Number(p.length) || haversine(coords[0] as Point, coords[coords.length - 1] as Point);
-          const edge: Edge = { key, u, v, length, coords: coords as Point[], highway, name: String(p.name ?? highway + ' road'), speed: speedFor(highway, p.maxspeed), oneway: ['yes', '1', 'true'].includes(String(p.oneway).toLowerCase()) };
-          edgeMap.set(key + ':' + u + ':' + v, edge);
+          const edge = normalizeOsmRoadDirection(
+            { key, u, v, length, coords: coords as Point[], highway, name: String(p.name ?? highway + ' road'), speed: speedFor(highway, p.maxspeed), oneway: false },
+            p.oneway,
+          );
+          edgeMap.set(key + ':' + edge.u + ':' + edge.v, edge);
         }
         const edgeList = Array.from(edgeMap.values());
         const facilityList = parseFacilityFeatures(facilityData.features ?? []);
