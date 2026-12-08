@@ -36,8 +36,8 @@ type PopulationMetrics = {
 const RAW = 'https://raw.githubusercontent.com/bhavyatuhin/wfeo/main/';
 const SOURCES = {
   savar: {
-    roads: 'data/processed/transport_network/savar_roads_enriched.geojson',
-    facilities: 'data/processed/essential_facilities/savar_healthcare_facilities_enriched.geojson',
+    roads: 'data/processed/savar/transport_network/savar_roads_buffer_2km.geojson',
+    facilities: 'data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson',
     stable: 'data/processed/savar/hydrology_robustness/transport_evidence/roads_stable_10ha.geojson',
     sensitive: 'data/processed/savar/hydrology_robustness/transport_evidence/roads_sensitive_10ha.geojson',
     priority: 'data/processed/savar/network_resilience/route_criticality_candidates.json',
@@ -47,7 +47,7 @@ const SOURCES = {
   },
   bhayli: {
     roads: 'data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson',
-    facilities: 'data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities.geojson',
+    facilities: 'data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson',
     stable: 'data/processed/bhayli/hydrology_robustness/transport_evidence/roads_stable_10ha.geojson',
     sensitive: 'data/processed/bhayli/hydrology_robustness/transport_evidence/roads_sensitive_10ha.geojson',
     priority: 'data/processed/bhayli/network_resilience/route_criticality_candidates.json',
