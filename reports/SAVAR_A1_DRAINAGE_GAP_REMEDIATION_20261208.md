@@ -109,9 +109,9 @@ Catalogue files:
 
 **No flood classification is claimed.** Scene downloads, radiometric calibration, terrain correction, speckle filtering, orbit/incidence-angle consistency checks, urban layover/shadow review and independent validation remain necessary. ASF scene metadata is not a flood map.
 
-## 4. Population-weighted network access — revision 4 executed
+## 4. Population-weighted network access — revision 5 executed
 
-The Savar analysis uses the 2025 WorldPop Global2 R2025A constrained 100 m population estimate, a 2 km buffered OSM driving network and 98 mapped healthcare-related features. The closure is restricted to the exact OSM segment on way `384957857`, between nodes `5619406354` and `2987573545`, with measured network length 111.083 m. It is a hypothetical stress test, not an observed flood closure.
+The Savar analysis (revision 5) uses the 2025 WorldPop Global2 R2025A constrained 100 m population estimate, a 2 km buffered OSM driving network and 98 mapped healthcare-related features. The closure is restricted to the exact OSM segment on way `384957857`, between nodes `5619406354` and `2987573545`, with measured network length 111.083 m. It is a hypothetical stress test, not an observed flood closure.
 
 | Metric | Result |
 |---|---:|
