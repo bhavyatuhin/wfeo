@@ -150,3 +150,14 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 - Added baseline, localized, moderate and high relative runoff-stress presets. Their rules are explicit overlap-percentile screening assumptions using conditioning-stable and conditioning-sensitive terrain-flow intersections.
 - Version-2 scenario exports include the condition preset, rule, candidate counts and evidence limitations.
 - Important limit: these presets are not hydraulic modelling, calibrated flood-depth thresholds, or observed road closures. Depth-dependent speeds remain out of scope until a defensible depth/passability relationship is sourced and validated.
+
+
+## 2026-12-09 — Literature-transferred depth-aware transport model
+
+- Added a standing-water depth-speed function based on Pregnolato et al. (2017), capped at each road's existing indicative free-flow speed estimate.
+- Added minimum-travel-time Dijkstra routing so a depth-slowed link can cause a different fastest route, and the 300 mm literature screening limit removes the affected edge from the light-vehicle route.
+- Added an explicit depth assumption slider for selected terrain-flow exposure links; neutral default is 0 mm. Binary closures remain a separate scenario.
+- Facility matrix, map, JSON schema v3 and CSV now show depth-adjusted fastest route / travel-time changes and model provenance.
+- Added unit and browser E2E checks for monotonic speed loss, route switching, passability, both study areas and export metadata.
+- Calibration audit: Savar's 2023 event record has qualitative waterlogging but no measured depth at the N5 point; Bhayli's 2019 record is TP-3/TP-4 area-level with no surveyed road depth. Neither case has matched depth + speed/passability data. Local numerical calibration is therefore **not possible yet** and is not claimed.
+- Flow velocity is explicitly not modelled. Rainfall is not translated into road depth without a validated rainfall-runoff/drainage model. See `docs/DEPTH_DISRUPTION_MODEL.md`.
