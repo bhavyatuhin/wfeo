@@ -702,12 +702,29 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     disruptedDistanceM: row.afterDistance === undefined ? null : row.afterDistance + row.facility.snapMetres + snappedOrigin.distance,
     deltaM: row.beforeDistance !== undefined && row.afterDistance !== undefined ? row.afterDistance - row.beforeDistance : null,
     snapOffsetM: row.facility.snapMetres,
+    baselineTravelTimeMinutes: row.baselineMinutes ?? null,
+    depthAdjustedTravelTimeMinutes: row.depthMinutes ?? null,
+    travelTimeDeltaMinutes: row.timeDeltaMinutes ?? null,
     impact: row.beforeDistance === undefined ? 'NO BASELINE' : row.afterDistance === undefined ? 'DISCONNECTED' : (row.delta ?? 0) > 5 ? 'DETOUR' : 'NO CHANGE',
   }));
   const scenarioReport: ScenarioExport = {
-    schemaVersion: 2, generatedAt: new Date().toISOString(),
+    schemaVersion: 3, generatedAt: new Date().toISOString(),
     studyArea: { id: studyId, name: studyName },
     origin: { longitude: origin[0], latitude: origin[1], roadSnapOffsetM: snappedOrigin.distance },
+    depthScenario: {
+      modelId: DEPTH_SPEED_MODEL.id,
+      citation: DEPTH_SPEED_MODEL.citation,
+      doi: DEPTH_SPEED_MODEL.doi,
+      equation: DEPTH_SPEED_MODEL.equation,
+      assumedStandingWaterDepthMm: waterDepthMm,
+      selectedExposedLinkCount: depthImpacts.length,
+      slowedLinkCount: depthSlowedCount,
+      impassableLinkCount: depthImpassableCount,
+      depthSource: 'scenario_assumption',
+      localCalibrationStatus: 'not-calibrated',
+      flowVelocityStatus: 'not-modelled',
+      interpretation: 'The user-selected standing-water depth is applied uniformly to selected terrain-flow exposure candidates as a hypothetical stress test. Rainfall is not converted to depth. The published light-vehicle depth-speed function is transferred without local calibration; flow velocity, vehicle class differences and authority decisions are not modelled.',
+    },
     scenario: { type: conditionPreset === 'manual' ? 'hypothetical-road-closure' : 'flood-stress-screening', conditionPreset, conditionLabel: conditionLabel[conditionPreset], selectionRule: conditionPreset === 'manual' ? 'Operator-selected road links; each selected link is hypothetically removed from the directed road graph.' : FLOOD_CONDITION_RULES[conditionPreset], candidateCounts: { stable: candidateImpacts.filter((item) => item.stable).length, sensitivity: candidateImpacts.filter((item) => !item.stable).length, selected: selectedClosures.length }, closureLinkKeys: [...selectedClosures], selectedClosureCount: selectedClosures.length, disconnectedFacilityCount: impacted, detouredFacilityCount: detoured, facilityCount: matrix.length, interpretation: 'The selected condition is a relative terrain-flow exposure screening stress test. It does not represent measured flood depth, hydraulic inundation, or observed road closures.' },
     ...(populationMetrics ? { populationReference: { year: populationMetrics.population_year, source: populationMetrics.population_source, estimatedStudyPopulation: populationMetrics.population_estimate_exact_boundary, newlyUnreachablePopulation: populationMetrics.population_newly_unreachable_under_hypothetical_closure, referenceClosureWayId: populationMetrics.closure_way_id, activeScenario: dynamicPopulationMetrics, note: populationCells.length ? 'Population metrics recalculated for the active selected road closures.' : 'Per-cell WorldPop data has not yet been generated; only the precomputed reference remains available.' } } : {}),
     selectedLinkScreening: rankedInterventions.map((item) => ({ key: item.key, label: item.label, disconnectedFacilities: item.disconnected, aggregateAdditionalDistanceM: item.extra, exposureOverlapM: item.exposure, flowEvidence: item.stable ? 'stable' : 'sensitivity' })),
@@ -754,14 +771,16 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
       line.addTo(overlay);
       bounds.extend(line.getBounds());
     };
+    roads.filter((edge) => depthByEdge.has(edge.key)).forEach((edge) => draw(edge.coords, '#a779d4', 4, '3 4'));
     roads.filter((edge) => closures.has(edge.key)).forEach((edge) => draw(edge.coords, '#e8a63d', 5, '7 6'));
     draw(baseLine, '#55b8dc', 4);
     if (selectedClosures.length) draw(routeLine, '#ef6b5f', 5);
+    if (selectedClosures.length) draw(depthRouteLine, '#a779d4', 5, '9 4');
     L.circleMarker([origin[1], origin[0]], { radius: 7, color: '#10251c', weight: 2, fillColor: '#4cc38a', fillOpacity: 1 }).bindTooltip('Trip origin').addTo(overlay);
     routedFacilities.forEach((facility) => L.circleMarker([facility.point[1], facility.point[0]], { radius: 4, color: '#dce8ef', weight: 1, fillColor: '#526a7a', fillOpacity: 0.9 }).bindTooltip(facility.name).addTo(overlay));
     if (bounds.isValid()) map.fitBounds(bounds.pad(0.12), { maxZoom: 16 });
     else map.setView([origin[1], origin[0]], 14);
-  }, [loading, error, roads, closures, baseLine, routeLine, routedFacilities, origin]);
+  }, [loading, error, roads, closures, depthByEdge, baseLine, routeLine, depthRouteLine, routedFacilities, origin]);
 
 
   return (
@@ -794,7 +813,15 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
                 <button type="button" aria-pressed={conditionPreset === 'moderate'} onClick={() => applyConditionPreset('moderate')}>Moderate stress</button>
                 <button type="button" aria-pressed={conditionPreset === 'high'} onClick={() => applyConditionPreset('high')}>High stress</button>
               </div>
-              <p className="network-condition-rule" role="status"><b>{conditionLabel[conditionPreset]}</b> · {conditionPreset === 'manual' ? 'Closures are controlled by the individual road-link checkboxes below.' : FLOOD_CONDITION_RULES[conditionPreset]} {selectedClosures.length} link(s) currently selected.</p>
+              <p className="network-condition-rule" role="status"><b>{conditionLabel[conditionPreset]}</b> · {conditionPreset === 'manual' ? 'Selected links are the exposed candidates for this scenario.' : FLOOD_CONDITION_RULES[conditionPreset]} {selectedClosures.length} link(s) currently selected.</p>
+            </div>
+            <div className="network-depth-controls" aria-label="Standing water depth scenario">
+              <strong>CONTINUOUS DEPTH–SPEED SCENARIO</strong>
+              <label htmlFor="standing-water-depth">Assumed standing-water depth on selected links <b>{waterDepthMm} mm</b></label>
+              <input id="standing-water-depth" aria-label="Assumed standing-water depth" type="range" min="0" max="300" step="10" value={waterDepthMm} onChange={(event) => setWaterDepthMm(Number(event.target.value))} />
+              <div className="network-depth-scale"><span>0 mm · no depth penalty</span><span>300 mm · impassable screening limit</span></div>
+              <p>Only the selected flow-exposure road links receive this assumed depth. Their speeds are recalculated using the published Pregnolato et al. (2017) standing-water curve; Dijkstra then selects the minimum-time route. This is not a measured depth or rainfall-to-flood conversion.</p>
+              <small>{depthSlowedCount} selected link(s) slowed · {depthImpassableCount} screened impassable · flow velocity not modelled · local calibration pending.</small>
             </div>
             <div className="network-candidate-list">
               {candidateImpacts.slice(0, 12).map((candidate) => <label key={candidate.key}>
@@ -841,6 +868,15 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
               <div><small>DISRUPTED DISTANCE</small><b>{selectedDisrupted ? formatKm(selectedDisrupted.distance + selected.snapMetres + snappedOrigin.distance) : 'UNREACHABLE'}</b><small>{selectedDisrupted ? Math.round(selectedDisrupted.minutes) + ' min indicative' : 'No route after closures'}</small></div>
               <div><small>ACCESS IMPACT</small><b>{selectedBaseline && selectedDisrupted ? (selectedDisrupted.distance - selectedBaseline.distance > 0 ? '+' + formatKm(selectedDisrupted.distance - selectedBaseline.distance) : 'No detour') : selectedBaseline ? 'Disconnected' : 'No baseline'}</b><small>Network distance change</small></div>
             </div>}
+            {selected && <div className="network-depth-result" aria-label="Depth-adjusted travel time comparison">
+              <strong>DEPTH-ADJUSTED FASTEST ROUTE</strong>
+              <div className="network-route-stats">
+                <div><small>BASELINE MINIMUM TRAVEL TIME</small><b>{selectedBaselineTime ? selectedBaselineTime.minutes.toFixed(1) + ' min' : 'Unreachable'}</b></div>
+                <div><small>DEPTH-ADJUSTED MINIMUM TIME</small><b>{selectedDepthRoute ? selectedDepthRoute.minutes.toFixed(1) + ' min' : 'IMPASSABLE'}</b></div>
+                <div><small>TIME CHANGE</small><b>{selectedBaselineTime && selectedDepthRoute ? '+' + Math.max(0, selectedDepthRoute.minutes - selectedBaselineTime.minutes).toFixed(1) + ' min' : selectedBaselineTime ? 'No passable route' : 'No baseline'}</b></div>
+              </div>
+              <small>Shortest-time route may differ from shortest-distance route. Indicative speeds only; no live traffic.</small>
+            </div>}
             <div className="network-route-legend"><span><i className="network-line-base" /> Baseline shortest path</span><span><i className="network-line-alt" /> Disrupted shortest path</span></div>
             <div className="network-route-note">Route node count: {baseLine.length} baseline / {routeLine.length} disrupted · blue = baseline, red = disrupted, amber dashed = simulated closure.</div>
             <div ref={mapHost} className="network-map" aria-label="Map showing baseline and disrupted routes" />
@@ -858,11 +894,11 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
         </div>
         <article className="network-card network-matrix">
           <div className="network-card-title"><div><span>FACILITY ACCESSIBILITY IMPACT MATRIX</span><h3>Reachability before and after disruption</h3></div><small>{matrix.length} facilities · healthcare points</small></div>
-          <div className="network-table-wrap"><table><thead><tr><th>Facility</th><th>Category</th><th>Baseline</th><th>Disrupted</th><th>Distance change</th><th>Road snap offset</th><th>Impact</th></tr></thead><tbody>
-            {matrix.map((row) => <tr key={row.facility.id}><td>{row.facility.name}</td><td>{row.facility.category}</td><td>{row.beforeDistance !== undefined ? formatKm(row.beforeDistance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.afterDistance !== undefined ? formatKm(row.afterDistance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.delta === null ? '—' : row.delta > 5 ? '+' + formatKm(row.delta) : '0.00 km'}</td><td>{Math.round(row.facility.snapMetres)} m{row.facility.snapMetres > 250 ? ' · verify' : ''}</td><td><span data-impact={row.beforeDistance === undefined ? 'unknown' : row.afterDistance === undefined ? 'critical' : (row.delta ?? 0) > 5 ? 'detour' : 'stable'}>{row.beforeDistance === undefined ? 'NO BASELINE' : row.afterDistance === undefined ? 'DISCONNECTED' : (row.delta ?? 0) > 5 ? 'DETOUR' : 'NO CHANGE'}</span></td></tr>)}
+          <div className="network-table-wrap"><table><thead><tr><th>Facility</th><th>Category</th><th>Baseline</th><th>Disrupted</th><th>Distance change</th><th>Baseline time</th><th>Depth-adjusted time</th><th>Time change</th><th>Road snap offset</th><th>Impact</th></tr></thead><tbody>
+            {matrix.map((row) => <tr key={row.facility.id}><td>{row.facility.name}</td><td>{row.facility.category}</td><td>{row.beforeDistance !== undefined ? formatKm(row.beforeDistance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.afterDistance !== undefined ? formatKm(row.afterDistance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.delta === null ? '—' : row.delta > 5 ? '+' + formatKm(row.delta) : '0.00 km'}</td><td>{row.baselineMinutes === undefined ? '—' : row.baselineMinutes.toFixed(1) + ' min'}</td><td>{row.depthMinutes === undefined ? '—' : row.depthMinutes.toFixed(1) + ' min'}</td><td>{row.timeDeltaMinutes === null ? '—' : row.timeDeltaMinutes > 0.05 ? '+' + row.timeDeltaMinutes.toFixed(1) + ' min' : '0.0 min'}</td><td>{Math.round(row.facility.snapMetres)} m{row.facility.snapMetres > 250 ? ' · verify' : ''}</td><td><span data-impact={row.beforeDistance === undefined ? 'unknown' : row.afterDistance === undefined ? 'critical' : (row.delta ?? 0) > 5 ? 'detour' : 'stable'}>{row.beforeDistance === undefined ? 'NO BASELINE' : row.afterDistance === undefined ? 'DISCONNECTED' : (row.delta ?? 0) > 5 ? 'DETOUR' : 'NO CHANGE'}</span></td></tr>)}
           </tbody></table></div>
         </article>
-        <p className="network-method">Method: OSM road segments retain unique source-feature identities; selected closures remove only the matching source road segment. Condition presets use overlap-ranked intersections with stable and conditioning-sensitive terrain-flow corridors; no flood depth or road passability threshold has been calibrated. Population cells are boundary-weighted WorldPop estimates snapped to their nearest road node by the reproducible data build; nearest-healthcare network distances are recalculated for the active closure set. This remains a hypothetical network stress test, not an observed flood impact.</p>
+        <p className="network-method">Method: OSM road segments retain unique source-feature identities; selected closures remove only the matching source road segment. Condition presets use overlap-ranked intersections with stable and conditioning-sensitive terrain-flow corridors; depth-aware speeds use the cited Pregnolato et al. (2017) literature curve, transferred without local calibration. The selected depth is a user-defined scenario assumption, not measured water. Flow velocity and rainfall-to-depth hydrology are not modelled. Population cells are boundary-weighted WorldPop estimates snapped to their nearest road node by the reproducible data build; nearest-healthcare network distances are recalculated for the active closure set. This remains a hypothetical network stress test, not an observed flood impact.</p>
       </>}
     </section>
   );
