@@ -128,11 +128,11 @@ jobs:
           assert metrics["road_network_buffer_m"] == 2000
           assert metrics["directed_edges_removed_for_hypothetical_n5_segment_closure"] == 1
           assert metrics["closure_physical_segment_count"] == 1
-          assert abs(metrics["closure_segment_length_m"] - 111.4) <= 1.0
+          assert abs(metrics["closure_segment_length_m"] - 111.083) <= 0.5
           assert metrics["closure_way_id"] == "384957857"
           assert metrics["closure_from_node_id"] == "5619406354"
           assert metrics["closure_to_node_id"] == "2987573545"
-          assert metrics["analysis_revision"] == 4
+          assert metrics["analysis_revision"] == 5
           assert metrics["service_type_access_metrics"]["hospital_and_clinic"]["feature_count"] > 0
           assert metrics["service_type_access_metrics"]["pharmacy"]["feature_count"] > 0
           assert manifest["license"] == "CC BY 4.0"
