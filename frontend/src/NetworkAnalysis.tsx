@@ -4,7 +4,7 @@ import L from 'leaflet';
 type Point = [number, number];
 type Feature = { type: string; properties: Record<string, unknown>; geometry: { type: string; coordinates: any } };
 type Collection = { type: string; features: Feature[] };
-type Edge = { key: string; u: string; v: string; length: number; coords: Point[]; highway: string; name: string; speed: number; oneway: boolean };
+export type Edge = { key: string; u: string; v: string; length: number; coords: Point[]; highway: string; name: string; speed: number; oneway: boolean };
 type Facility = { id: string; name: string; category: string; point: Point; node: string; snapMetres: number };
 type Candidate = { key: string; label: string; exposure: number; highway: string; stable: boolean };
 type Route = { distance: number; minutes: number; nodes: string[] } | null;
@@ -48,7 +48,7 @@ function nearestNode(point: Point, nodePoints: Map<string, Point>) {
   nodePoints.forEach((p, id) => { const d = haversine(point, p); if (d < distance) { best = id; distance = d; } });
   return { node: best, distance };
 }
-function shortestPath(adjacency: Map<string, Edge[]>, start: string, end: string, closed: Set<string>): Route {
+export function shortestPath(adjacency: Map<string, Edge[]>, start: string, end: string, closed: Set<string>): Route {
   if (!start || !end) return null;
   const distances = new Map<string, number>([[start, 0]]);
   const previous = new Map<string, { node: string; edge: Edge }>();
