@@ -20,14 +20,15 @@ async function verifyMapLayers(studyId) {
     return row.getByText(/Loaded · [1-9][0-9,]* features/).textContent();
   };
 
+  await waitForLoaded('Study-area boundary');
   await waitForLoaded('Road network used in scenario analysis');
-  for (const name of ['Essential facilities', 'Roads intersecting stable flow corridors', 'Roads intersecting sensitive flow corridors']) {
+  for (const name of ['Road nodes / intersections', 'Essential facilities', 'Roads intersecting stable flow corridors', 'Roads intersecting sensitive flow corridors']) {
     const row = layerRow(name);
     const checkbox = row.locator('input[type="checkbox"]');
     if (!(await checkbox.isChecked())) await checkbox.check();
     await waitForLoaded(name);
   }
-  console.log(`PASS ${studyId}: map roads, facilities, stable-flow and sensitivity-flow layers loaded from committed GeoJSON.`);
+  console.log(`PASS ${studyId}: study boundary, roads, intersections, facilities, stable-flow and sensitivity-flow layers loaded from committed GeoJSON.`);
 }
 
 async function openOperations(studyId) {
