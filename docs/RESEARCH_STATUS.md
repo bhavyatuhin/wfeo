@@ -181,7 +181,7 @@ The second pre-event scene is one day before the reported event; its post-event 
 
 No SAR imagery has yet been downloaded and classified. There is no observed-flood polygon or depth layer. Scene footprints and pair metadata are not evidence of inundation.
 
-### 4.5 Population-weighted service-access context — revision 4 generated
+### 4.5 Population-weighted service-access context — revision 5 generated
 
 The Savar population workflow uses WorldPop Global2 R2025A constrained 2025 population at 100 m, a 2 km buffered OSM driving graph and 98 mapped healthcare-related features. The N5 closure removes only the exact 111.083 m segment described above.
 
@@ -199,7 +199,7 @@ The Savar population workflow uses WorldPop Global2 R2025A constrained 2025 popu
 
 The combined nearest-healthcare metric does not change for any population cells; the separate pharmacy group shows a small route-lengthening effect for 518.50 population-weighted people, while hospital/clinic routes are unchanged. This is a network-distance stress test, not travel time, healthcare capacity, flood exposure or a validated estimate of residents losing access. The 81.48 baseline-disconnected amount may reflect incomplete OSM topology rather than real-world isolation. Facility locations are not verified entrances or service availability. The 2 km buffer can omit longer external routes.
 
-Primary output: `data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json`. Configuration revision 4 is in `data/manifests/savar_population_access_config.json`. The population workflow has successfully generated the committed raster and metrics; the separate code CI run [47907946178](https://github.com/bhavyatuhin/wfeo/actions/runs/47907946178) passed backend and frontend jobs.
+Primary output: `data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json`. Configuration revision 5 is in `data/manifests/savar_population_access_config.json`. The population workflow has successfully generated the committed raster and metrics; the separate code CI run [47907946178](https://github.com/bhavyatuhin/wfeo/actions/runs/47907946178) passed backend and frontend jobs.
 
 ### 4.6 River-stage boundary condition — metadata only
 
