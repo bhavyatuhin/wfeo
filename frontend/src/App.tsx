@@ -1323,7 +1323,7 @@ const roomy =
     const host = hostRef.current;
     if (!host) return;
 
-    const map = L.map(host, { zoomControl: false, doubleClickZoom: true }).setView([FALLBACK.lat, FALLBACK.lng], FALLBACK.zoom);
+    const map = L.map(host, { zoomControl: false, doubleClickZoom: true, zoomAnimation: false }).setView([FALLBACK.lat, FALLBACK.lng], FALLBACK.zoom);
     L.control.scale({ position: 'bottomright', imperial: false, maxWidth: 120 }).addTo(map);
 
     // Data layers share one canvas (thousands of segments stay fast and clickable).
@@ -1370,6 +1370,9 @@ ro?.observe(host);
       setLayerStatus({});
       setLayerError({});
       setLegend({});
+      // Stop pending pan/zoom work before Leaflet removes its panes. Without
+      // this, a late transition-end callback can access a pane already removed.
+      map.stop();
       map.remove();
       mapRef.current = null;
       baseRef.current = null;
