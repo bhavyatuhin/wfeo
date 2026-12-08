@@ -6,7 +6,7 @@
   "source_file_sha256": "7f0993add9ace818f7f43a7f92cff580cecedd1d0afff52ac66f5017af0be909",
   "source_license": "Open Database License (ODbL) 1.0",
   "attribution": "© OpenStreetMap contributors",
-  "processed_utc": "2026-12-07T18:53:33.043768+00:00",
+  "processed_utc": "2026-12-08T20:54:27.740471+00:00",
   "network_type": "driving",
   "project_boundary": "data/boundaries/bhayli_study_area.geojson",
   "project_boundary_crs": "EPSG:4326",
@@ -18,6 +18,17 @@
   "unique_osm_way_count": 5150,
   "road_node_count": 20533,
   "healthcare_feature_count": 88,
+  "waterway_feature_count": 7,
+  "waterway_tag_counts": {
+    "canal": 7
+  },
+  "waterbody_feature_count": 6,
+  "waterbody_tag_counts": {
+    "lake": 1
+  },
+  "waterbody_natural_counts": {
+    "water": 6
+  },
   "amenity_counts": {
     "hospital": 65,
     "clinic": 18,
@@ -49,7 +60,9 @@
   "outputs": [
     "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson",
     "data/processed/bhayli/transport_network/bhayli_road_nodes_buffer_2km.geojson",
-    "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson"
+    "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson",
+    "data/processed/bhayli/transport_network/bhayli_waterways_buffer_2km.geojson",
+    "data/processed/bhayli/transport_network/bhayli_waterbodies_buffer_2km.geojson"
   ],
   "limitations": [
     "OSM completeness varies; this is not an official road or healthcare register.",

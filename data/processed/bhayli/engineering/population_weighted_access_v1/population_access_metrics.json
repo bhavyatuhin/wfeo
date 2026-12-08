@@ -156,11 +156,13 @@
     "maximum_node_coordinate_spread_m": 0.0,
     "node_coordinate_outliers": []
   },
-  "analysis_revision": 3,
+  "analysis_revision": 4,
   "analysis_config": "data/manifests/bhayli_population_access_config.json",
   "road_network_buffer_m": 2000,
   "road_network_segment_count": 23302,
   "road_network_unique_osm_ways": 5150,
+  "mapped_waterway_feature_count": 7,
+  "mapped_waterbody_feature_count": 6,
   "road_network_node_coordinate_max_spread_m": 0.0,
   "healthcare_facility_buffer_m": 2000,
   "directed_edges_removed_for_hypothetical_ford_closure": 2,
@@ -168,6 +170,7 @@
   "coordinate_reference_system_for_network": "EPSG:32643",
   "population_raster": "data/raw/population/worldpop/bhayli_2025_100m.tif",
   "network_inventory": "data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json",
+  "network_inventory_sha256": "dae6b2deefd1b15dd5234d8cd606cba012ee8fbc2a3855e46e4f8e4d853f4edc",
   "population_raster_metadata": {
     "crs": "EPSG:4326",
     "resolution_degrees": [
@@ -179,7 +182,7 @@
     "nodata": -99999.0,
     "raster_population_sum_before_boundary_fraction": 73123.5199428387
   },
-  "generated_utc": "2026-12-07T19:10:13.863471+00:00",
+  "generated_utc": "2026-12-08T20:54:33.285655+00:00",
   "method": "For each non-zero WorldPop 100 m cell intersecting the project boundary, allocate population by the cell's areal intersection fraction, proportionally normalize the raster weights to WorldPop's exact boundary total, snap the cell centre to the nearest directed OSM road node, and compare shortest network distance to the nearest mapped healthcare facility before/after the hypothetical removal of the mapped ford way.",
   "interpretation": "Population-weighted network-distance stress test only. It is not travel time, healthcare capacity, flood exposure, observed closure impact or a validated estimate of residents who lose access."
 }
