@@ -5,10 +5,10 @@ import { buildFacilityImpactCsv, buildScenarioJson, type FacilityImpactExportRow
 type Point = [number, number];
 type Feature = { type: string; properties: Record<string, unknown>; geometry: { type: string; coordinates: any } };
 type Collection = { type: string; features: Feature[] };
-export type Edge = { key: string; u: string; v: string; length: number; coords: Point[]; highway: string; name: string; speed: number; oneway: boolean };
+export type Edge = { id: string; key: string; u: string; v: string; length: number; coords: Point[]; highway: string; name: string; speed: number; oneway: boolean };
 type Facility = { id: string; name: string; category: string; point: Point; node: string; snapMetres: number };
 type Candidate = { key: string; label: string; exposure: number; highway: string; stable: boolean };
-type Route = { distance: number; minutes: number; nodes: string[] } | null;
+type Route = { distance: number; minutes: number; nodes: string[]; edges: Edge[] } | null;
 type Props = { studyId: 'savar' | 'bhayli'; studyName: string };
 type PopulationMetrics = {
   population_year: number;
@@ -71,17 +71,106 @@ type SnapInput = { id: string; point: Point };
 type SnappedPoint = { node: string; distance: number };
 type SnappedGraph = { adjacency: Map<string, Edge[]>; snapped: Map<string, SnappedPoint> };
 
+export function normalizeOsmRoadDirection(edge: Edge, onewayValue: unknown): Edge {
+  const tag = String(onewayValue ?? '').trim().toLowerCase();
+  if (tag === '-1') {
+    return { ...edge, u: edge.v, v: edge.u, coords: [...edge.coords].reverse(), oneway: true };
+  }
+  return { ...edge, oneway: ['yes', '1', 'true'].includes(tag) };
+}
+
+export function parseRoadFeatures(features: Feature[]): Edge[] {
+  const edges: Edge[] = [];
+  features.forEach((feature, index) => {
+    const properties = feature.properties ?? {};
+    const u = String(properties.u ?? ''), v = String(properties.v ?? '');
+    const coordinates = feature.geometry?.coordinates;
+    if (!u || !v || !Array.isArray(coordinates) || coordinates.length < 2 ||
+        !coordinates.every((point) => Array.isArray(point) && point.length >= 2 &&
+          Number.isFinite(Number(point[0])) && Number.isFinite(Number(point[1])))) return;
+    const key = keyFor(u, v);
+    const highway = String(properties.highway ?? 'unclassified');
+    const edge = normalizeOsmRoadDirection({
+      id: [String(properties.osm_type ?? 'way'), String(properties.id ?? index), u, v, String(index)].join(':'),
+      key, u, v,
+      length: Number(properties.length) || haversine(coordinates[0] as Point, coordinates[coordinates.length - 1] as Point),
+      coords: coordinates as Point[],
+      highway,
+      name: String(properties.name ?? highway + ' road'),
+      speed: speedFor(highway, properties.maxspeed),
+      oneway: false,
+    }, properties.oneway);
+    edges.push(edge);
+  });
+  return edges;
+}
+
+function polygonInteriorPoint(rings: unknown): Point | null {
+  if (!Array.isArray(rings) || !Array.isArray(rings[0])) return null;
+  const validRings = rings.map((ring) => Array.isArray(ring)
+    ? ring.filter((value): value is Point =>
+        Array.isArray(value) && value.length >= 2 &&
+        Number.isFinite(Number(value[0])) && Number.isFinite(Number(value[1])),
+      )
+    : []).filter((ring) => ring.length >= 4);
+  const outer = validRings[0];
+  if (!outer) return null;
+  const ys = [...new Set(validRings.flatMap((ring) => ring.map((point) => point[1])))].sort((a, b) => a - b);
+  let best: { point: Point; width: number } | null = null;
+  for (let i = 1; i < ys.length; i++) {
+    const y = (ys[i - 1] + ys[i]) / 2;
+    const intersections: number[] = [];
+    for (const ring of validRings) {
+      for (let j = 0; j < ring.length; j++) {
+        const a = ring[j], b = ring[(j + 1) % ring.length];
+        if ((a[1] > y) !== (b[1] > y)) intersections.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]));
+      }
+    }
+    intersections.sort((a, b) => a - b);
+    for (let j = 1; j < intersections.length; j += 2) {
+      const width = intersections[j] - intersections[j - 1];
+      const point: Point = [(intersections[j] + intersections[j - 1]) / 2, y];
+      if (width > 0 && (!best || width > best.width)) best = { point, width };
+    }
+  }
+  return best?.point ?? null;
+}
+
+function representativeFacilityPoint(geometry: Feature['geometry']): Point | null {
+  if (geometry?.type === 'Point') {
+    const point = geometry.coordinates as unknown;
+    if (Array.isArray(point) && point.length >= 2 &&
+        Number.isFinite(Number(point[0])) && Number.isFinite(Number(point[1]))) return [Number(point[0]), Number(point[1])];
+    return null;
+  }
+  if (geometry?.type === 'Polygon') return polygonInteriorPoint(geometry.coordinates);
+  if (geometry?.type === 'MultiPolygon' && Array.isArray(geometry.coordinates)) {
+    const polygons = geometry.coordinates as unknown[][];
+    const largest = polygons.map((polygon) => {
+      const ring = Array.isArray(polygon[0]) ? polygon[0] as Point[] : [];
+      let area = 0;
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], b = ring[(i + 1) % ring.length];
+        area += a[0] * b[1] - b[0] * a[1];
+      }
+      return { point: polygonInteriorPoint(polygon), area: Math.abs(area) / 2 };
+    }).filter((item): item is { point: Point; area: number } => item.point !== null)
+      .sort((a, b) => b.area - a.area);
+    return largest[0]?.point ?? null;
+  }
+  return null;
+}
+
 export function parseFacilityFeatures(features: Feature[]): Facility[] {
   return features.map((feature, index) => {
     const properties = feature.properties ?? {};
-    const coordinates = feature.geometry?.coordinates as Point;
-    if (!Array.isArray(coordinates) || coordinates.length < 2 ||
-        !Number.isFinite(Number(coordinates[0])) || !Number.isFinite(Number(coordinates[1]))) return null;
+    const point = representativeFacilityPoint(feature.geometry);
+    if (!point) return null;
     return {
-      id: String(properties.id ?? index),
+      id: properties.id === undefined ? String(index) : (properties.osm_type ? String(properties.osm_type) + ':' : '') + String(properties.id),
       name: String(properties.name ?? properties.amenity ?? 'Unnamed healthcare facility'),
       category: String(properties.facility_category ?? properties.amenity ?? properties.healthcare ?? 'healthcare'),
-      point: coordinates,
+      point,
       node: '',
       snapMetres: 0,
     };
@@ -142,7 +231,7 @@ export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): Snapp
       if (previousSplit && Math.abs(split.along - previousSplit.along) <= 0.5) node = previousSplit.node;
       else if (split.along <= 0.5) node = edge.u;
       else if (totalGeometryLength - split.along <= 0.5) node = edge.v;
-      else node = 'snap:' + edge.key + ':' + split.id;
+      else node = 'snap:' + edge.id + ':' + split.id;
       snapped.set(split.id, { node, distance: split.distance });
       if (node !== edge.v && chain[chain.length - 1].node !== node) chain.push({ node, coordinate: split.coordinate, along: split.along });
       previousSplit = { node, along: split.along };
@@ -226,11 +315,14 @@ export function shortestPath(adjacency: Map<string, Edge[]>, start: string, end:
     nodes.push(cursor);
   }
   nodes.reverse();
-  const minutes = nodes.slice(1).reduce((sum, node) => {
-    const edge = previous.get(node)?.edge;
-    return sum + (edge ? edge.length / 1000 / edge.speed * 60 : 0);
-  }, 0);
-  return { distance, minutes, nodes };
+  const edges: Edge[] = [];
+  for (let i = 1; i < nodes.length; i++) {
+    const edge = previous.get(nodes[i])?.edge;
+    if (!edge) return null;
+    edges.push(edge);
+  }
+  const minutes = edges.reduce((sum, edge) => sum + edge.length / 1000 / edge.speed * 60, 0);
+  return { distance, minutes, nodes, edges };
 }
 
 export function shortestDistances(adjacency: Map<string, Edge[]>, start: string, closed: Set<string>) {
@@ -288,13 +380,10 @@ function interventionRecommendation(disconnected: number, extra: number) {
   return 'Verify the flow-corridor intersection on site before committing capital works; monitor and maintain local drainage.';
 }
 
-function routeGeometry(route: Route, adjacency: Map<string, Edge[]>) {
-  if (!route || route.nodes.length < 2) return [] as Point[];
+export function routeGeometry(route: Route) {
+  if (!route || route.edges.length === 0) return [] as Point[];
   const points: Point[] = [];
-  for (let i = 1; i < route.nodes.length; i++) {
-    const from = route.nodes[i - 1], to = route.nodes[i];
-    const edge = (adjacency.get(from) ?? []).find((candidate) => candidate.v === to);
-    if (!edge) continue;
+  for (const edge of route.edges) {
     if (!points.length) points.push(...edge.coords);
     else points.push(...edge.coords.slice(1));
   }
@@ -335,19 +424,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           responses[4].json() as Promise<{ candidates?: { key: string }[] }>,
           responses[5].json() as Promise<PopulationMetrics>,
         ]);
-        const edgeMap = new Map<string, Edge>();
-        for (const feature of roadData.features ?? []) {
-          const p = feature.properties ?? {};
-          const u = String(p.u ?? ''), v = String(p.v ?? '');
-          const coords = feature.geometry?.coordinates;
-          if (!u || !v || !Array.isArray(coords) || coords.length < 2) continue;
-          const key = keyFor(u, v);
-          const highway = String(p.highway ?? 'unclassified');
-          const length = Number(p.length) || haversine(coords[0] as Point, coords[coords.length - 1] as Point);
-          const edge: Edge = { key, u, v, length, coords: coords as Point[], highway, name: String(p.name ?? highway + ' road'), speed: speedFor(highway, p.maxspeed), oneway: ['yes', '1', 'true'].includes(String(p.oneway).toLowerCase()) };
-          edgeMap.set(key + ':' + u + ':' + v, edge);
-        }
-        const edgeList = Array.from(edgeMap.values());
+        const edgeList = parseRoadFeatures(roadData.features ?? []);
         const facilityList = parseFacilityFeatures(facilityData.features ?? []);
         const edgeKeys = new Set(edgeList.map((edge) => edge.key));
         const candidateMap = new Map<string, Candidate>();
@@ -495,8 +572,8 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return;
     setOrigin([lon, lat]);
   };
-  const routeLine = routeGeometry(selectedDisrupted, graph);
-  const baseLine = routeGeometry(selectedBaseline, graph);
+  const routeLine = routeGeometry(selectedDisrupted);
+  const baseLine = routeGeometry(selectedBaseline);
   useEffect(() => {
     if (loading || error || !mapHost.current || mapRef.current) return;
     const map = L.map(mapHost.current, { zoomControl: true, preferCanvas: true }).setView([origin[1], origin[0]], 14);

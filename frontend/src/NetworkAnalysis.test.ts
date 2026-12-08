@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildSnappedGraph, parseFacilityFeatures, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
+import { buildSnappedGraph, normalizeOsmRoadDirection, parseRoadFeatures, parseFacilityFeatures, routeGeometry, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
 
 function edge(u: string, v: string, length: number, key: string): Edge {
-  return { u, v, length, key, coords: [], highway: 'residential', name: key, speed: 20, oneway: false };
+  return { id: key, u, v, length, key, coords: [], highway: 'residential', name: key, speed: 20, oneway: false };
 }
 
 describe('road-network shortest path', () => {
@@ -26,6 +26,41 @@ describe('road-network shortest path', () => {
     expect(route?.nodes).toEqual(['A', 'B', 'D']);
   });
 
+  it('retains distinct OSM road features sharing the same endpoint nodes', () => {
+    const roads = parseRoadFeatures([
+      { type: 'Feature', properties: { id: 101, u: 'A', v: 'B', highway: 'residential', length: 100 }, geometry: { type: 'LineString', coordinates: [[0, 0], [0.01, 0]] } },
+      { type: 'Feature', properties: { id: 202, u: 'A', v: 'B', highway: 'service', length: 80 }, geometry: { type: 'LineString', coordinates: [[1, 1], [1.01, 1]] } },
+    ]);
+    expect(roads).toHaveLength(2);
+    expect(new Set(roads.map((road) => road.id)).size).toBe(2);
+    expect(new Set(roads.map((road) => road.key))).toEqual(new Set(['A|B']));
+  });
+
+  it('keeps virtual snap nodes separate on parallel road geometries', () => {
+    const first: Edge = { ...edge('A', 'B', 1000, 'A|B'), id: 'way:101', coords: [[0, 0], [0.01, 0]] };
+    const second: Edge = { ...edge('A', 'B', 1000, 'A|B'), id: 'way:202', coords: [[1, 1], [1.01, 1]] };
+    const network = buildSnappedGraph([first, second], [
+      { id: 'first-mid', point: [0.005, 0] },
+      { id: 'second-mid', point: [1.005, 1] },
+    ]);
+    const firstNode = network.snapped.get('first-mid')?.node;
+    const secondNode = network.snapped.get('second-mid')?.node;
+    expect(firstNode).not.toBe(secondNode);
+    expect(firstNode).toContain('way:101');
+    expect(secondNode).toContain('way:202');
+    expect(shortestPath(network.adjacency, firstNode!, secondNode!, new Set())).not.toBeNull();
+  });
+
+  it('uses the exact parallel road edge selected by Dijkstra for displayed geometry', () => {
+    const longer: Edge = { ...edge('A', 'B', 100, 'long'), coords: [[0, 0], [0.01, 0]] };
+    const shorter: Edge = { ...edge('A', 'B', 10, 'short'), coords: [[1, 1], [1.01, 1]] };
+    const graph = new Map<string, Edge[]>([['A', [longer, shorter]]]);
+    const route = shortestPath(graph, 'A', 'B', new Set());
+    expect(route?.distance).toBe(10);
+    expect(route?.edges).toEqual([shorter]);
+    expect(routeGeometry(route)).toEqual(shorter.coords);
+  });
+
   it('recalculates onto an alternative route when a link is closed', () => {
     const ab = edge('A', 'B', 2, 'AB');
     const ba = { ...ab, u: 'B', v: 'A' };
@@ -44,6 +79,18 @@ describe('road-network shortest path', () => {
     const route = shortestPath(graph, 'A', 'D', new Set(['AB']));
     expect(route?.distance).toBe(6);
     expect(route?.nodes).toEqual(['A', 'C', 'D']);
+  });
+
+  it('reverses OSM oneway=-1 links and their geometry', () => {
+    const original: Edge = { ...edge('A', 'B', 10, 'AB'), coords: [[0, 0], [1, 1]] };
+    const directed = normalizeOsmRoadDirection(original, '-1');
+    expect(directed.u).toBe('B');
+    expect(directed.v).toBe('A');
+    expect(directed.coords).toEqual([[1, 1], [0, 0]]);
+    expect(directed.oneway).toBe(true);
+    const graph = new Map<string, Edge[]>([['B', [directed]]]);
+    expect(shortestPath(graph, 'B', 'A', new Set())).not.toBeNull();
+    expect(shortestPath(graph, 'A', 'B', new Set())).toBeNull();
   });
 
   it('does not traverse a one-way link backwards', () => {
@@ -130,6 +177,45 @@ describe('road-segment snapping', () => {
 
 
 describe('healthcare facility data loading', () => {
+  it('converts polygon and multipolygon healthcare facilities to interior snap points', () => {
+    const facilities = parseFacilityFeatures([
+      {
+        type: 'Feature',
+        properties: { id: 42, osm_type: 'way', name: 'Polygon Clinic', amenity: 'clinic' },
+        geometry: { type: 'Polygon', coordinates: [[[0, 0], [0, 4], [4, 4], [4, 0], [0, 0]]] },
+      },
+      {
+        type: 'Feature',
+        properties: { id: 43, osm_type: 'relation', name: 'Large Hospital', healthcare: 'hospital' },
+        geometry: { type: 'MultiPolygon', coordinates: [
+          [[ [10, 10], [10, 11], [11, 11], [11, 10], [10, 10] ]],
+          [[ [20, 20], [20, 24], [24, 24], [24, 20], [20, 20] ]],
+        ] },
+      },
+    ]);
+    expect(facilities).toHaveLength(2);
+    expect(facilities[0].id).toBe('way:42');
+    expect(facilities[0].point).toEqual([2, 2]);
+    expect(facilities[1].id).toBe('relation:43');
+    expect(facilities[1].point).toEqual([22, 22]);
+  });
+
+  it('places polygon healthcare access points outside interior holes', () => {
+    const facilities = parseFacilityFeatures([{
+      type: 'Feature',
+      properties: { id: 'courtyard-clinic', name: 'Courtyard Clinic' },
+      geometry: { type: 'Polygon', coordinates: [
+        [[0, 0], [0, 10], [10, 10], [10, 0], [0, 0]],
+        [[3, 3], [7, 3], [7, 7], [3, 7], [3, 3]],
+      ] },
+    }]);
+    expect(facilities).toHaveLength(1);
+    const [x, y] = facilities[0].point;
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(x).toBeLessThanOrEqual(10);
+    expect(y).toBeLessThan(3);
+  });
+
   it('retains valid facility points before their graph snap is assigned', () => {
     const facilities = parseFacilityFeatures([
       { type: 'Feature', properties: { id: 'clinic-1', name: 'North Clinic', amenity: 'clinic' }, geometry: { type: 'Point', coordinates: [90.25, 23.84] } },
