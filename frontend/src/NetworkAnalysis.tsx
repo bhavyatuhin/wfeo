@@ -126,7 +126,7 @@ export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): Snapp
       else if (totalGeometryLength - split.along <= 0.5) node = edge.v;
       else node = 'snap:' + edge.key + ':' + split.id;
       snapped.set(split.id, { node, distance: split.distance });
-      if (chain[chain.length - 1].node !== node) chain.push({ node, coordinate: split.coordinate, along: split.along });
+      if (node !== edge.v && chain[chain.length - 1].node !== node) chain.push({ node, coordinate: split.coordinate, along: split.along });
       previousSplit = { node, along: split.along };
     }
     chain.push({ node: edge.v, coordinate: edge.coords[edge.coords.length - 1], along: totalGeometryLength });
