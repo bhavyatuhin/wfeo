@@ -65,6 +65,7 @@ The current web interface supports study-area discovery, mapped context layers (
 | [Savar A1 remediation report](reports/SAVAR_A1_DRAINAGE_GAP_REMEDIATION_20261208.md) | Executed Savar drainage, rainfall, Sentinel-1 catalogue and population-weighted access work; remaining evidence gaps |
 | [Savar field-validation protocol](docs/SAVAR_A1_FIELD_VALIDATION_PROTOCOL.md) | Field-ready drainage, road-passability and flood-incident observation protocol |
 | [BWDB SW69 data request](docs/requests/BWDB_SW69_DATA_REQUEST.md) | Prepared request for historical river-stage observations and required metadata |
+| [Survey of Bangladesh / NSDI request](docs/requests/SOB_SAVAR_TOPOGRAPHIC_GIS_REQUEST.md) | Request for Savar topographic GIS sheets and nearby MSL vertical-control points |
 | [reports/data_audit/data_inventory_report.md](reports/data_audit/data_inventory_report.md) | Current tracked-data inventory, LFS verification and exact duplicate report |
 | [reports/DATA_DUPLICATE_REVIEW_20261207.md](reports/DATA_DUPLICATE_REVIEW_20261207.md) | Exact duplicate file review; no evidence deleted |
 | [Savar N5 v2 analysis](data/processed/savar/network_resilience/n5_event_accessibility_v2/analysis_summary.json) | Reproducible Savar event-location road-disruption scenario and caveats |
