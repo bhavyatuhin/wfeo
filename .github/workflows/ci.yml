@@ -39,6 +39,8 @@ jobs:
         working-directory: frontend
       - run: npm run typecheck && npm test && npm run build
         working-directory: frontend
+      - run: node -e "JSON.parse(require('fs').readFileSync('vercel.json', 'utf8'))"
+        working-directory: frontend
       - name: Install browser automation runtime
         run: |
           npm install --no-save --no-package-lock playwright
