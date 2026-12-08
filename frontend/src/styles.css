@@ -2313,3 +2313,13 @@ input.select {
 .scenario-workspace > .ops-workspace { flex: none; min-height: auto; overflow: visible; width: 100%; }
 
 .network-table-wrap [data-impact="unknown"] { color: var(--text-faint); }
+
+/* R-ACCESS scenario export actions */
+.network-export-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border: 1px solid var(--line); background: var(--bg-1); }
+.network-export-bar > div:first-child { display: grid; gap: 3px; }
+.network-export-bar strong { color: var(--text); font: 600 11px var(--font-data); letter-spacing: .06em; }
+.network-export-bar small { color: var(--text-dim); font-size: 12px; }
+.network-export-bar > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; }
+.network-export-bar button { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 8px 11px; color: var(--text); background: var(--bg-2); font: 500 11px var(--font-data); cursor: pointer; }
+.network-export-bar button:hover { border-color: var(--signal); color: var(--signal); }
+@media (max-width: 680px) { .network-export-bar { align-items: flex-start; flex-direction: column; } .network-export-bar > div:last-child { width: 100%; } }

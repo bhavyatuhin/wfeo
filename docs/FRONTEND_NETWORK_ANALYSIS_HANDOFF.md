@@ -12,12 +12,16 @@ Last updated: 2026-12-09
 - New `frontend/src/NetworkAnalysis.tsx` component integrated into the Scenarios tab in `frontend/src/App.tsx`.
 - Browser-side road graph built from committed GeoJSON road segments using their OSM `u` and `v` node identifiers.
 - Heap-based Dijkstra routing, with one-way road direction respected and two-way roads represented in both directions.
-- Origin coordinate inputs; origin and healthcare facilities are snapped to the nearest graph node.
+- Origin coordinate inputs; origin and healthcare facilities are projected onto their nearest road segment. The selected segment is split into virtual routable sub-edges so routes can start/end mid-link; one-way direction and original closure-link identity are preserved.
+- Baseline/disrupted route polylines retain intermediate road geometry. Origin and facility snap offsets are surfaced, with a warning when the origin is more than 250 m from mapped roads.
 - Baseline route and alternative route recalculation when exposure-screened road links are hypothetically closed.
 - Closure candidates are drawn from stable and sensitivity-tested 10-hectare terrain-flow/road intersection datasets. A candidate is a screening lead, not a confirmed flooded road.
 - Precomputed top-50 one-link stress-test shortlists were added at `data/processed/savar/network_resilience/route_criticality_candidates.json` and `data/processed/bhayli/network_resilience/route_criticality_candidates.json`. They are ranked by facility disconnections and aggregate detour from each region's reference origin; the browser recalculates those candidate impacts for the active origin.
 - Leaflet route map: blue baseline path, red disrupted path, amber dashed simulated closures, green trip origin, healthcare facility markers.
-- Healthcare facility accessibility matrix comparing baseline/disrupted network distance and reachability.
+- Healthcare facility accessibility matrix comparing baseline/disrupted network distance and reachability, including each facility's road snap offset.
+- Population-weighted reference-access panel loaded from the committed 2025 WorldPop analyses for Savar and Bhayli. It reports estimated study population, population with a baseline route, baseline-unreachable population, reference-closure impacts, weighted network distances and snap diagnostics. It explicitly labels the reference closure as separate from the interactive closure selection.
+- Scenario export actions: versioned JSON report for the active origin/closure set and CSV facility impact matrix. CSV quoting and spreadsheet formula-prefix neutralization are covered by unit tests.
+- Multi-closure marginal contribution analysis: for each selected closure, the interface temporarily restores that one link while keeping the other selected links closed, then reports facilities recovered and aggregate network-distance savings. This distinguishes combined-scenario marginal impact from independent single-link screening scores.
 - Intervention ranking for selected closure links using facilities disconnected and aggregate extra network distance, with action recommendations that change according to modeled access impact.
 - Synthetic water-level/incident workflow remains below the network analysis.
 - Styles added to `frontend/src/styles.css`.
@@ -48,18 +52,18 @@ The four road/facility/exposure datasets plus the region-specific ranked-candida
 - The intervention rank is a screening priority for the selected closure candidates, not a construction-ready engineering design.
 
 ## Validation status
-- Frontend typecheck, all 15 tests, and production build passed in GitHub Actions run `48146133312` (commit `52d734d7e03639d320e8def41b7a4d93df8d6e12`).
+- Frontend typecheck, all 19 tests, and production build passed in GitHub Actions run `48147502509` (commit `13e6040e05a8c693a9e0e35a0fe51c47d04e7811`). This includes 9 network-analysis tests covering shortest paths, alternatives, one-way behavior, road-interior snapping, closure identity after splitting, coincident snaps and endpoint snaps.
 - The frontend job is green; the unrelated backend job was still running when this handoff was updated. Backend remains outside the requested scope.
 - Browser-level testing is still required for raw GeoJSON loading, Leaflet tiles, Savar/Bhayli switching, and whether the selected closure changes routes in the live UI.
 
 ## Next work
-1. Verify the latest frontend CI run and fix any failures.
-2. Run the frontend in a browser and confirm all five data requests succeed for both study areas.
+1. Run browser-level verification and confirm all six static data requests (roads, facilities, stable exposure, sensitivity exposure, candidate priorities, population metrics) succeed for both study areas; verify Leaflet tiles, region switching and scenario downloads.
+2. Validate road-segment snapping distances against the real OSM geometries and review any origin/facility offsets above 250 m.
 3. Verify the 50 ranked closure candidates match the road graph for both areas; inspect OSM node identifiers and exposure schemas if any are missing. Data audit: 593/594 Savar exposure features and 728/738 Bhayli exposure features matched unique road links. The top reference-origin stress-test link disconnected 5/87 Savar healthcare points and 12/12 Bhayli healthcare points.
-4. Improve route snapping by splitting the nearest road edge rather than snapping only to its endpoint node.
-5. Add multi-origin/community demand points and validated population weights where available; then calculate population-weighted access loss.
+4. Extend the population-weighted analysis to recompute impacts for the active interactive closure set. The current population panel is a precomputed study-wide reference stress test, not a live recalculation of the selected checkbox scenario. The manifest references source TIFF rasters, but the browser module does not load or process those rasters.
+5. Add map-based multi-origin/community demand selection and validated population-cell weights; calculate population-weighted access loss without treating disconnected map components as proof of real-world inaccessibility.
 6. Improve intervention ranking by testing each candidate against all facilities and adding cost/feasibility evidence where grounded.
-7. Add scenario export (CSV/JSON) and a concise evidence/methodology report for the prototype demonstration.
+7. Add a concise evidence/methodology report for the prototype demonstration, and include export provenance and analysis version metadata.
 
 ## New-chat continuation prompt
-Continue the WFEO R-ACCESS project in repository `bhavyatuhin/wfeo`. Read `docs/FRONTEND_NETWORK_ANALYSIS_HANDOFF.md` first. Work frontend-only unless explicitly told otherwise. The immediate goal is to validate and improve the new browser-side road-network routing, hypothetical flood-related closure simulation, alternative route calculation, healthcare accessibility matrix, and intervention ranking. Do not describe simulated closures as observed floods. Check the latest CI run and inspect actual GeoJSON schemas before making assumptions.
+Continue the WFEO R-ACCESS project in repository `bhavyatuhin/wfeo`. Read `docs/FRONTEND_NETWORK_ANALYSIS_HANDOFF.md` first. Work frontend-only unless explicitly told otherwise. The immediate goal is to browser-verify the road-segment-snapped routing, hypothetical flood-related closure simulation, alternative route calculation, healthcare accessibility matrix, population-weighted reference panel, and intervention ranking. Do not describe simulated closures as observed floods. Check the latest CI run and inspect actual GeoJSON schemas before making assumptions.

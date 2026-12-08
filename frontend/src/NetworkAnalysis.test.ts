@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
+import { buildSnappedGraph, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
 
 function edge(u: string, v: string, length: number, key: string): Edge {
   return { u, v, length, key, coords: [], highway: 'residential', name: key, speed: 20, oneway: false };
@@ -75,5 +75,55 @@ describe('road-network shortest path', () => {
     const ab = edge('A', 'B', 2, 'AB');
     const graph = new Map<string, Edge[]>([['A', [ab]]]);
     expect(shortestPath(graph, 'A', 'B', new Set(['AB']))).toBeNull();
+  });
+});
+
+
+describe('road-segment snapping', () => {
+  it('projects points onto a road interior and splits the edge for routing', () => {
+    const road: Edge = { ...edge('A', 'B', 1000, 'AB'), coords: [[0, 0], [0.01, 0]], oneway: false };
+    const network = buildSnappedGraph([road], [
+      { id: 'origin', point: [0.005, 0.0002] },
+      { id: 'facility', point: [0.008, -0.0001] },
+    ]);
+    const origin = network.snapped.get('origin');
+    const facility = network.snapped.get('facility');
+    expect(origin?.node).not.toBe('A');
+    expect(origin?.node).not.toBe('B');
+    expect(origin?.distance).toBeLessThan(25);
+    expect(facility?.distance).toBeLessThan(15);
+    const route = shortestPath(network.adjacency, origin!.node, facility!.node, new Set());
+    expect(route).not.toBeNull();
+    expect(route!.distance).toBeGreaterThan(250);
+    expect(route!.distance).toBeLessThan(400);
+  });
+
+  it('preserves one-way direction after splitting a road at a snapped point', () => {
+    const road: Edge = { ...edge('A', 'B', 1000, 'AB'), coords: [[0, 0], [0.01, 0]], oneway: true };
+    const network = buildSnappedGraph([road], [{ id: 'mid', point: [0.005, 0] }]);
+    const mid = network.snapped.get('mid')!.node;
+    expect(shortestPath(network.adjacency, 'A', mid, new Set())).not.toBeNull();
+    expect(shortestPath(network.adjacency, mid, 'B', new Set())).not.toBeNull();
+    expect(shortestPath(network.adjacency, 'B', mid, new Set())).toBeNull();
+    expect(shortestPath(network.adjacency, mid, 'A', new Set())).toBeNull();
+  });
+
+  it('keeps a split road closed when its original link is simulated closed', () => {
+    const road: Edge = { ...edge('A', 'B', 1000, 'AB'), coords: [[0, 0], [0.01, 0]], oneway: false };
+    const network = buildSnappedGraph([road], [{ id: 'mid', point: [0.005, 0] }]);
+    const mid = network.snapped.get('mid')!.node;
+    expect(shortestPath(network.adjacency, 'A', mid, new Set(['AB']))).toBeNull();
+  });
+
+  it('coalesces coincident snaps and does not create endpoint self-loops', () => {
+    const road: Edge = { ...edge('A', 'B', 1000, 'AB'), coords: [[0, 0], [0.01, 0]], oneway: false };
+    const network = buildSnappedGraph([road], [
+      { id: 'same-1', point: [0.005, 0] },
+      { id: 'same-2', point: [0.005, 0] },
+      { id: 'at-end', point: [0.01, 0] },
+    ]);
+    expect(network.snapped.get('same-1')?.node).toBe(network.snapped.get('same-2')?.node);
+    expect(network.snapped.get('at-end')?.node).toBe('B');
+    expect((network.adjacency.get('B') ?? []).every((candidate) => candidate.v !== 'B')).toBe(true);
   });
 });
