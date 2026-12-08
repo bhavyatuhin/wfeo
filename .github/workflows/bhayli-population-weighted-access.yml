@@ -7,6 +7,8 @@ on:
       - "data/manifests/bhayli_population_access_config.json"
       - "data/boundaries/bhayli_study_area.geojson"
       - "data/raw/osm_extracts/western-zone-latest.osm.pbf"
+      - "scripts/build_bhayli_population_weighted_access.py"
+      - ".github/workflows/bhayli-population-weighted-access.yml"
   workflow_dispatch:
 
 permissions:
@@ -78,6 +80,12 @@ jobs:
               assert src.crs.to_epsg() == 4326
               assert src.width > 0 and src.height > 0
           metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+          cells_path = Path("data/processed/bhayli/engineering/population_weighted_access_v1/population_cells.json")
+          cells = json.loads(cells_path.read_text(encoding="utf-8"))
+          assert cells["schema_version"] == 1 and cells["study_area_id"] == "bhayli"
+          assert len(cells["cells"]) == metrics["population_cell_count"]
+          assert abs(sum(cell["population"] for cell in cells["cells"]) - metrics["population_estimate_exact_boundary"]) < 0.01
+          assert all(cell["node_id"] and cell["snap_distance_m"] >= 0 for cell in cells["cells"])
           manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
           base = Path("data/processed/bhayli")
           inventory = json.loads((base / "transport_network/bhayli_osm_buffer_2km_inventory.json").read_text(encoding="utf-8"))

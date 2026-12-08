@@ -88,6 +88,12 @@ jobs:
               assert src.crs.to_epsg() == 4326
               assert src.width > 0 and src.height > 0
           metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+          cells_path = Path("data/processed/savar/engineering/population_weighted_access_v1/population_cells.json")
+          cells = json.loads(cells_path.read_text(encoding="utf-8"))
+          assert cells["schema_version"] == 1 and cells["study_area_id"] == "savar"
+          assert len(cells["cells"]) == metrics["population_cell_count"]
+          assert abs(sum(cell["population"] for cell in cells["cells"]) - metrics["population_estimate_exact_boundary"]) < 0.01
+          assert all(cell["node_id"] and cell["snap_distance_m"] >= 0 for cell in cells["cells"])
           manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
           inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
           base = Path("data/processed/savar")
