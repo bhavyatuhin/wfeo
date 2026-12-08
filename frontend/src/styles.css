@@ -2307,3 +2307,7 @@ input.select {
   .network-card-title { align-items: flex-start; flex-direction: column; }
   .network-card-title select { max-width: 100%; width: 100%; }
 }
+
+.scenario-workspace { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+.scenario-workspace > .network-analysis,
+.scenario-workspace > .ops-workspace { flex: none; min-height: auto; overflow: visible; width: 100%; }
