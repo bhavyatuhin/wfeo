@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSnappedGraph, parseFacilityFeatures, routeGeometry, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
+import { buildSnappedGraph, normalizeOsmRoadDirection, parseFacilityFeatures, routeGeometry, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
 
 function edge(u: string, v: string, length: number, key: string): Edge {
   return { u, v, length, key, coords: [], highway: 'residential', name: key, speed: 20, oneway: false };
@@ -54,6 +54,18 @@ describe('road-network shortest path', () => {
     const route = shortestPath(graph, 'A', 'D', new Set(['AB']));
     expect(route?.distance).toBe(6);
     expect(route?.nodes).toEqual(['A', 'C', 'D']);
+  });
+
+  it('reverses OSM oneway=-1 links and their geometry', () => {
+    const original: Edge = { ...edge('A', 'B', 10, 'AB'), coords: [[0, 0], [1, 1]] };
+    const directed = normalizeOsmRoadDirection(original, '-1');
+    expect(directed.u).toBe('B');
+    expect(directed.v).toBe('A');
+    expect(directed.coords).toEqual([[1, 1], [0, 0]]);
+    expect(directed.oneway).toBe(true);
+    const graph = new Map<string, Edge[]>([['B', [directed]]]);
+    expect(shortestPath(graph, 'B', 'A', new Set())).not.toBeNull();
+    expect(shortestPath(graph, 'A', 'B', new Set())).toBeNull();
   });
 
   it('does not traverse a one-way link backwards', () => {
