@@ -52,12 +52,25 @@ try {
     };
     const baselineCount = await presetCount('Baseline');
     const localizedCount = await presetCount('Lower stress');
+    const localizedImpacts = await workspace.locator('.network-matrix [data-impact="detour"], .network-matrix [data-impact="critical"]').count();
     const moderateCount = await presetCount('Moderate stress');
+    const moderateImpacts = await workspace.locator('.network-matrix [data-impact="detour"], .network-matrix [data-impact="critical"]').count();
     const highCount = await presetCount('High stress');
+    const highImpacts = await workspace.locator('.network-matrix [data-impact="detour"], .network-matrix [data-impact="critical"]').count();
     assert.equal(baselineCount, 0, `${studyId}: baseline must not close links`);
     assert.ok(localizedCount > 0, `${studyId}: localized preset selected no links`);
     assert.ok(moderateCount >= localizedCount, `${studyId}: moderate preset must not be weaker than localized`);
     assert.ok(highCount >= moderateCount, `${studyId}: high preset must not be weaker than moderate`);
+    assert.ok(moderateImpacts >= localizedImpacts, `${studyId}: moderate stress must not improve facility access versus localized stress`);
+    assert.ok(highImpacts >= moderateImpacts, `${studyId}: high stress must not improve facility access versus moderate stress`);
+    const highScenarioDownloadPromise = page.waitForEvent('download');
+    await workspace.getByRole('button', { name: 'Export scenario JSON' }).click();
+    const highScenarioDownload = await highScenarioDownloadPromise;
+    const highScenarioPath = await highScenarioDownload.path();
+    assert.ok(highScenarioPath);
+    const highScenario = JSON.parse(await readFile(highScenarioPath, 'utf8'));
+    assert.equal(highScenario.scenario.conditionPreset, 'high');
+    assert.equal(highScenario.scenario.selectedClosureCount, highCount);
     await workspace.getByRole('button', { name: 'Baseline', exact: true }).click();
     await page.waitForFunction(() => {
       const node = document.querySelector('.network-analysis > .network-kpis > div:nth-child(4) strong');
