@@ -496,7 +496,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   const [populationCells, setPopulationCells] = useState<PopulationCell[]>([]);
   const [selectedClosures, setSelectedClosures] = useState<string[]>([]);
   const [conditionPreset, setConditionPreset] = useState<FloodConditionPreset>('localized');
-  const [waterDepthMm, setWaterDepthMm] = useState(100);
+  const [waterDepthMm, setWaterDepthMm] = useState(0);
   const [autoScenarioApplied, setAutoScenarioApplied] = useState(false);
   const [selectedFacility, setSelectedFacility] = useState('');
   const [loading, setLoading] = useState(true);
@@ -575,6 +575,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     const point = SOURCES[studyId].origin;
     setOrigin(point);
     setOriginText({ lat: String(point[1]), lon: String(point[0]) });
+    setWaterDepthMm(0);
   }, [studyId]);
 
   const snapInputs = useMemo(() => [
