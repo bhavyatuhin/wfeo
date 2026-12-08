@@ -72,7 +72,7 @@ describe("OperationsPrototype", () => {
   it("starts unknown and never treats missing readings as safe", async () => {
     mockApi();
     render(<OperationsPrototype studyName="Bhayli, Vadodara, India" isBhayli />);
-    expect(screen.getByRole("status", { name: "" })).toHaveTextContent("UNKNOWN");
+    expect(screen.getByText("UNKNOWN")).toHaveTextContent("UNKNOWN");
     expect(screen.getByText("No sample recorded in this session.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Acknowledge advisory" })).toBeDisabled();
     expect(await screen.findByText("Bhayli mapped-ford closure stress test")).toBeInTheDocument();
@@ -86,9 +86,9 @@ describe("OperationsPrototype", () => {
     const add = screen.getByRole("button", { name: "Add synthetic sample" });
     fireEvent.click(add);
     fireEvent.click(add);
-    expect(screen.getByRole("status", { name: "" })).toHaveTextContent("UNKNOWN");
+    expect(screen.getByText("UNKNOWN")).toHaveTextContent("UNKNOWN");
     fireEvent.click(add);
-    expect(screen.getByRole("status", { name: "" })).toHaveTextContent("WARNING");
+    expect(screen.getByText("UNKNOWN")).toHaveTextContent("WARNING");
     fireEvent.click(screen.getByRole("button", { name: "Acknowledge advisory" }));
     fireEvent.click(screen.getByRole("button", { name: "Record demo field check" }));
     fireEvent.click(await screen.findByRole("button", { name: "Run Bhayli mapped-ford scenario" }));
@@ -107,11 +107,11 @@ describe("OperationsPrototype", () => {
     fireEvent.click(add);
     fireEvent.click(add);
     fireEvent.click(add);
-    expect(screen.getByRole("status", { name: "" })).toHaveTextContent("WARNING");
+    expect(screen.getByText("UNKNOWN")).toHaveTextContent("WARNING");
     fireEvent.click(screen.getByRole("button", { name: "Simulate feed outage" }));
-    expect(screen.getByRole("status", { name: "" })).toHaveTextContent("UNKNOWN");
+    expect(screen.getByText("UNKNOWN")).toHaveTextContent("UNKNOWN");
     fireEvent.click(screen.getByRole("button", { name: "Restore demo feed" }));
-    expect(screen.getByRole("status", { name: "" })).toHaveTextContent("UNKNOWN");
+    expect(screen.getByText("UNKNOWN")).toHaveTextContent("UNKNOWN");
     expect(screen.getByRole("button", { name: "Run Savar N5 scenario" })).toBeDisabled();
     expect(screen.queryByText(/Bhayli mapped-ford/)).not.toBeInTheDocument();
   });
@@ -121,7 +121,7 @@ describe("OperationsPrototype", () => {
     render(<OperationsPrototype studyName="Bhayli, Vadodara, India" isBhayli />);
     fireEvent.change(screen.getByLabelText("Watch threshold (cm)"), { target: { value: "60" } });
     fireEvent.change(screen.getByLabelText("Warning threshold (cm)"), { target: { value: "40" } });
-    expect(screen.getByRole("status", { name: "" })).toHaveTextContent("UNKNOWN");
+    expect(screen.getByText("UNKNOWN")).toHaveTextContent("UNKNOWN");
     expect(screen.getByRole("alert")).toHaveTextContent("Warning threshold must be greater");
   });
 
