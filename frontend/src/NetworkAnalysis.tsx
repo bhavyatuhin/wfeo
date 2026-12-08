@@ -304,30 +304,29 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   }, [loading, error, autoScenarioApplied, candidateImpacts]);
 
   const closures = useMemo(() => new Set(selectedClosures), [selectedClosures]);
-  const baselineRoutes = useMemo(() => {
-    if (!roads.length || !snappedOrigin.node) return new Map<string, Route>();
-    const result = new Map<string, Route>();
-    facilities.forEach((facility) => result.set(facility.id, shortestPath(graph, snappedOrigin.node, facility.node, new Set())));
-    return result;
-  }, [roads, graph, facilities, snappedOrigin.node]);
-  const disruptedRoutes = useMemo(() => {
-    if (!roads.length || !snappedOrigin.node) return new Map<string, Route>();
-    const result = new Map<string, Route>();
-    facilities.forEach((facility) => result.set(facility.id, shortestPath(graph, snappedOrigin.node, facility.node, closures)));
-    return result;
-  }, [roads, graph, facilities, closures, snappedOrigin.node]);
+  const disruptedDistanceMap = useMemo(() => {
+    if (!roads.length || !snappedOrigin.node) return new Map<string, number>();
+    return shortestDistances(graph, snappedOrigin.node, closures);
+  }, [roads, graph, closures, snappedOrigin.node]);
   const selected = facilities.find((facility) => facility.id === selectedFacility) ?? facilities[0];
-  const selectedBaseline = selected ? baselineRoutes.get(selected.id) ?? null : null;
-  const selectedDisrupted = selected ? disruptedRoutes.get(selected.id) ?? null : null;
+  const selectedBaseline = useMemo(
+    () => selected && snappedOrigin.node ? shortestPath(graph, snappedOrigin.node, selected.node, new Set()) : null,
+    [selected?.node, graph, snappedOrigin.node],
+  );
+  const selectedDisrupted = useMemo(
+    () => selected && snappedOrigin.node ? shortestPath(graph, snappedOrigin.node, selected.node, closures) : null,
+    [selected?.node, graph, snappedOrigin.node, closures],
+  );
   const matrix = facilities.map((facility) => {
-    const before = baselineRoutes.get(facility.id) ?? null, after = disruptedRoutes.get(facility.id) ?? null;
-    return { facility, before, after, delta: before && after ? after.distance - before.distance : null };
+    const beforeDistance = baselineDistanceMap.get(facility.node);
+    const afterDistance = disruptedDistanceMap.get(facility.node);
+    return { facility, beforeDistance, afterDistance, delta: beforeDistance !== undefined && afterDistance !== undefined ? afterDistance - beforeDistance : null };
   }).sort((a, b) => {
-    const impact = (row: { before: Route; after: Route; delta: number | null }) => row.before && !row.after ? Number.POSITIVE_INFINITY : row.delta ?? -1;
+    const impact = (row: { beforeDistance: number | undefined; afterDistance: number | undefined; delta: number | null }) => row.beforeDistance !== undefined && row.afterDistance === undefined ? Number.POSITIVE_INFINITY : row.delta ?? -1;
     return impact(b) - impact(a);
   });
-  const impacted = matrix.filter((row) => row.before && !row.after).length;
-  const detoured = matrix.filter((row) => row.before && row.after && (row.delta ?? 0) > 5).length;
+  const impacted = matrix.filter((row) => row.beforeDistance !== undefined && row.afterDistance === undefined).length;
+  const detoured = matrix.filter((row) => row.beforeDistance !== undefined && row.afterDistance !== undefined && (row.delta ?? 0) > 5).length;
   const rankedInterventions = selectedClosures.map((key) => candidateImpacts.find((item) => item.key === key)).filter((item): item is (typeof candidateImpacts)[number] => Boolean(item));
 
   const toggleClosure = (key: string) => setSelectedClosures((current) => current.includes(key) ? current.filter((item) => item !== key) : [...current, key]);
