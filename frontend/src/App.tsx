@@ -649,62 +649,10 @@ function animateIn(layer: L.GeoJSON, id: ApiLayer, basemap: BasemapId): void {
 /* ---- backend connection: /api/health checks service liveness; /api/datasets discovers study areas ---- */
 
 function useBackend(): { state: BackendState; list: DatasetList | null; catalogError: string | null } {
-  const [state, setState] = useState<BackendState>('checking');
-  const [list, setList] = useState<DatasetList | null>(null);
-  const [catalogError, setCatalogError] = useState<string | null>(null);
-  const lastSig = useRef('');
-
-  useEffect(() => {
-    let alive = true;
-    let checking = false;
-    const check = async () => {
-      if (!alive || checking) return;
-      checking = true;
-      try {
-        // A free hosted backend may be asleep. Give its cold start time to finish
-        // instead of declaring it offline after the previous six-second cutoff.
-        const healthController = new AbortController();
-        const healthTimer = window.setTimeout(() => healthController.abort(), 90_000);
-        try {
-          await getJson<{ status: string }>('/api/health', healthController.signal);
-          if (!alive) return;
-          setState('online');
-        } catch {
-          if (alive) { setList(STATIC_DATASET_LIST); setCatalogError(null); setState('static'); }
-          return;
-        } finally {
-          window.clearTimeout(healthTimer);
-        }
-
-        const catalogController = new AbortController();
-        const catalogTimer = window.setTimeout(() => catalogController.abort(), 60_000);
-        try {
-          const data = await getJson<DatasetList>('/api/datasets', catalogController.signal);
-          if (!alive) return;
-          const sig = JSON.stringify(data);
-          if (sig !== lastSig.current) {
-            lastSig.current = sig;
-            setList(data);
-          }
-          setCatalogError(null);
-        } catch (err: unknown) {
-          if (alive) { setList(STATIC_DATASET_LIST); setCatalogError(`Live catalog unavailable; using committed repository data (${errText(err)}).`); }
-        } finally {
-          window.clearTimeout(catalogTimer);
-        }
-      } finally {
-        checking = false;
-      }
-    };
-    void check();
-    const id = window.setInterval(() => void check(), 30_000);
-    return () => {
-      alive = false;
-      window.clearInterval(id);
-    };
-  }, []);
-
-  return { state, list, catalogError };
+  // This is a GitHub-hosted, backend-independent workspace. Load committed data
+  // immediately; never make the whole interface appear offline because an API
+  // service is not part of this deployment.
+  return { state: 'static', list: STATIC_DATASET_LIST, catalogError: null };
 }
 
 /* ---- live hydrology for one point (Copernicus-derived, via Open-Meteo) ---- */
@@ -865,9 +813,9 @@ function GaugeMark() {
    ────────────────────────────────────────────────────────────── */
 
 const BACKEND_LABEL: Record<BackendState, string> = {
-  checking: 'Checking backend',
-  online: 'Backend online',
-  static: 'Workspace ready · static data',
+  checking: 'Preparing workspace',
+  online: 'Workspace ready',
+  static: 'Workspace ready · GitHub data',
 };
 
 function StatusPill({ state }: { state: BackendState }) {
@@ -1763,8 +1711,7 @@ ro?.observe(host);
   };
 
   const facilityLegend = cid && rid && layerOn.facilities ? legend[layerKey(cid, rid, 'facilities')] : undefined;
-  const apiLabel =
-    backend === 'online' ? 'API connected' : backend === 'checking' ? 'Checking API connection' : 'Static repository data';
+  const apiLabel = 'GitHub repository data · ready';
   const featureRows = useMemo(() => {
     if (!feature) return [];
     const seen = new Set<string>();
@@ -2234,16 +2181,12 @@ ro?.observe(host);
                     <Section title="Data connection">
                       <ul className="status-list">
                         <li>
-                          <span>Backend API</span>
-                          <Tag tone={backend === 'online' ? 'ok' : backend === 'checking' ? 'warn' : 'bad'}>
-                            {backend === 'online' ? 'Online' : backend === 'checking' ? 'Checking' : 'Offline'}
-                          </Tag>
+                          <span>Workspace data</span>
+                          <Tag tone="ok">Repository ready</Tag>
                         </li>
                         <li>
                           <span>Study-area catalog</span>
-                          <Tag tone={backend !== 'online' ? 'off' : catalogError ? 'bad' : datasets.length ? 'ok' : 'warn'}>
-                            {backend !== 'online' ? 'Unknown' : catalogError ? 'Error' : datasets.length ? `${datasets.length} found` : 'None'}
-                          </Tag>
+                          <Tag tone={datasets.length ? 'ok' : 'warn'}>{datasets.length ? `${datasets.length} ready` : 'Unavailable'}</Tag>
                         </li>
                         <li>
                           <span>Live hydrology</span>
@@ -2256,7 +2199,7 @@ ro?.observe(host);
                           <Tag tone="warn">Pending</Tag>
                         </li>
                       </ul>
-                      {backend === 'static' && <p className="note">The API is not connected. The map and committed GeoJSON layers are loaded directly from the GitHub repository. Live scenario recomputation and API summaries are unavailable in this mode.</p>}
+                      {backend === 'static' && <p className="note">The workspace runs from committed GitHub GeoJSON data. Map layers and study-area selection do not depend on a backend service. Live network-scenario recomputation is not included in this static mode.</p>}
                       {backend === 'online' && catalogError && (
                         <p className="note note-bad">Dataset catalog unavailable: {catalogError}</p>
                       )}
