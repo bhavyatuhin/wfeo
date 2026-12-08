@@ -14,4 +14,18 @@ services:
       - key: APP_ENV
         value: production
       - key: CORS_ORIGINS
-        value: https://wfeo.vercel.app,http://localhost:5173
+        value: https://r-access-web.onrender.com,https://wfeo.vercel.app,http://localhost:5173
+
+  - type: web
+    name: r-access-web
+    runtime: static
+    buildCommand: cd frontend && npm ci && npm run build
+    staticPublishPath: frontend/dist
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: VITE_API_URL
+        value: https://r-access-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
