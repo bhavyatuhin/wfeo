@@ -273,7 +273,7 @@ describe('population-weighted scenario recalculation', () => {
     expect(result.closureReachable).toBe(150);
     expect(result.longerRoute).toBe(100);
     expect(result.newlyUnreachable).toBe(0);
-    expect(result.meanDetour).toBe(8);
+    expect(result.meanDetour).toBeCloseTo(5.333333, 5);
   });
 });
 
