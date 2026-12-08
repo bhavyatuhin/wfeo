@@ -114,8 +114,6 @@ describe('road-segment snapping', () => {
     const mid = network.snapped.get('mid')!.node;
     expect(shortestPath(network.adjacency, 'A', mid, new Set(['AB']))).toBeNull();
   });
-});
-
 
   it('coalesces coincident snaps and does not create endpoint self-loops', () => {
     const road: Edge = { ...edge('A', 'B', 1000, 'AB'), coords: [[0, 0], [0.01, 0]], oneway: false };
@@ -128,3 +126,4 @@ describe('road-segment snapping', () => {
     expect(network.snapped.get('at-end')?.node).toBe('B');
     expect((network.adjacency.get('B') ?? []).every((candidate) => candidate.v !== 'B')).toBe(true);
   });
+});
