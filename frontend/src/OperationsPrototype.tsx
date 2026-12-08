@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 type AlertState = "unknown" | "normal" | "watch" | "warning";
 
@@ -19,7 +19,7 @@ function classify(samples: number[], watch: number, warning: number): AlertState
   return "normal";
 }
 
-export default function OperationsPrototype({ studyName, isBhayli, apiBase = "", onScenarioResult }: Props) {
+export default function OperationsPrototype({ studyName, onScenarioResult }: Props) {
   const [reading, setReading] = useState(18);
   const [watchThreshold, setWatchThreshold] = useState(30);
   const [warningThreshold, setWarningThreshold] = useState(45);
