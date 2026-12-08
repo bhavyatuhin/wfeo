@@ -192,18 +192,18 @@ interface HydroState {
    ────────────────────────────────────────────────────────────── */
 
 const LAYERS: LayerDef[] = [
-  { id: 'study-area', name: 'Study-area boundary', api: 'study-area' },
-  { id: 'roads', name: 'Road network used in scenario analysis', api: 'roads', hint: 'This layer matches the network used by closure recomputation: Savar uses its enriched study-area graph; Bhayli uses its 2 km context-buffer graph. Road presence is not proof of flood exposure or passability.' },
-  { id: 'intersections', name: 'Road nodes / intersections', api: 'intersections' },
-  { id: 'facilities', name: 'Essential facilities', api: 'facilities' },
-  { id: 'waterways', name: 'Mapped waterways', api: 'waterways' },
-  { id: 'waterbodies', name: 'Mapped waterbodies', api: 'waterbodies' },
-  { id: 'flow-stable-100ha', name: 'Stable flow corridors · 100 ha', api: 'flow-stable-100ha', hint: 'Terrain-derived D8 flow-concentration screening retained across tested depression-conditioning scenarios. Not observed flood extent.' },
-  { id: 'flow-sensitive-100ha', name: 'Conditioning-sensitive flow corridors · 100 ha', api: 'flow-sensitive-100ha', hint: 'Broader terrain-derived D8 flow screening that changes under tested depression-conditioning scenarios. Not observed flood extent.' },
-  { id: 'flow-stable-10ha', name: 'Stable flow corridors · 10 ha', api: 'flow-stable-10ha', hint: 'Higher-resolution terrain-derived D8 flow-concentration screening retained across tested depression-conditioning scenarios. Not observed flood extent.' },
-  { id: 'flow-sensitive-10ha', name: 'Conditioning-sensitive flow corridors · 10 ha', api: 'flow-sensitive-10ha', hint: 'Higher-resolution terrain-derived D8 flow screening that changes under tested depression-conditioning scenarios. Not observed flood extent.' },
-  { id: 'roads-flow-stable-10ha', name: 'Roads intersecting stable flow corridors', api: 'roads-flow-stable-10ha', hint: 'Mapped road segments intersecting stable terrain-derived flow corridors; investigation candidates, not confirmed flooded roads.' },
-  { id: 'roads-flow-sensitive-10ha', name: 'Roads intersecting sensitive flow corridors', api: 'roads-flow-sensitive-10ha', hint: 'Mapped road segments intersecting conditioning-sensitive terrain-derived flow corridors; investigation candidates, not confirmed flooded roads.' },
+  { id: 'study-area', name: 'Study-area boundary', api: 'study-area', staticPaths: { savar: STATIC_DATA_BASE + 'data/boundaries/savar_study_area.geojson', bhayli: STATIC_DATA_BASE + 'data/boundaries/bhayli_study_area.geojson' } },
+  { id: 'roads', name: 'Road network used in scenario analysis', api: 'roads', staticPaths: { savar: STATIC_DATA_BASE + 'data/processed/transport_network/savar_roads_enriched.geojson', bhayli: STATIC_DATA_BASE + 'data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson' }, hint: 'This layer matches the network used by closure recomputation: Savar uses its enriched study-area graph; Bhayli uses its 2 km context-buffer graph. Road presence is not proof of flood exposure or passability.' },
+  { id: 'intersections', name: 'Road nodes / intersections', api: 'intersections', staticPaths: { savar: STATIC_DATA_BASE + 'data/processed/transport_network/savar_road_nodes_enriched.geojson', bhayli: STATIC_DATA_BASE + 'data/processed/bhayli/transport_network/bhayli_road_nodes.geojson' } },
+  { id: 'facilities', name: 'Essential facilities', api: 'facilities', staticPaths: { savar: STATIC_DATA_BASE + 'data/processed/essential_facilities/savar_healthcare_facilities_enriched.geojson', bhayli: STATIC_DATA_BASE + 'data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities.geojson' } },
+  { id: 'waterways', name: 'Mapped waterways', api: 'waterways', staticPaths: { savar: STATIC_DATA_BASE + 'data/processed/savar/hydrology/waterways.geojson', bhayli: STATIC_DATA_BASE + 'data/processed/bhayli/hydrology/waterways.geojson' } },
+  { id: 'waterbodies', name: 'Mapped waterbodies', api: 'waterbodies', staticPaths: { savar: STATIC_DATA_BASE + 'data/processed/savar/hydrology/waterbodies.geojson', bhayli: STATIC_DATA_BASE + 'data/processed/bhayli/hydrology/waterbodies.geojson' } },
+  { id: 'flow-stable-100ha', name: 'Stable flow corridors · 100 ha', api: 'flow-stable-100ha', staticPaths: { savar: STATIC_DATA_BASE + 'data/processed/savar/hydrology_robustness/stable_100ha.geojson', bhayli: STATIC_DATA_BASE + 'data/processed/bhayli/hydrology_robustness/stable_100ha.geojson' }, hint: 'Terrain-derived D8 flow-concentration screening retained across tested depression-conditioning scenarios. Not observed flood extent.' },
+  { id: 'flow-sensitive-100ha', name: 'Conditioning-sensitive flow corridors · 100 ha', api: 'flow-sensitive-100ha', staticPaths: { savar: STATIC_DATA_BASE + 'data/processed/savar/hydrology_robustness/sensitive_100ha.geojson', bhayli: STATIC_DATA_BASE + 'data/processed/bhayli/hydrology_robustness/sensitive_100ha.geojson' }, hint: 'Broader terrain-derived D8 flow screening that changes under tested depression-conditioning scenarios. Not observed flood extent.' },
+  { id: 'flow-stable-10ha', name: 'Stable flow corridors · 10 ha', api: 'flow-stable-10ha', staticPaths: { savar: STATIC_DATA_BASE + 'data/processed/savar/hydrology_robustness/stable_10ha.geojson', bhayli: STATIC_DATA_BASE + 'data/processed/bhayli/hydrology_robustness/stable_10ha.geojson' }, hint: 'Higher-resolution terrain-derived D8 flow-concentration screening retained across tested depression-conditioning scenarios. Not observed flood extent.' },
+  { id: 'flow-sensitive-10ha', name: 'Conditioning-sensitive flow corridors · 10 ha', api: 'flow-sensitive-10ha', staticPaths: { savar: STATIC_DATA_BASE + 'data/processed/savar/hydrology_robustness/sensitive_10ha.geojson', bhayli: STATIC_DATA_BASE + 'data/processed/bhayli/hydrology_robustness/sensitive_10ha.geojson' }, hint: 'Higher-resolution terrain-derived D8 flow screening that changes under tested depression-conditioning scenarios. Not observed flood extent.' },
+  { id: 'roads-flow-stable-10ha', name: 'Roads intersecting stable flow corridors', api: 'roads-flow-stable-10ha', staticPaths: { savar: STATIC_DATA_BASE + 'data/processed/savar/hydrology_robustness/transport_evidence/roads_stable_10ha.geojson', bhayli: STATIC_DATA_BASE + 'data/processed/bhayli/hydrology_robustness/transport_evidence/roads_stable_10ha.geojson' }, hint: 'Mapped road segments intersecting stable terrain-derived flow corridors; investigation candidates, not confirmed flooded roads.' },
+  { id: 'roads-flow-sensitive-10ha', name: 'Roads intersecting sensitive flow corridors', api: 'roads-flow-sensitive-10ha', staticPaths: { savar: STATIC_DATA_BASE + 'data/processed/savar/hydrology_robustness/transport_evidence/roads_sensitive_10ha.geojson', bhayli: STATIC_DATA_BASE + 'data/processed/bhayli/hydrology_robustness/transport_evidence/roads_sensitive_10ha.geojson' }, hint: 'Mapped road segments intersecting conditioning-sensitive terrain-derived flow corridors; investigation candidates, not confirmed flooded roads.' },
   { id: 'water-level-stations', name: 'BWDB river gauge station (SW69)', api: 'water-level-stations', localPath: '/data/bwdb_sw69_savar_station.geojson', studyId: 'savar', hint: 'Savar only · official tidal Dhaleswari river gauge metadata; data availability dates are known, but the time series is not yet acquired. River-stage context, not a local drain or street-water sensor.' },
   { id: 'reported-floods', name: 'Reported road waterlogging (2023)', api: 'reported-floods', localPath: '/data/savar_reported_waterlogging_evidence_2023.geojson', studyId: 'savar', hint: 'Savar only · media-reported event near Savar bus stand; landmark-based location proxy, not a surveyed flood polygon.' },
   { id: 'bhayli-reported-waterlogging', name: 'Bhayli TP-3/TP-4 waterlogging context (2019)', api: 'bhayli-reported-waterlogging', localPath: '/data/bhayli_tp3_tp4_waterlogging_context_2019.geojson', studyId: 'bhayli', hint: 'Area-level media report only · RERA parcel points are representative anchors, nearby roads are candidates, not confirmed flooded road locations.' },
@@ -670,7 +670,7 @@ function useBackend(): { state: BackendState; list: DatasetList | null; catalogE
           if (!alive) return;
           setState('online');
         } catch {
-          if (alive) setState('offline');
+          if (alive) { setList(STATIC_DATASET_LIST); setCatalogError(null); setState('static'); }
           return;
         } finally {
           window.clearTimeout(healthTimer);
@@ -688,7 +688,7 @@ function useBackend(): { state: BackendState; list: DatasetList | null; catalogE
           }
           setCatalogError(null);
         } catch (err: unknown) {
-          if (alive) setCatalogError(errText(err));
+          if (alive) { setList(STATIC_DATASET_LIST); setCatalogError(`Live catalog unavailable; using committed repository data (${errText(err)}).`); }
         } finally {
           window.clearTimeout(catalogTimer);
         }
@@ -867,7 +867,7 @@ function GaugeMark() {
 const BACKEND_LABEL: Record<BackendState, string> = {
   checking: 'Checking backend',
   online: 'Backend online',
-  offline: 'Backend offline',
+  static: 'Workspace ready · static data',
 };
 
 function StatusPill({ state }: { state: BackendState }) {
@@ -1246,7 +1246,7 @@ const roomy =
     (bbox ? [(bbox[1] + bbox[3]) / 2, (bbox[0] + bbox[2]) / 2] : [FALLBACK.lat, FALLBACK.lng]);
   const tabMeta = TABS.find((t) => t.id === tab) ?? TABS[0];
   const isLayerAvailable = useCallback(
-    (l: LayerDef) => l.wmsUrl ? true : l.localPath ? cid === l.studyId : !!l.api && (!selected?.available_layers || selected.available_layers.includes(l.id)),
+    (l: LayerDef) => l.wmsUrl ? true : l.localPath ? cid === l.studyId : l.staticPaths ? !!(cid && l.staticPaths[cid as 'savar' | 'bhayli']) : !!l.api && (!selected?.available_layers || selected.available_layers.includes(l.id)),
     [selected, cid],
   );
   const activeLayers = LAYERS.filter((l) => isLayerAvailable(l) && layerOn[l.id]).length;
@@ -1570,9 +1570,11 @@ ro?.observe(host);
     if (!map) return;
 
     const want = new Set<string>();
-    if (backend === 'online' && cid && rid) {
+    if (cid && rid) {
       for (const l of LAYERS) {
-        if (!l.wmsUrl && isLayerAvailable(l) && layerOn[l.id]) want.add(layerKey(cid, rid, l.id));
+        const canLoadStatic = backend === 'static' && (!!l.localPath || !!l.staticPaths?.[cid as 'savar' | 'bhayli']);
+        const canLoadApi = backend === 'online' && !!l.api;
+        if (!l.wmsUrl && isLayerAvailable(l) && layerOn[l.id] && (canLoadStatic || canLoadApi)) want.add(layerKey(cid, rid, l.id));
       }
     }
     wantRef.current = want;
@@ -1606,9 +1608,8 @@ ro?.observe(host);
       setLayerStatus((s) => ({ ...s, [key]: 'loading' }));
 
       const layerDef = LAYERS.find((l) => l.id === id);
-      const loadLayer = layerDef?.localPath
-        ? getLocalJson<FeatureCollection>(layerDef.localPath)
-        : getJson<FeatureCollection>(`/api/datasets/${c}/layers/${id}?run_id=${r}`);
+      const staticPath = backend === 'static' ? (layerDef?.localPath ?? layerDef?.staticPaths?.[c as 'savar' | 'bhayli']) : layerDef?.localPath;
+      const loadLayer = staticPath ? getLocalJson<FeatureCollection>(staticPath) : getJson<FeatureCollection>('/api/datasets/' + c + '/layers/' + id + '?run_id=' + r);
       loadLayer
         .then((fc) => {
           if (gen !== genRef.current) return;
@@ -1706,8 +1707,10 @@ ro?.observe(host);
 
   const layerUi = (l: LayerDef): { tone: Tone; text: string; disabled: boolean; title?: string } => {
     if (l.wmsUrl) return { tone: 'ok', text: 'External WMS', disabled: false, title: l.hint };
-    if (l.localPath) {
-      if (!cid || cid !== l.studyId || !rid) return { tone: 'off', text: `${l.studyId === 'savar' ? 'Savar' : 'Bhayli'} only`, disabled: true, title: l.hint };
+    if (l.localPath || l.staticPaths) {
+      const localStudy = l.studyId;
+      const staticAvailable = !!(cid && l.staticPaths?.[cid as 'savar' | 'bhayli']);
+      if (!cid || !rid || (localStudy && cid !== localStudy) || (l.staticPaths && !staticAvailable)) return { tone: 'off', text: (localStudy === 'savar' ? 'Savar' : localStudy === 'bhayli' ? 'Bhayli' : 'Study') + ' only', disabled: true, title: l.hint };
       const key = layerKey(cid, rid, l.id);
       const st = layerStatus[key];
       if (st === 'loading') return { tone: 'warn', text: 'Loading', disabled: false };
@@ -1716,7 +1719,7 @@ ro?.observe(host);
       return { tone: 'ok', text: 'Available', disabled: false, title: l.hint };
     }
     if (!l.api) return { tone: 'off', text: 'Not connected', disabled: true, title: l.hint };
-    if (backend !== 'online') return { tone: 'off', text: backend === 'checking' ? 'Checking' : 'Offline', disabled: true };
+    if (backend !== 'online') return { tone: 'off', text: backend === 'checking' ? 'Checking' : 'API only', disabled: true };
     if (!cid || !rid) return { tone: 'off', text: 'No dataset', disabled: true };
     const malformedMsg = selected?.malformed_layers?.[l.id] ?? summary?.malformed_layers?.[l.id];
     if (malformedMsg) {
@@ -1761,7 +1764,7 @@ ro?.observe(host);
 
   const facilityLegend = cid && rid && layerOn.facilities ? legend[layerKey(cid, rid, 'facilities')] : undefined;
   const apiLabel =
-    backend === 'online' ? 'API connected' : backend === 'checking' ? 'Checking API connection' : 'API connection unavailable';
+    backend === 'online' ? 'API connected' : backend === 'checking' ? 'Checking API connection' : 'Static repository data';
   const featureRows = useMemo(() => {
     if (!feature) return [];
     const seen = new Set<string>();
@@ -2253,9 +2256,7 @@ ro?.observe(host);
                           <Tag tone="warn">Pending</Tag>
                         </li>
                       </ul>
-                      {backend === 'offline' && (
-                        <p className="note">No response from {API_BASE || '/api'}. Start the backend, or set VITE_API_URL if it runs elsewhere.</p>
-                      )}
+                      {backend === 'static' && <p className="note">The API is not connected. The map and committed GeoJSON layers are loaded directly from the GitHub repository. Live scenario recomputation and API summaries are unavailable in this mode.</p>}
                       {backend === 'online' && catalogError && (
                         <p className="note note-bad">Dataset catalog unavailable: {catalogError}</p>
                       )}
