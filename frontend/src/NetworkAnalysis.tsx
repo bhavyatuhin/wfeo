@@ -184,6 +184,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
         if (cancelled) return;
         setRoads(edgeList); setNodePoints(nodes); setFacilities(facilityList); setCandidates(candidateList);
         if (facilityList.length) setSelectedFacility(facilityList[0].id);
+        if (candidateList.length) setSelectedClosures([candidateList[0].key]);
         if (!edgeList.length) throw new Error('The road dataset loaded but did not contain routable u/v segments.');
         if (!facilityList.length) throw new Error('The facility dataset loaded but contained no point facilities that could be snapped to the road graph.');
       } catch (err) {
@@ -286,7 +287,8 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     };
     roads.filter((edge) => closures.has(edge.key)).forEach((edge) => draw(edge.coords, '#e8a63d', 5, '7 6'));
     draw(baseLine, '#55b8dc', 4);
-    draw(routeLine, '#ef6b5f', 5);
+    if (selectedClosures.length) draw(routeLine, '#ef6b5f', 5);
+    L.circleMarker([origin[1], origin[0]], { radius: 7, color: '#10251c', weight: 2, fillColor: '#4cc38a', fillOpacity: 1 }).bindTooltip('Trip origin').addTo(overlay);
     facilities.forEach((facility) => L.circleMarker([facility.point[1], facility.point[0]], { radius: 4, color: '#dce8ef', weight: 1, fillColor: '#526a7a', fillOpacity: 0.9 }).bindTooltip(facility.name).addTo(overlay));
     if (bounds.isValid()) map.fitBounds(bounds.pad(0.12), { maxZoom: 16 });
     else map.setView([origin[1], origin[0]], 14);
