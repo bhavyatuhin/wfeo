@@ -28,7 +28,7 @@ async function verifyMapLayers(studyId) {
     if (!(await checkbox.isChecked())) {
       // The native checkbox is visually hidden; interact with its visible label,
       // exactly as a user does in the layer panel.
-      await row.click();
+      await row.locator('.check').click();
       await page.waitForFunction((layerName) => {
         const match = Array.from(document.querySelectorAll('.layers label'))
           .find((item) => item.textContent?.includes(layerName));
