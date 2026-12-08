@@ -402,6 +402,8 @@ def weighted_access_metrics(
         node_index = int(np.argmin(squared))
         node_id = str(node_ids[node_index])
         snap_distance = float(math.sqrt(squared[node_index]))
+        cell["node_id"] = node_id
+        cell["snap_distance_m"] = snap_distance
         component_id = component_by_node[node_id]
         component_population[component_id] = (
             component_population.get(component_id, 0.0) + population
@@ -820,6 +822,31 @@ def main() -> None:
     )
     metrics["healthcare_feature_snap_diagnostics_file"] = str(
         snap_diagnostics_path.relative_to(ROOT)
+    )
+    cell_transformer = Transformer.from_crs(METRIC_CRS, "EPSG:4326", always_xy=True)
+    population_cell_payload = {
+        "schema_version": 1,
+        "study_area_id": "savar",
+        "population_year": WORLDPOP_YEAR,
+        "population_total": api_population,
+        "population_source": "WorldPop Global2 R2025A constrained population, 100 m",
+        "method": "Boundary-area-weighted WorldPop cell population, proportionally normalized to the WorldPop API boundary total; each cell centre is assigned to its nearest directed road-network node using the same metric CRS and graph as the published reference metrics.",
+        "cells": [
+            {
+                "row": int(cell["row"]),
+                "col": int(cell["col"]),
+                "longitude": float(cell_transformer.transform(cell["x_m"], cell["y_m"])[0]),
+                "latitude": float(cell_transformer.transform(cell["x_m"], cell["y_m"])[1]),
+                "population": float(cell["population"]),
+                "area_fraction": float(cell["area_fraction"]),
+                "node_id": str(cell["node_id"]),
+                "snap_distance_m": float(cell["snap_distance_m"]),
+            }
+            for cell in cells
+        ],
+    }
+    (OUTPUT_DIR / "population_cells.json").write_text(
+        json.dumps(population_cell_payload, separators=(",", ":")), encoding="utf-8"
     )
     (OUTPUT_DIR / "population_access_metrics.json").write_text(
         json.dumps(metrics, indent=2), encoding="utf-8"
