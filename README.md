@@ -69,6 +69,7 @@ The current web interface supports study-area discovery, mapped context layers (
 | [Savar A1 pipeline manifest](data/manifests/savar_a1_pipeline_status.json) | Workflow run IDs, current network/population metrics, generated outputs and evidence limitations |
 | [Savar field-validation protocol](docs/SAVAR_A1_FIELD_VALIDATION_PROTOCOL.md) | Field-ready drainage, road-passability and flood-incident observation protocol |
 | [BWDB SW69 data request](docs/requests/BWDB_SW69_DATA_REQUEST.md) | Prepared request for historical river-stage observations and required metadata |
+| [Road observation and calibration protocol](docs/FLOOD_OBSERVATION_CALIBRATION.md) | Timestamped road-segment observation schema, quality checks and independent calibration gate |
 | [Survey of Bangladesh / NSDI request](docs/requests/SOB_SAVAR_TOPOGRAPHIC_GIS_REQUEST.md) | Request for Savar topographic GIS sheets and nearby MSL vertical-control points |
 | [reports/data_audit/data_inventory_report.md](reports/data_audit/data_inventory_report.md) | Current tracked-data inventory, LFS verification and exact duplicate report |
 | [reports/DATA_DUPLICATE_REVIEW_20261207.md](reports/DATA_DUPLICATE_REVIEW_20261207.md) | Exact duplicate file review; no evidence deleted |
