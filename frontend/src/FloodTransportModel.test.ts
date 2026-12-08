@@ -58,8 +58,8 @@ describe('depth-adjusted time-dependent routing', () => {
   it('uses time, not distance, to select a route under standing-water conditions', () => {
     const baseline = shortestTimePath(graph, 'A', 'D', new Map());
     const flooded = shortestTimePath(graph, 'A', 'D', new Map([
-      ['short-fast', 150],
-      ['short-fast-end', 150],
+      ['short-fast', 200],
+      ['short-fast-end', 200],
     ]));
     expect(baseline?.nodes).toEqual(['A', 'B', 'D']);
     expect(flooded?.nodes).toEqual(['A', 'C', 'D']);
