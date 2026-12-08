@@ -123,6 +123,16 @@ try {
     const highScenario = JSON.parse(await readFile(highScenarioPath, 'utf8'));
     assert.equal(highScenario.scenario.conditionPreset, 'high');
     assert.equal(highScenario.scenario.selectedClosureCount, highCount);
+    assert.equal(highScenario.depthScenario.selectedExposedLinkCount, highCount);
+    assert.equal(highScenario.depthScenario.assumedStandingWaterDepthMm, 100);
+    assert.equal(highScenario.depthScenario.flowVelocityStatus, 'not-modelled');
+    const depthSlider = workspace.getByLabel('Assumed standing-water depth');
+    await depthSlider.press('End');
+    await page.waitForFunction((count) => document.querySelector('.network-depth-controls small')?.textContent?.includes(`${count} screened impassable`), highCount);
+    assert.equal(await depthSlider.inputValue(), '300');
+    await depthSlider.press('Home');
+    for (let step = 0; step < 10; step++) await depthSlider.press('ArrowRight');
+    assert.equal(await depthSlider.inputValue(), '100');
     const highPopulation = highScenario.populationReference?.activeScenario;
     assert.ok(highPopulation?.cellCount > 0, `${studyId}: high-stress population cells were not recalculated`);
     assert.equal(highPopulation.cellCount, baselinePopulation.cellCount);
@@ -152,7 +162,9 @@ try {
     const jsonPath = await jsonDownload.path();
     assert.ok(jsonPath);
     const report = JSON.parse(await readFile(jsonPath, 'utf8'));
-    assert.equal(report.schemaVersion, 2);
+    assert.equal(report.schemaVersion, 3);
+    assert.equal(report.depthScenario.localCalibrationStatus, 'not-calibrated');
+    assert.equal(report.depthScenario.depthSource, 'scenario_assumption');
     assert.equal(report.studyArea.id, studyId);
     assert.equal(report.scenario.selectedClosureCount, 2);
     assert.equal(report.scenario.conditionPreset, 'manual');
