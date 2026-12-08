@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSnappedGraph, parseFacilityFeatures, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
+import { buildSnappedGraph, parseFacilityFeatures, routeGeometry, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
 
 function edge(u: string, v: string, length: number, key: string): Edge {
   return { u, v, length, key, coords: [], highway: 'residential', name: key, speed: 20, oneway: false };
@@ -24,6 +24,16 @@ describe('road-network shortest path', () => {
     const route = shortestPath(graph, 'A', 'D', new Set());
     expect(route?.distance).toBe(4);
     expect(route?.nodes).toEqual(['A', 'B', 'D']);
+  });
+
+  it('uses the exact parallel road edge selected by Dijkstra for displayed geometry', () => {
+    const longer: Edge = { ...edge('A', 'B', 100, 'long'), coords: [[0, 0], [0.01, 0]] };
+    const shorter: Edge = { ...edge('A', 'B', 10, 'short'), coords: [[1, 1], [1.01, 1]] };
+    const graph = new Map<string, Edge[]>([['A', [longer, shorter]]]);
+    const route = shortestPath(graph, 'A', 'B', new Set());
+    expect(route?.distance).toBe(10);
+    expect(route?.edges).toEqual([shorter]);
+    expect(routeGeometry(route)).toEqual(shorter.coords);
   });
 
   it('recalculates onto an alternative route when a link is closed', () => {
