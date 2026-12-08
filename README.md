@@ -26,16 +26,16 @@ Available work includes:
 - Savar and Bhayli terrain/hydrology screening and sensitivity outputs.
 - Bhayli candidate road-investigation zones and candidate-site prioritisation at multiple grouping distances.
 - Bhayli mapped-ford evidence review and a hypothetical network-closure accessibility comparison.
-- A reproducible Savar N5 event-location network stress test across 95 mapped healthcare features; 30 event-side routes lengthen under a hypothetical one-segment closure, with no new disconnections.
-- Official BWDB SW69 tidal Dhaleswari gauge station metadata, mapped as river-stage context in Savar; its historical observations are not yet acquired.
+- A reproducible Savar N5 event-location network stress test and a revision-4 WorldPop population-weighted network-distance analysis for the exact 111.083 m hypothetical segment closure. The latter finds no newly unreachable population, a longer nearest-pharmacy route for ~518.5 population-weighted people, and no change to nearest hospital/clinic routes; it is not an observed flood-impact estimate.
+- Official BWDB SW69 tidal Dhaleswari gauge station metadata, mapped as river-stage context in Savar; a specific request for October 2023 readings and datum/quality metadata is prepared, but observations are not yet acquired.
 - Recent 2026 area-level Bhayli waterlogging reports, kept separate from georeferenced event evidence.
-- Blank drainage, road-crossing and flood-incident survey templates with a field protocol.
-- Rainfall station quality audits and a regional IIT Madras IDF portal capture for Bhayli.
+- Explicit-tag OSM drainage-candidate extraction: 2 candidates inside the Savar boundary and 13 in the 2 km buffered context, with a proximity-ranked field register; these are not a municipal inventory. A Savar-specific field-validation protocol and blank survey templates are committed.
+- Savar hourly ECMWF IFS rainfall context for 1–10 October 2023 (one ~9 km grid cell for all five nominal sample points), an ASF Sentinel-1 catalogue of 11 covering scenes and two pre/post pair candidates, plus rainfall station quality audits and a regional IIT Madras IDF portal capture for Bhayli.
 - A full LFS SHA-256 integrity audit and generated data inventory.
 
 **Important evidence boundary:** no Sentinel-1/GFM observed flood-event layer is currently established in this repository. Terrain-derived flow accumulation, mapped waterways, candidate corridors and hypothetical closures are not proof of observed inundation, road flooding, culvert failure or actual road closure. The Gujarat telemetry rainfall series has documented quality and coverage problems and is not accepted as design rainfall. The IDF capture is regional context, not a site-calibrated rainfall model.
 
-See [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) for detailed status, key results and caveats.
+See [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) for overall status and [reports/SAVAR_A1_DRAINAGE_GAP_REMEDIATION_20261208.md](reports/SAVAR_A1_DRAINAGE_GAP_REMEDIATION_20261208.md) for the executed Savar A1 work, quantitative results and remaining external validation blockers.
 
 
 
@@ -61,7 +61,7 @@ The current web interface supports study-area discovery, mapped context layers (
 | [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) | Current datasets, results, caveats and next research priorities |
 | [docs/DATA_GAP_ASSESSMENT_20261207.md](docs/DATA_GAP_ASSESSMENT_20261207.md) | Challenge-aligned data gaps, authoritative source leads and engineering work packages |
 | [docs/FIELD_SURVEY_PROTOCOL.md](docs/FIELD_SURVEY_PROTOCOL.md) | Safe, repeatable drainage, road-crossing and flood-event field evidence collection |
-| [docs/NETWORK_DISRUPTION_ENGINE.md](docs/NETWORK_DISRUPTION_ENGINE.md) | Recomputed backend road-closure scenarios, API endpoints and limitations |
+| [docs/NETWORK_DISRUPTION_ENGINE.md](docs/NETWORK_DISRUPTION_ENGINE.md) | Recomputed backend road-closure scenarios, API endpoints and limitations |\n| [Savar A1 remediation report](reports/SAVAR_A1_DRAINAGE_GAP_REMEDIATION_20261208.md) | Executed Savar drainage, rainfall, Sentinel-1 catalogue and population-weighted access work; remaining evidence gaps |\n| [Savar field-validation protocol](docs/SAVAR_A1_FIELD_VALIDATION_PROTOCOL.md) | Field-ready drainage, road-passability and flood-incident observation protocol |\n| [BWDB SW69 data request](docs/requests/BWDB_SW69_DATA_REQUEST.md) | Prepared request for historical river-stage observations and required metadata |
 | [reports/data_audit/data_inventory_report.md](reports/data_audit/data_inventory_report.md) | Current tracked-data inventory, LFS verification and exact duplicate report |
 | [reports/DATA_DUPLICATE_REVIEW_20261207.md](reports/DATA_DUPLICATE_REVIEW_20261207.md) | Exact duplicate file review; no evidence deleted |
 | [Savar N5 v2 analysis](data/processed/savar/network_resilience/n5_event_accessibility_v2/analysis_summary.json) | Reproducible Savar event-location road-disruption scenario and caveats |
