@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import { buildFacilityImpactCsv, buildScenarioJson, type FacilityImpactExportRow, type ScenarioExport } from './ScenarioExport';
+import { DEPTH_SPEED_MODEL, shortestTimePath, shortestTravelTimes, speedAtStandingWaterDepth } from './FloodTransportModel';
 
 type Point = [number, number];
 type Feature = { type: string; properties: Record<string, unknown>; geometry: { type: string; coordinates: any } };
@@ -495,6 +496,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   const [populationCells, setPopulationCells] = useState<PopulationCell[]>([]);
   const [selectedClosures, setSelectedClosures] = useState<string[]>([]);
   const [conditionPreset, setConditionPreset] = useState<FloodConditionPreset>('localized');
+  const [waterDepthMm, setWaterDepthMm] = useState(100);
   const [autoScenarioApplied, setAutoScenarioApplied] = useState(false);
   const [selectedFacility, setSelectedFacility] = useState('');
   const [loading, setLoading] = useState(true);
@@ -620,6 +622,34 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   const populationDisruptedDistances = useMemo(() => nearestFacilityDistances(graph, routedFacilities, closures), [graph, routedFacilities, closures]);
   const dynamicPopulationMetrics = useMemo(() => calculatePopulationScenario(populationCells, populationBaselineDistances, populationDisruptedDistances), [populationCells, populationBaselineDistances, populationDisruptedDistances]);
   const selected = routedFacilities.find((facility) => facility.id === selectedFacility) ?? routedFacilities[0];
+  // Selected flow-corridor links receive an explicitly hypothetical standing-water
+  // depth. No rainfall-to-depth conversion is implied by this control.
+  const depthByEdge = useMemo(
+    () => new Map(selectedClosures.map((key) => [key, waterDepthMm] as const)),
+    [selectedClosures, waterDepthMm],
+  );
+  const baselineTravelTimeMap = useMemo(
+    () => snappedOrigin.node ? shortestTravelTimes(graph, snappedOrigin.node, new Map()) : new Map<string, number>(),
+    [graph, snappedOrigin.node],
+  );
+  const depthTravelTimeMap = useMemo(
+    () => snappedOrigin.node ? shortestTravelTimes(graph, snappedOrigin.node, depthByEdge) : new Map<string, number>(),
+    [graph, snappedOrigin.node, depthByEdge],
+  );
+  const selectedBaselineTime = useMemo(
+    () => selected && snappedOrigin.node ? shortestTimePath(graph, snappedOrigin.node, selected.node, new Map()) : null,
+    [selected?.node, graph, snappedOrigin.node],
+  );
+  const selectedDepthRoute = useMemo(
+    () => selected && snappedOrigin.node ? shortestTimePath(graph, snappedOrigin.node, selected.node, depthByEdge) : null,
+    [selected?.node, graph, snappedOrigin.node, depthByEdge],
+  );
+  const depthImpacts = useMemo(() => selectedClosures.map((key) => {
+    const road = roads.find((item) => item.key === key);
+    return road ? { key, label: road.name, ...speedAtStandingWaterDepth(waterDepthMm, road.speed) } : null;
+  }).filter((item): item is NonNullable<typeof item> => item !== null), [selectedClosures, roads, waterDepthMm]);
+  const depthSlowedCount = depthImpacts.filter((item) => item.passability === 'slowed').length;
+  const depthImpassableCount = depthImpacts.filter((item) => item.passability === 'impassable').length;
   const selectedBaseline = useMemo(
     () => selected && snappedOrigin.node ? shortestPath(graph, snappedOrigin.node, selected.node, new Set()) : null,
     [selected?.node, graph, snappedOrigin.node],
@@ -631,7 +661,9 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   const matrix = routedFacilities.map((facility) => {
     const beforeDistance = baselineDistanceMap.get(facility.node);
     const afterDistance = disruptedDistanceMap.get(facility.node);
-    return { facility, beforeDistance, afterDistance, delta: beforeDistance !== undefined && afterDistance !== undefined ? afterDistance - beforeDistance : null };
+    const baselineMinutes = baselineTravelTimeMap.get(facility.node);
+    const depthMinutes = depthTravelTimeMap.get(facility.node);
+    return { facility, beforeDistance, afterDistance, delta: beforeDistance !== undefined && afterDistance !== undefined ? afterDistance - beforeDistance : null, baselineMinutes, depthMinutes, timeDeltaMinutes: baselineMinutes !== undefined && depthMinutes !== undefined ? depthMinutes - baselineMinutes : null };
   }).sort((a, b) => {
     const impact = (row: { beforeDistance: number | undefined; afterDistance: number | undefined; delta: number | null }) => row.beforeDistance !== undefined && row.afterDistance === undefined ? Number.POSITIVE_INFINITY : row.delta ?? -1;
     return impact(b) - impact(a);
@@ -693,6 +725,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return;
     setOrigin([lon, lat]);
   };
+  const depthRouteLine = routeGeometry(selectedDepthRoute as Route);
   const routeLine = routeGeometry(selectedDisrupted);
   const baseLine = routeGeometry(selectedBaseline);
   useEffect(() => {
