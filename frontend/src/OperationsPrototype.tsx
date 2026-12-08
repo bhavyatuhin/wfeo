@@ -6,7 +6,7 @@ type Props = {
   studyName: string;
   isBhayli: boolean;
   apiBase?: string;
-  onScenarioResult?: (result: NetworkScenarioResult | null) => void;
+  onScenarioResult?: (result: null) => void;
 };
 
 function classify(samples: number[], watch: number, warning: number): AlertState {
