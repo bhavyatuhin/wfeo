@@ -1,8 +1,8 @@
 # Data inventory and Git LFS integrity report
 
-- Generated (UTC): 2026-12-08T19:44:19.220356+00:00
-- Repository commit: f3f17cbeffcb6682c93c97eb3831a57ee763ec78
-- Tracked data files: **339**
+- Generated (UTC): 2026-12-08T21:48:37.290271+00:00
+- Repository commit: 4a35b06ced7aa52b0262bcb730837b765b033b46
+- Tracked data files: **345**
 - Git LFS tracked files: **142**
 - LFS objects verified: **142**
 - LFS pointers not hydrated: **0**
@@ -17,8 +17,8 @@
 |---|---:|
 | boundaries | 3 |
 | interim | 1 |
-| other | 10 |
-| processed | 297 |
+| other | 11 |
+| processed | 302 |
 | raw | 28 |
 
 ## Status counts
@@ -26,16 +26,13 @@
 | Status | Files |
 |---|---:|
 | verified_lfs | 142 |
-| verified_non_lfs | 197 |
+| verified_non_lfs | 203 |
 
 ## Exact duplicate files
 
 - SHA-256 `265a5adac34acc0045e4ce770c5deaa6bebe10e39679e62523e8dbb53309cf31` (3679378 bytes):
   - `data/processed/bhayli/engineering/dem_mosaic_15km_v1/bhayli_dem_mosaic_30m_utm.tif`
   - `data/processed/bhayli/engineering/drainage_catchment_15km_mosaic_v1/dem_utm_30m.tif`
-- SHA-256 `286276f9190b01cecdae1faee9178a1310c394cf9452f7f7037825f2cf76a099` (52102 bytes):
-  - `data/manifests/worldpop_savar_2025_100m.json`
-  - `data/processed/savar/engineering/population_weighted_access_v1/worldpop_manifest.json`
 - SHA-256 `4a213dafe84f6f41613ffb2005c6892b4e1147a2b402eb6dd44dc825e780e6e7` (3236 bytes):
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v1/scenario_metrics.csv`
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v2/scenario_metrics.csv`
@@ -55,9 +52,12 @@
 - SHA-256 `9ba5ad784f9016bce273365ba7c672c4ca58b670e9c11f06e0c29faa2d52eef5` (3811 bytes):
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v1/candidate_outlets_by_scenario.geojson`
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v2/candidate_outlets_by_scenario.geojson`
-- SHA-256 `efe51bb94d4b1c645ee15103be4acc238eb45fe7236ab67e6b304cb1be00a815` (50325 bytes):
+- SHA-256 `b38864cebbc5ec143cc8cabec3f3787df03daa8d195a203b0516e058a3f1a0f7` (51383 bytes):
   - `data/manifests/worldpop_bhayli_2025_100m.json`
   - `data/processed/bhayli/engineering/population_weighted_access_v1/worldpop_manifest.json`
+- SHA-256 `cde02424b618e873f055f0fb1d81656fed7df23af29aa1f874f4c7c571ab543b` (52102 bytes):
+  - `data/manifests/worldpop_savar_2025_100m.json`
+  - `data/processed/savar/engineering/population_weighted_access_v1/worldpop_manifest.json`
 - SHA-256 `f0355171ddaa6ebcc716567a196ad0f1b4e6ed545c65fe10492afd477615f426` (177187 bytes):
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v1/candidate_catchments_by_scenario.geojson`
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v2/candidate_catchments_by_scenario.geojson`

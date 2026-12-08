@@ -1,18 +1,18 @@
 {
-  "generated_utc": "2026-12-08T19:44:19.220356+00:00",
-  "repository_commit": "f3f17cbeffcb6682c93c97eb3831a57ee763ec78",
-  "tracked_data_files": 339,
+  "generated_utc": "2026-12-08T21:48:37.290271+00:00",
+  "repository_commit": "4a35b06ced7aa52b0262bcb730837b765b033b46",
+  "tracked_data_files": 345,
   "files_by_area": {
     "boundaries": 3,
     "interim": 1,
-    "other": 10,
-    "processed": 297,
+    "other": 11,
+    "processed": 302,
     "raw": 28
   },
   "git_lfs_tracked_files": 142,
   "status_counts": {
     "verified_lfs": 142,
-    "verified_non_lfs": 197
+    "verified_non_lfs": 203
   },
   "lfs_verified": 142,
   "lfs_not_hydrated": 0,
@@ -20,7 +20,7 @@
   "lfs_size_mismatches": 0,
   "lfs_metadata_missing": 0,
   "missing_from_worktree": 0,
-  "non_lfs_files_hashed": 197,
+  "non_lfs_files_hashed": 203,
   "exact_duplicate_groups": 10,
   "files_in_exact_duplicate_groups": 21,
   "exact_duplicates": [
@@ -30,14 +30,6 @@
       "paths": [
         "data/processed/bhayli/engineering/dem_mosaic_15km_v1/bhayli_dem_mosaic_30m_utm.tif",
         "data/processed/bhayli/engineering/drainage_catchment_15km_mosaic_v1/dem_utm_30m.tif"
-      ]
-    },
-    {
-      "sha256": "286276f9190b01cecdae1faee9178a1310c394cf9452f7f7037825f2cf76a099",
-      "size_bytes": 52102,
-      "paths": [
-        "data/manifests/worldpop_savar_2025_100m.json",
-        "data/processed/savar/engineering/population_weighted_access_v1/worldpop_manifest.json"
       ]
     },
     {
@@ -90,11 +82,19 @@
       ]
     },
     {
-      "sha256": "efe51bb94d4b1c645ee15103be4acc238eb45fe7236ab67e6b304cb1be00a815",
-      "size_bytes": 50325,
+      "sha256": "b38864cebbc5ec143cc8cabec3f3787df03daa8d195a203b0516e058a3f1a0f7",
+      "size_bytes": 51383,
       "paths": [
         "data/manifests/worldpop_bhayli_2025_100m.json",
         "data/processed/bhayli/engineering/population_weighted_access_v1/worldpop_manifest.json"
+      ]
+    },
+    {
+      "sha256": "cde02424b618e873f055f0fb1d81656fed7df23af29aa1f874f4c7c571ab543b",
+      "size_bytes": 52102,
+      "paths": [
+        "data/manifests/worldpop_savar_2025_100m.json",
+        "data/processed/savar/engineering/population_weighted_access_v1/worldpop_manifest.json"
       ]
     },
     {
