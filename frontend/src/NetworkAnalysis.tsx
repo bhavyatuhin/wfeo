@@ -91,7 +91,7 @@ export function parseRoadFeatures(features: Feature[]): Edge[] {
     const key = keyFor(u, v);
     const highway = String(properties.highway ?? 'unclassified');
     const edge = normalizeOsmRoadDirection({
-      id: String(properties.osm_type ?? 'way') + ':' + String(properties.id ?? index),
+      id: [String(properties.osm_type ?? 'way'), String(properties.id ?? index), u, v, String(index)].join(':'),
       key, u, v,
       length: Number(properties.length) || haversine(coordinates[0] as Point, coordinates[coordinates.length - 1] as Point),
       coords: coordinates as Point[],
