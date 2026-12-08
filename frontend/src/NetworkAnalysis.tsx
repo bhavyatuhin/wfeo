@@ -152,8 +152,18 @@ function representativeFacilityPoint(geometry: Feature['geometry']): Point | nul
   }
   if (geometry?.type === 'Polygon') return polygonInteriorPoint(geometry.coordinates);
   if (geometry?.type === 'MultiPolygon' && Array.isArray(geometry.coordinates)) {
-    return geometry.coordinates.map((polygon) => polygonInteriorPoint(polygon))
-      .filter((point): point is Point => point !== null)[0] ?? null;
+    const polygons = geometry.coordinates as unknown[][];
+    const largest = polygons.map((polygon) => {
+      const ring = Array.isArray(polygon[0]) ? polygon[0] as Point[] : [];
+      let area = 0;
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], b = ring[(i + 1) % ring.length];
+        area += a[0] * b[1] - b[0] * a[1];
+      }
+      return { point: polygonInteriorPoint(polygon), area: Math.abs(area) / 2 };
+    }).filter((item): item is { point: Point; area: number } => item.point !== null)
+      .sort((a, b) => b.area - a.area);
+    return largest[0]?.point ?? null;
   }
   return null;
 }
@@ -164,7 +174,7 @@ export function parseFacilityFeatures(features: Feature[]): Facility[] {
     const point = representativeFacilityPoint(feature.geometry);
     if (!point) return null;
     return {
-      id: String(properties.id ?? index),
+      id: properties.id === undefined ? String(index) : (properties.osm_type ? String(properties.osm_type) + ':' : '') + String(properties.id),
       name: String(properties.name ?? properties.amenity ?? 'Unnamed healthcare facility'),
       category: String(properties.facility_category ?? properties.amenity ?? properties.healthcare ?? 'healthcare'),
       point,
