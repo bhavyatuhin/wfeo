@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import L from 'leaflet';
 
 type Point = [number, number];
 type Feature = { type: string; properties: Record<string, unknown>; geometry: { type: string; coordinates: any } };
 type Collection = { type: string; features: Feature[] };
-type Edge = { key: string; u: string; v: string; length: number; coords: Point[]; highway: string; name: string; speed: number };
+type Edge = { key: string; u: string; v: string; length: number; coords: Point[]; highway: string; name: string; speed: number; oneway: boolean };
 type Facility = { id: string; name: string; category: string; point: Point; node: string; snapMetres: number };
 type Candidate = { key: string; label: string; exposure: number; highway: string; stable: boolean };
 type Route = { distance: number; minutes: number; nodes: string[] } | null;
@@ -127,7 +128,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           const key = keyFor(u, v);
           const highway = String(p.highway ?? 'unclassified');
           const length = Number(p.length) || haversine(coords[0] as Point, coords[coords.length - 1] as Point);
-          const edge: Edge = { key, u, v, length, coords: coords as Point[], highway, name: String(p.name ?? highway + ' road'), speed: speedFor(highway, p.maxspeed) };
+          const edge: Edge = { key, u, v, length, coords: coords as Point[], highway, name: String(p.name ?? highway + ' road'), speed: speedFor(highway, p.maxspeed), oneway: ['yes', '1', 'true'].includes(String(p.oneway).toLowerCase()) };
           edgeMap.set(key + ':' + u + ':' + v, edge);
           if (!nodes.has(u)) nodes.set(u, coords[0] as Point);
           if (!nodes.has(v)) nodes.set(v, coords[coords.length - 1] as Point);
@@ -178,7 +179,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     for (const edge of roads) {
       if (!adjacency.has(edge.u)) adjacency.set(edge.u, []);
       adjacency.get(edge.u)!.push(edge);
-      if (String(edge.u) !== String(edge.v) && !['yes', '1', 'true'].includes('')) {
+      if (!edge.oneway && String(edge.u) !== String(edge.v)) {
         if (!adjacency.has(edge.v)) adjacency.set(edge.v, []);
         adjacency.get(edge.v)!.push({ ...edge, u: edge.v, v: edge.u, coords: [...edge.coords].reverse() });
       }
