@@ -95,6 +95,60 @@ LAYER_SPECS: dict[str, dict[str, str]] = {
             "Not an observed flood extent."
         ),
     },
+    "flow-sensitive-10ha": {
+        "label": "Conditioning-sensitive flow-concentration corridors (10 ha)",
+        "evidence_class": EvidenceClass.ENVIRONMENTAL_SUSCEPTIBILITY.value,
+        "data_kind": "terrain_hydrology_screening_polygon",
+        "note": (
+            "D8 flow-accumulation corridor that changes under DEM depression-conditioning "
+            "scenarios. It is a screening proxy, not a flood extent or depth prediction."
+        ),
+    },
+    "flow-stable-10ha": {
+        "label": "Conditioning-stable flow-concentration corridors (10 ha)",
+        "evidence_class": EvidenceClass.ENVIRONMENTAL_SUSCEPTIBILITY.value,
+        "data_kind": "terrain_hydrology_screening_polygon",
+        "note": (
+            "D8 flow-accumulation corridor retained across the tested DEM conditioning "
+            "scenarios. It is a screening proxy, not a flood extent or depth prediction."
+        ),
+    },
+    "flow-sensitive-100ha": {
+        "label": "Conditioning-sensitive flow-concentration corridors (100 ha)",
+        "evidence_class": EvidenceClass.ENVIRONMENTAL_SUSCEPTIBILITY.value,
+        "data_kind": "terrain_hydrology_screening_polygon",
+        "note": (
+            "Broader D8 flow-accumulation corridor that changes under DEM depression-conditioning "
+            "scenarios. It is a screening proxy, not a flood extent or depth prediction."
+        ),
+    },
+    "flow-stable-100ha": {
+        "label": "Conditioning-stable flow-concentration corridors (100 ha)",
+        "evidence_class": EvidenceClass.ENVIRONMENTAL_SUSCEPTIBILITY.value,
+        "data_kind": "terrain_hydrology_screening_polygon",
+        "note": (
+            "Broader D8 flow-accumulation corridor retained across the tested DEM conditioning "
+            "scenarios. It is a screening proxy, not a flood extent or depth prediction."
+        ),
+    },
+    "roads-flow-sensitive-10ha": {
+        "label": "Road segments intersecting sensitive flow corridors (10 ha)",
+        "evidence_class": EvidenceClass.ENVIRONMENTAL_SUSCEPTIBILITY.value,
+        "data_kind": "road_hydrology_screening_intersections",
+        "note": (
+            "Mapped road segments intersecting conditioning-sensitive D8 flow corridors. "
+            "These are investigation candidates, not confirmed flooded or impassable roads."
+        ),
+    },
+    "roads-flow-stable-10ha": {
+        "label": "Road segments intersecting stable flow corridors (10 ha)",
+        "evidence_class": EvidenceClass.ENVIRONMENTAL_SUSCEPTIBILITY.value,
+        "data_kind": "road_hydrology_screening_intersections",
+        "note": (
+            "Mapped road segments intersecting D8 flow corridors retained across tested "
+            "conditioning scenarios. These are investigation candidates, not confirmed flooded roads."
+        ),
+    },
 }
 
 
@@ -445,6 +499,28 @@ def _evaluate_study_context(
     waterbodies_chk = _validate_geojson_file(hydro_dir / "waterbodies.geojson", "Waterbodies layer")
     hydro_sum_chk = _validate_json_file(hydro_dir / "hydrology_summary.json", "Hydrology summary")
 
+    robustness_dir = processed_dir / "hydrology_robustness"
+    flow_sensitive_10_chk = _validate_geojson_file(
+        robustness_dir / "sensitive_10ha.geojson", "Conditioning-sensitive 10 ha flow corridors"
+    )
+    flow_stable_10_chk = _validate_geojson_file(
+        robustness_dir / "stable_10ha.geojson", "Conditioning-stable 10 ha flow corridors"
+    )
+    flow_sensitive_100_chk = _validate_geojson_file(
+        robustness_dir / "sensitive_100ha.geojson", "Conditioning-sensitive 100 ha flow corridors"
+    )
+    flow_stable_100_chk = _validate_geojson_file(
+        robustness_dir / "stable_100ha.geojson", "Conditioning-stable 100 ha flow corridors"
+    )
+    roads_flow_sensitive_10_chk = _validate_geojson_file(
+        robustness_dir / "transport_evidence" / "roads_sensitive_10ha.geojson",
+        "Road intersections with conditioning-sensitive 10 ha flow corridors",
+    )
+    roads_flow_stable_10_chk = _validate_geojson_file(
+        robustness_dir / "transport_evidence" / "roads_stable_10ha.geojson",
+        "Road intersections with conditioning-stable 10 ha flow corridors",
+    )
+
     roads_chk = _validate_geojson_file(net_dir / f"{study_id}_roads.geojson", "Road network layer")
     nodes_chk = _validate_geojson_file(
         net_dir / f"{study_id}_road_nodes.geojson", "Road nodes layer"
@@ -582,6 +658,36 @@ def _evaluate_study_context(
             hydro_dir / "waterbodies.geojson",
             waterbodies_chk,
             f"Hydrology waterbodies layer has not been processed for '{study_id}' yet.",
+        ),
+        "flow-sensitive-10ha": (
+            robustness_dir / "sensitive_10ha.geojson",
+            flow_sensitive_10_chk,
+            "Conditioning-sensitive 10 ha flow-corridor screening is not available.",
+        ),
+        "flow-stable-10ha": (
+            robustness_dir / "stable_10ha.geojson",
+            flow_stable_10_chk,
+            "Conditioning-stable 10 ha flow-corridor screening is not available.",
+        ),
+        "flow-sensitive-100ha": (
+            robustness_dir / "sensitive_100ha.geojson",
+            flow_sensitive_100_chk,
+            "Conditioning-sensitive 100 ha flow-corridor screening is not available.",
+        ),
+        "flow-stable-100ha": (
+            robustness_dir / "stable_100ha.geojson",
+            flow_stable_100_chk,
+            "Conditioning-stable 100 ha flow-corridor screening is not available.",
+        ),
+        "roads-flow-sensitive-10ha": (
+            robustness_dir / "transport_evidence" / "roads_sensitive_10ha.geojson",
+            roads_flow_sensitive_10_chk,
+            "Road intersections with sensitive 10 ha flow corridors are not available.",
+        ),
+        "roads-flow-stable-10ha": (
+            robustness_dir / "transport_evidence" / "roads_stable_10ha.geojson",
+            roads_flow_stable_10_chk,
+            "Road intersections with stable 10 ha flow corridors are not available.",
         ),
     }
 
