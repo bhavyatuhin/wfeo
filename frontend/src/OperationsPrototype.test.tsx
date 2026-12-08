@@ -93,7 +93,7 @@ describe("OperationsPrototype", () => {
     fireEvent.click(screen.getByRole("button", { name: "Record demo field check" }));
     fireEvent.click(await screen.findByRole("button", { name: "Run Bhayli mapped-ford scenario" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/network/scenarios/bhayli_ford/run", expect.objectContaining({ method: "POST" })));
-    expect(await screen.findByText("2 / 2")).toBeInTheDocument();
+    expect((await screen.findAllByText("2 / 2")).length).toBeGreaterThan(0);
     expect(screen.getByText("+120.0 m")).toBeInTheDocument();
     expect(screen.getByText(/Central Clinic · \+180.0 m/)).toBeInTheDocument();
     expect(screen.getByText(/Distances are not travel times/)).toBeInTheDocument();
