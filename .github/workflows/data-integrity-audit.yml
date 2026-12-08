@@ -7,6 +7,7 @@ on:
       - "scripts/audit_data_inventory.py"
       - "scripts/tests/test_audit_data_inventory.py"
       - ".gitattributes"
+      - "data/**"
   workflow_dispatch:
 
 permissions:
