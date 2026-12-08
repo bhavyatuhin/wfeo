@@ -1518,6 +1518,7 @@ ro?.observe(host);
           if (g && key.endsWith(`|${id}`) && map.hasLayer(g)) g.bringToFront();
         });
       }
+      scenarioRouteRef.current?.bringToFront();
     };
 
     geoRef.current.forEach((g, key) => {
