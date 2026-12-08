@@ -83,6 +83,7 @@ def test_list_datasets_discovers_savar_and_bhayli(client: TestClient) -> None:
     assert savar["domain_integrity"]["transport_network"] == "missing"
     assert set(savar["available_layers"]) == {
         "study-area",
+        "roads",
         "waterways",
         "waterbodies",
         "flow-sensitive-10ha",
@@ -92,7 +93,8 @@ def test_list_datasets_discovers_savar_and_bhayli(client: TestClient) -> None:
         "roads-flow-sensitive-10ha",
         "roads-flow-stable-10ha",
     }
-    assert "roads" in savar["unavailable_layers"]
+    assert "roads" in savar["available_layers"]
+    assert "roads" not in savar["unavailable_layers"]
     assert "facilities" in savar["unavailable_layers"]
 
     bhayli = by_id["bhayli"]
@@ -165,6 +167,7 @@ def test_bhayli_summary_reports_real_processed_counts(client: TestClient) -> Non
     ("study_id", "layer_id", "min_features"),
     [
         ("savar", "study-area", 1),
+        ("savar", "roads", 13993),
         ("savar", "waterways", 7),
         ("savar", "waterbodies", 84),
         ("savar", "flow-sensitive-10ha", 1),
@@ -174,7 +177,7 @@ def test_bhayli_summary_reports_real_processed_counts(client: TestClient) -> Non
         ("savar", "roads-flow-sensitive-10ha", 591),
         ("savar", "roads-flow-stable-10ha", 3),
         ("bhayli", "study-area", 1),
-        ("bhayli", "roads", 6148),
+        ("bhayli", "roads", 23302),
         ("bhayli", "intersections", 5333),
         ("bhayli", "facilities", 12),
         ("bhayli", "waterways", 0),
@@ -198,7 +201,7 @@ def test_available_layers_return_geojson_feature_collections(
 
 
 def test_missing_study_or_unavailable_layer_returns_404(client: TestClient) -> None:
-    assert client.get("/api/datasets/savar/layers/roads").status_code == 404
+    assert client.get("/api/datasets/savar/layers/roads").status_code == 200
     assert client.get("/api/datasets/savar/layers/facilities").status_code == 404
     assert client.get("/api/datasets/bhayli/layers/nonexistent").status_code == 404
     assert client.get("/api/datasets/unknown_city/summary").status_code == 404
