@@ -46,7 +46,19 @@ try {
     const workspace = await openOperations(studyId);
 
     const closureCount = workspace.locator(':scope > .network-kpis > div:nth-child(4) strong');
-    await workspace.getByRole('button', { name: 'Clear simulated closures' }).click();
+    const presetCount = async (label) => {
+      await workspace.getByRole('button', { name: label, exact: true }).click();
+      return Number((await closureCount.textContent())?.trim());
+    };
+    const baselineCount = await presetCount('Baseline');
+    const localizedCount = await presetCount('Lower stress');
+    const moderateCount = await presetCount('Moderate stress');
+    const highCount = await presetCount('High stress');
+    assert.equal(baselineCount, 0, `${studyId}: baseline must not close links`);
+    assert.ok(localizedCount > 0, `${studyId}: localized preset selected no links`);
+    assert.ok(moderateCount >= localizedCount, `${studyId}: moderate preset must not be weaker than localized`);
+    assert.ok(highCount >= moderateCount, `${studyId}: high preset must not be weaker than moderate`);
+    await workspace.getByRole('button', { name: 'Baseline', exact: true }).click();
     await page.waitForFunction(() => {
       const node = document.querySelector('.network-analysis > .network-kpis > div:nth-child(4) strong');
       return node?.textContent?.trim() === '0';
@@ -70,9 +82,10 @@ try {
     const jsonPath = await jsonDownload.path();
     assert.ok(jsonPath);
     const report = JSON.parse(await readFile(jsonPath, 'utf8'));
-    assert.equal(report.schemaVersion, 1);
+    assert.equal(report.schemaVersion, 2);
     assert.equal(report.studyArea.id, studyId);
     assert.equal(report.scenario.selectedClosureCount, 2);
+    assert.equal(report.scenario.conditionPreset, 'manual');
     assert.ok(report.facilityImpacts.length > 0);
     assert.ok(report.populationReference?.activeScenario?.cellCount > 0);
 
