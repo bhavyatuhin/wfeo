@@ -208,6 +208,7 @@ BWDB SW69 is a tidal Dhaleswari River water-level station near Savar. Station me
 ### 4.7 Agency-data leads and field validation
 
 The following source leads and request specifications are committed:
+- Survey of Bangladesh / NSDI 2023 Dhaka-surroundings GIS, 1:25,000 topographic sheets and MSL geodetic control points: `docs/requests/SOB_SAVAR_TOPOGRAPHIC_GIS_REQUEST.md` (coverage and availability for Savar not yet confirmed).
 - LGED GIS / RSDMS road, bridge, culvert, embankment, health-centre and road-condition layers: `docs/requests/LGED_SAVAR_GIS_DATA_REQUEST.md`.
 - WARPO NWRD / Bangladesh Delta Plan 2100 data request: `docs/requests/WARPO_NWRD_BDP2100_SAVAR_DATA_REQUEST.md`.
 - BWDB SW69 water-level request: `docs/requests/BWDB_SW69_DATA_REQUEST.md`.
@@ -248,7 +249,7 @@ Code CI and the separate data-integrity workflow serve different purposes. The c
 
 ### A1 — Savar (keep first priority)
 
-1. **Obtain authoritative drainage and road assets:** submit the prepared LGED GIS/RSDMS and WARPO/NWRD requests; ask for native GIS, metadata, dates, coordinate reference system, positional accuracy, licence and as-built/implementation status. Request DWASA Savar master-plan annexes and current project implementation records. Do not digitise proposed assets as built infrastructure.
+1. **Obtain authoritative drainage and road assets:** submit the prepared LGED GIS/RSDMS and WARPO/NWRD requests; ask for native GIS, metadata, dates, coordinate reference system, positional accuracy, licence and as-built/implementation status. Request DWASA Savar master-plan annexes and current project implementation records. Also ask SoB/NSDI which 2023 Dhaka-surroundings GIS/topographic sheets cover Savar and whether nearby MSL benchmarks can support DEM checks. Do not digitise proposed assets as built infrastructure.
 2. **Acquire BWDB SW69 observations:** submit the prepared request for 1–10 October 2023 and request datum, gauge zero, timezone, sampling interval, quality flags, missing-data codes and station history. Use river stage only as boundary context.
 3. **Try SAR scene acquisition and document suitability:** obtain the two same-geometry ASF pre/post candidate pairs if access permits. Because there is no 6 October acquisition and the post-event scenes are 8 and 11 days later, report a non-detection or unusable result if transient water is not observable. Do not force an observed-flood layer.
 4. **Conduct targeted field validation:** use `docs/SAVAR_A1_FIELD_VALIDATION_PROTOCOL.md` to survey the N5 event corridor and Tongi–Ashulia–EPZ corridor separately; inspect the 13 buffered OSM drainage candidates, crossings/outfalls and healthcare access points. Collect GPS accuracy, photos, time, road passability and measured dimensions only when safe.
