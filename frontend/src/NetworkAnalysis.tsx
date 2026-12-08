@@ -50,6 +50,82 @@ function nearestNode(point: Point, nodePoints: Map<string, Point>) {
   nodePoints.forEach((p, id) => { const d = haversine(point, p); if (d < distance) { best = id; distance = d; } });
   return { node: best, distance };
 }
+type SnapInput = { id: string; point: Point };
+type SnappedPoint = { node: string; distance: number };
+type SnappedGraph = { adjacency: Map<string, Edge[]>; nodePoints: Map<string, Point>; snapped: Map<string, SnappedPoint> };
+
+function projectToSegment(point: Point, a: Point, b: Point) {
+  const latScale = 111320;
+  const lonScale = 111320 * Math.cos(point[1] * Math.PI / 180);
+  const ax = (a[0] - point[0]) * lonScale, ay = (a[1] - point[1]) * latScale;
+  const bx = (b[0] - point[0]) * lonScale, by = (b[1] - point[1]) * latScale;
+  const dx = bx - ax, dy = by - ay, denominator = dx * dx + dy * dy;
+  const t = denominator > 0 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / denominator)) : 0;
+  const coordinate: Point = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  return { coordinate, t, distance: haversine(point, coordinate) };
+}
+
+export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): SnappedGraph {
+  const nodePoints = new Map<string, Point>();
+  const snapped = new Map<string, SnappedPoint>();
+  const assignments = new Map<string, { edge: Edge; along: number; coordinate: Point; distance: number }>();
+  const lengths = new Map<Edge, number[]>();
+  for (const edge of roads) {
+    const segmentLengths: number[] = [];
+    for (let i = 1; i < edge.coords.length; i++) segmentLengths.push(haversine(edge.coords[i - 1], edge.coords[i]));
+    lengths.set(edge, segmentLengths);
+    if (edge.coords.length >= 2) {
+      if (!nodePoints.has(edge.u)) nodePoints.set(edge.u, edge.coords[0]);
+      if (!nodePoints.has(edge.v)) nodePoints.set(edge.v, edge.coords[edge.coords.length - 1]);
+    }
+  }
+  for (const input of snapPoints) {
+    let best: { edge: Edge; along: number; coordinate: Point; distance: number } | null = null;
+    for (const edge of roads) {
+      const segmentLengths = lengths.get(edge) ?? [];
+      let traversed = 0;
+      for (let i = 1; i < edge.coords.length; i++) {
+        const projection = projectToSegment(input.point, edge.coords[i - 1], edge.coords[i]);
+        const segmentLength = segmentLengths[i - 1] ?? 0;
+        const candidate = { edge, along: traversed + segmentLength * projection.t, coordinate: projection.coordinate, distance: projection.distance };
+        if (!best || candidate.distance < best.distance) best = candidate;
+        traversed += segmentLength;
+      }
+    }
+    if (best) assignments.set(input.id, best);
+  }
+  const pointsByEdge = new Map<Edge, { id: string; along: number; coordinate: Point; distance: number }[]>();
+  for (const [id, assignment] of assignments) {
+    const list = pointsByEdge.get(assignment.edge) ?? [];
+    list.push({ id, ...assignment });
+    pointsByEdge.set(assignment.edge, list);
+  }
+  const adjacency = new Map<string, Edge[]>();
+  const addDirected = (edge: Edge) => { const list = adjacency.get(edge.u) ?? []; list.push(edge); adjacency.set(edge.u, list); };
+  for (const edge of roads) {
+    const segmentLengths = lengths.get(edge) ?? [];
+    const totalGeometryLength = segmentLengths.reduce((sum, value) => sum + value, 0);
+    const splits = (pointsByEdge.get(edge) ?? []).sort((a, b) => a.along - b.along);
+    const chain: { node: string; coordinate: Point; along: number }[] = [{ node: edge.u, coordinate: edge.coords[0], along: 0 }];
+    for (const split of splits) {
+      let node = split.id;
+      if (split.along <= 0.5) node = edge.u;
+      else if (totalGeometryLength - split.along <= 0.5) node = edge.v;
+      else { node = 'snap:' + edge.key + ':' + split.id; nodePoints.set(node, split.coordinate); }
+      snapped.set(split.id, { node, distance: split.distance });
+      if (chain[chain.length - 1].node !== node) chain.push({ node, coordinate: split.coordinate, along: split.along });
+    }
+    chain.push({ node: edge.v, coordinate: edge.coords[edge.coords.length - 1], along: totalGeometryLength });
+    for (let i = 1; i < chain.length; i++) {
+      const from = chain[i - 1], to = chain[i];
+      const fraction = totalGeometryLength > 0 ? (to.along - from.along) / totalGeometryLength : 0;
+      const piece: Edge = { ...edge, u: from.node, v: to.node, length: edge.length * fraction, coords: [from.coordinate, to.coordinate] };
+      addDirected(piece);
+      if (!edge.oneway && from.node !== to.node) addDirected({ ...piece, u: to.node, v: from.node, coords: [...piece.coords].reverse() });
+    }
+  }
+  return { adjacency, nodePoints, snapped };
+}
 export function shortestPath(adjacency: Map<string, Edge[]>, start: string, end: string, closed: Set<string>): Route {
   if (!start || !end) return null;
   const distances = new Map<string, number>([[start, 0]]);
@@ -179,7 +255,6 @@ function routeGeometry(route: Route, nodePoints: Map<string, Point>) {
 
 export default function NetworkAnalysis({ studyId, studyName }: Props) {
   const [roads, setRoads] = useState<Edge[]>([]);
-  const [nodePoints, setNodePoints] = useState<Map<string, Point>>(new Map());
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [selectedClosures, setSelectedClosures] = useState<string[]>([]);
@@ -232,13 +307,14 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           const snap = nearestNode(coords, nodes);
           return { id: String(p.id ?? index), name: String(p.name ?? p.amenity ?? 'Unnamed healthcare facility'), category: String(p.facility_category ?? p.amenity ?? p.healthcare ?? 'healthcare'), point: coords, node: snap.node, snapMetres: snap.distance };
         }).filter((item): item is Facility => Boolean(item?.node));
+        const edgeKeys = new Set(edgeList.map((edge) => edge.key));
         const candidateMap = new Map<string, Candidate>();
         for (const [data, stable] of [[stableData, true], [sensitiveData, false]] as [Collection, boolean][]) {
           for (const feature of data.features ?? []) {
             const p = feature.properties ?? {}, u = String(p.u ?? ''), v = String(p.v ?? '');
             if (!u || !v) continue;
             const key = keyFor(u, v);
-            if (!edgeList.some((edge) => edge.key === key)) continue;
+            if (!edgeKeys.has(key)) continue;
             const exposure = Number(p.intersect_length_m ?? p.length_inside_m ?? p.length ?? 0);
             const existing = candidateMap.get(key);
             candidateMap.set(key, { key, label: String(p.name ?? p.highway ?? 'Mapped road link'), exposure: Math.max(exposure, existing?.exposure ?? 0), highway: String(p.highway ?? 'road'), stable: stable || Boolean(existing?.stable) });
@@ -252,7 +328,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           ? priorityKeys.map((key) => candidateMap.get(key)).filter((item): item is Candidate => Boolean(item))
           : [...stableCandidates, ...sensitiveCandidates];
         if (cancelled) return;
-        setRoads(edgeList); setNodePoints(nodes); setFacilities(facilityList); setCandidates(candidateList);
+        setRoads(edgeList); setFacilities(facilityList); setCandidates(candidateList);
         if (facilityList.length) setSelectedFacility(facilityList[0].id);
 
         if (!edgeList.length) throw new Error('The road dataset loaded but did not contain routable u/v segments.');
@@ -273,30 +349,28 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     setOriginText({ lat: String(point[1]), lon: String(point[0]) });
   }, [studyId]);
 
-  const graph = useMemo(() => {
-    const adjacency = new Map<string, Edge[]>();
-    for (const edge of roads) {
-      if (!adjacency.has(edge.u)) adjacency.set(edge.u, []);
-      adjacency.get(edge.u)!.push(edge);
-      if (!edge.oneway && String(edge.u) !== String(edge.v)) {
-        if (!adjacency.has(edge.v)) adjacency.set(edge.v, []);
-        adjacency.get(edge.v)!.push({ ...edge, u: edge.v, v: edge.u, coords: [...edge.coords].reverse() });
-      }
-    }
-    return adjacency;
-  }, [roads]);
-
-  const snappedOrigin = useMemo(() => nearestNode(origin, nodePoints), [origin, nodePoints]);
+  const snapInputs = useMemo(() => [
+    { id: 'origin', point: origin },
+    ...facilities.map((facility) => ({ id: 'facility:' + facility.id, point: facility.point })),
+  ], [origin, facilities]);
+  const snappedNetwork = useMemo(() => buildSnappedGraph(roads, snapInputs), [roads, snapInputs]);
+  const graph = snappedNetwork.adjacency;
+  const nodePoints = snappedNetwork.nodePoints;
+  const snappedOrigin = snappedNetwork.snapped.get('origin') ?? { node: '', distance: Infinity };
+  const routedFacilities = useMemo(() => facilities.map((facility) => {
+    const snap = snappedNetwork.snapped.get('facility:' + facility.id);
+    return { ...facility, node: snap?.node ?? '', snapMetres: snap?.distance ?? Infinity };
+  }).filter((facility) => Boolean(facility.node)), [facilities, snappedNetwork]);
   const baselineDistanceMap = useMemo(() => {
     if (!roads.length || !snappedOrigin.node) return new Map<string, number>();
     return shortestDistances(graph, snappedOrigin.node, new Set());
   }, [roads, graph, snappedOrigin.node]);
   const candidateImpacts = useMemo(() => {
-    if (!candidates.length || !snappedOrigin.node || !facilities.length) return [];
+    if (!candidates.length || !snappedOrigin.node || !routedFacilities.length) return [];
     return candidates.map((candidate) => {
       const after = shortestDistances(graph, snappedOrigin.node, new Set([candidate.key]));
       let disconnected = 0, extra = 0;
-      facilities.forEach((facility) => {
+      routedFacilities.forEach((facility) => {
         const beforeDistance = baselineDistanceMap.get(facility.node);
         const afterDistance = after.get(facility.node);
         if (beforeDistance !== undefined && afterDistance === undefined) disconnected += 1;
@@ -304,7 +378,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
       });
       return { ...candidate, disconnected, extra };
     }).sort((a, b) => b.disconnected - a.disconnected || b.extra - a.extra || b.exposure - a.exposure);
-  }, [candidates, graph, snappedOrigin.node, facilities, baselineDistanceMap]);
+  }, [candidates, graph, snappedOrigin.node, routedFacilities, baselineDistanceMap]);
   useEffect(() => {
     if (loading || error || autoScenarioApplied || !candidateImpacts.length) return;
     setSelectedClosures([candidateImpacts[0].key]);
@@ -316,7 +390,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     if (!roads.length || !snappedOrigin.node) return new Map<string, number>();
     return shortestDistances(graph, snappedOrigin.node, closures);
   }, [roads, graph, closures, snappedOrigin.node]);
-  const selected = facilities.find((facility) => facility.id === selectedFacility) ?? facilities[0];
+  const selected = routedFacilities.find((facility) => facility.id === selectedFacility) ?? routedFacilities[0];
   const selectedBaseline = useMemo(
     () => selected && snappedOrigin.node ? shortestPath(graph, snappedOrigin.node, selected.node, new Set()) : null,
     [selected?.node, graph, snappedOrigin.node],
@@ -325,7 +399,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     () => selected && snappedOrigin.node ? shortestPath(graph, snappedOrigin.node, selected.node, closures) : null,
     [selected?.node, graph, snappedOrigin.node, closures],
   );
-  const matrix = facilities.map((facility) => {
+  const matrix = routedFacilities.map((facility) => {
     const beforeDistance = baselineDistanceMap.get(facility.node);
     const afterDistance = disruptedDistanceMap.get(facility.node);
     return { facility, beforeDistance, afterDistance, delta: beforeDistance !== undefined && afterDistance !== undefined ? afterDistance - beforeDistance : null };
@@ -375,10 +449,10 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     draw(baseLine, '#55b8dc', 4);
     if (selectedClosures.length) draw(routeLine, '#ef6b5f', 5);
     L.circleMarker([origin[1], origin[0]], { radius: 7, color: '#10251c', weight: 2, fillColor: '#4cc38a', fillOpacity: 1 }).bindTooltip('Trip origin').addTo(overlay);
-    facilities.forEach((facility) => L.circleMarker([facility.point[1], facility.point[0]], { radius: 4, color: '#dce8ef', weight: 1, fillColor: '#526a7a', fillOpacity: 0.9 }).bindTooltip(facility.name).addTo(overlay));
+    routedFacilities.forEach((facility) => L.circleMarker([facility.point[1], facility.point[0]], { radius: 4, color: '#dce8ef', weight: 1, fillColor: '#526a7a', fillOpacity: 0.9 }).bindTooltip(facility.name).addTo(overlay));
     if (bounds.isValid()) map.fitBounds(bounds.pad(0.12), { maxZoom: 16 });
     else map.setView([origin[1], origin[0]], 14);
-  }, [loading, error, roads, closures, baseLine, routeLine, facilities, origin]);
+  }, [loading, error, roads, closures, baseLine, routeLine, routedFacilities, origin]);
 
 
   return (
@@ -397,7 +471,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
             <label>Latitude<input aria-label="Origin latitude" value={originText.lat} onChange={(event) => setOriginText((current) => ({ ...current, lat: event.target.value }))} /></label>
             <label>Longitude<input aria-label="Origin longitude" value={originText.lon} onChange={(event) => setOriginText((current) => ({ ...current, lon: event.target.value }))} /></label>
             <button type="button" onClick={applyOrigin}>Set origin</button>
-            <small>Snapped to nearest mapped road node · {Math.round(snappedOrigin.distance)} m snap distance</small>
+            <small>Snapped to nearest road segment · {Math.round(snappedOrigin.distance)} m snap distance</small>
           </div>
           <div className="network-closure">
             <strong>SIMULATE FLOOD-RELATED ROAD CLOSURES</strong>
@@ -412,7 +486,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           </div>
         </div>
         <div className="network-kpis">
-          <div><span>FACILITIES ANALYSED</span><strong>{facilities.length}</strong></div>
+          <div><span>FACILITIES ANALYSED</span><strong>{routedFacilities.length}</strong></div>
           <div><span>FACILITIES DISCONNECTED</span><strong data-alert={impacted > 0}>{impacted}</strong></div>
           <div><span>FACILITIES WITH DETOUR</span><strong>{detoured}</strong></div>
           <div><span>SIMULATED CLOSURES</span><strong>{selectedClosures.length}</strong></div>
@@ -440,7 +514,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
             {matrix.map((row) => <tr key={row.facility.id}><td>{row.facility.name}</td><td>{row.facility.category}</td><td>{row.beforeDistance !== undefined ? formatKm(row.beforeDistance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.afterDistance !== undefined ? formatKm(row.afterDistance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.delta === null ? '—' : row.delta > 5 ? '+' + formatKm(row.delta) : '0.00 km'}</td><td><span data-impact={row.beforeDistance === undefined ? 'unknown' : row.afterDistance === undefined ? 'critical' : (row.delta ?? 0) > 5 ? 'detour' : 'stable'}>{row.beforeDistance === undefined ? 'NO BASELINE' : row.afterDistance === undefined ? 'DISCONNECTED' : (row.delta ?? 0) > 5 ? 'DETOUR' : 'NO CHANGE'}</span></td></tr>)}
           </tbody></table></div>
         </article>
-        <p className="network-method">Method: OSM road segments are connected by their u/v node identifiers; facilities and origin are snapped to their nearest graph node; Dijkstra shortest paths are recalculated with selected links removed. Distances are network lengths plus endpoint snap distances. Population served is not inferred because no validated population-to-origin allocation is loaded in this browser module.</p>
+        <p className="network-method">Method: OSM road segments are connected by their u/v node identifiers; origin and facilities are projected onto their nearest road segment, splitting it into routable sub-edges; Dijkstra shortest paths are recalculated with selected links removed. Distances are network lengths plus endpoint snap distances. Population served is not inferred because no validated population-to-origin allocation is loaded in this browser module.</p>
       </>}
     </section>
   );
