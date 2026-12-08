@@ -195,7 +195,13 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
         const responses = await Promise.all(paths.map((path) => fetch(RAW + path)));
         const failed = responses.find((response) => !response.ok);
         if (failed) throw new Error('A committed GeoJSON dataset could not be loaded (HTTP ' + failed.status + ').');
-        const [roadData, facilityData, stableData, sensitiveData, priorityData] = await Promise.all(responses.map((response) => response.json()));
+        const [roadData, facilityData, stableData, sensitiveData, priorityData] = await Promise.all([
+          responses[0].json() as Promise<Collection>,
+          responses[1].json() as Promise<Collection>,
+          responses[2].json() as Promise<Collection>,
+          responses[3].json() as Promise<Collection>,
+          responses[4].json() as Promise<{ candidates?: { key: string }[] }>,
+        ]);
         const nodes = new Map<string, Point>();
         const edgeMap = new Map<string, Edge>();
         for (const feature of roadData.features ?? []) {
@@ -233,7 +239,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
         const allCandidates = Array.from(candidateMap.values());
         const stableCandidates = allCandidates.filter((item) => item.stable).sort((a, b) => b.exposure - a.exposure).slice(0, 15);
         const sensitiveCandidates = allCandidates.filter((item) => !item.stable).sort((a, b) => b.exposure - a.exposure).slice(0, 15);
-        const priorityKeys = ((priorityData as { candidates?: { key: string }[] }).candidates ?? []).map((item) => String(item.key));
+        const priorityKeys = (priorityData.candidates ?? []).map((item) => String(item.key));
         const candidateList = priorityKeys.length
           ? priorityKeys.map((key) => candidateMap.get(key)).filter((item): item is Candidate => Boolean(item))
           : [...stableCandidates, ...sensitiveCandidates];
