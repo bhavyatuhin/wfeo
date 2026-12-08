@@ -171,12 +171,12 @@ NASA GPM IMERG is not yet acquired for the Savar event. Open-Meteo ECMWF IFS hou
 
 ### Survey of Bangladesh / NSDI — Savar topographic and vertical-control lead
 
-The NSDI catalogue lists a 2023 ESRI geodatabase for Dhaka City and Surroundings (90 of 245 map sheets completed, approximately 4 GB), a 2023 1:25,000 topographic-map 3rd-edition GIS database (136 of 980 sheets completed, approximately 13 MB per sheet), and 1D/2D/3D geodetic control-point products including MSL heights. These may provide independent topographic context and benchmarks for DEM vertical checks.
+The NSDI catalogue lists a 2023 ESRI geodatabase for Dhaka City and Surroundings (90 of 245 map sheets completed, approximately 4 GB), a 2023 1:25,000 topographic-map 3rd-edition GIS database (136 of 980 sheets completed, approximately 13 MB per sheet), and 1D/2D/3D geodetic control-point products including MSL heights. These may provide independent topographic context and benchmarks for DEM vertical checks. A 20 March 2023 report on SoB's large-scale Dhaka City and Surroundings mapping project describes 1:2,500 GIS mapping from aerial photographs and explicitly names Savar among neighbouring areas; the NSDI catalogue also lists 2021–2022 UAV imagery for Dhaka City and Surroundings. Exact Savar coverage and product availability remain unconfirmed.
 
 - Catalogue: https://new.nsdi.gov.bd/datacatalog/
 - NSDI access FAQ: https://new.nsdi.gov.bd/faqs/
 - The NSDI portal supports OGC GIS services (WMS/WFS/WCS), but access and provider terms vary by dataset.
-- **Savar status:** not acquired. It is not yet confirmed that Savar is covered by the completed sheets, that the native vector layers can be downloaded, or that nearby MSL control points have suitable datum/accuracy/stability. A request specification is committed at `docs/requests/SOB_SAVAR_TOPOGRAPHIC_GIS_REQUEST.md`.
+- **Savar status:** not acquired. Prioritize the 1:2,500 aerial-photo mapping and 2021–2022 UAV imagery if they cover Savar; also verify the 2023 GIS sheet index, native vector access and nearby MSL control-point datum/accuracy/stability. A request specification is committed at `docs/requests/SOB_SAVAR_TOPOGRAPHIC_GIS_REQUEST.md`.
 - Do not treat the catalogue entry as evidence that a local DTM, drainage inventory or suitable benchmark has been received.
 
 ## Official regional data sources identified (checked 2026-12-08)
