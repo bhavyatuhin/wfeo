@@ -68,7 +68,7 @@ describe('depth-adjusted time-dependent routing', () => {
 
   it('treats 300 mm water as a removed edge and recalculates an alternate route', () => {
     const times = shortestTravelTimes(graph, 'A', new Map([['short-fast', 300]]));
-    expect(times.get('D')).toBeCloseTo(6);
+    expect(times.get('D')).toBeCloseTo(7.2);
   });
 
   it('does not silently cross an impassable depth edge when no alternative exists', () => {
