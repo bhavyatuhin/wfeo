@@ -55,6 +55,46 @@
       },
       "spatial_precision": "Regional Dhaka report; not a Savar gauge measurement.",
       "use_in_project": "Earlier regional rainfall window for chronology; not additive to the 80 mm report because the accumulation windows overlap."
+    },
+    {
+      "evidence_id": "SAV-EVT-2023-OM-IFS-001",
+      "evidence_class": "gridded_numerical_weather_model_estimate",
+      "source_title": "Open-Meteo Historical Weather API — ECMWF IFS",
+      "publisher": "Open-Meteo / ECMWF IFS model output",
+      "retrieved_at_utc": "2026-12-07T19:46:06.441453+00:00",
+      "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
+      "model": "ecmwf_ifs",
+      "model_resolution_km": 9,
+      "temporal_resolution": "hourly",
+      "period_local": {
+        "start": "2023-10-01",
+        "end": "2023-10-10",
+        "timezone": "Asia/Dhaka"
+      },
+      "returned_grid_cell": {
+        "latitude": 23.86643,
+        "longitude": 90.28571,
+        "elevation_m": 12
+      },
+      "unique_grid_cells_for_five_sample_points": 1,
+      "daily_precipitation_mm": {
+        "2023-10-04": 29,
+        "2023-10-05": 58.1,
+        "2023-10-06": 45.9,
+        "2023-10-07": 42.8
+      },
+      "hourly_peak": {
+        "precipitation_mm": 16,
+        "time_local": "2023-10-07T01:00:00+06:00"
+      },
+      "spatial_precision": "All five sample points (centre/north/south/east/west) resolve to the same approximately 9 km model grid cell centred at 23.86643 N, 90.28571 E. No within-study-area spatial variation is resolved by this extraction.",
+      "use_in_project": "Regional model-based storm chronology and consistency check against media reports only; not gauge observations, not street-scale rainfall, not a design rainfall input.",
+      "interpretation_rules": [
+        "Do not treat five requested coordinates as five independent rainfall observations; they resolve to one model grid cell.",
+        "Do not interpret modelled hourly or daily precipitation as a local gauge measurement.",
+        "The daily totals are sums of hourly model values in Asia/Dhaka local calendar days.",
+        "Keep this source separate from BMD-attributed media-reported Dhaka rainfall figures."
+      ]
     }
   ],
   "interpretation_rules": [
