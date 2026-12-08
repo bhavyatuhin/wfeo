@@ -6,7 +6,7 @@
   "source_file_sha256": "b77e291ff8491f1d6f067c49d1c91f9cba2d333ab0a832ec39f10379e539b2ff",
   "source_license": "Open Database License (ODbL) 1.0",
   "attribution": "© OpenStreetMap contributors",
-  "processed_utc": "2026-12-08T09:51:47.122732+00:00",
+  "processed_utc": "2026-12-08T20:54:57.353835+00:00",
   "network_type": "driving",
   "project_boundary": "data/boundaries/savar_study_area.geojson",
   "project_boundary_crs": "EPSG:4326",
