@@ -94,7 +94,9 @@ describe("OperationsPrototype", () => {
     fireEvent.click(screen.getByRole("button", { name: "Record demo field check" }));
     fireEvent.click(screen.getByRole("button", { name: "Reset demonstration workflow" }));
 
-    expect(screen.getByText("UNKNOWN")).toBeInTheDocument();
+    expect(screen.getByText("WARNING")).toBeInTheDocument();
+    expect(screen.getByText(/Demonstration workflow reset/)).toBeInTheDocument();
+    expect(screen.getByText("Field-check step is recorded").closest("div")).toHaveAttribute("data-done", "false");
     expect(onScenarioResult).toHaveBeenCalledWith(null);
     expect(fetchMock).not.toHaveBeenCalled();
   });
