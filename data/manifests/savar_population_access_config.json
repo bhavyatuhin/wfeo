@@ -1,14 +1,14 @@
 {
   "analysis_id": "savar_population_weighted_access_v1",
-  "analysis_revision": 4,
+  "analysis_revision": 5,
   "population_year": 2025,
   "population_resolution": "100m",
   "network_buffer_m": 2000,
   "closure_way_id": "384957857",
   "metric_crs": "EPSG:32646",
-  "revision_reason": "Revision 4 adds separate population-weighted network-distance summaries for hospitals/clinics and pharmacies while preserving the exact 111.4 m N5 segment closure and per-feature snap audit. The all-healthcare-related group remains available, but pharmacy access is no longer conflated with hospital/clinic access.",
+  "revision_reason": "Revision 5 aligns the configured expected closure length to the exact 111.083 m measured network segment (rather than the earlier rounded 111.4 m value) and tightens the validation tolerance to 0.5 m; separate hospital/clinic and pharmacy metrics and per-feature snap diagnostics are retained.",
   "closure_from_node_id": "5619406354",
   "closure_to_node_id": "2987573545",
-  "expected_closure_segment_length_m": 111.4,
-  "closure_segment_length_tolerance_m": 1
+  "expected_closure_segment_length_m": 111.083,
+  "closure_segment_length_tolerance_m": 0.5
 }
