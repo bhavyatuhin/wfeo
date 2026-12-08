@@ -1,18 +1,18 @@
 {
-  "generated_utc": "2026-12-08T09:46:57.770090+00:00",
-  "repository_commit": "76993506ed07e9dc8e453770c8bab84711dbae36",
-  "tracked_data_files": 337,
+  "generated_utc": "2026-12-08T09:54:17.345164+00:00",
+  "repository_commit": "f52040bbe7a6092a55f3423cd2a7ca369578b93b",
+  "tracked_data_files": 338,
   "files_by_area": {
     "boundaries": 3,
     "interim": 1,
-    "other": 9,
+    "other": 10,
     "processed": 296,
     "raw": 28
   },
   "git_lfs_tracked_files": 142,
   "status_counts": {
     "verified_lfs": 142,
-    "verified_non_lfs": 195
+    "verified_non_lfs": 196
   },
   "lfs_verified": 142,
   "lfs_not_hydrated": 0,
@@ -20,7 +20,7 @@
   "lfs_size_mismatches": 0,
   "lfs_metadata_missing": 0,
   "missing_from_worktree": 0,
-  "non_lfs_files_hashed": 195,
+  "non_lfs_files_hashed": 196,
   "exact_duplicate_groups": 10,
   "files_in_exact_duplicate_groups": 21,
   "exact_duplicates": [
@@ -30,6 +30,14 @@
       "paths": [
         "data/processed/bhayli/engineering/dem_mosaic_15km_v1/bhayli_dem_mosaic_30m_utm.tif",
         "data/processed/bhayli/engineering/drainage_catchment_15km_mosaic_v1/dem_utm_30m.tif"
+      ]
+    },
+    {
+      "sha256": "286276f9190b01cecdae1faee9178a1310c394cf9452f7f7037825f2cf76a099",
+      "size_bytes": 52102,
+      "paths": [
+        "data/manifests/worldpop_savar_2025_100m.json",
+        "data/processed/savar/engineering/population_weighted_access_v1/worldpop_manifest.json"
       ]
     },
     {
@@ -63,14 +71,6 @@
         "data/processed/bhayli/hydrology_robustness/transport_evidence/roads_mapped_waterway_intersections.geojson",
         "data/processed/bhayli/hydrology_robustness/transport_evidence/roads_stable_100ha.geojson",
         "data/processed/bhayli/hydrology_robustness/transport_evidence/roads_within_30m_mapped_waterways.geojson"
-      ]
-    },
-    {
-      "sha256": "8479047029ec5a6f5469a3986c9f7b508a67c9c37b5cb2e8a336fb41129ab16a",
-      "size_bytes": 52102,
-      "paths": [
-        "data/manifests/worldpop_savar_2025_100m.json",
-        "data/processed/savar/engineering/population_weighted_access_v1/worldpop_manifest.json"
       ]
     },
     {

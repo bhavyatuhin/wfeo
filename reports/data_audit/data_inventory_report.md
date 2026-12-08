@@ -1,8 +1,8 @@
 # Data inventory and Git LFS integrity report
 
-- Generated (UTC): 2026-12-08T09:46:57.770090+00:00
-- Repository commit: 76993506ed07e9dc8e453770c8bab84711dbae36
-- Tracked data files: **337**
+- Generated (UTC): 2026-12-08T09:54:17.345164+00:00
+- Repository commit: f52040bbe7a6092a55f3423cd2a7ca369578b93b
+- Tracked data files: **338**
 - Git LFS tracked files: **142**
 - LFS objects verified: **142**
 - LFS pointers not hydrated: **0**
@@ -17,7 +17,7 @@
 |---|---:|
 | boundaries | 3 |
 | interim | 1 |
-| other | 9 |
+| other | 10 |
 | processed | 296 |
 | raw | 28 |
 
@@ -26,13 +26,16 @@
 | Status | Files |
 |---|---:|
 | verified_lfs | 142 |
-| verified_non_lfs | 195 |
+| verified_non_lfs | 196 |
 
 ## Exact duplicate files
 
 - SHA-256 `265a5adac34acc0045e4ce770c5deaa6bebe10e39679e62523e8dbb53309cf31` (3679378 bytes):
   - `data/processed/bhayli/engineering/dem_mosaic_15km_v1/bhayli_dem_mosaic_30m_utm.tif`
   - `data/processed/bhayli/engineering/drainage_catchment_15km_mosaic_v1/dem_utm_30m.tif`
+- SHA-256 `286276f9190b01cecdae1faee9178a1310c394cf9452f7f7037825f2cf76a099` (52102 bytes):
+  - `data/manifests/worldpop_savar_2025_100m.json`
+  - `data/processed/savar/engineering/population_weighted_access_v1/worldpop_manifest.json`
 - SHA-256 `4a213dafe84f6f41613ffb2005c6892b4e1147a2b402eb6dd44dc825e780e6e7` (3236 bytes):
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v1/scenario_metrics.csv`
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v2/scenario_metrics.csv`
@@ -46,9 +49,6 @@
   - `data/processed/bhayli/hydrology_robustness/transport_evidence/roads_mapped_waterway_intersections.geojson`
   - `data/processed/bhayli/hydrology_robustness/transport_evidence/roads_stable_100ha.geojson`
   - `data/processed/bhayli/hydrology_robustness/transport_evidence/roads_within_30m_mapped_waterways.geojson`
-- SHA-256 `8479047029ec5a6f5469a3986c9f7b508a67c9c37b5cb2e8a336fb41129ab16a` (52102 bytes):
-  - `data/manifests/worldpop_savar_2025_100m.json`
-  - `data/processed/savar/engineering/population_weighted_access_v1/worldpop_manifest.json`
 - SHA-256 `99f0c7559abef61473cf65217e26867313dbf37d2ff689bb9e1ddd50770cad81` (3405 bytes):
   - `data/processed/bhayli/engineering/idf_design_rainfall_v1/idf_source_input_as_provided.csv`
   - `data/raw/bhayli/idf_iitm_portal_capture/historical_idf_combined.csv`
