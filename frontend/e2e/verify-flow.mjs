@@ -89,6 +89,14 @@ try {
     assert.ok(highCount >= moderateCount, `${studyId}: high preset must not be weaker than moderate`);
     assert.ok(moderateImpacts >= localizedImpacts, `${studyId}: moderate stress must not improve facility access versus localized stress`);
     assert.ok(highImpacts >= moderateImpacts, `${studyId}: high stress must not improve facility access versus moderate stress`);
+    assert.ok(highImpacts > 0, `${studyId}: high stress did not change any facility route`);
+    const mostAffectedFacility = (await workspace.locator('.network-matrix tbody tr').first().locator('td').first().textContent())?.trim();
+    assert.ok(mostAffectedFacility);
+    await workspace.getByLabel('Facility destination').selectOption({ label: mostAffectedFacility });
+    const routeStats = workspace.locator('.network-route-grid > .network-card:first-child .network-route-stats > div');
+    const baselineRoute = await routeStats.nth(0).innerText();
+    const disruptedRoute = await routeStats.nth(1).innerText();
+    assert.notEqual(disruptedRoute, baselineRoute, `${studyId}: most affected facility route did not change under high stress`);
     const highScenarioDownloadPromise = page.waitForEvent('download');
     await workspace.getByRole('button', { name: 'Export scenario JSON' }).click();
     const highScenarioDownload = await highScenarioDownloadPromise;
