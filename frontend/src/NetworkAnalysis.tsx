@@ -516,7 +516,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           <div><span>SIMULATED CLOSURES</span><strong>{selectedClosures.length}</strong></div>
         </div>
         {populationMetrics && <article className="network-card network-population">
-          <div className="network-card-title"><div><span>POPULATION-WEIGHTED HEALTHCARE ACCESS · ${populationMetrics.population_year}</span><h3>Study-wide population access baseline</h3></div><small>WorldPop model · 100 m cells</small></div>
+          <div className="network-card-title"><div><span>POPULATION-WEIGHTED HEALTHCARE ACCESS · {populationMetrics.population_year}</span><h3>Study-wide population access baseline</h3></div><small>WorldPop model · 100 m cells</small></div>
           <p className="network-muted">Precomputed reference stress test for this study area. This panel is independent of the interactive origin and closure checkboxes above; its reference closure is not the currently selected scenario.</p>
           <div className="network-kpis network-population-kpis">
             <div><span>ESTIMATED STUDY POPULATION</span><strong>{Math.round(populationMetrics.population_estimate_exact_boundary).toLocaleString()}</strong></div>
