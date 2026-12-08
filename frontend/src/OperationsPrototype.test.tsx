@@ -146,6 +146,33 @@ describe("OperationsPrototype", () => {
     expect(screen.getByRole("button", { name: "Run Bhayli mapped-ford scenario" })).toBeDisabled();
   });
 
+  it("publishes recomputed route geometry to the map and clears it on reset", async () => {
+    const onScenarioResult = vi.fn();
+    mockApi();
+    render(
+      <OperationsPrototype
+        studyName="Bhayli, Vadodara, India"
+        isBhayli
+        onScenarioResult={onScenarioResult}
+      />,
+    );
+    fireEvent.change(screen.getByRole("slider", { name: "Synthetic water level reading" }), { target: { value: "50" } });
+    const add = screen.getByRole("button", { name: "Add synthetic sample" });
+    fireEvent.click(add); fireEvent.click(add); fireEvent.click(add);
+    fireEvent.click(screen.getByRole("button", { name: "Acknowledge advisory" }));
+    fireEvent.click(screen.getByRole("button", { name: "Record demo field check" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Run Bhayli mapped-ford scenario" }));
+    await waitFor(() => {
+      expect(onScenarioResult).toHaveBeenCalledWith(
+        expect.objectContaining({
+          route_geometries: expect.objectContaining({ type: "FeatureCollection" }),
+        }),
+      );
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Reset session" }));
+    expect(onScenarioResult).toHaveBeenLastCalledWith(null);
+  });
+
   it("surfaces a backend error instead of displaying archived fallback numbers", async () => {
     const fetchMock = mockApi();
     fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
