@@ -127,75 +127,104 @@ Detailed methods and limitations: `reports/BHAYLI_NETWORK_TOPOLOGY_REMEDIATION_2
 - The IIT Madras IDF portal capture is for a point about 3.8 km southeast of the Bhayli project centre. It contains nine durations (1–72 h) and six return periods (2–100 years), with historical/lower/upper tables.
 - The IDF portal capture is regional model output; its baseline period is not stated in the captured source notes. It is not a site-calibrated design storm, and no peak discharge should be claimed without validated catchments, time of concentration, runoff parameters and applicable local design standards.
 
-## 4. Savar — current evidence
+## 4. Savar — current evidence (A1 priority)
 
-Savar has a project-defined candidate boundary, Copernicus DEM input, terrain/slope products, hydrology outputs, hydrology-conditioning sensitivity outputs and robustness rasters. Regional Bangladesh OSM data is stored in the repository.
+Savar has a project-defined candidate boundary, Copernicus DEM input, terrain/slope products, hydrology-conditioning sensitivity outputs, buffered road/facility context and a growing event-evidence register. The circle is not an official administrative boundary.
 
-Savar now has a first reproducible road-access stress test anchored to the 6 October 2023 N5 media-reported waterlogging location. The project inventory contains 5,930 road records, 5,467 network nodes, 95 mapped healthcare features, 118 essential features and seven mapped OSM waterway lines. These are mapped context layers, not a surveyed road/drainage register.
+### 4.1 N5 reported-event road stress test
 
-An official BWDB station-availability record identifies tidal Dhaleswari gauge SW69 (23.8403 N, 90.2439 E), about 1.55 km from the project centre and inside the project-defined circle. The availability report lists water-level observations from 1945-04-01 through 2026-09-30. Station metadata is committed at data/raw/savar/bwdb_sw69_savar_station.geojson and displayed on the map. The actual time series has not yet been acquired; river stage is boundary context, not local drain depth.
+The 6 October 2023 Dhaka Tribune report describes waterlogging and traffic disruption on the Dhaka–Aricha Highway near the Mushroom Development Institute / Savar bus-stand landmark. A separate knee-deep-water report applies to the Tongi–Ashulia–EPZ Road; that depth is not transferred to the N5 landmark.
 
-The Savar N5 network scenario removes one 111.08 m one-way OSM road segment (way 384957857) nearest the reported event landmark. The graph contains 5,537 nodes and 11,583 directed edges; one directed edge is removed. The landmark is 57.24 m from the selected segment and 59.88 m from its nearest endpoint. From the event-side endpoint, all 95 mapped healthcare features remain reachable and 30 routes become longer; median detour among affected routes is 322.77 m. In the reverse direction, 93 facilities can reach the event endpoint in the baseline graph and two are already unreachable; the closure causes no additional loss. The asymmetry follows the mapped one-way direction. This is a hypothetical full-segment closure, not an observed closure.
+The N5 scenario removes one 111.083 m one-way OSM segment on way `384957857`, between nodes `5619406354` and `2987573545`. In the event-side direction, all 95 mapped healthcare features remain reachable and 30 routes become longer; the reverse direction already has two unreachable facilities in the baseline graph and the closure causes no additional loss. This remains a hypothetical full-segment closure, not an observed closure.
 
-Facility snapping is a known uncertainty: median snap distance is 18.99 m, maximum 102.94 m, seven features are snapped over 50 m and one over 100 m. Polygon facilities use representative points, not verified public entrances. The event location is a landmark proxy, not event GPS. The route outputs are in data/processed/savar/network_resilience/n5_event_accessibility_v2/.
+### 4.2 Drainage evidence — generated and committed
 
-Savar still lacks an authoritative drain/culvert inventory, actual SW69 time series, georeferenced flood extent, verified road/bridge levels and population-weighted service-access analysis. A reusable FastAPI network disruption service now exposes GET /api/network/scenarios and POST /api/network/scenarios/{scenario_id}/run; both Savar and Bhayli real-data scenarios are covered by integration tests. The Operations browser panel still displays precomputed results and the backend is not yet deployed to production. Do not present the N5 scenario as field validation.
+The extractor `scripts/extract_waterways.py` now creates a separate `drainage_assets.geojson` layer from explicit OSM tags only: `waterway=drain/ditch`, positive `culvert=*`, `tunnel=culvert`, and water/stormwater/rainwater pipelines. It retains source IDs, tags and candidate class. It resolves the repository root from its own path and supports `--study savar|bhayli|both`.
 
-### A1 drainage and event-evidence remediation (2026-12-08)
+Current results:
 
-The OSM hydrography extraction has been extended to create a separate `drainage_assets.geojson` candidate layer. The extractor now queries explicit `waterway=drain/ditch`, positive `culvert=*`, `tunnel=culvert`, and water/stormwater pipeline tags, preserving the source tags used to classify each candidate. It also resolves the repository root from the script location and supports `--study savar|bhayli|both`, so Savar can be rebuilt independently.
+| Metric | Result |
+|---|---:|
+| Raw hydrology features loaded | 487 |
+| In-boundary waterways / waterbodies | 7 / 84 |
+| Explicit drainage candidates in boundary | 2 |
+| Explicit drainage candidates in 2 km context | 13 |
+| Buffered candidate classes | 8 drains, 3 culvert-tagged, 2 ditches |
+| Candidates inside / outside boundary | 2 / 11 |
+| Nearest candidate to reported N5 landmark proxy | 1,113.243 m |
+| Candidates within 1 km of landmark proxy | 0 |
 
-Unit tests were added for positive and negative tag cases. A GitHub Actions workflow (`.github/workflows/savar-drainage-extraction.yml`) now hydrates the source PBF, installs the locked geospatial environment, runs Savar by default and commits refreshed derived hydrography layers. The workflow run is [47900218047](https://github.com/bhavyatuhin/wfeo/actions/runs/47900218047); its execution must be checked before claiming that the new output has been generated. Until it succeeds, the existing seven OSM waterway lines and 84 waterbody features remain the last verified Savar hydrography counts.
+The 2 km candidate inventory and field-priority CSV are committed under `data/processed/savar/transport_network/`. This is a proximity-ranked inspection list, not a municipal drainage inventory. Sparse OSM mapping does not prove that physical drains are absent; no candidate is field-verified, dimensioned, capacity-rated or proven hydraulically connected to the N5 event location.
 
-A source-separated event evidence register is now committed at `data/raw/savar/event_evidence_2023.json`. It records the 6 October 2023 report of overflowing drains and N5 traffic disruption, separately from BMD-attributed rainfall reports for Dhaka. The 65 mm and 80 mm rainfall windows overlap and are not added; neither value is assigned to Savar or the N5 landmark. The knee-deep report applies to Tongi–Ashulia–EPZ Road, not the N5 point.
+The GitHub drainage extraction workflow completed successfully (run [47905992652](https://github.com/bhavyatuhin/wfeo/actions/runs/47905992652)). Unit tests cover explicit and negative tag cases.
 
-BWDB SW69 is confirmed as a tidal Dhaleswari river-stage station, but historical observations have not been acquired. The BWDB portal's published tariff lists 3-hourly water-level data at BDT 500 per station-year, tidal daily high-low at BDT 400 per station-year, and a BDT 200 registration fee; registration requires identity documentation. A focused request specification is committed at `docs/requests/BWDB_SW69_DATA_REQUEST.md`. No account has been created and no payment or data request has been submitted.
+### 4.3 Event evidence and rainfall context — acquired
 
-WARPO's National Water Resources Database (NWRD) is now identified as a further A1 source for station-based rainfall, river levels, discharge, river morphology, catchments and water-resource GIS/time series. Its public data-distribution guidance requires a formal application and cost estimate; published guidance says student project/thesis requests require a supervisor recommendation. The Bangladesh Delta Plan 2100 Knowledge Portal publicly exposes thematic layers including drainage map, flood zone, flood-prone area, embankment, waterbodies, roads, bridges and 2021 population, but native GIS download, layer dates, scale and reuse terms remain unverified. CEGIS's Comprehensive Resource Database is an additional metadata/survey-data lead. The request specification is docs/requests/WARPO_NWRD_BDP2100_SAVAR_DATA_REQUEST.md.
+`data/raw/savar/event_evidence_2023.json` now separates:
+- Media-reported Savar/Ashulia waterlogging, drain overflow and N5 traffic disruption.
+- BMD-attributed secondary Dhaka rainfall reports of 65 mm and 80 mm for overlapping windows. They are not added or assigned to Savar; the knee-deep report belongs to the separate Tongi–Ashulia–EPZ corridor.
+- Open-Meteo ECMWF IFS hourly model estimates for 1–10 October 2023.
 
-The 2016 DWASA Stormwater Drainage Master Plan identifies a separate Savar (SVR) drainage zone of 218.31 km², 50 sub-catchments and 20 proposed projects. The zone includes Savar Paurashava, Ashulia, Kashimpur and Banagram but is far larger than the R-ACCESS candidate circle. Its Annex-B basin/khal cross-section maps and Annex-K zone maps are separate volumes. A July 2024 report stated that the 2016 plan had not been implemented over the preceding eight years; proposed assets must therefore not be treated as built or operational without current as-built evidence. The source summary is data/raw/savar/dwasa_2016_savar_zone_master_plan_summary.json.
+The Open-Meteo archive resolves all five nominal sample points to one approximately 9 km grid cell at 23.86643 N, 90.28571 E. These are not five independent spatial observations. Modelled daily precipitation was 58.1 mm (5 Oct), 45.9 mm (6 Oct), and 42.8 mm (7 Oct); the maximum hourly value was 16.0 mm at 01:00 local on 7 October. This is regional model context, not a local gauge observation, design rainfall or street-scale rainfall. The full hourly series and request metadata are committed at `data/raw/savar/open_meteo_ecmwf_ifs_rainfall_2023-10.json`.
 
-LGED's public GIS map provides Savar selection and layers including roads, embankments, waterbodies, small rivers/khal, health centres and community clinics; its road inventory exposes road IDs, road type, pavement, construction/maintenance year, AADT and IRI. LGED's RSDMS describes georeferenced roads, bridges, culverts, road condition and maintenance data. These are now the first A1 agency-data targets, ahead of paid BWDB time-series acquisition. Request specifications are committed at docs/requests/LGED_SAVAR_GIS_DATA_REQUEST.md and docs/requests/BWDB_SW69_DATA_REQUEST.md. Public portal visibility is not yet proof of bulk GIS download, positional accuracy or reuse rights.
+Official model documentation: https://open-meteo.com/en/docs/historical-weather-api
 
-### A1 population-weighted access pipeline (2026-12-08)
+### 4.4 Sentinel-1 event-scene availability — catalogue acquired, no flood classification
 
-A Savar-specific buffered network and population-access pipeline is now committed:
+The ASF Sentinel-1 catalogue contains 11 unique IW GRD scenes covering the reported N5 landmark proxy: six pre-event and five post-event. No scene was acquired on 6 October 2023. Two same-geometry pre/post candidates were identified:
+- 2 Oct → 14 Oct 2023 (ascending, path 114, frame 71).
+- 5 Oct → 17 Oct 2023 (descending, path 150, frame 511).
 
-- scripts/extract_savar_buffered_osm_network.py builds a 2 km network context from the Bangladesh OSM PBF, using a 3 km acquisition bounding box. It retains complete road-edge geometries and original OSM endpoint IDs rather than clipping each line at the study boundary. It exports road segments, nodes, healthcare facilities, waterways, waterbodies and a separate explicit-tag drainage-candidate layer.
-- scripts/build_savar_population_weighted_access.py requests WorldPop Global2 R2025A constrained 2025 population at 100 m through the public API, allocates cell estimates by areal intersection with the project boundary, normalizes to the API boundary total, snaps cell centres to the nearest road node and compares population-weighted shortest network distance to mapped healthcare-related OSM features before/after the hypothetical removal of only the 111.4 m N5 graph segment between nodes 5619406354 and 2987573545 on way 384957857.
-- The N5 removal remains a hypothetical stress test of one 111.4 m directed road segment, not an observed flood closure. The first successful run removed the entire 5.245 km OSM way and its metrics have been withdrawn; revision 2 now targets only the exact endpoint pair. A longer route is not evidence that residents lose healthcare access.
-- The analysis configuration is data/manifests/savar_population_access_config.json. Unit tests cover weighted quantiles, N5 closure edge removal, reverse multi-source routing, node-coordinate disagreement and explicit drainage-tag classification.
-- The workflow .github/workflows/savar-population-weighted-access.yml hydrates the Bangladesh PBF, rebuilds the network and drainage layer, acquires the WorldPop raster, validates hashes/counts/metrics and commits the results.
+The second pre-event scene is one day before the reported event; its post-event scene is 11 days later. The first post-event scene is eight days later. These gaps may miss transient urban inundation. Catalogue metadata and pair candidates are committed at `data/raw/savar/sentinel1_catalog_2023-10.json` and `data/processed/savar/sentinel1_scene_pair_candidates_2023-10.json`. The ASF catalogue workflow completed successfully (run [47907482232](https://github.com/bhavyatuhin/wfeo/actions/runs/47907482232)).
 
-**Execution status:** code, configuration, tests and workflow are committed. The Savar 2 km layers, WorldPop raster and population-access metrics are not yet claimed as generated; they remain pending a successful workflow run. The script rejects endpoint-coordinate disagreement above 5 m and fails if the configured N5 segment is absent, rather than silently producing an incomplete closure comparison.
+No SAR imagery has yet been downloaded and classified. There is no observed-flood polygon or depth layer. Scene footprints and pair metadata are not evidence of inundation.
 
-**CI execution blocker:** the Savar population workflow run 47901067305 was marked completed/startup_failure at runner startup (2026-12-07T19:32:48Z). GitHub returned no job records for the run, so there are no code/test logs to inspect; GitHub also rejected a retry because the run cannot be retried. The Savar drainage workflow run 47900218047 remains queued. This is not a passing or failing code test result. The derived data remain ungenerated until GitHub Actions can start jobs.
+### 4.5 Population-weighted service-access context — revision 4 generated
 
-**Latest code CI audit:** run 47901719047 on commit eeeb6692 did start. Backend Ruff lint passed, but Ruff format check failed on backend/tests/test_savar_population_access.py; pytest was skipped because the lint/format step failed. The frontend typecheck, tests and build passed. The reported formatting differences have since been corrected in commits 6cdc749, f410698, 3002a14 and b7a424e, but no new CI run has yet confirmed the current HEAD. Therefore backend tests and all new A1 acquisition workflows remain unverified.
+The Savar population workflow uses WorldPop Global2 R2025A constrained 2025 population at 100 m, a 2 km buffered OSM driving graph and 98 mapped healthcare-related features. The N5 closure removes only the exact 111.083 m segment described above.
 
-### A1 Sentinel-1 event-scene catalogue (2026-12-08)
+| Metric | Result |
+|---|---:|
+| WorldPop estimated population within project boundary | 362,679.87 |
+| Population-weighted people with a baseline directed route to a mapped healthcare-related feature | 362,598.39 |
+| Population-weighted people in a disconnected baseline graph component | 81.48 |
+| Newly unreachable population under the hypothetical closure | 0 |
+| Population-weighted people with longer nearest pharmacy route | 518.50 |
+| Population-weighted people with longer nearest hospital/clinic route | 0 |
+| Mean nearest healthcare-related network distance | 768.15 m |
+| Median / P90 population-cell-to-road snap distance | 27.01 m / 65.88 m |
+| Maximum population-cell-to-road snap distance | 252.20 m |
 
-A public ASF DAAC catalogue query is now scripted for three non-overlapping windows around the 6 October 2023 Savar event: 1 September–3 October (pre-event reference), 4–9 October (event window), and 10 October–9 November (post-event reference). It filters Sentinel-1 IW GRD products intersecting the Savar project polygon and records scene name, acquisition times, platform, polarisation, orbit direction/path, processing level, footprint, file size and checksums/URLs when supplied by the catalogue.
+The combined nearest-healthcare metric does not change for any population cells; the separate pharmacy group shows a small route-lengthening effect for 518.50 population-weighted people, while hospital/clinic routes are unchanged. This is a network-distance stress test, not travel time, healthcare capacity, flood exposure or a validated estimate of residents losing access. The 81.48 baseline-disconnected amount may reflect incomplete OSM topology rather than real-world isolation. Facility locations are not verified entrances or service availability. The 2 km buffer can omit longer external routes.
 
-The query geometry is simplified slightly and the exact WKT is recorded with the result. Unit tests check that the WKT is valid/closed and that the temporal windows do not overlap. The workflow .github/workflows/savar-sentinel1-catalog.yml runs the query and commits the catalogue inventory.
+Primary output: `data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json`. Configuration revision 4 is in `data/manifests/savar_population_access_config.json`. The population workflow has successfully generated the committed raster and metrics; the separate code CI run [47907946178](https://github.com/bhavyatuhin/wfeo/actions/runs/47907946178) passed backend and frontend jobs.
 
-**Execution status:** script, tests and workflow are committed; the catalogue response is not yet in the repository. Scene availability must be confirmed by the workflow before selecting a pre-event/event pair. Catalogue presence alone is not evidence of inundation. ASF search metadata is publicly queryable; imagery downloads require a free NASA Earthdata Login account and acceptance of ASF's end-user licence.
+### 4.6 River-stage boundary condition — metadata only
 
-### A1 rainfall context pipeline (2026-12-08)
+BWDB SW69 is a tidal Dhaleswari River water-level station near Savar. Station metadata is committed and georeferenced, but the historical observation series has not been acquired. A precise request for 1–10 October 2023 readings and required datum, timestamp, quality and station-history metadata is prepared at `docs/requests/BWDB_SW69_DATA_REQUEST.md`. No account was created, request submitted or payment made. River stage is boundary context, not local drain or street-water depth.
 
-A no-key Open-Meteo Historical Weather API query is now scripted for ECMWF IFS hourly precipitation and rain from 1–10 October 2023. It samples the Savar polygon centroid and four interior points, records the actual model-grid coordinates returned by the API, retains the hourly arrays and calculates local-calendar daily totals. The model is approximately 9 km and may resolve the entire 14 km² project circle as one grid cell.
+### 4.7 Agency-data leads and field validation
 
-The script and tests are scripts/acquire_savar_rainfall_context.py and backend/tests/test_savar_rainfall_context.py. The workflow .github/workflows/savar-rainfall-context.yml acquires and commits the result.
+The following source leads and request specifications are committed:
+- LGED GIS / RSDMS road, bridge, culvert, embankment, health-centre and road-condition layers: `docs/requests/LGED_SAVAR_GIS_DATA_REQUEST.md`.
+- WARPO NWRD / Bangladesh Delta Plan 2100 data request: `docs/requests/WARPO_NWRD_BDP2100_SAVAR_DATA_REQUEST.md`.
+- BWDB SW69 water-level request: `docs/requests/BWDB_SW69_DATA_REQUEST.md`.
 
-**Execution status:** code, tests and workflow are committed; no rainfall value is reported until the API workflow succeeds. These values are model-based regional context, not BMD/Savar gauge observations, design rainfall or a substitute for the unavailable SW69 time series. Daily sums are not claimed to match the BMD 24-hour accumulation windows without verifying hourly interval semantics.
+The 2016 DWASA Stormwater Drainage Master Plan identifies a Savar drainage zone of 218.31 km², 50 sub-catchments and 20 proposed projects, much larger than this project boundary. Proposed projects are not evidence of built/operational assets; obtain as-built plans and implementation status. Public map visibility does not establish bulk GIS access, accuracy or reuse rights.
 
-### A1 field-validation protocol and templates (2026-12-08)
+A safe field protocol is committed at `docs/SAVAR_A1_FIELD_VALIDATION_PROTOCOL.md`, with blank drainage and flood-incident registers. No field survey has been conducted or claimed. Survey the N5 and Tongi–Ashulia–EPZ corridors separately, then inspect mapped drainage candidates, crossings/outfalls and healthcare access points. Record GPS accuracy, time, photographs, depth/passability only when directly measured, and never infer dimensions, invert levels, capacity or connectivity.
 
-A safe, evidence-classified field protocol is committed at docs/SAVAR_A1_FIELD_VALIDATION_PROTOCOL.md. It defines separate survey targets for the N5 and Tongi–Ashulia–EPZ corridors, OSM drainage candidates, road crossings and healthcare entrances; it distinguishes field observations, agency records, media reports, OSM tags and model-derived outputs; and it includes location accuracy, measurement uncertainty, photo provenance, safety and quality-control requirements. A blank flood incident template is committed at data/templates/flood_incident_template.csv, and the existing drainage asset register template remains the asset schema.
+### 4.8 Remaining Savar A1 blockers
 
-**No field survey has been conducted or claimed.** The protocol requires current observations to remain separate from retrospective 2023 claims, and it prohibits inferring drain connectivity, depth, closure duration or asset capacity from proximity or map appearance.
+1. Municipal/as-built drain, culvert, inlet, outfall, pump and embankment inventory.
+2. Surveyed dimensions, invert elevations, drainage connectivity, condition and receiving-water outfalls.
+3. Actual BWDB SW69 historical readings with datum, quality flags and station history.
+4. Primary BMD station identity, coordinates and hourly rainfall observations for the event window.
+5. Downloaded and processed Sentinel-1 imagery, if suitable scenes and access are available; no event-date acquisition exists.
+6. Independent field observations of road passability, flood depth, asset condition and facility entrances.
+7. Local benchmark/level survey for DEM vertical validation. A 30 m DEM cannot resolve drains, kerbs, culverts or urban microtopography.
 
-This work improves mapped drainage-candidate discovery and evidence traceability. It does not create a municipal drainage inventory, establish hydraulic connectivity, provide asset capacities, or produce an observed flood extent.
+The Savar A1 work has therefore closed the remote data-engineering and reproducibility tasks that can be done from public sources. It has not closed physical validation or authoritative infrastructure-data acquisition. Keep those as explicit external dependencies rather than filling them with assumptions.
 
 ## 5. What is not established
 
@@ -206,9 +235,9 @@ This work improves mapped drainage-candidate discovery and evidence traceability
 - Mapped OSM roads, facilities, waterways and fords are context data and may be incomplete or mis-tagged.
 - The candidate circular boundaries are not official administrative boundaries.
 
-## 6. CI verification (2026-12-07)
+## 6. CI verification (updated 2026-12-08)
 
-Baseline GitHub Actions validation for the research-results revision: [47854419075](https://github.com/bhavyatuhin/wfeo/actions/runs/47854419075) — **success** on commit `f51d39f`. Subsequent WP01 documentation-only commits also triggered CI; the audit record links the run for the WP01 commit. CI runs the backend and frontend code-quality/test/build checks defined in `.github/workflows/ci.yml`.
+Baseline GitHub Actions validation for the research-results revision: [47854419075](https://github.com/bhavyatuhin/wfeo/actions/runs/47854419075) — **success** on commit `f51d39f`. The latest backend/frontend code CI run checked during this update is [48031598816](https://github.com/bhavyatuhin/wfeo/actions/runs/48031598816) — **success** after correcting Ruff formatting in `backend/tests/test_savar_population_access.py`. Separate data-acquisition workflows also completed for Savar drainage extraction, Sentinel-1 catalogue and rainfall context; population-weighted access outputs are committed. CI does not validate physical infrastructure or the scientific truth of a proxy.
 
 Code CI and the separate data-integrity workflow serve different purposes. The code workflow runs backend lint/tests and frontend typecheck/tests/build. The data-integrity workflow performs a full LFS pull, hashes all tracked data files, compares LFS payload bytes with committed pointer metadata, and uploads/commits the resulting inventory report. Successful LFS verification does not validate the scientific suitability of a dataset or its processing assumptions.
 
