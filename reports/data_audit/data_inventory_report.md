@@ -1,10 +1,10 @@
 # Data inventory and Git LFS integrity report
 
-- Generated (UTC): 2026-12-07T19:01:34.738272+00:00
-- Repository commit: aa72fa809c90e29dabfb2ea106b2e7ca8d1a7d68
-- Tracked data files: **310**
-- Git LFS tracked files: **139**
-- LFS objects verified: **139**
+- Generated (UTC): 2026-12-08T09:43:44.546445+00:00
+- Repository commit: c8edf341e7993faccbce7fdeec3e5d83547bba49
+- Tracked data files: **337**
+- Git LFS tracked files: **142**
+- LFS objects verified: **142**
 - LFS pointers not hydrated: **0**
 - LFS hash mismatches: **0**
 - LFS size mismatches: **0**
@@ -17,16 +17,16 @@
 |---|---:|
 | boundaries | 3 |
 | interim | 1 |
-| other | 4 |
-| processed | 279 |
-| raw | 23 |
+| other | 9 |
+| processed | 296 |
+| raw | 28 |
 
 ## Status counts
 
 | Status | Files |
 |---|---:|
-| verified_lfs | 139 |
-| verified_non_lfs | 171 |
+| verified_lfs | 142 |
+| verified_non_lfs | 195 |
 
 ## Exact duplicate files
 
@@ -46,12 +46,18 @@
   - `data/processed/bhayli/hydrology_robustness/transport_evidence/roads_mapped_waterway_intersections.geojson`
   - `data/processed/bhayli/hydrology_robustness/transport_evidence/roads_stable_100ha.geojson`
   - `data/processed/bhayli/hydrology_robustness/transport_evidence/roads_within_30m_mapped_waterways.geojson`
+- SHA-256 `8479047029ec5a6f5469a3986c9f7b508a67c9c37b5cb2e8a336fb41129ab16a` (52102 bytes):
+  - `data/manifests/worldpop_savar_2025_100m.json`
+  - `data/processed/savar/engineering/population_weighted_access_v1/worldpop_manifest.json`
 - SHA-256 `99f0c7559abef61473cf65217e26867313dbf37d2ff689bb9e1ddd50770cad81` (3405 bytes):
   - `data/processed/bhayli/engineering/idf_design_rainfall_v1/idf_source_input_as_provided.csv`
   - `data/raw/bhayli/idf_iitm_portal_capture/historical_idf_combined.csv`
 - SHA-256 `9ba5ad784f9016bce273365ba7c672c4ca58b670e9c11f06e0c29faa2d52eef5` (3811 bytes):
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v1/candidate_outlets_by_scenario.geojson`
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v2/candidate_outlets_by_scenario.geojson`
+- SHA-256 `efe51bb94d4b1c645ee15103be4acc238eb45fe7236ab67e6b304cb1be00a815` (50325 bytes):
+  - `data/manifests/worldpop_bhayli_2025_100m.json`
+  - `data/processed/bhayli/engineering/population_weighted_access_v1/worldpop_manifest.json`
 - SHA-256 `f0355171ddaa6ebcc716567a196ad0f1b4e6ed545c65fe10492afd477615f426` (177187 bytes):
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v1/candidate_catchments_by_scenario.geojson`
   - `data/processed/bhayli/engineering/candidate_catchment_delineation_v2/candidate_catchments_by_scenario.geojson`
