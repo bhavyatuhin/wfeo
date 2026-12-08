@@ -51,7 +51,8 @@ The initial conservative gate requires:
 - at least 1 independent validation event;
 - no event overlap between training and validation;
 - at least 3 distinct training depth values;
-- one declared vehicle class per row, retained in the source data.
+- one study area per calibration run (Savar and Bhayli are never pooled);
+- one vehicle class per calibration run (cars, buses and heavy vehicles are never pooled).
 
 The script fits a quadratic depth-to-speed candidate using training records only, then evaluates MAE, RMSE and R² on the event-separated holdout set. It also reports the published Pregnolato et al. (2017) curve's holdout metrics for comparison. A candidate is labelled validated only when its holdout RMSE is lower than the literature baseline and the curve is non-increasing across the observed training-depth range.
 
