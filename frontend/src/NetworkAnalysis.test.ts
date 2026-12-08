@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildSnappedGraph, normalizeOsmRoadDirection, parseFacilityFeatures, routeGeometry, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
+import { buildSnappedGraph, normalizeOsmRoadDirection, parseRoadFeatures, parseFacilityFeatures, routeGeometry, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
 
 function edge(u: string, v: string, length: number, key: string): Edge {
-  return { u, v, length, key, coords: [], highway: 'residential', name: key, speed: 20, oneway: false };
+  return { id: key, u, v, length, key, coords: [], highway: 'residential', name: key, speed: 20, oneway: false };
 }
 
 describe('road-network shortest path', () => {
@@ -24,6 +24,31 @@ describe('road-network shortest path', () => {
     const route = shortestPath(graph, 'A', 'D', new Set());
     expect(route?.distance).toBe(4);
     expect(route?.nodes).toEqual(['A', 'B', 'D']);
+  });
+
+  it('retains distinct OSM road features sharing the same endpoint nodes', () => {
+    const roads = parseRoadFeatures([
+      { type: 'Feature', properties: { id: 101, u: 'A', v: 'B', highway: 'residential', length: 100 }, geometry: { type: 'LineString', coordinates: [[0, 0], [0.01, 0]] } },
+      { type: 'Feature', properties: { id: 202, u: 'A', v: 'B', highway: 'service', length: 80 }, geometry: { type: 'LineString', coordinates: [[1, 1], [1.01, 1]] } },
+    ]);
+    expect(roads).toHaveLength(2);
+    expect(new Set(roads.map((road) => road.id)).size).toBe(2);
+    expect(new Set(roads.map((road) => road.key))).toEqual(new Set(['A|B']));
+  });
+
+  it('keeps virtual snap nodes separate on parallel road geometries', () => {
+    const first: Edge = { ...edge('A', 'B', 1000, 'A|B'), id: 'way:101', coords: [[0, 0], [0.01, 0]] };
+    const second: Edge = { ...edge('A', 'B', 1000, 'A|B'), id: 'way:202', coords: [[1, 1], [1.01, 1]] };
+    const network = buildSnappedGraph([first, second], [
+      { id: 'first-mid', point: [0.005, 0] },
+      { id: 'second-mid', point: [1.005, 1] },
+    ]);
+    const firstNode = network.snapped.get('first-mid')?.node;
+    const secondNode = network.snapped.get('second-mid')?.node;
+    expect(firstNode).not.toBe(secondNode);
+    expect(firstNode).toContain('way:101');
+    expect(secondNode).toContain('way:202');
+    expect(shortestPath(network.adjacency, firstNode!, secondNode!, new Set())).not.toBeNull();
   });
 
   it('uses the exact parallel road edge selected by Dijkstra for displayed geometry', () => {
