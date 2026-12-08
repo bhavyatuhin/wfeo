@@ -148,6 +148,20 @@ The 30 m DEM cannot resolve narrow roadside drains, culverts, kerbs, road crowns
 
 FABDEM V1-2 was identified as a potentially useful bare-earth comparison product, but has **not** been acquired. The University of Bristol dataset page states CC BY-NC-SA 4.0. Review the non-commercial/share-alike conditions before using or redistributing it in the competition. A 30 m comparison would still not replace field survey.
 
+### 5.1 Reported N5 landmark versus existing terrain screens
+
+The existing event-context table places the media-landmark reference at approximately 23.850398 N, 90.258393 E. Its nearest screening features are:
+
+| Existing screen | Distance from landmark proxy |
+|---|---:|
+| Sensitive 10 ha terrain-derived road corridor | 278.5 m |
+| Stable 10 ha terrain-derived road corridor | 1,830.1 m |
+| Sensitive 100 ha terrain-derived road corridor | 925.0 m |
+| Stable 100 ha terrain-derived road corridor | 1,830.1 m |
+| Nearest mapped OSM waterway | 1,163.2 m |
+
+These distances show that the reported N5 landmark is closer to some terrain-derived screening corridors than to the more persistent/stable screening layers. They do not prove the road flooded, that a terrain path reaches the road, or that the mapped waterway is hydraulically connected. The source CSV is `data/processed/savar/observed_flood_evidence/n5_event_terrain_context.csv`.
+
 ## 6. River-stage boundary condition — request prepared, readings not acquired
 
 BWDB station SW69 is a tidal water-level station on the Dhaleswari River near Savar. Its station metadata is georeferenced, but the actual October 2023 observations are not in the repository. A river-stage series would provide receiving-water boundary context only; it is not a street-water or drain-level sensor.
