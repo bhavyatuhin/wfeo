@@ -23,9 +23,11 @@ The repository contains the raw and processed inputs currently used by the proje
 - ESA WorldCover 2021 10 m source tile and a Bhayli clip.
 - Gujarat State Water and Groundwater Department rainfall telemetry CSVs (1991–2020 and 2021–2025).
 - IIT Madras IDF portal CSV captures and a normalized 54-record Bhayli IDF table.
+- Savar 1–10 October 2023 ECMWF IFS hourly rainfall context, ASF Sentinel-1 scene catalogue and same-geometry pair candidates, and a source-separated event-evidence register.
+- Savar 2025 WorldPop raster and revision-4 population-weighted network-distance outputs, explicit-tag drainage candidates and a 2 km field-priority register.
 - Processed terrain, slope, hydrology, flow accumulation, flow direction, fill-depth, sensitivity, road/facility context, candidate-site, network-accessibility and audit outputs for the two study areas.
 
-Large assets are tracked through Git LFS. The full-data workflow hydrates the archive and verifies each working-tree object against the SHA-256 and declared size in its committed pointer. The successful full audit [47889302180](https://github.com/bhavyatuhin/wfeo/actions/runs/47889302180) verified 139/139 LFS objects (1,980,495,504 declared bytes) and hashed 160 ordinary data files across 299 tracked data files, with zero missing files or integrity mismatches. The current inventory and duplicate report are committed under reports/data_audit/.
+Large assets are tracked through Git LFS. The full-data workflow hydrates the archive and verifies each working-tree object against the SHA-256 and declared size in its committed pointer. The latest full audit [48032273404](https://github.com/bhavyatuhin/wfeo/actions/runs/48032273404) verified **142/142 Git LFS objects** and hashed **195 ordinary data files** across **337 tracked data files**. It found zero unhydrated LFS objects, zero SHA-256 mismatches, zero size mismatches and zero missing working-tree files; strict verification passed. The inventory and duplicate report are committed under `reports/data_audit/`. The workflow now runs automatically when files under `data/**` change, as well as on manual dispatch and audit-code changes.
 
 ## 3. Bhayli — strongest current engineering evidence
 
