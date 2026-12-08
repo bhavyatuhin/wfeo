@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSnappedGraph, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
+import { buildSnappedGraph, parseFacilityFeatures, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
 
 function edge(u: string, v: string, length: number, key: string): Edge {
   return { u, v, length, key, coords: [], highway: 'residential', name: key, speed: 20, oneway: false };
@@ -125,5 +125,20 @@ describe('road-segment snapping', () => {
     expect(network.snapped.get('same-1')?.node).toBe(network.snapped.get('same-2')?.node);
     expect(network.snapped.get('at-end')?.node).toBe('B');
     expect((network.adjacency.get('B') ?? []).every((candidate) => candidate.v !== 'B')).toBe(true);
+  });
+});
+
+
+describe('healthcare facility data loading', () => {
+  it('retains valid facility points before their graph snap is assigned', () => {
+    const facilities = parseFacilityFeatures([
+      { type: 'Feature', properties: { id: 'clinic-1', name: 'North Clinic', amenity: 'clinic' }, geometry: { type: 'Point', coordinates: [90.25, 23.84] } },
+      { type: 'Feature', properties: { id: 'hospital-2', name: 'Central Hospital', healthcare: 'hospital' }, geometry: { type: 'Point', coordinates: [90.26, 23.85] } },
+      { type: 'Feature', properties: { id: 'bad-geometry' }, geometry: { type: 'Point', coordinates: [] } },
+    ]);
+    expect(facilities).toHaveLength(2);
+    expect(facilities.map((facility) => facility.id)).toEqual(['clinic-1', 'hospital-2']);
+    expect(facilities[0].node).toBe('');
+    expect(facilities[0].point).toEqual([90.25, 23.84]);
   });
 });

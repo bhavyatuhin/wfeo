@@ -47,12 +47,13 @@ The four road/facility/exposure datasets plus the region-specific ranked-candida
 - No live road-passability, traffic, or calibrated flood-depth data is used.
 - Estimated travel time uses indicative default speeds by road class and is not a measured journey time.
 - The current accessibility matrix is origin-to-healthcare-facility routing, not a full population catchment or population-weighted accessibility model.
-- Facilities and trip origin are snapped to the nearest graph node; snap distances are approximate.
+- Facilities and trip origin are projected onto the nearest mapped road segment and connected through virtual split edges; snap distances are approximate and should be field-checked.
 - The model uses the committed OSM driving network. OSM completeness and road access restrictions may vary.
 - The intervention rank is a screening priority for the selected closure candidates, not a construction-ready engineering design.
 
 ## Validation status
-- Frontend typecheck, all 19 tests, and production build passed in GitHub Actions run `48147502509` (commit `13e6040e05a8c693a9e0e35a0fe51c47d04e7811`). This includes 9 network-analysis tests covering shortest paths, alternatives, one-way behavior, road-interior snapping, closure identity after splitting, coincident snaps and endpoint snaps.
+- The merged feature branch passed frontend typecheck, all 22 tests, and production build, plus backend checks, in GitHub Actions run `48149247158` (PR head `e4507808894a940e4c12e8bd594ac24e266be551`).
+- Post-merge code review found and fixed a facility-loader filter that discarded valid points before snapping. A regression test now verifies valid point features survive loading while invalid geometries are rejected; this hotfix is tracked separately and must pass CI before being considered complete.
 - The frontend job is green; the unrelated backend job was still running when this handoff was updated. Backend remains outside the requested scope.
 - Browser-level testing is still required for raw GeoJSON loading, Leaflet tiles, Savar/Bhayli switching, and whether the selected closure changes routes in the live UI.
 
