@@ -125,6 +125,8 @@ interface LayerDef {
   hint?: string;
   localPath?: string;
   studyId?: string;
+  wmsUrl?: string;
+  wmsLayers?: string;
 }
 
 interface Measurement {
@@ -180,6 +182,14 @@ const LAYERS: LayerDef[] = [
   { id: 'water-level-stations', name: 'BWDB river gauge station (SW69)', api: 'water-level-stations', localPath: '/data/bwdb_sw69_savar_station.geojson', studyId: 'savar', hint: 'Savar only · official tidal Dhaleswari river gauge metadata; data availability dates are known, but the time series is not yet acquired. River-stage context, not a local drain or street-water sensor.' },
   { id: 'reported-floods', name: 'Reported road waterlogging (2023)', api: 'reported-floods', localPath: '/data/savar_reported_waterlogging_evidence_2023.geojson', studyId: 'savar', hint: 'Savar only · media-reported event near Savar bus stand; landmark-based location proxy, not a surveyed flood polygon.' },
   { id: 'bhayli-reported-waterlogging', name: 'Bhayli TP-3/TP-4 waterlogging context (2019)', api: 'bhayli-reported-waterlogging', localPath: '/data/bhayli_tp3_tp4_waterlogging_context_2019.geojson', studyId: 'bhayli', hint: 'Area-level media report only · RERA parcel points are representative anchors, nearby roads are candidates, not confirmed flooded road locations.' },
+  {
+    id: 'gfm-observed-floods',
+    name: 'Copernicus GFM observed flood extent (Sentinel-1)',
+    api: null,
+    wmsUrl: 'https://geoserver.gfm.eodc.eu/geoserver/gfm/wms',
+    wmsLayers: 'gfm:observed_flood_extent_group_layer',
+    hint: 'External satellite-derived flood observations from Copernicus Global Flood Monitoring. A transparent map on a date may mean no mapped flood product for this area/date. Compare with local evidence; SAR can miss water under dense urban fabric or vegetation.',
+  },
   {
     id: 'observed',
     name: 'Observed flood extent',
@@ -1178,6 +1188,8 @@ export default function App() {
   const [candidateId, setCandidateId] = useState<string | null>(null);
   const [basemap, setBasemap] = useState<BasemapId>('dark');
   const [modisDate, setModisDate] = useState(() => isoDay(-1));
+  const [gfmDate, setGfmDate] = useState(() => isoDay(-1));
+  const [gfmError, setGfmError] = useState<string | null>(null);
   const [layerOn, setLayerOn] = useState<Record<string, boolean>>({ 'study-area': true, roads: true, waterways: true });
 
 const roomy =
@@ -1217,7 +1229,7 @@ const roomy =
     (bbox ? [(bbox[1] + bbox[3]) / 2, (bbox[0] + bbox[2]) / 2] : [FALLBACK.lat, FALLBACK.lng]);
   const tabMeta = TABS.find((t) => t.id === tab) ?? TABS[0];
   const isLayerAvailable = useCallback(
-    (l: LayerDef) => l.localPath ? cid === l.studyId : !!l.api && (!selected?.available_layers || selected.available_layers.includes(l.id)),
+    (l: LayerDef) => l.wmsUrl ? true : l.localPath ? cid === l.studyId : !!l.api && (!selected?.available_layers || selected.available_layers.includes(l.id)),
     [selected, cid],
   );
   const activeLayers = LAYERS.filter((l) => isLayerAvailable(l) && layerOn[l.id]).length;
@@ -1237,6 +1249,7 @@ const roomy =
   const svgRef = useRef<L.SVG | null>(null);
   const geoRef = useRef(new Map<string, L.GeoJSON>());
   const scenarioRouteRef = useRef<L.GeoJSON | null>(null);
+  const gfmLayerRef = useRef<L.TileLayer.WMS | null>(null);
   const inflightRef = useRef(new Set<string>());
   const wantRef = useRef(new Set<string>());
   const genRef = useRef(0);
@@ -1447,6 +1460,43 @@ ro?.observe(host);
     return () => ctl.abort();
   }, [backend, cid, rid]);
 
+  /* ---- live Copernicus GFM observed flood extent (public WMS-T) ---- */
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (gfmLayerRef.current && map.hasLayer(gfmLayerRef.current)) {
+      map.removeLayer(gfmLayerRef.current);
+    }
+    gfmLayerRef.current = null;
+    setGfmError(null);
+    if (!layerOn['gfm-observed-floods']) return;
+
+    const layer = L.tileLayer.wms(
+      'https://geoserver.gfm.eodc.eu/geoserver/gfm/wms',
+      {
+        layers: 'gfm:observed_flood_extent_group_layer',
+        format: 'image/png',
+        transparent: true,
+        version: '1.1.1',
+        time: gfmDate,
+        opacity: 0.82,
+        attribution: 'Flood observations &copy; Copernicus Emergency Management Service Global Flood Monitoring (GFM), Sentinel-1',
+      },
+    );
+    layer.on('tileerror', () => setGfmError('The Copernicus GFM WMS did not return a tile. Check the date or external service availability.'));
+    layer.on('tileload', () => setGfmError(null));
+    layer.addTo(map);
+    gfmLayerRef.current = layer;
+    scenarioRouteRef.current?.bringToFront();
+
+    return () => {
+      layer.off();
+      if (map.hasLayer(layer)) map.removeLayer(layer);
+      if (gfmLayerRef.current === layer) gfmLayerRef.current = null;
+    };
+  }, [layerOn['gfm-observed-floods'], gfmDate]);
+
   /* ---- draw backend-recomputed baseline, alternative and closed-link routes ---- */
   useEffect(() => {
     const map = mapRef.current;
@@ -1505,7 +1555,7 @@ ro?.observe(host);
     const want = new Set<string>();
     if (backend === 'online' && cid && rid) {
       for (const l of LAYERS) {
-        if (isLayerAvailable(l) && layerOn[l.id]) want.add(layerKey(cid, rid, l.id));
+        if (!l.wmsUrl && isLayerAvailable(l) && layerOn[l.id]) want.add(layerKey(cid, rid, l.id));
       }
     }
     wantRef.current = want;
@@ -1517,6 +1567,7 @@ ro?.observe(host);
           if (g && key.endsWith(`|${id}`) && map.hasLayer(g)) g.bringToFront();
         });
       }
+      gfmLayerRef.current?.bringToFront();
       scenarioRouteRef.current?.bringToFront();
     };
 
@@ -1637,6 +1688,7 @@ ro?.observe(host);
   };
 
   const layerUi = (l: LayerDef): { tone: Tone; text: string; disabled: boolean; title?: string } => {
+    if (l.wmsUrl) return { tone: 'ok', text: 'External WMS', disabled: false, title: l.hint };
     if (l.localPath) {
       if (!cid || cid !== l.studyId || !rid) return { tone: 'off', text: `${l.studyId === 'savar' ? 'Savar' : 'Bhayli'} only`, disabled: true, title: l.hint };
       const key = layerKey(cid, rid, l.id);
@@ -1832,6 +1884,15 @@ ro?.observe(host);
                             <span className="layer-name">{l.name}</span>
                             <Tag tone={ui.tone} title={ui.title}>{ui.text}</Tag>
                           </label>
+                          {l.id === 'gfm-observed-floods' && layerOn[l.id] && (
+                            <div className="layer-extra">
+                              <label>
+                                Observation date
+                                <input type="date" value={gfmDate} onChange={(event) => setGfmDate(event.target.value)} />
+                              </label>
+                              {gfmError && <p className="note note-bad">{gfmError}</p>}
+                            </div>
+                          )}
                         </li>
                       );
                     })}
