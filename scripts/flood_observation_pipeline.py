@@ -194,7 +194,13 @@ def calibrate(records: list[dict[str, Any]], *, min_train: int = 30, min_validat
     validation = [row for row in eligible if row["dataset_split"] == "validation"]
     train_events = {row["event_id"] for row in train}
     validation_events = {row["event_id"] for row in validation}
+    study_areas = {row["study_area_id"] for row in eligible}
+    vehicle_classes = {row["vehicle_class"] for row in eligible}
     blockers = []
+    if len(study_areas) > 1:
+        blockers.append("calibrate one study area at a time; do not pool Savar and Bhayli")
+    if len(vehicle_classes) > 1:
+        blockers.append("calibrate one vehicle class at a time; do not pool vehicle response curves")
     if len(train) < min_train:
         blockers.append(f"need at least {min_train} verified training pairs; found {len(train)}")
     if len(validation) < min_validation:
