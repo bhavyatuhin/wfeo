@@ -843,6 +843,7 @@ def main() -> None:
                 "snap_distance_m": float(cell["snap_distance_m"]),
             }
             for cell in cells
+            if float(cell["population"]) > 0
         ],
     }
     (OUTPUT_DIR / "population_cells.json").write_text(
