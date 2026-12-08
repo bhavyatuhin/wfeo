@@ -165,6 +165,14 @@ export function shortestDistances(adjacency: Map<string, Edge[]>, start: string,
 }
 
 function formatKm(metres: number) { return (metres / 1000).toFixed(2) + ' km'; }
+
+function interventionRecommendation(disconnected: number, extra: number) {
+  if (disconnected > 0) return 'Critical access risk: field-verify the drainage crossing and protect or upgrade a redundant route before this link is unavailable.';
+  if (extra >= 5000) return 'High detour burden: inspect inlet/culvert capacity and improve continuity of the nearest alternate corridor.';
+  if (extra > 5) return 'Moderate access penalty: verify local drainage maintenance and keep the alternate route passable.';
+  return 'Verify the flow-corridor intersection on site before committing capital works; monitor and maintain local drainage.';
+}
+
 function routeGeometry(route: Route, nodePoints: Map<string, Point>) {
   return route?.nodes.map((node) => nodePoints.get(node)).filter((p): p is Point => Boolean(p)) ?? [];
 }
@@ -423,7 +431,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           </article>
           <article className="network-card">
             <div className="network-card-title"><div><span>INTERVENTION PRIORITY</span><h3>Selected closure link ranking</h3></div></div>
-            {rankedInterventions.length ? <ol className="network-priority">{rankedInterventions.map((item, index) => <li key={item.key}><b>{index + 1}. {item.label ?? 'Road link'}</b><span>{item.disconnected} facilities disconnected · {formatKm(item.extra)} aggregate detour</span><small>Investigate drainage, raise/rehabilitate carriageway, or provide a resilient alternate connection after field verification.</small></li>)}</ol> : <p className="network-muted">Select one or more exposure-screened links to calculate their individual accessibility impact and intervention priority.</p>}
+            {rankedInterventions.length ? <ol className="network-priority">{rankedInterventions.map((item, index) => <li key={item.key}><b>{index + 1}. {item.label ?? 'Road link'}</b><span>{item.disconnected} facilities disconnected · {formatKm(item.extra)} aggregate detour</span><small>{interventionRecommendation(item.disconnected, item.extra)}</small></li>)}</ol> : <p className="network-muted">Select one or more exposure-screened links to calculate their individual accessibility impact and intervention priority.</p>}
           </article>
         </div>
         <article className="network-card network-matrix">
