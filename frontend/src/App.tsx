@@ -1797,7 +1797,7 @@ ro?.observe(host);
           </div>
 
           {tab === 'scenarios' ? (
-            <OperationsPrototype studyName={studyName} isBhayli={cid === 'bhayli'} />
+            <OperationsPrototype studyName={studyName} isBhayli={cid === 'bhayli'} apiBase={API_BASE} />
           ) : (
             <>
           <div className="map-frame">
