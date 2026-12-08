@@ -258,6 +258,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
               <div className="ops-scenario-meta"><strong>Largest route increases in this direction</strong>
                 {affectedRoutes.length ? <ol>{affectedRoutes.map((route) => <li key={route.facility_id}>{route.facility_name} · +{route.origin_to_facility_detour_m?.toFixed(1)} m ({route.origin_to_facility_detour_percent?.toFixed(1)}%)</li>)}</ol> : <p>No longer routes were identified.</p>}
               </div>
+              <p className="ops-map-legend">Map overlay: dashed grey = baseline route · solid green = alternative route · dashed orange = hypothetical closed link. The overlay is drawn on the study-area map.</p>
               <p>{scenarioResult.scenario_assumption}</p>
               <ul>{scenarioResult.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul>
             </div>
