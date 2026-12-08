@@ -52,7 +52,7 @@ The existing repository is a strong research/platform foundation, not yet a comp
 - **Data:** GeoJSON, CSV, GeoTIFF and OSM PBF; large binary assets are versioned with Git LFS.
 - **Evidence classes:** context, environmental susceptibility and simulated disruption remain distinct from observed flood evidence.
 
-The current web interface supports study-area discovery, mapped context layers (including the BWDB SW69 station in Savar), map inspection, measurement tools, basemap selection, dataset-integrity reporting and an R-ACCESS Operations prototype. The FastAPI backend now exposes recomputed Savar and Bhayli network-disruption scenarios; the browser Operations panel still displays the archived precomputed results until a production backend deployment is configured. The Operations view demonstrates synthetic sensor readings, alert-state handling, human review and the precomputed hypothetical Bhayli closure result. It is a digital workflow demonstration, not a live sensor service or authority-grade road-status system.
+The current web interface supports study-area discovery, mapped context layers (including the BWDB SW69 station in Savar), map inspection, measurement tools, basemap selection, dataset-integrity reporting and the R-ACCESS Operations workflow. The Operations panel calls the FastAPI scenario-list and recomputation endpoints; it displays current backend-computed network results and explicit errors instead of silently falling back to archived values. Terrain-derived flow-concentration corridors and intersecting road-screening features are exposed as environmental-susceptibility layers, clearly distinguished from observed flood evidence. Synthetic water-level inputs remain isolated demo controls: they are not live sensors, calibrated thresholds, flood forecasts or authority-grade road-status decisions.
 
 ## Read first
 
@@ -88,6 +88,8 @@ make test
 ~~~
 
 See docs/SETUP.md for prerequisites and environment configuration.
+
+For production API/frontend hosting, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Reproducibility and data
 
