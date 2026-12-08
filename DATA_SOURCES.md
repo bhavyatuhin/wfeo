@@ -36,6 +36,7 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 | IIT Madras IDF portal | Regional design-rainfall context | context | portal capture | Yes — Bhayli point capture, 54 normalized records | Regional estimate; baseline period and site transferability unresolved |
 | Savar 2023 event evidence | Event chronology and reported road/drain impacts | media-reported context | none | Yes — source register committed | No surveyed footprint or N5 depth; Dhaka rainfall figures remain regional context only |
 | FABDEM V1-2 | Independent bare-earth terrain comparison | context | public research download | No | University of Bristol product identified; CC BY-NC-SA 4.0 terms need project-use review |
+| Survey of Bangladesh / NSDI | Independent topographic GIS and MSL vertical-control checks for Savar | context / survey-control lead | NSDI catalogue; provider-specific terms | No | Catalogue lists 2023 Dhaka-surroundings GIS (90/245 sheets) and 1:25,000 3rd edition (136/980 sheets), plus MSL control points; Savar sheet coverage and downloadable layers not yet confirmed |
 | Open-Meteo Historical Weather API (ECMWF IFS) | Hourly regional rainfall context for Savar 2023 event | modelled weather context only | No API key for non-commercial use | Acquired 1–10 October 2023 hourly series; five sample points all resolve to one grid cell at 23.86643 N, 90.28571 E | ~9 km model grid; daily precipitation 58.1 mm (5 Oct), 45.9 mm (6 Oct), 42.8 mm (7 Oct); not a gauge record, spatially independent samples or design rainfall |
 
 ## 1. OpenStreetMap (roads, facilities)
@@ -167,6 +168,16 @@ The three portal tables (historical, lower confidence interval, upper confidence
 ### Not acquired / not established
 NASA GPM IMERG is not yet acquired for the Savar event. Open-Meteo ECMWF IFS hourly model context is acquired for 1–10 October 2023; all five sample coordinates resolve to one ~9 km cell, so the series is regional model context only. ASF Sentinel-1 GRD catalogue metadata is acquired (11 unique scenes, no event-date acquisition, two pre/post candidates); scene downloads and flood classification remain outstanding. WorldPop 2025 rasters are acquired and Savar population-weighted access revision 4 is committed. Savar's media-reported 2023 event remains contextual evidence, not a surveyed flood footprint. BWDB SW69 actual historical readings, municipal drainage records, field observations and an independently classified flood footprint remain outstanding.
 
+
+### Survey of Bangladesh / NSDI — Savar topographic and vertical-control lead
+
+The NSDI catalogue lists a 2023 ESRI geodatabase for Dhaka City and Surroundings (90 of 245 map sheets completed, approximately 4 GB), a 2023 1:25,000 topographic-map 3rd-edition GIS database (136 of 980 sheets completed, approximately 13 MB per sheet), and 1D/2D/3D geodetic control-point products including MSL heights. These may provide independent topographic context and benchmarks for DEM vertical checks.
+
+- Catalogue: https://new.nsdi.gov.bd/datacatalog/
+- NSDI access FAQ: https://new.nsdi.gov.bd/faqs/
+- The NSDI portal supports OGC GIS services (WMS/WFS/WCS), but access and provider terms vary by dataset.
+- **Savar status:** not acquired. It is not yet confirmed that Savar is covered by the completed sheets, that the native vector layers can be downloaded, or that nearby MSL control points have suitable datum/accuracy/stability. A request specification is committed at `docs/requests/SOB_SAVAR_TOPOGRAPHIC_GIS_REQUEST.md`.
+- Do not treat the catalogue entry as evidence that a local DTM, drainage inventory or suitable benchmark has been received.
 
 ## Official regional data sources identified (checked 2026-12-08)
 
