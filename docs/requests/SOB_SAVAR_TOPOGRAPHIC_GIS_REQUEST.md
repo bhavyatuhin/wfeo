@@ -4,7 +4,7 @@
 **Purpose:** Obtain independent topographic, hydrographic and geodetic control information to validate the 30 m DEM and improve road/channel context.  
 **Coverage requested:** Savar project boundary plus 5 km context; include adjacent map sheets and connected drainage where necessary.
 
-## Public catalogue evidence
+## Public catalogue and project evidence
 
 The National Spatial Data Infrastructure (NSDI) data catalogue lists the following Survey of Bangladesh (SoB) products:
 
@@ -12,9 +12,12 @@ The National Spatial Data Infrastructure (NSDI) data catalogue lists the followi
 2. **GIS Database for 1:25,000 topographic map, 3rd edition** — ESRI geodatabase, BUTM 2010 / WGS84, 136 map sheets completed out of 980, year 2023, approximately 13 MB per map sheet.
 3. **Geodetic Control Point (1D, MSL height)** — PDF/Excel/Word, whole Bangladesh (1,462 points), established in various years since 1992.
 4. **Geodetic Control Point (2D)** and **(3D)** — coordinate/control records, with 3D including MSL height; coverage and establishment dates vary by point.
+5. **Large-scale Dhaka City and Surroundings topographic mapping project** — a 2023 report states that SoB was preparing a GIS database and digital maps at 1:2,500 scale using aerial photographs, and explicitly names Savar among the neighbouring areas being connected to Dhaka. The report does not establish the exact Savar sheet coverage, delivery status, feature content or public access.
+6. **UAV imagery (2021–2022)** — the NSDI catalogue lists UAV imagery for Dhaka City and Surroundings; Savar coverage and resolution are not specified.
 
 Catalogue: https://new.nsdi.gov.bd/datacatalog/  
-NSDI FAQ: https://new.nsdi.gov.bd/faqs/
+NSDI FAQ: https://new.nsdi.gov.bd/faqs/  
+SoB large-scale mapping project context (20 March 2023): https://www.tbsnews.net/bangladesh/topographical-mapping-add-new-dimension-dhakas-dev-journey
 
 The catalogue does **not** establish that the relevant Savar sheets are among the completed 90/136 sheets, that every layer is downloadable, or that the vertical-control points are sufficiently close/current for the project. This is an acquisition request, not a claim that data has been received.
 
@@ -24,7 +27,7 @@ The catalogue does **not** establish that the relevant Savar sheets are among th
 
 Please identify whether Savar Paurashava, Savar Upazila and the R-ACCESS study boundary are covered by the 2023 Dhaka City and Surroundings GIS database or the 1:25,000 topographic-map 3rd edition.
 
-For relevant sheets, request:
+For relevant sheets, request the 1:2,500 large-scale Dhaka City and Surroundings project first if it includes Savar, then the 1:25,000/other listed products as fallback. Request:
 
 - Native ESRI geodatabase or layer-based shapefile/GeoPackage, where available.
 - Map-sheet IDs, index map, scale, edition, survey/compilation date and last revision.
@@ -53,8 +56,10 @@ These control points would be used only to check global DEM vertical offsets and
 2. Are the 90 completed Dhaka-surroundings sheets available for external academic use, and which layers contain drainage/culvert/bridge/contour data?
 3. Are the 1:25,000 map-sheet geometries available as vector layers or only as map products?
 4. Can SoB provide a current index map and metadata for the relevant sheets?
-5. Which MSL benchmarks/control points are nearest to the R-ACCESS Savar circle, and what vertical datum and accuracy do they use?
-6. What are the download process, fee (if any), licence, attribution and redistribution conditions?
+5. Does the 1:2,500 large-scale topographic mapping project include Savar or the N5 corridor, and what is its completion/publication status?
+6. Is the 2021–2022 UAV imagery available for Savar, and what is its ground sampling distance, acquisition date and orthorectification accuracy?
+7. Which MSL benchmarks/control points are nearest to the R-ACCESS Savar circle, and what vertical datum and accuracy do they use?
+8. What are the download process, fee (if any), licence, attribution and redistribution conditions?
 
 ## Suggested request
 
