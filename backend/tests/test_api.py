@@ -7,6 +7,7 @@ def test_health(client):
     body = r.json()
     assert body["status"] == "ok"
     assert set(body) == {"status", "service", "version", "time_utc"}  # no settings/credentials
+    assert r.headers["cache-control"] == "no-store"
 
 
 def test_evidence_classes_lists_all_four(client):
