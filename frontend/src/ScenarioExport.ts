@@ -29,6 +29,17 @@ export type ScenarioExport = {
     estimatedStudyPopulation: number;
     newlyUnreachablePopulation: number;
     referenceClosureWayId: string;
+    activeScenario?: {
+      total: number;
+      baselineReachable: number;
+      closureReachable: number;
+      newlyUnreachable: number;
+      longerRoute: number;
+      meanBaseline: number | null;
+      meanClosure: number | null;
+      meanDetour: number | null;
+      cellCount: number;
+    };
     note: string;
   };
   selectedLinkScreening: Array<{
