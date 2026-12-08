@@ -141,3 +141,12 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 - [x] Frontend typecheck, 14 frontend tests, production build and backend CI (117 tests) passed on [run 47854017450](https://github.com/bhavyatuhin/wfeo/actions/runs/47854017450).
 - [ ] Validate the event location against satellite imagery and an independent official/municipal source before treating it as a surveyed site coordinate.
 - [ ] Expand event inventory to additional Savar and Bhayli road segments; do not assign unreported depths or extents.
+
+
+## 2026-12-09 — End-to-end verification and flood-condition screening
+
+- Added a Chromium browser workflow that loads the actual committed Savar and Bhayli road, facility, exposure and WorldPop cell datasets through the Vite application.
+- Browser verification exercises study-area switching, progressive flood-condition presets, closure set changes, facility accessibility matrix updates, and JSON / CSV downloads.
+- Added baseline, localized, moderate and high relative runoff-stress presets. Their rules are explicit overlap-percentile screening assumptions using conditioning-stable and conditioning-sensitive terrain-flow intersections.
+- Version-2 scenario exports include the condition preset, rule, candidate counts and evidence limitations.
+- Important limit: these presets are not hydraulic modelling, calibrated flood-depth thresholds, or observed road closures. Depth-dependent speeds remain out of scope until a defensible depth/passability relationship is sourced and validated.
