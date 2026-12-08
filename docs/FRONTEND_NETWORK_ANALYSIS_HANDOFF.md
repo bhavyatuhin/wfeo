@@ -53,8 +53,10 @@ The four road/facility/exposure datasets plus the region-specific ranked-candida
 
 ## Validation status
 - The segment-snapping and scenario-export feature was merged via PR #2 (merge commit `0a8ad8ee4b2af4182ccd85761116341c0e3d9b2f`). Its frontend and backend CI checks passed in run `48149247158` (PR head `e4507808894a940e4c12e8bd594ac24e266be551`).
-- Post-merge review found a facility-loader filter that discarded valid points before snapping. Fixed and merged via PR #3 (merge commit `20ee5ea3dff7dd31ff098b2302af60f5a83d17b2`). The hotfix frontend typecheck, all 23 tests, and production build passed in run `48149916252`; the backend job was still running at merge time.
-- The frontend job is green; the unrelated backend job was still running when this handoff was updated. Backend remains outside the requested scope.
+- Post-merge review found a facility-loader filter that discarded valid points before snapping. Fixed and merged via PR #3 (merge commit `20ee5ea3dff7dd31ff098b2302af60f5a83d17b2`). The hotfix frontend typecheck, all 23 tests, and production build passed in run `48149916252`.
+- PR #4 is open for review. It preserves exact Dijkstra-selected edge geometry, handles OSM `oneway=-1`, retains distinct parallel OSM road features with unique segment identities, and includes polygon/multipolygon healthcare features using an interior representative point. It is frontend-only; no deployment changes are included.
+- Data audit: Savar contains 5,930 road segments and 95 healthcare features (87 Point, 8 Polygon); Bhayli contains 23,302 road segments and 12 Point healthcare features. Current road datasets have unique endpoint pairs. A local-equivalent nearest-segment audit using polygon interior points found maximum healthcare snap offsets of approximately 102.6 m in Savar and 57.9 m in Bhayli; none exceeded 250 m. These are geometry-based screening distances, not field verification.
+- PR #4 frontend typecheck, tests, and production build passed in run `48152926843`; backend tests and smoke checks were still running when this note was prepared. The final PR head may trigger a newer CI run.
 - Browser-level testing is still required for raw GeoJSON loading, Leaflet tiles, Savar/Bhayli switching, and whether the selected closure changes routes in the live UI.
 
 ## Next work
