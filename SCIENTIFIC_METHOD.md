@@ -95,8 +95,7 @@ Every output is `simulated_disruption`: a set of closed edges produced by an exp
 | S2 Susceptibility threshold | Close edges where index >= `theta` (a range of thresholds) | `environmental_susceptibility` + rule |
 | S3 Baselines | Random removal of the same number of edges (seeded, many draws); targeted removal by criticality rank | graph only |
 
-Closure is binary at first. Depth-dependent speed reduction is added only if a published relationship is adopted and
-cited. S3 shows whether hazard-informed scenarios differ from chance and from worst-case targeting.
+Depth-dependent speed is now implemented as a separate minimum-travel-time analysis using the published Pregnolato et al. (2017) standing-water curve (see docs/DEPTH_DISRUPTION_MODEL.md). The curve is transferred, not locally calibrated. It is capped by the indicative road free-flow speed and screens selected links as impassable at 300 mm in the light-vehicle model. Flow velocity is explicitly not modelled; rainfall is not converted directly to depth. The current Savar and Bhayli event records do not contain matched, surveyed road-depth observations and therefore cannot calibrate the curve. The UI marks selected depths as scenario assumptions and exports model provenance. S3 shows whether hazard-informed scenarios differ from chance and from worst-case targeting.
 
 **Current browser implementation (screening stage).** The Operations workspace now exposes a baseline plus three
 progressive relative-exposure stress presets. Localized stress removes the highest-overlap quartile of links in
