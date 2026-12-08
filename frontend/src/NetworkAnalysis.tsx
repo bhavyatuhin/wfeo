@@ -52,24 +52,49 @@ function shortestPath(adjacency: Map<string, Edge[]>, start: string, end: string
   if (!start || !end) return null;
   const distances = new Map<string, number>([[start, 0]]);
   const previous = new Map<string, { node: string; edge: Edge }>();
-  const visited = new Set<string>();
-  const queue = new Set<string>([start]);
-  while (queue.size) {
-    let current = '', best = Infinity;
-    queue.forEach((node) => { const d = distances.get(node) ?? Infinity; if (d < best) { best = d; current = node; } });
-    queue.delete(current);
-    if (!current || !Number.isFinite(best)) break;
-    if (current === end) break;
-    if (visited.has(current)) continue;
-    visited.add(current);
-    for (const edge of adjacency.get(current) ?? []) {
+  const heap: { node: string; distance: number }[] = [];
+  const push = (item: { node: string; distance: number }) => {
+    heap.push(item);
+    let index = heap.length - 1;
+    while (index > 0) {
+      const parent = Math.floor((index - 1) / 2);
+      if (heap[parent].distance <= heap[index].distance) break;
+      [heap[parent], heap[index]] = [heap[index], heap[parent]];
+      index = parent;
+    }
+  };
+  const pop = () => {
+    const first = heap[0];
+    const last = heap.pop();
+    if (heap.length && last) {
+      heap[0] = last;
+      let index = 0;
+      while (true) {
+        const left = index * 2 + 1, right = left + 1;
+        let smallest = index;
+        if (left < heap.length && heap[left].distance < heap[smallest].distance) smallest = left;
+        if (right < heap.length && heap[right].distance < heap[smallest].distance) smallest = right;
+        if (smallest === index) break;
+        [heap[index], heap[smallest]] = [heap[smallest], heap[index]];
+        index = smallest;
+      }
+    }
+    return first;
+  };
+  push({ node: start, distance: 0 });
+  while (heap.length) {
+    const current = pop();
+    if (!current) break;
+    if (current.distance !== distances.get(current.node)) continue;
+    if (current.node === end) break;
+    for (const edge of adjacency.get(current.node) ?? []) {
       if (closed.has(edge.key)) continue;
-      const next = edge.u === current ? edge.v : edge.u;
-      const nextDistance = best + edge.length;
+      const next = edge.v;
+      const nextDistance = current.distance + edge.length;
       if (nextDistance < (distances.get(next) ?? Infinity)) {
         distances.set(next, nextDistance);
-        previous.set(next, { node: current, edge });
-        queue.add(next);
+        previous.set(next, { node: current.node, edge });
+        push({ node: next, distance: nextDistance });
       }
     }
   }
@@ -84,7 +109,7 @@ function shortestPath(adjacency: Map<string, Edge[]>, start: string, end: string
     nodes.push(cursor);
   }
   nodes.reverse();
-  const minutes = nodes.slice(1).reduce((sum, node, index) => {
+  const minutes = nodes.slice(1).reduce((sum, node) => {
     const edge = previous.get(node)?.edge;
     return sum + (edge ? edge.length / 1000 / edge.speed * 60 : 0);
   }, 0);
