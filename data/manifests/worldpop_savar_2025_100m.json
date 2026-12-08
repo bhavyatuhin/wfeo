@@ -2083,8 +2083,8 @@
   "study_boundary": "data/boundaries/savar_study_area.geojson",
   "study_boundary_sha256": "7bfb9e24cb31824c3c0fcf8f897c6dead2692526e67db07ad67e8fde6eda908d",
   "analysis_config": "data/manifests/savar_population_access_config.json",
-  "analysis_config_sha256": "d38e769dbdf904bd7bd1f147db3d505fa4d1ba1dd6edb26fec3f39b1ff26eb6c",
-  "analysis_revision": 4,
+  "analysis_config_sha256": "61641941d30f73e9a5eb7f1c10db008ac277686f2436ded9a164001342561e69",
+  "analysis_revision": 5,
   "closure_scenario": {
     "type": "hypothetical_single_segment_removal",
     "way_id": "384957857",
@@ -2096,7 +2096,7 @@
     "observed_flood_closure": false
   },
   "network_inventory": "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json",
-  "network_inventory_sha256": "bbb008201f3f6f77b1772c6e43aa2f5b8e87ab7c70a34d5be5320c722fdd64bd",
+  "network_inventory_sha256": "e54b5573694455f05c37ab1f16024689522b562ed14c90c1298c4528928134ba",
   "roads": "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson",
   "roads_sha256": "5e32a4996d1309937063ebc591fa5044dd7ac0ce8df6154b23d10a3bfe557742",
   "healthcare_facilities": "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson",
@@ -2109,9 +2109,9 @@
   "waterbodies_sha256": "c0acd1276be96f05a73bd6f8fd9dadfdadf24331217e3f3371b5f3c65890c4fc",
   "osm_pbf_sha256": "b77e291ff8491f1d6f067c49d1c91f9cba2d333ab0a832ec39f10379e539b2ff",
   "population_raster": "data/raw/population/worldpop/savar_2025_100m.tif",
-  "population_raster_sha256": "75d96b752f682144d4fc5049b773089a25dfe4a43916b0564ed9bb03119840a4",
+  "population_raster_sha256": "145a3d597710f428f721f38fe36bb50950c59d2e0aaa0fbbc2004ad4588f5995",
   "population_raster_bytes": 14312,
-  "generated_utc": "2026-12-07T20:12:50.140870+00:00",
+  "generated_utc": "2026-12-08T09:51:51.896105+00:00",
   "attribution": "WorldPop Global2 R2025A, University of Southampton, DOI: 10.5258/SOTON/WP00839, CC BY 4.0.",
   "limitations": [
     "Modelled estimates, not census enumeration.",

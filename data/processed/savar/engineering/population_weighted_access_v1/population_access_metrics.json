@@ -349,7 +349,7 @@
     "maximum_node_coordinate_spread_m": 2.9103830456733704e-11,
     "node_coordinate_outliers": []
   },
-  "analysis_revision": 4,
+  "analysis_revision": 5,
   "analysis_config": "data/manifests/savar_population_access_config.json",
   "road_network_buffer_m": 2000,
   "road_network_segment_count": 13993,
@@ -367,7 +367,7 @@
   "coordinate_reference_system_for_network": "EPSG:32646",
   "population_raster": "data/raw/population/worldpop/savar_2025_100m.tif",
   "network_inventory": "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json",
-  "network_inventory_sha256": "bbb008201f3f6f77b1772c6e43aa2f5b8e87ab7c70a34d5be5320c722fdd64bd",
+  "network_inventory_sha256": "e54b5573694455f05c37ab1f16024689522b562ed14c90c1298c4528928134ba",
   "population_raster_metadata": {
     "crs": "EPSG:4326",
     "resolution_degrees": [
@@ -379,8 +379,8 @@
     "nodata": -99999.0,
     "raster_population_sum_before_boundary_fraction": 362679.8657748252
   },
-  "generated_utc": "2026-12-07T20:12:50.130360+00:00",
-  "method": "For each non-zero WorldPop 100 m cell intersecting the project boundary, allocate population by the cell's areal intersection fraction, proportionally normalize the raster weights to WorldPop's exact boundary total, snap the cell centre to the nearest directed OSM road node, and compare shortest network distance to the nearest mapped healthcare-related OSM feature before/after the hypothetical removal of only the 111.4 m N5 segment between OSM nodes 5619406354 and 2987573545 on way 384957857.",
+  "generated_utc": "2026-12-08T09:51:51.888244+00:00",
+  "method": "For each non-zero WorldPop 100 m cell intersecting the project boundary, allocate population by the cell's areal intersection fraction, proportionally normalize the raster weights to WorldPop's exact boundary total, snap the cell centre to the nearest directed OSM road node, and compare shortest network distance to the nearest mapped healthcare-related OSM feature before/after the hypothetical removal of only the 111.083 m N5 segment between OSM nodes 5619406354 and 2987573545 on way 384957857.",
   "interpretation": "Population-weighted network-distance stress test only. It is not travel time, healthcare capacity, flood exposure, observed closure impact or a validated estimate of residents who lose access.",
   "healthcare_feature_snap_diagnostics_file": "data/processed/savar/engineering/population_weighted_access_v1/healthcare_feature_snap_diagnostics.csv"
 }
