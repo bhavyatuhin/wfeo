@@ -7,7 +7,7 @@ const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ acceptDownloads: true, viewport: { width: 1600, height: 1100 } });
 const pageErrors = [];
 
-page.on('pageerror', (error) => pageErrors.push(error.message));
+page.on('pageerror', (error) => pageErrors.push(error.stack ?? error.message));
 // Raster tiles are decorative for this workflow; skip them so the test exercises
 // the actual application/data flow without depending on a tile provider.
 await page.route(/https:\/\/[^/]*tile\.openstreetmap\.org\//, (route) => route.abort());
