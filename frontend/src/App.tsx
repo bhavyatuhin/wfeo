@@ -635,7 +635,6 @@ function animateIn(layer: L.GeoJSON, id: ApiLayer, basemap: BasemapId, map: L.Ma
   const start = performance.now();
   const dur = 750;
   let last = 0;
-  let raf = 0;
   const step = () => {
     // A layer fade can outlive a study-area switch or map unmount. Never style
     // detached Leaflet layers: their SVG/canvas elements may already be gone.
@@ -646,9 +645,9 @@ function animateIn(layer: L.GeoJSON, id: ApiLayer, basemap: BasemapId, map: L.Ma
       layer.setStyle(styleFor(id, basemap, easeOut(t)));
       last = now;
     }
-    if (t < 1) raf = requestAnimationFrame(step);
+    if (t < 1) requestAnimationFrame(step);
   };
-  raf = requestAnimationFrame(step);
+  requestAnimationFrame(step);
 }
 
 /* ---- backend connection: /api/health checks service liveness; /api/datasets discovers study areas ---- */
