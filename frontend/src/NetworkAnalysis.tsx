@@ -305,7 +305,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
         const paths = [source.roads, source.facilities, source.stable, source.sensitive, source.priority, source.population];
         const responses = await Promise.all(paths.map((path) => fetch(RAW + path)));
         const failed = responses.find((response) => !response.ok);
-        if (failed) throw new Error('A committed GeoJSON dataset could not be loaded (HTTP ' + failed.status + ').');
+        if (failed) throw new Error('A committed network or population dataset could not be loaded (HTTP ' + failed.status + ').');
         const [roadData, facilityData, stableData, sensitiveData, priorityData, populationData] = await Promise.all([
           responses[0].json() as Promise<Collection>,
           responses[1].json() as Promise<Collection>,
@@ -520,7 +520,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           <p className="network-muted">Precomputed reference stress test for this study area. This panel is independent of the interactive origin and closure checkboxes above; its reference closure is not the currently selected scenario.</p>
           <div className="network-kpis network-population-kpis">
             <div><span>ESTIMATED STUDY POPULATION</span><strong>{Math.round(populationMetrics.population_estimate_exact_boundary).toLocaleString()}</strong></div>
-            <div><span>POPULATION WITH BASELINE ROUTE</span><strong>{Math.round(populationMetrics.population_with_baseline_route).toLocaleString()}</strong></div>
+            <div><span>POPULATION WITH BASELINE ROUTE</span><strong>{Math.round(populationMetrics.population_with_baseline_route).toLocaleString()}</strong><small>{(populationMetrics.population_with_baseline_route / populationMetrics.population_estimate_exact_boundary * 100).toFixed(1)}% of modelled study population</small></div>
             <div><span>NEWLY UNREACHABLE IN REFERENCE TEST</span><strong>{Math.round(populationMetrics.population_newly_unreachable_under_hypothetical_closure).toLocaleString()}</strong></div>
             <div><span>BASELINE UNREACHABLE</span><strong>{Math.round(populationMetrics.baseline_unreachable_population).toLocaleString()}</strong></div>
           </div>
