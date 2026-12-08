@@ -7,26 +7,25 @@ Base: `http://localhost:8000`. Interactive docs: `/docs`. Frontend dev server pr
 | Method | Path | Purpose | Tests |
 |---|---|---|---|
 | GET | `/api/health` | Liveness and version; exposes no configuration or credentials | `tests/test_api.py` |
-| GET | `/api/evidence-classes` | Definitions of the four evidence classes | `tests/test_api.py` |
-| POST | `/api/study-area/validate` | Validate a GeoJSON Polygon (`[lon, lat]`); returns km2 in EPSG:32646, whether it is within 5-15 km2, errors and warnings | `tests/test_api.py`, `tests/test_geometry.py` |
+| GET | `/api/evidence-classes` | Definitions of the evidence classes | `tests/test_api.py` |
+| POST | `/api/study-area/validate` | Validate a GeoJSON Polygon (`[lon, lat]`); returns area, CRS checks, errors and warnings | `tests/test_api.py`, `tests/test_geometry.py` |
+| GET | `/api/datasets` | Discover Savar and Bhayli datasets, integrity, domain availability and available map layers | `tests/test_datasets_api.py` |
+| GET | `/api/datasets/{dataset_id}/summary` | Dataset coverage, counts, evidence classes and limitations | `tests/test_datasets_api.py` |
+| GET | `/api/datasets/{dataset_id}/layers/{layer_id}` | Validated GeoJSON for mapped and terrain-derived screening layers | `tests/test_datasets_api.py` |
+| GET | `/api/network/scenarios` | Configured hypothetical closure scenarios and required-input availability | `tests/test_api.py` |
+| POST | `/api/network/scenarios/{scenario_id}/run` | Rebuild directed road graph, remove the configured hypothetical link, recompute facility routes and return mapped baseline/alternative/closed-link geometries | `tests/test_api.py`, `tests/test_network_disruption.py` |
 
-Planned (not implemented): road graph and metrics, hazard layers, scenarios, accessibility, optimisation.
-Add each to this table when built.
+## B. External APIs
 
-## B. External APIs (none called yet)
+> These services are called directly by the browser or through documented public data access routes. Their outputs remain
+> separate from the project's locally archived and independently validated event evidence.
 
-> Endpoints and limits below were written from memory and are **UNVERIFIED**. They must be checked against provider
-> documentation before first use; update this table with the date checked. No response from any of these APIs has been
-> seen by this project, and none is reproduced here.
-
-| Provider | Purpose | Access route (to verify) | Auth | Python client | Status |
+| Provider | Purpose | Access route | Auth | Client | Status |
 |---|---|---|---|---|---|
-| OpenStreetMap / Overpass | Roads, facilities | Overpass API through OSMnx | none | `osmnx` | Not called |
-| Copernicus DEM | Elevation tiles | Public cloud bucket or CDSE | none expected / CDSE | `rasterio`, `httpx` | Not called |
-| NASA GES DISC (GPM IMERG) | Rainfall | Earthdata-authenticated HTTPS / OPeNDAP | Earthdata Login | `earthaccess` (candidate), `xarray` | Not called |
-| Copernicus Data Space (Sentinel-1) | SAR scenes and catalogue | OData / STAC catalogue, token-authenticated download | CDSE account | `httpx` (candidate) | Not called |
-| WorldPop | Population grid | HTTPS file download | none expected | `httpx`, `rasterio` | Not called |
-| Open-Meteo | Weather context | REST (forecast and archive endpoints) | none (free tier) | `httpx` | Not called |
+| Open-Meteo Elevation / Forecast / Flood | Elevation, rainfall context and river-discharge context for the selected map point | REST APIs: `api.open-meteo.com/v1/elevation`, `api.open-meteo.com/v1/forecast`, `flood-api.open-meteo.com/v1/flood` | No key for the public tier | Browser `fetch` | Connected in Hydrology inspector; point-based context, not street-level flood depth |
+| NASA EOSDIS GIBS | Daily MODIS Terra true-colour imagery | WMTS: `gibs.earthdata.nasa.gov/wmts/epsg3857/best` | No key for public tiles | Leaflet tile layer | Connected as a selectable basemap |
+| Copernicus EMS Global Flood Monitoring (GFM) | Sentinel-1 observed flood extent | Public WMS-T: `geoserver.gfm.eodc.eu/geoserver/gfm/wms`, layer `gfm:observed_flood_extent_group_layer`, date via `TIME` | No account for public WMS-T | Leaflet `tileLayer.wms` | Connected as a date-selectable map overlay; availability depends on acquisition/date and SAR quality masks |
+| OpenStreetMap tile service | Basemap context | `tile.openstreetmap.org/{z}/{x}/{y}.png` | No key; usage policy applies | Leaflet tile layer | Connected as light/dark fallback basemap |
 
 ## C. Rules for external calls
 
