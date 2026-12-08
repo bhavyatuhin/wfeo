@@ -234,7 +234,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   const routeLine = routeGeometry(selectedDisrupted, nodePoints);
   const baseLine = routeGeometry(selectedBaseline, nodePoints);
   useEffect(() => {
-    if (!mapHost.current || mapRef.current) return;
+    if (loading || error || !mapHost.current || mapRef.current) return;
     const map = L.map(mapHost.current, { zoomControl: true, preferCanvas: true }).setView([origin[1], origin[0]], 14);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
     mapRef.current = map;
@@ -246,7 +246,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
       mapRef.current = null;
       overlayRef.current = null;
     };
-  }, [studyId]);
+  }, [studyId, loading, error]);
 
   useEffect(() => {
     const map = mapRef.current, overlay = overlayRef.current;
