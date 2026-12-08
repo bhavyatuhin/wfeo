@@ -115,14 +115,14 @@ URL/parameters, retrieval time, tool versions, output file names and SHA-256, an
 - **Savar analysis:** `data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json` uses the exact 111.083 m mapped N5 segment between OSM nodes 5619406354 and 2987573545 on way 384957857 as a hypothetical closure. The model covers 362,679.87 WorldPop-estimated people in the project boundary; 362,598.39 have a baseline directed route to a mapped healthcare-related facility and 81.48 fall in a disconnected road component. The closure adds no newly unreachable population; the nearest-pharmacy route becomes longer for 518.50 population-weighted people, while nearest hospital/clinic access is unchanged. This is network-distance context, not observed disruption or service availability.\n- **Limitations:** **modelled estimates**, not census counts or household records. The 2025 layer is not a 2026 observed population. Within-cell residential locations are unknown; informal-settlement and small-area errors remain possible. 7,706.86 population-weighted people have a nearest-road snap over 100 m; maximum snap is 252.20 m. Facility locations are not verified entrances.
 - **Official access/documentation:** https://api.worldpop.org/v3/docs and https://www.worldpop.org/.
 
-## 8. Open-Meteo (optional)
+## 8. Open-Meteo historical weather context
 
-- **Provider/access:** Open-Meteo forecast and historical weather APIs.
-- **Licence (preliminary):** free tier for non-commercial use with attribution; data licensed CC BY 4.0 (confirm).
-  Paid keys are not to be purchased without approval.
-- **Resolution:** model/reanalysis-based gridded values, coarse relative to the study area.
-- **Limitations:** model output, not station observation; rainfall is not a substitute for IMERG evidence.
-- **Credentials:** none for the free tier.
+- **Provider/access:** Open-Meteo Historical Weather API, ECMWF IFS model; `scripts/acquire_savar_rainfall_context.py` records the request and retrieval metadata in `data/raw/savar/open_meteo_ecmwf_ifs_rainfall_2023-10.json`.
+- **Official model description:** ECMWF IFS is approximately 9 km and hourly; see https://open-meteo.com/en/docs/historical-weather-api. The API documentation states the IFS archive is available from 2017.
+- **Savar event window:** 1–10 October 2023, Asia/Dhaka. Five nominal sample points (centre/north/south/east/west) all resolve to the same returned grid cell (23.86643 N, 90.28571 E; model elevation 12 m). They are repeated queries to one model cell, not five independent spatial samples.
+- **Modelled daily precipitation:** 29.0 mm (4 Oct), 58.1 mm (5 Oct), 45.9 mm (6 Oct), 42.8 mm (7 Oct). The hourly series has a maximum reported hourly precipitation of 16.0 mm at 01:00 local on 7 October. Values are model output and must not be interpreted as Savar gauge observations.
+- **Licence/attribution:** Open-Meteo documents CC BY 4.0 data licensing; include attribution and review current terms before redistribution.
+- **Limitations:** one ~9 km cell cannot resolve intra-Savar rainfall gradients or street-scale rainfall. These data provide event chronology only, not design rainfall, flood depth or hydrologic calibration.
 
 ## Derived layers and analyses register (reviewed 2026-12-08)
 
