@@ -163,10 +163,17 @@ def route_result(
             chosen = min(options.values(), key=lambda edge: edge["length_m"])
             if closure_segment_keys and chosen.get("segment_key") in closure_segment_keys:
                 uses_closed = True
-            segment_coordinates = chosen.get("geometry_coords") or [
-                (graph.nodes[u]["x"], graph.nodes[u]["y"]),
-                (graph.nodes[v]["x"], graph.nodes[v]["y"]),
-            ]
+            segment_coordinates = chosen.get("geometry_coords")
+            if not segment_coordinates:
+                source_node = graph.nodes[u]
+                target_node = graph.nodes[v]
+                if all(key in source_node and key in target_node for key in ("x", "y")):
+                    segment_coordinates = [
+                        (source_node["x"], source_node["y"]),
+                        (target_node["x"], target_node["y"]),
+                    ]
+                else:
+                    segment_coordinates = []
             if path_coordinates and segment_coordinates:
                 path_coordinates.extend(segment_coordinates[1:])
             else:
