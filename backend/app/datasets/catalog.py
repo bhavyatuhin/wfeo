@@ -146,7 +146,8 @@ LAYER_SPECS: dict[str, dict[str, str]] = {
         "data_kind": "road_hydrology_screening_intersections",
         "note": (
             "Mapped road segments intersecting D8 flow corridors retained across tested "
-            "conditioning scenarios. These are investigation candidates, not confirmed flooded roads."
+            "conditioning scenarios. These are investigation candidates, not confirmed "
+            "flooded roads."
         ),
     },
 }
