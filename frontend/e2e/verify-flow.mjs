@@ -25,7 +25,16 @@ async function verifyMapLayers(studyId) {
   for (const name of ['Road nodes / intersections', 'Essential facilities', 'Roads intersecting stable flow corridors', 'Roads intersecting sensitive flow corridors']) {
     const row = layerRow(name);
     const checkbox = row.locator('input[type="checkbox"]');
-    if (!(await checkbox.isChecked())) await checkbox.check();
+    if (!(await checkbox.isChecked())) {
+      // The native checkbox is visually hidden; interact with its visible label,
+      // exactly as a user does in the layer panel.
+      await row.click();
+      await page.waitForFunction((layerName) => {
+        const match = Array.from(document.querySelectorAll('.layers label'))
+          .find((item) => item.textContent?.includes(layerName));
+        return match?.querySelector('input[type="checkbox"]')?.checked === true;
+      }, name);
+    }
     await waitForLoaded(name);
   }
   console.log(`PASS ${studyId}: study boundary, roads, intersections, facilities, stable-flow and sensitivity-flow layers loaded from committed GeoJSON.`);
