@@ -771,11 +771,11 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
       line.addTo(overlay);
       bounds.extend(line.getBounds());
     };
-    roads.filter((edge) => depthByEdge.has(edge.key)).forEach((edge) => draw(edge.coords, '#a779d4', 4, '3 4'));
+    roads.filter((edge) => depthByEdge.has(edge.key)).forEach((edge) => draw(edge.coords, '#c69a54', 4, '3 4'));
     roads.filter((edge) => closures.has(edge.key)).forEach((edge) => draw(edge.coords, '#e8a63d', 5, '7 6'));
     draw(baseLine, '#55b8dc', 4);
     if (selectedClosures.length) draw(routeLine, '#ef6b5f', 5);
-    if (selectedClosures.length) draw(depthRouteLine, '#a779d4', 5, '9 4');
+    if (selectedClosures.length) draw(depthRouteLine, '#a779d4', 6);
     L.circleMarker([origin[1], origin[0]], { radius: 7, color: '#10251c', weight: 2, fillColor: '#4cc38a', fillOpacity: 1 }).bindTooltip('Trip origin').addTo(overlay);
     routedFacilities.forEach((facility) => L.circleMarker([facility.point[1], facility.point[0]], { radius: 4, color: '#dce8ef', weight: 1, fillColor: '#526a7a', fillOpacity: 0.9 }).bindTooltip(facility.name).addTo(overlay));
     if (bounds.isValid()) map.fitBounds(bounds.pad(0.12), { maxZoom: 16 });
@@ -877,8 +877,8 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
               </div>
               <small>Shortest-time route may differ from shortest-distance route. Indicative speeds only; no live traffic.</small>
             </div>}
-            <div className="network-route-legend"><span><i className="network-line-base" /> Baseline shortest path</span><span><i className="network-line-alt" /> Disrupted shortest path</span></div>
-            <div className="network-route-note">Route node count: {baseLine.length} baseline / {routeLine.length} disrupted · blue = baseline, red = disrupted, amber dashed = simulated closure.</div>
+            <div className="network-route-legend"><span><i className="network-line-base" /> Baseline shortest-distance path</span><span><i className="network-line-alt" /> Binary-closure distance path</span><span><i style={{ background: '#a779d4' }} /> Depth-adjusted fastest path</span><span><i style={{ background: '#c69a54' }} /> Links assigned scenario depth</span></div>
+            <div className="network-route-note">Route node count: {baseLine.length} baseline / {routeLine.length} disrupted · blue = baseline distance, red = binary-closure distance, purple = depth-adjusted fastest path, ochre dashed = links assigned the scenario depth.</div>
             <div ref={mapHost} className="network-map" aria-label="Map showing baseline and disrupted routes" />
           </article>
           <article className="network-card">
