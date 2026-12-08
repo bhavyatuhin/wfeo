@@ -111,7 +111,7 @@ Catalogue files:
 
 ## 4. Population-weighted network access — revision 5 executed
 
-The Savar analysis (revision 5) uses the 2025 WorldPop Global2 R2025A constrained 100 m population estimate, a 2 km buffered OSM driving network and 98 mapped healthcare-related features. The closure is restricted to the exact OSM segment on way `384957857`, between nodes `5619406354` and `2987573545`, with measured network length 111.083 m. It is a hypothetical stress test, not an observed flood closure.
+The Savar analysis (revision 5) uses the 2025 WorldPop Global2 R2025A constrained 100 m population estimate and a 2 km buffered OSM driving network rebuilt from the Bangladesh PBF. The current inventory contains 13,993 road segments across 1,523 OSM ways, 13,041 road nodes, 98 mapped healthcare-related features (21 hospitals/clinics and 72 pharmacies, with other tagged services), 29 waterways and 308 waterbodies. The closure is restricted to the exact OSM segment on way `384957857`, between nodes `5619406354` and `2987573545`, with measured network length 111.083 m. It is a hypothetical stress test, not an observed flood closure.
 
 | Metric | Result |
 |---|---:|
@@ -126,7 +126,7 @@ The Savar analysis (revision 5) uses the 2025 WorldPop Global2 R2025A constraine
 | Population-weighted 90th percentile cell-to-road snap | 65.88 m |
 | Maximum cell-to-road snap | 252.20 m |
 
-The pharmacy group has a very small weighted mean detour (0.274 m); no nearest hospital/clinic route changes. The combined nearest-healthcare result changes for no population cells because a different mapped facility can remain the nearest option. This is a useful finding: the single-segment stress test does not demonstrate a large loss of healthcare accessibility under this particular network model.
+The pharmacy group has a very small weighted mean detour (0.274 m); 518.50 population-weighted people have a longer nearest-pharmacy route, but no nearest hospital/clinic route changes. The graph has 71 unique healthcare seed nodes. The road-node coordinate audit found zero nodes with coordinate spread above 1 m (maximum recorded spread 0 m). The combined nearest-healthcare result changes for no population cells because a different mapped facility can remain the nearest option. This is a useful finding: the single-segment stress test does not demonstrate a large loss of healthcare accessibility under this particular network model.
 
 Caveats:
 - WorldPop values are modelled estimates, not census households.
