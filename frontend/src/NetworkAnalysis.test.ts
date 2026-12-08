@@ -68,7 +68,7 @@ describe('road-network shortest path', () => {
     ]);
     const distances = shortestDistances(graph, 'A', new Set(['AB']));
     expect(distances.get('D')).toBe(6);
-    expect(distances.has('B')).toBe(false);
+    expect(distances.get('B')).toBe(8);
   });
 
   it('returns null when closures disconnect the destination', () => {
