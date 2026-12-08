@@ -628,36 +628,48 @@ function useBackend(): { state: BackendState; list: DatasetList | null; catalogE
 
   useEffect(() => {
     let alive = true;
+    let checking = false;
     const check = async () => {
-      const ctl = new AbortController();
-      const timer = window.setTimeout(() => ctl.abort(), 6000);
+      if (!alive || checking) return;
+      checking = true;
       try {
-        await getJson<{ status: string }>('/api/health', ctl.signal);
-        if (!alive) return;
-        setState('online');
-      } catch {
-        if (alive) setState('offline');
-        window.clearTimeout(timer);
-        return;
-      }
-
-      try {
-        const data = await getJson<DatasetList>('/api/datasets', ctl.signal);
-        if (!alive) return;
-        const sig = JSON.stringify(data);
-        if (sig !== lastSig.current) {
-          lastSig.current = sig;
-          setList(data);
+        // A free hosted backend may be asleep. Give its cold start time to finish
+        // instead of declaring it offline after the previous six-second cutoff.
+        const healthController = new AbortController();
+        const healthTimer = window.setTimeout(() => healthController.abort(), 90_000);
+        try {
+          await getJson<{ status: string }>('/api/health', healthController.signal);
+          if (!alive) return;
+          setState('online');
+        } catch {
+          if (alive) setState('offline');
+          return;
+        } finally {
+          window.clearTimeout(healthTimer);
         }
-        setCatalogError(null);
-      } catch (err: unknown) {
-        if (alive) setCatalogError(errText(err));
+
+        const catalogController = new AbortController();
+        const catalogTimer = window.setTimeout(() => catalogController.abort(), 60_000);
+        try {
+          const data = await getJson<DatasetList>('/api/datasets', catalogController.signal);
+          if (!alive) return;
+          const sig = JSON.stringify(data);
+          if (sig !== lastSig.current) {
+            lastSig.current = sig;
+            setList(data);
+          }
+          setCatalogError(null);
+        } catch (err: unknown) {
+          if (alive) setCatalogError(errText(err));
+        } finally {
+          window.clearTimeout(catalogTimer);
+        }
       } finally {
-        window.clearTimeout(timer);
+        checking = false;
       }
     };
     void check();
-    const id = window.setInterval(() => void check(), 15000);
+    const id = window.setInterval(() => void check(), 30_000);
     return () => {
       alive = false;
       window.clearInterval(id);
