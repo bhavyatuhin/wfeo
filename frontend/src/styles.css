@@ -2323,3 +2323,13 @@ input.select {
 .network-export-bar button { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 8px 11px; color: var(--text); background: var(--bg-2); font: 500 11px var(--font-data); cursor: pointer; }
 .network-export-bar button:hover { border-color: var(--signal); color: var(--signal); }
 @media (max-width: 680px) { .network-export-bar { align-items: flex-start; flex-direction: column; } .network-export-bar > div:last-child { width: 100%; } }
+
+/* Evidence-bounded flood-condition screening presets */
+.network-condition-controls { display: grid; gap: 8px; margin: 12px 0; padding: 12px; border: 1px solid var(--line); background: var(--bg-1); }
+.network-condition-controls > strong { color: var(--text); font: 600 11px var(--font-data); letter-spacing: .06em; }
+.network-condition-controls > p { margin: 0; color: var(--text-dim); font-size: 12px; line-height: 1.55; }
+.network-condition-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.network-condition-buttons button { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 7px 10px; color: var(--text-dim); background: var(--bg-2); font: 500 11px var(--font-data); cursor: pointer; }
+.network-condition-buttons button[aria-pressed="true"] { border-color: var(--signal); color: var(--text); background: color-mix(in srgb, var(--signal) 12%, var(--bg-2)); }
+.network-condition-rule { padding-top: 7px; border-top: 1px solid var(--line); }
+.network-condition-rule b { color: var(--text); }

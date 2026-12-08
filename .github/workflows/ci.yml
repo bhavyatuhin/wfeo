@@ -29,6 +29,7 @@ jobs:
 
   frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,3 +41,20 @@ jobs:
         working-directory: frontend
       - run: node -e "JSON.parse(require('fs').readFileSync('vercel.json', 'utf8'))"
         working-directory: frontend
+      - name: Install browser automation runtime
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Run real-browser end-to-end workflow against committed study data
+        working-directory: frontend
+        run: |
+          npm run dev -- --host 127.0.0.1 > /tmp/wfeo-vite.log 2>&1 &
+          vite_pid=$!
+          trap 'kill "$vite_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:5173/ > /dev/null; then break; fi
+            sleep 2
+          done
+          curl --fail --silent http://127.0.0.1:5173/ > /dev/null
+          node e2e/verify-flow.mjs

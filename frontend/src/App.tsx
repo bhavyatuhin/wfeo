@@ -631,11 +631,14 @@ function buildGeo(id: ApiLayer, fc: FeatureCollection, ctx: BuildCtx): { layer: 
 }
 
 // Fade (and for facilities, grow) a freshly loaded layer in
-function animateIn(layer: L.GeoJSON, id: ApiLayer, basemap: BasemapId): void {
+function animateIn(layer: L.GeoJSON, id: ApiLayer, basemap: BasemapId, map: L.Map): void {
   const start = performance.now();
   const dur = 750;
   let last = 0;
   const step = () => {
+    // A layer fade can outlive a study-area switch or map unmount. Never style
+    // detached Leaflet layers: their SVG/canvas elements may already be gone.
+    if (!map.hasLayer(layer) || !map.getContainer().isConnected) return;
     const now = performance.now();
     const t = Math.max(0, Math.min(1, (now - start) / dur)); // clamped, see Count
     if (t === 1 || now - last > 32) {
@@ -1574,7 +1577,7 @@ ro?.observe(host);
           if (m && wantRef.current.has(key)) {
             built.layer.addTo(m);
             restack();
-            if (animate) animateIn(built.layer, id, basemapRef.current);
+            if (animate) animateIn(built.layer, id, basemapRef.current, m);
           }
         })
         .catch((err: unknown) => {

@@ -10,12 +10,16 @@ export type FacilityImpactExportRow = {
 };
 
 export type ScenarioExport = {
-  schemaVersion: 1;
+  schemaVersion: 2;
   generatedAt: string;
   studyArea: { id: string; name: string };
   origin: { longitude: number; latitude: number; roadSnapOffsetM: number };
   scenario: {
-    type: 'hypothetical-road-closure';
+    type: 'hypothetical-road-closure' | 'flood-stress-screening';
+    conditionPreset: 'baseline' | 'localized' | 'moderate' | 'high' | 'manual';
+    conditionLabel: string;
+    selectionRule: string;
+    candidateCounts: { stable: number; sensitivity: number; selected: number };
     closureLinkKeys: string[];
     selectedClosureCount: number;
     disconnectedFacilityCount: number;
