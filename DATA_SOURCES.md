@@ -207,8 +207,8 @@ These are acquisition leads, not claims that the datasets have already been down
 ### Cross-study rainfall and population
 
 - [NASA GPM IMERG](https://gpm.nasa.gov/data/imerg): not yet acquired for this project. Use Final Run for retrospective event context and Early/Late only when their latency/quality is appropriate. Its roughly 0.1-degree grid is too coarse to resolve street-scale rainfall differences inside either study circle.
-- [WorldPop](https://www.worldpop.org/): Bhayli acquired — Global2 R2025A constrained, 2025, 100 m, CC BY 4.0; exact project polygon estimate 73,123.52. Savar 2025 raster and API boundary total acquired successfully; revision-1 access metrics are superseded pending exact-segment revision 2. Population grids are modelled estimates, not household counts.
-- Sentinel-1 acquisition search and processing remain outstanding. A map or event bulletin is not a substitute for a locally clipped, date-stamped classification with reference imagery, permanent-water masking and uncertainty notes.
+- [WorldPop](https://www.worldpop.org/): Bhayli acquired — Global2 R2025A constrained, 2025, 100 m, CC BY 4.0; exact project polygon estimate 73,123.52. Savar 2025 raster and API boundary total acquired successfully; revision-4 exact-segment N5 network-distance analysis is committed. Population grids are modelled estimates, not household counts.
+- Savar's ASF Sentinel-1 catalogue search is complete: 11 unique IW GRD scenes cover the N5 landmark proxy, no scene was acquired on 6 October 2023, and two same-geometry pre/post candidates are listed. Scene download and classification remain outstanding. Bhayli Sentinel-1 acquisition search remains outstanding. A map or event bulletin is not a substitute for a locally clipped, date-stamped classification with reference imagery, permanent-water masking and uncertainty notes.
 
 ### Official drainage data acquisition leads
 
