@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildSnappedGraph, normalizeOsmRoadDirection, parseRoadFeatures, parseFacilityFeatures, routeGeometry, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
+import { buildSnappedGraph, calculatePopulationScenario, nearestFacilityDistances, normalizeOsmRoadDirection, parseRoadFeatures, parseFacilityFeatures, resolveRankedCandidateEdge, routeGeometry, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
 
 function edge(u: string, v: string, length: number, key: string): Edge {
-  return { id: key, u, v, length, key, coords: [], highway: 'residential', name: key, speed: 20, oneway: false };
+  return { id: key, u, v, length, key, endpointKey: [u, v].sort().join('|'), wayId: key, osmType: 'way', onewayTag: '', coords: [], highway: 'residential', name: key, speed: 20, oneway: false };
 }
 
 describe('road-network shortest path', () => {
@@ -33,7 +33,28 @@ describe('road-network shortest path', () => {
     ]);
     expect(roads).toHaveLength(2);
     expect(new Set(roads.map((road) => road.id)).size).toBe(2);
-    expect(new Set(roads.map((road) => road.key))).toEqual(new Set(['A|B']));
+    expect(new Set(roads.map((road) => road.endpointKey))).toEqual(new Set(['A|B']));
+    expect(new Set(roads.map((road) => road.key)).size).toBe(2);
+  });
+
+
+  it('closes only the selected parallel OSM road feature', () => {
+    const roads = parseRoadFeatures([
+      { type: 'Feature', properties: { id: 101, u: 'A', v: 'B', highway: 'residential', name: 'North road', length: 100 }, geometry: { type: 'LineString', coordinates: [[0, 0], [0.01, 0]] } },
+      { type: 'Feature', properties: { id: 202, u: 'A', v: 'B', highway: 'service', name: 'South access', length: 80 }, geometry: { type: 'LineString', coordinates: [[1, 1], [1.01, 1]] } },
+    ]);
+    const graph = new Map<string, Edge[]>([['A', roads], ['B', roads.map((road) => ({ ...road, u: road.v, v: road.u, coords: [...road.coords].reverse() }))]]);
+    const closed = shortestPath(graph, 'A', 'B', new Set([roads[0].key]));
+    expect(closed?.edges).toEqual([expect.objectContaining({ wayId: '202' })]);
+  });
+
+  it('resolves a legacy ranked endpoint key only when road metadata identifies one feature', () => {
+    const roads = parseRoadFeatures([
+      { type: 'Feature', properties: { id: 101, u: 'A', v: 'B', highway: 'residential', name: 'North road', oneway: 'no' }, geometry: { type: 'LineString', coordinates: [[0, 0], [0.01, 0]] } },
+      { type: 'Feature', properties: { id: 202, u: 'A', v: 'B', highway: 'service', name: 'South access', oneway: 'no' }, geometry: { type: 'LineString', coordinates: [[1, 1], [1.01, 1]] } },
+    ]);
+    expect(resolveRankedCandidateEdge({ key: 'A|B', u: 'A', v: 'B', name: 'North road', highway: 'residential', oneway: 'no' }, roads)?.wayId).toBe('101');
+    expect(resolveRankedCandidateEdge({ key: 'A|B', u: 'A', v: 'B' }, roads)).toBeNull();
   });
 
   it('keeps virtual snap nodes separate on parallel road geometries', () => {
@@ -228,3 +249,29 @@ describe('healthcare facility data loading', () => {
     expect(facilities[0].point).toEqual([90.25, 23.84]);
   });
 });
+
+
+describe('population-weighted scenario recalculation', () => {
+  it('recalculates nearest-facility distances when a directed road is closed', () => {
+    const ab = edge('A', 'B', 2, 'AB');
+    const ba = { ...ab, u: 'B', v: 'A' };
+    const ac = edge('A', 'C', 5, 'AC');
+    const ca = { ...ac, u: 'C', v: 'A' };
+    const graph = new Map<string, Edge[]>([['A', [ab, ac]], ['B', [ba]], ['C', [ca]]]);
+    const facility = { id: 'clinic', name: 'Clinic', category: 'clinic', point: [0, 0] as [number, number], node: 'B', snapMetres: 3 };
+    const baseline = nearestFacilityDistances(graph, [facility], new Set());
+    const disrupted = nearestFacilityDistances(graph, [facility], new Set(['AB']));
+    expect(baseline.get('A')).toBe(5);
+    expect(disrupted.get('A')).toBe(8);
+    const result = calculatePopulationScenario([
+      { node_id: 'A', population: 100, snap_distance_m: 10 },
+      { node_id: 'B', population: 50, snap_distance_m: 5 },
+    ], baseline, disrupted);
+    expect(result.baselineReachable).toBe(150);
+    expect(result.closureReachable).toBe(150);
+    expect(result.longerRoute).toBe(100);
+    expect(result.newlyUnreachable).toBe(0);
+    expect(result.meanDetour).toBe(2);
+  });
+});
+
