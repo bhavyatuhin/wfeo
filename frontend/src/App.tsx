@@ -38,7 +38,7 @@ type TabId = 'project' | 'layers' | 'measure' | 'scenarios';
 type ToolId = 'pointer' | 'pan' | 'distance' | 'area' | 'radius';
 type BasemapId = 'dark' | 'light' | 'satellite' | 'modis';
 type BackendState = 'checking' | 'online' | 'offline';
-type ApiLayer = 'study-area' | 'roads' | 'intersections' | 'facilities' | 'waterways' | 'waterbodies' | 'water-level-stations' | 'reported-floods' | 'bhayli-reported-waterlogging';
+type ApiLayer = 'study-area' | 'roads' | 'intersections' | 'facilities' | 'waterways' | 'waterbodies' | 'flow-sensitive-10ha' | 'flow-stable-10ha' | 'flow-sensitive-100ha' | 'flow-stable-100ha' | 'roads-flow-sensitive-10ha' | 'roads-flow-stable-10ha' | 'water-level-stations' | 'reported-floods' | 'bhayli-reported-waterlogging';
 type InspTab = 'inspect' | 'hydro' | 'data';
 type Tone = 'ok' | 'warn' | 'bad' | 'off';
 
@@ -170,6 +170,12 @@ const LAYERS: LayerDef[] = [
   { id: 'facilities', name: 'Essential facilities', api: 'facilities' },
   { id: 'waterways', name: 'Mapped waterways', api: 'waterways' },
   { id: 'waterbodies', name: 'Mapped waterbodies', api: 'waterbodies' },
+  { id: 'flow-stable-100ha', name: 'Stable flow corridors · 100 ha', api: 'flow-stable-100ha', hint: 'Terrain-derived D8 flow-concentration screening retained across tested depression-conditioning scenarios. Not observed flood extent.' },
+  { id: 'flow-sensitive-100ha', name: 'Conditioning-sensitive flow corridors · 100 ha', api: 'flow-sensitive-100ha', hint: 'Broader terrain-derived D8 flow screening that changes under tested depression-conditioning scenarios. Not observed flood extent.' },
+  { id: 'flow-stable-10ha', name: 'Stable flow corridors · 10 ha', api: 'flow-stable-10ha', hint: 'Higher-resolution terrain-derived D8 flow-concentration screening retained across tested depression-conditioning scenarios. Not observed flood extent.' },
+  { id: 'flow-sensitive-10ha', name: 'Conditioning-sensitive flow corridors · 10 ha', api: 'flow-sensitive-10ha', hint: 'Higher-resolution terrain-derived D8 flow screening that changes under tested depression-conditioning scenarios. Not observed flood extent.' },
+  { id: 'roads-flow-stable-10ha', name: 'Roads intersecting stable flow corridors', api: 'roads-flow-stable-10ha', hint: 'Mapped road segments intersecting stable terrain-derived flow corridors; investigation candidates, not confirmed flooded roads.' },
+  { id: 'roads-flow-sensitive-10ha', name: 'Roads intersecting sensitive flow corridors', api: 'roads-flow-sensitive-10ha', hint: 'Mapped road segments intersecting conditioning-sensitive terrain-derived flow corridors; investigation candidates, not confirmed flooded roads.' },
   { id: 'water-level-stations', name: 'BWDB river gauge station (SW69)', api: 'water-level-stations', localPath: '/data/bwdb_sw69_savar_station.geojson', studyId: 'savar', hint: 'Savar only · official tidal Dhaleswari river gauge metadata; data availability dates are known, but the time series is not yet acquired. River-stage context, not a local drain or street-water sensor.' },
   { id: 'reported-floods', name: 'Reported road waterlogging (2023)', api: 'reported-floods', localPath: '/data/savar_reported_waterlogging_evidence_2023.geojson', studyId: 'savar', hint: 'Savar only · media-reported event near Savar bus stand; landmark-based location proxy, not a surveyed flood polygon.' },
   { id: 'bhayli-reported-waterlogging', name: 'Bhayli TP-3/TP-4 waterlogging context (2019)', api: 'bhayli-reported-waterlogging', localPath: '/data/bhayli_tp3_tp4_waterlogging_context_2019.geojson', studyId: 'bhayli', hint: 'Area-level media report only · RERA parcel points are representative anchors, nearby roads are candidates, not confirmed flooded road locations.' },
@@ -183,7 +189,7 @@ const LAYERS: LayerDef[] = [
   { id: 'disruption', name: 'Simulated disruption', api: null, hint: 'Scenario disruption layers are not connected to map rendering yet.' },
 ];
 
-const STACK_ORDER: ApiLayer[] = ['study-area', 'waterbodies', 'waterways', 'roads', 'water-level-stations', 'reported-floods', 'bhayli-reported-waterlogging', 'intersections', 'facilities'];
+const STACK_ORDER: ApiLayer[] = ['study-area', 'flow-stable-100ha', 'flow-sensitive-100ha', 'flow-stable-10ha', 'flow-sensitive-10ha', 'waterbodies', 'waterways', 'roads', 'roads-flow-stable-10ha', 'roads-flow-sensitive-10ha', 'water-level-stations', 'reported-floods', 'bhayli-reported-waterlogging', 'intersections', 'facilities'];
 const FEATURE_TITLE: Record<ApiLayer, string> = {
   'study-area': 'Study area',
   roads: 'Road segment',
@@ -194,6 +200,12 @@ const FEATURE_TITLE: Record<ApiLayer, string> = {
   'water-level-stations': 'BWDB river gauge station',
   'reported-floods': 'Reported flood evidence',
   'bhayli-reported-waterlogging': 'Bhayli reported waterlogging context',
+  'flow-sensitive-10ha': 'Conditioning-sensitive 10 ha flow corridor',
+  'flow-stable-10ha': 'Conditioning-stable 10 ha flow corridor',
+  'flow-sensitive-100ha': 'Conditioning-sensitive 100 ha flow corridor',
+  'flow-stable-100ha': 'Conditioning-stable 100 ha flow corridor',
+  'roads-flow-sensitive-10ha': 'Road / sensitive flow-corridor intersection',
+  'roads-flow-stable-10ha': 'Road / stable flow-corridor intersection',
 };
 
 const TABS: { id: TabId; label: string; title: string; sub: string }[] = [
@@ -483,6 +495,18 @@ function styleFor(id: ApiLayer, basemap: BasemapId, k = 1): StyleFn {
 
   if (id === 'study-area') {
     return () => ({ color: pal.area, weight: 2, dashArray: '7 5', fill: false, opacity: 0.95, className: 'study-outline' });
+  }
+  if (id === 'flow-sensitive-10ha' || id === 'flow-sensitive-100ha') {
+    return () => ({ color: '#f97316', weight: 1.4, opacity: 0.9 * k, fillColor: '#f97316', fillOpacity: (id === 'flow-sensitive-10ha' ? 0.20 : 0.11) * k, lineJoin: 'round' });
+  }
+  if (id === 'flow-stable-10ha' || id === 'flow-stable-100ha') {
+    return () => ({ color: '#22c55e', weight: 1.5, opacity: 0.95 * k, fillColor: '#22c55e', fillOpacity: (id === 'flow-stable-10ha' ? 0.24 : 0.13) * k, lineJoin: 'round' });
+  }
+  if (id === 'roads-flow-sensitive-10ha') {
+    return () => ({ color: '#fb923c', weight: 4.2, opacity: 0.98 * k, lineCap: 'round', lineJoin: 'round', dashArray: '5 2' });
+  }
+  if (id === 'roads-flow-stable-10ha') {
+    return () => ({ color: '#4ade80', weight: 4, opacity: 0.98 * k, lineCap: 'round', lineJoin: 'round' });
   }
   if (id === 'waterways') {
     return () => ({ color: '#4db6e5', weight: 2.4, opacity: 0.9 * k, lineCap: 'round', lineJoin: 'round' });
