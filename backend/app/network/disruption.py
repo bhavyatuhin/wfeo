@@ -385,8 +385,16 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
     )
     for facility in affected[:5]:
         for route_type, path_key, distance_key in (
-            ("baseline", "origin_to_facility_baseline_path_coordinates", "origin_to_facility_baseline_distance_m"),
-            ("alternative", "origin_to_facility_closure_path_coordinates", "origin_to_facility_closure_distance_m"),
+            (
+                "baseline",
+                "origin_to_facility_baseline_path_coordinates",
+                "origin_to_facility_baseline_distance_m",
+            ),
+            (
+                "alternative",
+                "origin_to_facility_closure_path_coordinates",
+                "origin_to_facility_closure_distance_m",
+            ),
         ):
             coordinates = facility[path_key]
             if len(coordinates) < 2:
