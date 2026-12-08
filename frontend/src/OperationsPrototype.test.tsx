@@ -88,7 +88,7 @@ describe("OperationsPrototype", () => {
     fireEvent.click(add);
     expect(screen.getByText("UNKNOWN")).toHaveTextContent("UNKNOWN");
     fireEvent.click(add);
-    expect(screen.getByText("UNKNOWN")).toHaveTextContent("WARNING");
+    expect(screen.getByText("WARNING")).toHaveTextContent("WARNING");
     fireEvent.click(screen.getByRole("button", { name: "Acknowledge advisory" }));
     fireEvent.click(screen.getByRole("button", { name: "Record demo field check" }));
     fireEvent.click(await screen.findByRole("button", { name: "Run Bhayli mapped-ford scenario" }));
