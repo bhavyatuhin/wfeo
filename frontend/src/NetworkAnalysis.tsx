@@ -17,6 +17,7 @@ const SOURCES = {
     facilities: 'data/processed/essential_facilities/savar_healthcare_facilities_enriched.geojson',
     stable: 'data/processed/savar/hydrology_robustness/transport_evidence/roads_stable_10ha.geojson',
     sensitive: 'data/processed/savar/hydrology_robustness/transport_evidence/roads_sensitive_10ha.geojson',
+    priority: 'data/processed/savar/network_resilience/route_criticality_candidates.json',
     origin: [90.25718, 23.84713] as Point,
   },
   bhayli: {
@@ -24,6 +25,7 @@ const SOURCES = {
     facilities: 'data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities.geojson',
     stable: 'data/processed/bhayli/hydrology_robustness/transport_evidence/roads_stable_10ha.geojson',
     sensitive: 'data/processed/bhayli/hydrology_robustness/transport_evidence/roads_sensitive_10ha.geojson',
+    priority: 'data/processed/bhayli/network_resilience/route_criticality_candidates.json',
     origin: [73.12697, 22.29052] as Point,
   },
 };
@@ -189,11 +191,11 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     const source = SOURCES[studyId];
     async function load() {
       try {
-        const paths = [source.roads, source.facilities, source.stable, source.sensitive];
+        const paths = [source.roads, source.facilities, source.stable, source.sensitive, source.priority];
         const responses = await Promise.all(paths.map((path) => fetch(RAW + path)));
         const failed = responses.find((response) => !response.ok);
         if (failed) throw new Error('A committed GeoJSON dataset could not be loaded (HTTP ' + failed.status + ').');
-        const [roadData, facilityData, stableData, sensitiveData] = await Promise.all(responses.map((response) => response.json() as Promise<Collection>));
+        const [roadData, facilityData, stableData, sensitiveData, priorityData] = await Promise.all(responses.map((response) => response.json()));
         const nodes = new Map<string, Point>();
         const edgeMap = new Map<string, Edge>();
         for (const feature of roadData.features ?? []) {
@@ -231,7 +233,10 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
         const allCandidates = Array.from(candidateMap.values());
         const stableCandidates = allCandidates.filter((item) => item.stable).sort((a, b) => b.exposure - a.exposure).slice(0, 15);
         const sensitiveCandidates = allCandidates.filter((item) => !item.stable).sort((a, b) => b.exposure - a.exposure).slice(0, 15);
-        const candidateList = [...stableCandidates, ...sensitiveCandidates];
+        const priorityKeys = ((priorityData as { candidates?: { key: string }[] }).candidates ?? []).map((item) => String(item.key));
+        const candidateList = priorityKeys.length
+          ? priorityKeys.map((key) => candidateMap.get(key)).filter((item): item is Candidate => Boolean(item))
+          : [...stableCandidates, ...sensitiveCandidates];
         if (cancelled) return;
         setRoads(edgeList); setNodePoints(nodes); setFacilities(facilityList); setCandidates(candidateList);
         if (facilityList.length) setSelectedFacility(facilityList[0].id);
@@ -383,7 +388,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           </div>
           <div className="network-closure">
             <strong>SIMULATE FLOOD-RELATED ROAD CLOSURES</strong>
-            <p>Select road links intersecting stable or sensitivity-tested flow corridors. These are investigation priorities, not observed closures.</p>
+            <p>Select pre-screened road links that intersect stable or sensitivity-tested flow corridors. Their access impacts are recalculated for the active origin; these are hypothetical closures, not observed floods.</p>
             <div className="network-candidate-list">
               {candidateImpacts.slice(0, 12).map((candidate) => <label key={candidate.key}>
                 <input type="checkbox" checked={selectedClosures.includes(candidate.key)} onChange={() => toggleClosure(candidate.key)} />
