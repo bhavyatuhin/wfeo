@@ -63,6 +63,7 @@ The current web interface supports study-area discovery, mapped context layers (
 | [docs/FIELD_SURVEY_PROTOCOL.md](docs/FIELD_SURVEY_PROTOCOL.md) | Safe, repeatable drainage, road-crossing and flood-event field evidence collection |
 | [docs/NETWORK_DISRUPTION_ENGINE.md](docs/NETWORK_DISRUPTION_ENGINE.md) | Recomputed backend road-closure scenarios, API endpoints and limitations |
 | [Savar A1 remediation report](reports/SAVAR_A1_DRAINAGE_GAP_REMEDIATION_20261208.md) | Executed Savar drainage, rainfall, Sentinel-1 catalogue and population-weighted access work; remaining evidence gaps |
+| [Savar A1 pipeline manifest](data/manifests/savar_a1_pipeline_status.json) | Workflow run IDs, current network/population metrics, generated outputs and evidence limitations |
 | [Savar field-validation protocol](docs/SAVAR_A1_FIELD_VALIDATION_PROTOCOL.md) | Field-ready drainage, road-passability and flood-incident observation protocol |
 | [BWDB SW69 data request](docs/requests/BWDB_SW69_DATA_REQUEST.md) | Prepared request for historical river-stage observations and required metadata |
 | [Survey of Bangladesh / NSDI request](docs/requests/SOB_SAVAR_TOPOGRAPHIC_GIS_REQUEST.md) | Request for Savar topographic GIS sheets and nearby MSL vertical-control points |
