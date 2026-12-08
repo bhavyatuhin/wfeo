@@ -71,6 +71,23 @@ export interface NetworkScenarioRoute {
   facility_to_origin_effect: string;
 }
 
+export interface NetworkScenarioRouteFeature {
+  type: "Feature";
+  geometry: {
+    type: "LineString";
+    coordinates: number[][];
+  };
+  properties: {
+    route_type: "baseline" | "alternative" | "closed-link";
+    facility_id?: string;
+    facility_name?: string;
+    distance_m?: number | null;
+    detour_m?: number | null;
+    way_id?: string | null;
+    segment_key?: string;
+  };
+}
+
 export interface NetworkScenarioResult {
   scenario_id: string;
   scenario_name: string;
@@ -103,6 +120,10 @@ export interface NetworkScenarioResult {
     facility_to_origin: NetworkDirectionSummary;
   };
   routes: NetworkScenarioRoute[];
+  route_geometries: {
+    type: "FeatureCollection";
+    features: NetworkScenarioRouteFeature[];
+  };
   limitations: string[];
   input_paths: Record<string, string | null>;
 }
