@@ -168,7 +168,7 @@ interface HydroState {
 
 const LAYERS: LayerDef[] = [
   { id: 'study-area', name: 'Study-area boundary', api: 'study-area' },
-  { id: 'roads', name: 'Road network', api: 'roads' },
+  { id: 'roads', name: 'Road network (2 km context buffer)', api: 'roads', hint: 'Mapped OpenStreetMap road segments across the study area and its 2 km context buffer. The configured network used by a disruption scenario is separately documented and may differ; road presence is not proof of passability.' },
   { id: 'intersections', name: 'Road nodes / intersections', api: 'intersections' },
   { id: 'facilities', name: 'Essential facilities', api: 'facilities' },
   { id: 'waterways', name: 'Mapped waterways', api: 'waterways' },
