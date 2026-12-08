@@ -97,6 +97,18 @@ Every output is `simulated_disruption`: a set of closed edges produced by an exp
 
 Closure is binary at first. Depth-dependent speed reduction is added only if a published relationship is adopted and
 cited. S3 shows whether hazard-informed scenarios differ from chance and from worst-case targeting.
+
+**Current browser implementation (screening stage).** The Operations workspace now exposes a baseline plus three
+progressive relative-exposure stress presets. Localized stress removes the highest-overlap quartile of links in
+conditioning-stable flow corridors (falling back to the highest-overlap quartile overall if no stable candidates
+exist); moderate stress removes all stable-flow intersections plus the highest-overlap quartile of
+conditioning-sensitive intersections; high stress removes every uniquely matched candidate in either class.
+The selection is based on mapped road/flow-corridor overlap lengths, not water depth. These quartile rules are
+explicit software-test assumptions, not calibrated hydrologic thresholds. The UI and version-2 scenario export
+record the preset, selection rule, candidate counts and hypothetical interpretation. Manual link selection remains
+available. The next scientific step is to replace or calibrate these screening rules using validated observed
+inundation or a defensible terrain/water-depth susceptibility surface; do not describe these presets as a hydraulic
+simulation or forecast.
 A road being in a susceptible or detected area is an *assumption* that it is impassable; this is stated wherever results appear.
 
 ## 8. Intervention optimisation (Phase 6)
