@@ -257,12 +257,14 @@ describe('population-weighted scenario recalculation', () => {
     const ba = { ...ab, u: 'B', v: 'A' };
     const ac = edge('A', 'C', 5, 'AC');
     const ca = { ...ac, u: 'C', v: 'A' };
-    const graph = new Map<string, Edge[]>([['A', [ab, ac]], ['B', [ba]], ['C', [ca]]]);
+    const cb = edge('C', 'B', 5, 'CB');
+    const bc = { ...cb, u: 'B', v: 'C' };
+    const graph = new Map<string, Edge[]>([['A', [ab, ac]], ['B', [ba, bc]], ['C', [ca, cb]]]);
     const facility = { id: 'clinic', name: 'Clinic', category: 'clinic', point: [0, 0] as [number, number], node: 'B', snapMetres: 3 };
     const baseline = nearestFacilityDistances(graph, [facility], new Set());
     const disrupted = nearestFacilityDistances(graph, [facility], new Set(['AB']));
     expect(baseline.get('A')).toBe(5);
-    expect(disrupted.get('A')).toBe(8);
+    expect(disrupted.get('A')).toBe(13);
     const result = calculatePopulationScenario([
       { node_id: 'A', population: 100, snap_distance_m: 10 },
       { node_id: 'B', population: 50, snap_distance_m: 5 },
@@ -271,7 +273,7 @@ describe('population-weighted scenario recalculation', () => {
     expect(result.closureReachable).toBe(150);
     expect(result.longerRoute).toBe(100);
     expect(result.newlyUnreachable).toBe(0);
-    expect(result.meanDetour).toBe(2);
+    expect(result.meanDetour).toBe(8);
   });
 });
 
