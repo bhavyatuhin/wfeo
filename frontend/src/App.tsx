@@ -168,7 +168,7 @@ interface HydroState {
 
 const LAYERS: LayerDef[] = [
   { id: 'study-area', name: 'Study-area boundary', api: 'study-area' },
-  { id: 'roads', name: 'Road network (2 km context buffer)', api: 'roads', hint: 'Mapped OpenStreetMap road segments across the study area and its 2 km context buffer. The configured network used by a disruption scenario is separately documented and may differ; road presence is not proof of passability.' },
+  { id: 'roads', name: 'Road network used in scenario analysis', api: 'roads', hint: 'This layer matches the network used by closure recomputation: Savar uses its enriched study-area graph; Bhayli uses its 2 km context-buffer graph. Road presence is not proof of flood exposure or passability.' },
   { id: 'intersections', name: 'Road nodes / intersections', api: 'intersections' },
   { id: 'facilities', name: 'Essential facilities', api: 'facilities' },
   { id: 'waterways', name: 'Mapped waterways', api: 'waterways' },
