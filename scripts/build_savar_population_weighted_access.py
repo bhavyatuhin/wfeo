@@ -803,7 +803,7 @@ def main() -> None:
             "normalize the raster weights to WorldPop's exact boundary total, snap the cell "
             "centre to the nearest directed OSM road node, and compare shortest network "
             "distance to the nearest mapped healthcare-related OSM feature before/after the "
-            "hypothetical removal of only the 111.4 m N5 segment between OSM nodes "
+            "hypothetical removal of only the 111.083 m N5 segment between OSM nodes "
             "5619406354 and 2987573545 on way 384957857."
         ),
         "interpretation": (
