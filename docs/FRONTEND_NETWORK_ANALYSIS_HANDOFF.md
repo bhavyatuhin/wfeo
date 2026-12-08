@@ -15,12 +15,13 @@ Last updated: 2026-12-09
 - Origin coordinate inputs; origin and healthcare facilities are snapped to the nearest graph node.
 - Baseline route and alternative route recalculation when exposure-screened road links are hypothetically closed.
 - Closure candidates are drawn from stable and sensitivity-tested 10-hectare terrain-flow/road intersection datasets. A candidate is a screening lead, not a confirmed flooded road.
+- Precomputed top-50 one-link stress-test shortlists were added at `data/processed/savar/network_resilience/route_criticality_candidates.json` and `data/processed/bhayli/network_resilience/route_criticality_candidates.json`. They are ranked by facility disconnections and aggregate detour from each region's reference origin; the browser recalculates those candidate impacts for the active origin.
 - Leaflet route map: blue baseline path, red disrupted path, amber dashed simulated closures, green trip origin, healthcare facility markers.
 - Healthcare facility accessibility matrix comparing baseline/disrupted network distance and reachability.
 - Intervention ranking for selected closure links using facilities disconnected and aggregate extra network distance.
 - Synthetic water-level/incident workflow remains below the network analysis.
 - Styles added to `frontend/src/styles.css`.
-- Deterministic routing tests added in `frontend/src/NetworkAnalysis.test.ts`.
+- Deterministic routing and all-destination distance tests added in `frontend/src/NetworkAnalysis.test.ts`.
 
 ## Data sources used
 Savar:
@@ -54,7 +55,7 @@ All are fetched from the public repository raw-content URLs at runtime. No backe
 ## Next work
 1. Verify the latest frontend CI run and fix any failures.
 2. Run the frontend in a browser and confirm all four data requests succeed for both study areas.
-3. Verify closure candidate matching against the road graph; if no candidates match, inspect OSM node identifiers and exposure data schemas.
+3. Verify the 50 ranked closure candidates match the road graph for both areas; inspect OSM node identifiers and exposure schemas if any are missing.
 4. Improve route snapping by splitting the nearest road edge rather than snapping only to its endpoint node.
 5. Add multi-origin/community demand points and validated population weights where available; then calculate population-weighted access loss.
 6. Improve intervention ranking by testing each candidate against all facilities and adding cost/feasibility evidence where grounded.
