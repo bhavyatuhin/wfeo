@@ -217,12 +217,12 @@ Record exact coordinates and time. Do not infer water depth, invert level, capac
 
 ## 11. Repository data integrity verification
 
-The full Git LFS/data-integrity audit completed successfully on 8 December 2026 (GitHub Actions run [48032273404](https://github.com/bhavyatuhin/wfeo/actions/runs/48032273404)). It audited the repository snapshot at commit `c8edf341e7993faccbce7fdeec3e5d83547bba49`:
+The full Git LFS/data-integrity audit completed successfully on 8 December 2026 (GitHub Actions run [48033954644](https://github.com/bhavyatuhin/wfeo/actions/runs/48033954644)). It audited the repository snapshot after the revision-5 Savar population outputs and A1 pipeline manifest were committed:
 
-- 337 tracked data files inventoried.
+- 338 tracked data files inventoried.
 - 142/142 Git LFS objects hydrated and verified against declared size and SHA-256.
-- 195 ordinary data files hashed.
+- 196 ordinary data files hashed.
 - Zero unhydrated LFS objects, zero hash mismatches, zero size mismatches and zero missing working-tree files.
 - Strict integrity check passed.
 
-The generated inventory and duplicate review are committed under `reports/data_audit/`. The workflow has been updated to run automatically when `data/**` changes, so future research-data additions receive the same strict check. This verifies file integrity, not scientific validity, positional accuracy, licence compatibility or engineering fitness.
+The generated inventory and duplicate review are committed under `reports/data_audit/`. The workflow now runs automatically when `data/**` changes, as well as on manual dispatch and audit-code changes. This verifies file integrity, not scientific validity, positional accuracy, licence compatibility or engineering fitness.
