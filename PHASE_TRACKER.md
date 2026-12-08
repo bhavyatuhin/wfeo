@@ -161,3 +161,14 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 - Added unit and browser E2E checks for monotonic speed loss, route switching, passability, both study areas and export metadata.
 - Calibration audit: Savar's 2023 event record has qualitative waterlogging but no measured depth at the N5 point; Bhayli's 2019 record is TP-3/TP-4 area-level with no surveyed road depth. Neither case has matched depth + speed/passability data. Local numerical calibration is therefore **not possible yet** and is not claimed.
 - Flow velocity is explicitly not modelled. Rainfall is not translated into road depth without a validated rainfall-runoff/drainage model. See `docs/DEPTH_DISRUPTION_MODEL.md`.
+
+
+## 2026-12-09 — Road observation ingestion and calibration gate
+
+- Added a versioned CSV schema for timestamped, GPS-located road-segment observations: water depth, optional depth range, flow velocity/direction, observed speed, passability, vehicle class, measurement method, evidence class, verification status and source provenance.
+- Added validation for timezone-aware timestamps, coordinates, non-negative SI measurements, depth ranges, controlled categories and duplicate observation IDs.
+- Added an evidence gate: only verified, source-traceable field/agency paired depth-speed records can enter fitting; media, satellite, OSM, rainfall, river stage and model-derived context are excluded from calibration.
+- Added event-separated training/validation requirements (30 train pairs, 10 holdout pairs, at least 3 training events, one independent holdout event, disjoint event IDs and at least 3 depth values). Reports compare holdout RMSE/MAE/R² with the Pregnolato literature baseline; fitted candidates are never auto-activated.
+- Added explicit current data-source notes: BWDB SW69 is river-stage context only, not road depth. No local road depth/velocity/speed observations have been inserted.
+- Fixed the Leaflet map teardown race by disabling animated zoom for the analytical map and stopping map motion before removing panes. The main-branch browser CI had exposed a late zoom-transition callback after map teardown.
+- Tests and full CI are running on the feature branch; do not merge until the browser regression and all checks pass.
