@@ -526,7 +526,7 @@ def _evaluate_study_context(
 
     roads_buffer_path = net_dir / f"{study_id}_roads_buffer_2km.geojson"
     if study_id == "savar":
-        roads_layer_path = data_dir / "processed/transport_network/savar_roads_enriched.geojson"
+        roads_layer_path = processed_root / "transport_network/savar_roads_enriched.geojson"
     else:
         roads_layer_path = (
             roads_buffer_path
