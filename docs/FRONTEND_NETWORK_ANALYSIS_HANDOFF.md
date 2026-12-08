@@ -36,7 +36,7 @@ Bhayli:
 - `data/processed/bhayli/hydrology_robustness/transport_evidence/roads_stable_10ha.geojson`
 - `data/processed/bhayli/hydrology_robustness/transport_evidence/roads_sensitive_10ha.geojson`
 
-All are fetched from the public repository raw-content URLs at runtime. No backend API is required for this module.
+The four road/facility/exposure datasets plus the region-specific ranked-candidate JSON are fetched from public repository raw-content URLs at runtime. No backend API is required for this module.
 
 ## Important scientific limitations
 - The closures are hypothetical stress-test inputs. Terrain-derived flow corridor overlap does not prove floodwater is present on a road.
@@ -48,14 +48,14 @@ All are fetched from the public repository raw-content URLs at runtime. No backe
 - The intervention rank is a screening priority for the selected closure candidates, not a construction-ready engineering design.
 
 ## Validation status
-- Previous CI run on commit `e2e4f5e5897cd268ceb81ebcb9160588cc16a539` reported frontend typecheck, 10 existing tests, and production build successful.
-- New routing unit tests were added after that run. Check the latest GitHub Actions run on `main` before claiming the latest commit is green.
+- Frontend typecheck, 15 tests, and production build passed in GitHub Actions run `48145930819` (commit `a8a8d830c9c0150768110ce567ee4316dd1c127a`).
+- The frontend job is green; the unrelated backend job was still running when this handoff was updated. Backend remains outside the requested scope.
 - Browser-level testing is still required for raw GeoJSON loading, Leaflet tiles, Savar/Bhayli switching, and whether the selected closure changes routes in the live UI.
 
 ## Next work
 1. Verify the latest frontend CI run and fix any failures.
-2. Run the frontend in a browser and confirm all four data requests succeed for both study areas.
-3. Verify the 50 ranked closure candidates match the road graph for both areas; inspect OSM node identifiers and exposure schemas if any are missing.
+2. Run the frontend in a browser and confirm all five data requests succeed for both study areas.
+3. Verify the 50 ranked closure candidates match the road graph for both areas; inspect OSM node identifiers and exposure schemas if any are missing. Data audit: 593/594 Savar exposure features and 728/738 Bhayli exposure features matched unique road links. The top reference-origin stress-test link disconnected 5/87 Savar healthcare points and 12/12 Bhayli healthcare points.
 4. Improve route snapping by splitting the nearest road edge rather than snapping only to its endpoint node.
 5. Add multi-origin/community demand points and validated population weights where available; then calculate population-weighted access loss.
 6. Improve intervention ranking by testing each candidate against all facilities and adding cost/feasibility evidence where grounded.
