@@ -1,0 +1,60 @@
+name: Bhayli Gujarat telemetry station QA
+
+on:
+  workflow_dispatch:
+    inputs:
+      radius_km:
+        description: "Station screening radius around Bhayli (km)"
+        required: true
+        default: "100"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit_bhayli_rainfall_quality.py"
+      - "data/raw/rainfall/gujarat_sw_gw/**"
+      - ".github/workflows/bhayli-telemetry-station-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  station-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+        working-directory: backend
+      - name: Verify source archives are hydrated
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          files = [
+              Path("data/raw/rainfall/gujarat_sw_gw/rainfall_tel_hr_gujarat-sw-gw_gj_1991_2020.csv"),
+              Path("data/raw/rainfall/gujarat_sw_gw/rainfall_tel_hr_gujarat_sw_gw_gj_2021_2025.csv"),
+          ]
+          for path in files:
+              with path.open("r", encoding="utf-8", errors="replace") as source:
+                  first = source.read(100)
+              if first.startswith("version https://git-lfs.github.com/spec/v1"):
+                  raise SystemExit(f"Git LFS object was not hydrated: {path}")
+              if not path.exists() or path.stat().st_size < 100:
+                  raise SystemExit(f"Source archive is missing or unexpectedly small: {path}")
+          print("Both Gujarat telemetry source archives are hydrated.")
+          PY
+      - name: Run conservative station QA
+        env:
+          RADIUS_KM: ${{ github.event.inputs.radius_km || '100' }}
+        run: |
+          uv run --project backend python scripts/audit_bhayli_rainfall_quality.py \
+            --radius-km "$RADIUS_KM" \
+            --output-dir reports/bhayli_telemetry_station_qa_v2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bhayli-telemetry-station-qa-v2
+          path: reports/bhayli_telemetry_station_qa_v2/
+          if-no-files-found: error
+          retention-days: 90
