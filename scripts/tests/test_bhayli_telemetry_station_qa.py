@@ -71,7 +71,9 @@ class BhayliTelemetryStationQATests(unittest.TestCase):
         self.assertEqual(result["accumulation_semantics_status"],
                          "unknown_provider_confirmation_required")
 
-    def test_station_label_with_multiple_coordinates_is_flagged_not_merged(self) -> None:
+    def test_station_label_with_multiple_coordinates_is_flagged_not_merged(
+        self,
+    ) -> None:
         data = records(
             ["01-07-2024 01:00", "01-07-2024 01:00"],
             [4.0, 9.0],
