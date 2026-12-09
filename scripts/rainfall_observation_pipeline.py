@@ -253,7 +253,16 @@ def build_event_series(records: list[dict[str, Any]]) -> dict[str, Any]:
         gauge = evidence in {"field_gauge_observed", "agency_gauge_record"}
         all_good = all(item["usable_for_forcing"] for item in intervals)
         no_overlap = not errors
-        forcing_eligible = gauge and all_good and no_overlap
+        blockers: list[str] = []
+        if not gauge:
+            blockers.append("non-point-gauge evidence is context only")
+        if not all_good:
+            blockers.append("one or more intervals are missing or not quality=good")
+        if not no_overlap:
+            blockers.append("overlapping accumulation intervals require source review")
+        if gaps:
+            blockers.append("temporal gaps require review; no zero-filling is permitted")
+        forcing_eligible = not blockers
         output.append({
             "study_area_id": area,
             "event_id": event_id,
@@ -275,6 +284,7 @@ def build_event_series(records: list[dict[str, Any]]) -> dict[str, Any]:
             "gap_count": len(gaps),
             "maximum_gap_hours": round(max(gaps), 6) if gaps else 0,
             "overlap_errors": errors,
+            "blockers": blockers,
             "intervals": intervals,
             "limitations": [
                 "No missing interval is filled with zero.",
