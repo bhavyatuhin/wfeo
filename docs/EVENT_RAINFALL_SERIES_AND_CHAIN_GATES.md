@@ -16,7 +16,7 @@ python scripts/rainfall_observation_pipeline.py \
 
 The event-series builder groups records by study area, event, station/grid-cell identity, evidence class, measurement type, source, product and version. It never merges Savar with Bhayli, one station with another, or a gauge with a gridded product.
 
-For each interval it reports the original accumulation, exact UTC interval, duration and mean interval intensity (mm/hour). This is a unit conversion over the recorded interval, not temporal disaggregation. Gaps remain gaps; missing values are not zero-filled. Overlapping accumulation windows block a series from being marked as a forcing candidate.
+For each interval it reports the original accumulation, exact UTC interval, duration and mean interval intensity (mm/hour). This is a unit conversion over the recorded interval, not temporal disaggregation. Gaps remain gaps; missing values are not zero-filled. Any temporal gap or overlapping accumulation window blocks a series from being marked as a forcing candidate until the source is reviewed and a complete event series is available.
 
 Only `field_gauge_observed` and `agency_gauge_record` records with `quality_status=good` and non-overlapping intervals can pass the software QA gate. A pass means **candidate rainfall forcing**, not accepted hydrologic input. Station metadata, sensor semantics, clock convention, calibration history, event relevance, source permissions and independent cross-checks still require scientific review. Satellite, radar, reanalysis and media records remain context-only in this stage.
 
