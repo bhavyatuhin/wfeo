@@ -92,6 +92,11 @@ class VerticalControlTests(unittest.TestCase):
         self.assertEqual(result["verified_control_count_by_area"]["savar"], 1)
         self.assertEqual(result["verified_control_count_by_area"]["bhayli"], 1)
 
+    def test_malformed_source_checksum_is_rejected(self) -> None:
+        result = MODULE.validate_rows([point(source_sha256="not-a-sha256")])
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("64-character hexadecimal" in e for e in result["errors"]))
+
     def test_empty_input_is_not_a_control_network(self) -> None:
         result = MODULE.validate_rows([])
         self.assertFalse(result["valid"])
