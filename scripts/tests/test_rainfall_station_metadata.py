@@ -104,6 +104,12 @@ class RainfallStationMetadataTests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertTrue(any("operating_period_end" in e for e in result["errors"]))
 
+    def test_non_finite_sampling_interval_is_rejected(self) -> None:
+        result = MODULE.validate_rows([station(nominal_sampling_interval_minutes="nan")])
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("nominal_sampling_interval_minutes" in e
+                            for e in result["errors"]))
+
     def test_bad_coordinates_and_accumulation_block_review(self) -> None:
         result = MODULE.validate_rows([
             station(accumulation_interval_minutes="0", latitude="120")
