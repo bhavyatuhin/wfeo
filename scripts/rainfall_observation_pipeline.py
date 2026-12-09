@@ -80,6 +80,8 @@ def _timestamp(value: Any, field: str, row_number: int,
 
 def validate_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
     errors: list[str] = []
+    if not rows:
+        errors.append("input contains no observation rows; an empty template is not a dataset")
     warnings: list[str] = []
     seen: set[str] = set()
     valid_records: list[dict[str, Any]] = []
