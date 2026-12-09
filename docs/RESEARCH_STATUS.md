@@ -315,3 +315,13 @@ These are prepared request specifications only; no request has been sent and no 
 - Overlapping intervals block forcing eligibility. Suspect/unverified/missing readings remain visible but are not usable forcing. Event-series output is blocked if the source audit contains any invalid rows.
 - Added unit tests for interval intensity, gaps, overlap blocking, missing/suspect readings, gridded context separation, study-area isolation and timestamp/interval consistency.
 - Defined evidence gates for catchment association, drainage response, inundation validation, road passability and network impact. These are software/readiness gates, not claims that missing agency or field observations have been acquired.
+
+
+## 2026-12-09 — Bhayli telemetry station QA v2
+
+- Replaced the exploratory station audit with a conservative station-level QA workflow that groups records across the two archive files before duplicate detection.
+- Duplicate timestamps and conflicting values are reported without median reduction or silent record removal. Timestamp cadence is measured rather than assumed hourly.
+- Missing, negative, unparsed and >100 mm review-trigger records are separately reported. The extreme-value threshold is a review flag, not a physical limit or correction.
+- Removed rolling rainfall totals from this audit because provider-confirmed accumulation semantics and timestamp timezone are not yet available.
+- No station is promoted to event forcing. Provider metadata, event completeness, spatial representativeness and independent cross-checks remain required.
+- Added synthetic regression tests and a reproducible QA specification. The large source archive is Git LFS-backed; the v2 script must be run with hydrated LFS objects to produce the station report.
