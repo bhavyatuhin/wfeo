@@ -310,7 +310,11 @@ def main() -> int:
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
     if args.event_series_output:
-        event_series = build_event_series(result["records"])
+        event_series = (build_event_series(result["records"]) if result["valid"] else {
+            "schema_version": "1.0", "status": "blocked_invalid_input",
+            "series_count": 0, "forcing_candidate_count": 0,
+            "source_audit_errors": result["errors"], "series": [],
+        })
         args.event_series_output.parent.mkdir(parents=True, exist_ok=True)
         args.event_series_output.write_text(
             json.dumps(event_series, indent=2, allow_nan=False) + "\\n", encoding="utf-8"
