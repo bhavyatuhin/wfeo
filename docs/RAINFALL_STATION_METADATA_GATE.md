@@ -13,7 +13,7 @@ python scripts/validate_rainfall_station_metadata.py \
   --strict
 ```
 
-The validator requires official station identity and coordinates, IANA timezone, timestamp convention, measurement quantity and units, nominal sample interval, missing/negative/duplicate semantics, quality-flag definition, sensor type, source/version and citation terms, verification identity/time and a traceable evidence reference.
+The validator requires official station identity and coordinates, IANA timezone, timestamp convention, measurement quantity and units, nominal sample interval, missing/negative/duplicate semantics, quality-flag definition, sensor type and model, calibration and maintenance references, operating period and relocation history, source/version and citation terms, verification identity/time and a traceable evidence reference. An `other` measurement quantity requires a provider definition.
 
 Conditional rules:
 - `interval_accumulation` requires a positive explicit accumulation interval.
