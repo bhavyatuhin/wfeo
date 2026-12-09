@@ -161,3 +161,10 @@ When a response arrives:
 ## 9. Current evidence boundary
 
 Until authoritative records and field checks are received, the project may use OSM waterways/waterbodies, DEM-derived terrain and catchment screening as **contextual evidence only**. They do not establish municipal drainage connectivity, pipe dimensions, invert levels, hydraulic capacity, blockage, outfall operation or road flood depth.
+
+
+## Vertical control and road-link evidence QA
+
+Use `data/templates/vertical_control_points_template.csv` and `scripts/validate_vertical_control.py` to establish the provenance of benchmarks before comparing drainage inverts, road levels or water-surface elevations. The drainage and road-crossing templates now carry control-point IDs, named datum, accuracy, instrument/calibration, operator and independent-review fields. The validator performs no datum transformation.
+
+The flood and road-observation templates now preserve a stable `road_segment_id`, `road_network_version`, matching method, offset distance and confidence separately from the original reported location. Never match by road name alone or silently snap a report point. See `docs/VERTICAL_CONTROL_AND_SURVEY_QA.md`.
