@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -37,7 +38,7 @@ def positive(
     except ValueError:
         errors.append(f"{field} must be numeric")
         return None
-    if number <= 0:
+    if not math.isfinite(number) or number <= 0:
         errors.append(f"{field} must be positive")
         return None
     return number
@@ -94,7 +95,7 @@ def validate_rows(rows: list[dict[str, str]]) -> dict[str, Any]:
         if timezone_name:
             try:
                 ZoneInfo(timezone_name)
-            except ZoneInfoNotFoundError:
+            except (ZoneInfoNotFoundError, ValueError):
                 row_errors.append("timezone_iana must be a valid IANA timezone")
 
         convention = row.get("timestamp_convention", "").strip()
