@@ -94,7 +94,8 @@ def audit_station_group(group: pd.DataFrame) -> dict[str, Any]:
     unique_timestamp_count = int(len(unique_times))
     hourly_slot_coverage_pct = (
         round(unique_timestamp_count / expected_hourly_slots * 100, 2)
-        if expected_hourly_slots else None
+        if expected_hourly_slots and one_hour_interval_share is not None
+        and one_hour_interval_share >= 0.90 else None
     )
 
     blockers = []
@@ -129,6 +130,11 @@ def audit_station_group(group: pd.DataFrame) -> dict[str, Any]:
         "last_timestamp_as_supplied": str(end) if pd.notna(end) else None,
         "expected_hourly_slots_for_coverage_only": expected_hourly_slots,
         "unique_timestamp_hourly_slot_coverage_pct": hourly_slot_coverage_pct,
+        "hourly_coverage_status": (
+            "descriptive_only_cadence_screen_passed"
+            if hourly_slot_coverage_pct is not None
+            else "not_calculated_cadence_not_verified"
+        ),
         "median_observed_timestamp_interval_minutes": (
             round(median_interval_minutes, 2) if median_interval_minutes is not None else None
         ),
