@@ -116,8 +116,10 @@ python scripts/validate_vertical_control.py \
 
 A control point cannot be marked verified without a named vertical datum, benchmark authority/identifier, stated horizontal and vertical accuracy, survey method, equipment and calibration reference, UTC observation time, traceable source evidence, checksum, and independent reviewer. A provisional point is not accepted as vertical control.
 
-Every drainage invert, culvert level, road crown/edge level, water-surface elevation or measured flood-depth reference must carry the relevant control-point ID and vertical datum. If the datum or benchmark tie is unknown, retain the level as unreferenced and do not combine it with other elevations.
+Every absolute drainage invert, culvert level, road crown/edge level or water-surface elevation must carry the relevant control-point ID and vertical datum. A relative water-depth measurement may use a named reference surface (such as the road surface) with its method and measurement accuracy; do not treat that relative depth as an absolute elevation without verified vertical control. If an absolute level's datum or benchmark tie is unknown, retain it as unreferenced and do not combine it with other elevations.
 
 The validator does not perform datum conversion, geoid correction or engineering certification. Any conversion between PWD, MSL, local project benchmarks or another datum requires a documented, independently checked transformation and must preserve the original source elevation.
 
-Savar and Bhayli control networks must remain separate unless an authoritative common datum and transformation are documented.
+Check survey records against the verified control registry using `scripts/validate_survey_control_links.py`. Absolute elevations require a verified control point in the same study area and an exact datum-label match. The link validator performs no conversion.
+
+Record any proposed datum conversion separately using `data/templates/vertical_datum_transformations_template.csv`. Savar and Bhayli control networks must remain separate unless an authoritative common datum and independently reviewed transformation are documented.
