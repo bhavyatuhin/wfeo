@@ -53,3 +53,10 @@ Workflow run [48341621702](https://github.com/bhavyatuhin/wfeo/actions/runs/4834
 The audit screened 126,222 records across 80 station-location identities within 100 km. It found 16 stations with duplicate timestamp rows (all 16 also have conflicting duplicate-value groups), 37 negative records across 13 stations, 52,375 records above the 100 mm review trigger across 44 stations, and 79 stations below the 90% hourly-cadence screen. No station was promoted to forcing.
 
 Nearest-station results do not justify choosing a gauge by proximity: Padra_1 (6.986 km) has 3,573/4,164 records above the review trigger; Vadodara_1 (12.701 km) has no such extreme records but only 50.46% of timestamp intervals in the 45–75 minute band and sparse temporal coverage; Anklav_1 (13.220 km) has nine review-trigger records and a maximum of 893 mm. Provider-confirmed timestamp timezone, units, accumulation semantics and instrument metadata remain missing. See the Research Status section for the full station-by-station decision.
+
+
+## Station-label coordinate reconciliation (2026-12-09)
+
+The v2 audit now writes `station_identity_review.csv` alongside `station_qa.csv`. It flags a normalized station-name/district label when the source records contain more than one coordinate pair (rounded to six decimal places), and records the source files for review.
+
+This is deliberately not an automatic station merge or relocation decision. The underlying station-location groups remain separate in `station_qa.csv`; coordinate variants require provider confirmation before they can be reconciled. A station label reused at multiple locations may represent relocation, a naming collision, metadata inconsistency or another provider convention. The review output does not decide which explanation is correct.
