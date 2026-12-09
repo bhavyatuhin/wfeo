@@ -114,4 +114,4 @@ Before using provider telemetry in an event series, capture the official station
 
 ## Savar agency acquisition
 
-Savar-area BWDB catalogue leads and the request workflow are recorded in `data/reference/savar_bwdb_station_availability.csv` and `docs/SAVAR_RAINFALL_AND_RIVER_STAGE_ACQUISITION.md`. These are availability metadata only; the raw observations, missing-data matrices, station identity, datum, and quality flags still require agency confirmation. No BMD/BWDB request has been submitted.
+Savar-area BWDB catalogue leads and the request workflow are recorded in `docs/reference/SAVAR_BWDB_STATION_AVAILABILITY.csv` and `docs/SAVAR_RAINFALL_AND_RIVER_STAGE_ACQUISITION.md`. These are availability metadata only; the raw observations, missing-data matrices, station identity, datum, and quality flags still require agency confirmation. No BMD/BWDB request has been submitted.

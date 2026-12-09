@@ -4,7 +4,7 @@
 
 ## 1. Confirmed catalogue leads
 
-The BWDB Hydroinformatics & Flood Forecasting Circle publishes separate availability catalogues for rainfall, manual water level, real-time water level and discharge. The current Savar-area leads are recorded in `data/reference/savar_bwdb_station_availability.csv`.
+The BWDB Hydroinformatics & Flood Forecasting Circle publishes separate availability catalogues for rainfall, manual water level, real-time water level and discharge. The current Savar-area leads are recorded in `docs/reference/SAVAR_BWDB_STATION_AVAILABILITY.csv`.
 
 | Product | Station | River / variable | Catalogue coverage | Key caveat |
 |---|---|---|---|---|
