@@ -343,5 +343,6 @@ data/templates/drainage_asset_register_template.csv,other,.csv,False,,,610,b51c2
 data/templates/flood_incident_observation_template.csv,other,.csv,False,,,475,869a735164627a7bcc6d1101ce4b992db17573234cb2b083a9765376eb340f0e,verified_non_lfs
 data/templates/flood_incident_template.csv,other,.csv,False,,,761,8d966a7f11ba71ee5f367986d0a26cc73439a2fe00f20d234225b861325dbc22,verified_non_lfs
 data/templates/rainfall_observations_template.csv,other,.csv,False,,,274,ea71f861be56f93030caecfabaa6685e4ba7d09b850ac36294b80af3e12abead,verified_non_lfs
+data/templates/rainfall_station_metadata_template.csv,other,.csv,False,,,667,8f653f413cfe65a7a3acf4fd6134f5d7859c095f74977ee2d6e43f8ff8b6be70,verified_non_lfs
 data/templates/road_crossing_survey_template.csv,other,.csv,False,,,494,921be5c22bf850846f7a2d5d9f75741236e68d9697e3b32de5ad2763f825014a,verified_non_lfs
 data/templates/road_flood_observations_template.csv,other,.csv,False,,,376,ed857f5658471689b840bb5def7792f1c2a0c0f05acbf736e63b0f4082039f8b,verified_non_lfs

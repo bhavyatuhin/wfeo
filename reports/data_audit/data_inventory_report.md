@@ -1,8 +1,8 @@
 # Data inventory and Git LFS integrity report
 
-- Generated (UTC): 2026-12-09T15:36:51.449278+00:00
-- Repository commit: c6670e77ef1539c755c603e0ef2c28db89850aba
-- Tracked data files: **346**
+- Generated (UTC): 2026-12-09T16:04:19.143270+00:00
+- Repository commit: 95d718f10c19f4aaa2e54418aecef3294ddb517a
+- Tracked data files: **347**
 - Git LFS tracked files: **142**
 - LFS objects verified: **142**
 - LFS pointers not hydrated: **0**
@@ -17,7 +17,7 @@
 |---|---:|
 | boundaries | 3 |
 | interim | 1 |
-| other | 12 |
+| other | 13 |
 | processed | 302 |
 | raw | 28 |
 
@@ -26,7 +26,7 @@
 | Status | Files |
 |---|---:|
 | verified_lfs | 142 |
-| verified_non_lfs | 204 |
+| verified_non_lfs | 205 |
 
 ## Exact duplicate files
 
