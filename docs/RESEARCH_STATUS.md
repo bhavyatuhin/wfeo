@@ -306,3 +306,12 @@ Agency request templates now exist:
 - `docs/requests/BMD_SAVAR_RAINFALL_DATA_REQUEST.md` — request relevant BMD station IDs and historical October 2023 rainfall, including the portal's historical-data restriction and research-use terms.
 
 These are prepared request specifications only; no request has been sent and no new provider data has been obtained through them.
+
+
+## 2026-12-09 — Event rainfall series and chain gates
+
+- Added a provenance-preserving event interval builder to the rainfall observation pipeline. It groups by study area, event, station/cell, evidence class, source and product version; Savar and Bhayli and gauge/grid evidence cannot be pooled.
+- Computes mean interval intensity only from the original accumulation and explicit duration; does not disaggregate intervals, fill gaps with zero, interpolate stations or infer runoff/depth/passability.
+- Overlapping intervals block forcing eligibility. Suspect/unverified/missing readings remain visible but are not usable forcing. Event-series output is blocked if the source audit contains any invalid rows.
+- Added unit tests for interval intensity, gaps, overlap blocking, missing/suspect readings, gridded context separation, study-area isolation and timestamp/interval consistency.
+- Defined evidence gates for catchment association, drainage response, inundation validation, road passability and network impact. These are software/readiness gates, not claims that missing agency or field observations have been acquired.
