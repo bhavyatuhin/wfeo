@@ -93,6 +93,8 @@ def validate_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
                for k, v in raw.items()}
         row_errors_before = len(errors)
         for field in REQUIRED_FIELDS:
+            if field == "rainfall_mm" and row.get("quality_status") == "missing":
+                continue
             if not row.get(field):
                 errors.append(f"row {index}: {field} is required")
 
@@ -127,10 +129,15 @@ def validate_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
         period_end = _timestamp(row.get("period_end"), "period_end", index, errors)
         if period_start and period_end and period_end <= period_start:
             errors.append(f"row {index}: period_end must be later than period_start")
+        if observed_at and period_start and period_end and not period_start <= observed_at <= period_end:
+            errors.append(f"row {index}: observed_at must fall within the accumulation interval")
 
         lat = _number(row.get("latitude"), "latitude", index, errors, minimum=-90, maximum=90)
         lon = _number(row.get("longitude"), "longitude", index, errors, minimum=-180, maximum=180)
-        rainfall = _number(row.get("rainfall_mm"), "rainfall_mm", index, errors, minimum=0)
+        rainfall = _number(row.get("rainfall_mm"), "rainfall_mm", index, errors,
+                           required=quality != "missing", minimum=0)
+        if quality == "missing" and row.get("rainfall_mm", ""):
+            errors.append(f"row {index}: missing quality_status requires blank rainfall_mm")
         resolution = _number(row.get("spatial_resolution_km"), "spatial_resolution_km",
                              index, errors, required=False, minimum=0)
         if measurement == "point_gauge" and resolution not in (None, 0):
@@ -184,6 +191,116 @@ def validate_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+
+def build_event_series(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Build source-separated event rainfall intervals without filling temporal gaps.
+
+    Only quality-accepted point-gauge records can be marked as rainfall forcing.
+    Gridded products and media reports are retained as context series. Overlapping
+    intervals block forcing eligibility; missing/suspect readings are never zero-filled.
+    """
+    from collections import defaultdict
+
+    groups: dict[tuple[str, ...], list[dict[str, Any]]] = defaultdict(list)
+    for record in records:
+        key = tuple(str(record.get(field, "")) for field in (
+            "study_area_id", "event_id", "station_or_cell_id", "evidence_class",
+            "measurement_type", "source_id", "source_product", "source_version",
+        ))
+        groups[key].append(record)
+
+    output: list[dict[str, Any]] = []
+    for key, group in sorted(groups.items()):
+        area, event_id, station, evidence, measurement, source_id, product, version = key
+        ordered = sorted(group, key=lambda item: (
+            item["timestamps_utc"]["period_start"],
+            item["timestamps_utc"]["period_end"],
+            item["rainfall_observation_id"],
+        ))
+        intervals: list[dict[str, Any]] = []
+        errors: list[str] = []
+        gaps: list[float] = []
+        previous_end: datetime | None = None
+        for item in ordered:
+            start = datetime.fromisoformat(item["timestamps_utc"]["period_start"])
+            end = datetime.fromisoformat(item["timestamps_utc"]["period_end"])
+            if previous_end is not None:
+                if start < previous_end:
+                    errors.append(
+                        f"overlapping accumulation intervals at {item['rainfall_observation_id']}"
+                    )
+                elif start > previous_end:
+                    gaps.append((start - previous_end).total_seconds() / 3600)
+            duration_h = (end - start).total_seconds() / 3600
+            amount = item.get("rainfall_mm")
+            quality = item.get("quality_status")
+            usable = quality == "good" and amount is not None
+            intervals.append({
+                "rainfall_observation_id": item["rainfall_observation_id"],
+                "period_start_utc": start.isoformat(),
+                "period_end_utc": end.isoformat(),
+                "observed_at_utc": item["timestamps_utc"]["observed_at"],
+                "duration_hours": round(duration_h, 6),
+                "rainfall_mm": amount,
+                "mean_intensity_mm_per_hour": (
+                    round(float(amount) / duration_h, 6) if usable and duration_h > 0 else None
+                ),
+                "quality_status": quality,
+                "usable_for_forcing": usable,
+            })
+            previous_end = max(previous_end, end) if previous_end is not None else end
+
+        gauge = evidence in {"field_gauge_observed", "agency_gauge_record"}
+        all_good = all(item["usable_for_forcing"] for item in intervals)
+        no_overlap = not errors
+        blockers: list[str] = []
+        if not gauge:
+            blockers.append("non-point-gauge evidence is context only")
+        if not all_good:
+            blockers.append("one or more intervals are missing or not quality=good")
+        if not no_overlap:
+            blockers.append("overlapping accumulation intervals require source review")
+        if gaps:
+            blockers.append("temporal gaps require review; no zero-filling is permitted")
+        forcing_eligible = not blockers
+        output.append({
+            "study_area_id": area,
+            "event_id": event_id,
+            "station_or_cell_id": station,
+            "evidence_class": evidence,
+            "measurement_type": measurement,
+            "source_id": source_id,
+            "source_product": product,
+            "source_version": version,
+            "source_url": ordered[0].get("source_url"),
+            "latitude": ordered[0].get("latitude"),
+            "longitude": ordered[0].get("longitude"),
+            "spatial_support_type": ordered[0].get("spatial_support_type"),
+            "spatial_resolution_km": ordered[0].get("spatial_resolution_km"),
+            "series_role": "point_gauge_forcing_candidate" if gauge else "context_only",
+            "forcing_eligible": forcing_eligible,
+            "status": "qa_pass_candidate" if forcing_eligible else "blocked_or_context_only",
+            "interval_count": len(intervals),
+            "gap_count": len(gaps),
+            "maximum_gap_hours": round(max(gaps), 6) if gaps else 0,
+            "overlap_errors": errors,
+            "blockers": blockers,
+            "intervals": intervals,
+            "limitations": [
+                "No missing interval is filled with zero.",
+                "No spatial interpolation or catchment-average rainfall is performed.",
+                "Rainfall is not converted to runoff, inundation depth, velocity, or road passability.",
+                "A QA-pass series still requires station metadata, representativeness, and provider-use review.",
+            ],
+        })
+    return {
+        "schema_version": "1.0",
+        "series_count": len(output),
+        "forcing_candidate_count": sum(item["forcing_eligible"] for item in output),
+        "series": output,
+    }
+
+
 def audit_csv(input_path: Path) -> dict[str, Any]:
     with input_path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
@@ -201,6 +318,8 @@ def main() -> int:
     parser.add_argument("--output", type=Path, required=True, help="JSON audit report path")
     parser.add_argument("--strict", action="store_true",
                         help="Return exit code 1 when any row fails validation")
+    parser.add_argument("--event-series-output", type=Path,
+                        help="Optional JSON output for source-separated event intervals")
     args = parser.parse_args()
     result = audit_csv(args.input)
     report = {key: value for key, value in result.items() if key != "records"}
@@ -208,6 +327,17 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
+    if args.event_series_output:
+        event_series = (build_event_series(result["records"]) if result["valid"] else {
+            "schema_version": "1.0", "status": "blocked_invalid_input",
+            "series_count": 0, "forcing_candidate_count": 0,
+            "source_audit_errors": result["errors"], "series": [],
+        })
+        args.event_series_output.parent.mkdir(parents=True, exist_ok=True)
+        args.event_series_output.write_text(
+            json.dumps(event_series, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        )
+        print(f"Event series written: {args.event_series_output}")
     return 1 if args.strict and not result["valid"] else 0
 
 
