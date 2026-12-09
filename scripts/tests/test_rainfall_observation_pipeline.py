@@ -38,6 +38,12 @@ def row(index: int, **overrides: str) -> dict[str, str]:
 
 
 class RainfallObservationValidationTests(unittest.TestCase):
+    def test_rejects_empty_template_as_observation_dataset(self) -> None:
+        result = MODULE.validate_rows([])
+        self.assertFalse(result["valid"])
+        self.assertIn("input contains no observation rows; an empty template is not a dataset",
+                      result["errors"])
+
     def test_accepts_timezone_aware_station_record(self) -> None:
         result = MODULE.validate_rows([row(1)])
         self.assertTrue(result["valid"], result["errors"])
