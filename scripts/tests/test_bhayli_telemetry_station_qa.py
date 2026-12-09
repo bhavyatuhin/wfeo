@@ -71,6 +71,45 @@ class BhayliTelemetryStationQATests(unittest.TestCase):
         self.assertEqual(result["accumulation_semantics_status"],
                          "unknown_provider_confirmation_required")
 
+    def test_station_label_with_multiple_coordinates_is_flagged_not_merged(self) -> None:
+        data = records(
+            ["01-07-2024 01:00", "01-07-2024 01:00"],
+            [4.0, 9.0],
+        )
+        data["Station"] = ["Padra_1", " padra_1 "]
+        data["District"] = ["Vadodara", "vadodara"]
+        data["Latitude"] = [22.240933, 22.241500]
+        data["Longitude"] = [73.085284, 73.085900]
+        data["source_file"] = ["old.csv", "new.csv"]
+
+        review = MODULE.build_station_identity_review(data)
+        location_audit = MODULE.build_station_audit(data)
+
+        self.assertEqual(len(review), 1)
+        self.assertEqual(review.iloc[0]["location_variant_count"], 2)
+        self.assertEqual(len(location_audit), 2)
+        self.assertEqual(
+            review.iloc[0]["source_files"], '["new.csv", "old.csv"]'
+        )
+
+    def test_station_identity_review_ignores_single_location(self) -> None:
+        data = records(["01-07-2024 01:00"], [4.0])
+        data["Station"] = "Padra_1"
+        data["District"] = "Vadodara"
+        data["Latitude"] = 22.240933
+        data["Longitude"] = 73.085284
+        data["source_file"] = "one.csv"
+
+        review = MODULE.build_station_identity_review(data)
+        self.assertEqual(len(review), 0)
+        self.assertEqual(
+            list(review.columns),
+            [
+                "station", "district", "location_variant_count",
+                "coordinate_variants", "source_files",
+            ],
+        )
+
     def test_station_groups_merge_across_source_files_for_duplicate_detection(self) -> None:
         data = records(
             ["01-07-2024 01:00", "01-07-2024 01:00"],
