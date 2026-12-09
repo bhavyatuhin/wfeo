@@ -61,6 +61,8 @@ def test_preserves_gaps_instead_of_zero_filling():
     series = MODULE.build_event_series(valid_records(row(1), second))["series"][0]
     assert series["gap_count"] == 1
     assert series["maximum_gap_hours"] == 1
+    assert series["forcing_eligible"] is False
+    assert any("temporal gaps" in blocker for blocker in series["blockers"])
     assert len(series["intervals"]) == 2
 
 
