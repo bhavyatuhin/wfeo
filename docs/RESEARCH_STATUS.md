@@ -283,3 +283,12 @@ Code CI and the separate data-integrity workflow serve different purposes. The c
 - BWDB's public availability register lists SW69 (Savar, Dhaleswari River) with historical water-level availability. This is a potential river-boundary series only; it cannot be used as road-surface depth or speed calibration. See `docs/requests/BWDB_SW69_DATA_REQUEST.md`.
 - **No road-level field measurements have been fabricated or added. Local calibration remains blocked until verified observations are acquired.**
 - Full schema, commands, quality rules and scientific chain: `docs/FLOOD_OBSERVATION_CALIBRATION.md`.
+
+
+## 2026-12-09 — Rainfall and ground-observation acquisition readiness
+
+- Added `docs/GROUND_OBSERVATIONS_AND_RAINFALL.md` with source hierarchy and limitations for BMD/BARC/BWDB (Savar), GSW-GW/VMC (Bhayli), GPM IMERG, CHIRPS v3 and ERA5-Land.
+- Added a rainfall-observation intake template and a strict validator for timestamped accumulation intervals, station/grid support, evidence class, product version, quality state and source provenance.
+- The validator keeps point-gauge records separate from radar, satellite, reanalysis and media-reported values. It does not spatially interpolate or convert rainfall to runoff/depth.
+- Existing Bhayli GSW-GW hourly telemetry remains the strongest currently committed source of genuine rainfall observations, subject to the existing station-level temporal QA and relevance review. VMC sensor records and Savar BMD/BWDB rainfall series have not yet been acquired as verified station time series.
+- Existing road observations remain a separate schema. No new road-depth, flow-velocity, drainage-level or passability observations are claimed. Local hydraulic calibration remains blocked until genuine road-segment observations and independent events are available.
