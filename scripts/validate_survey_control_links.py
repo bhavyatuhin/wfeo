@@ -25,8 +25,8 @@ LEVEL_FIELDS = (
 )
 SURVEY_REQUIRED = (
     "vertical_control_point_id", "vertical_datum", "vertical_control_method",
-    "horizontal_accuracy_m", "vertical_accuracy_m", "survey_date_utc",
-    "survey_method", "survey_equipment", "equipment_calibration_reference",
+    "horizontal_accuracy_m", "vertical_accuracy_m", "survey_equipment",
+    "equipment_calibration_reference",
     "survey_operator", "reviewed_by", "reviewed_at_utc",
 )
 
@@ -116,8 +116,20 @@ def validate_survey_rows(
                 _positive(row["horizontal_accuracy_m"], "horizontal_accuracy_m", row_errors)
             if row.get("vertical_accuracy_m", "").strip():
                 _positive(row["vertical_accuracy_m"], "vertical_accuracy_m", row_errors)
-            if row.get("survey_date_utc", "").strip():
-                _utc(row["survey_date_utc"], "survey_date_utc", row_errors)
+            time_field = (
+                "survey_date_utc" if row.get("survey_date_utc", "").strip()
+                else "observed_at" if row.get("observed_at", "").strip()
+                else ""
+            )
+            if not time_field:
+                row_errors.append("survey_date_utc or observed_at is required")
+            else:
+                _utc(row[time_field], time_field, row_errors)
+            method = row.get("survey_method", "").strip() or row.get(
+                "measurement_method", ""
+            ).strip()
+            if not method:
+                row_errors.append("survey_method or measurement_method is required")
             if row.get("reviewed_at_utc", "").strip():
                 _utc(row["reviewed_at_utc"], "reviewed_at_utc", row_errors)
 
