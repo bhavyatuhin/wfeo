@@ -199,6 +199,57 @@ def build_station_audit(data: pd.DataFrame) -> pd.DataFrame:
     ).reset_index(drop=True)
 
 
+
+def build_station_identity_review(data: pd.DataFrame) -> pd.DataFrame:
+    """Flag station labels associated with multiple rounded coordinate pairs.
+
+    This is a reconciliation queue only: location variants remain separate in
+    the station-level audit until the provider confirms identity or relocation.
+    """
+    columns = [
+        "station", "district", "location_variant_count",
+        "coordinate_variants", "source_files",
+    ]
+    work = data.copy()
+    work["_station_key"] = work["Station"].fillna("").astype(str).str.strip().str.casefold()
+    work["_district_key"] = work["District"].fillna("").astype(str).str.strip().str.casefold()
+    work = work.loc[
+        work["_station_key"].ne("")
+        & work["_district_key"].ne("")
+        & work["Latitude"].notna()
+        & work["Longitude"].notna()
+    ].copy()
+    work["_latitude_key"] = work["Latitude"].astype(float).round(6)
+    work["_longitude_key"] = work["Longitude"].astype(float).round(6)
+
+    rows = []
+    for _, group in work.groupby(["_station_key", "_district_key"], sort=True):
+        locations = (
+            group[["_latitude_key", "_longitude_key"]]
+            .drop_duplicates()
+            .sort_values(["_latitude_key", "_longitude_key"])
+        )
+        if len(locations) <= 1:
+            continue
+        coordinates = [
+            {"latitude": float(row._latitude_key), "longitude": float(row._longitude_key)}
+            for row in locations.itertuples(index=False)
+        ]
+        rows.append({
+            "station": sorted(group["Station"].dropna().astype(str).unique())[0],
+            "district": sorted(group["District"].dropna().astype(str).unique())[0],
+            "location_variant_count": len(coordinates),
+            "coordinate_variants": json.dumps(coordinates, sort_keys=True),
+            "source_files": json.dumps(
+                sorted(group["source_file"].dropna().astype(str).unique().tolist())
+            ),
+        })
+    return pd.DataFrame(rows, columns=columns).sort_values(
+        ["district", "station"]
+    ).reset_index(drop=True)
+
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Conservative station-level QA for Gujarat hourly rainfall telemetry."
@@ -212,8 +263,10 @@ def main() -> None:
         )
     data = load_nearby_records(FILES, args.radius_km)
     audit = build_station_audit(data)
+    identity_review = build_station_identity_review(data)
     args.output_dir.mkdir(parents=True, exist_ok=False)
     audit.to_csv(args.output_dir / "station_qa.csv", index=False)
+    identity_review.to_csv(args.output_dir / "station_identity_review.csv", index=False)
 
     summary = {
         "study_area": "bhayli",
@@ -221,6 +274,11 @@ def main() -> None:
         "screening_radius_km": args.radius_km,
         "source_files": [path.name for path in FILES],
         "station_location_count": int(len(audit)),
+        "station_labels_with_multiple_locations": int(len(identity_review)),
+        "station_identity_review_policy": (
+            "Coordinate variants are reported for provider reconciliation only. "
+            "They are not merged or interpreted as confirmed relocations."
+        ),
         "total_raw_records_screened": int(audit["record_count"].sum()),
         "stations_with_duplicate_timestamps": int(
             (audit["duplicate_timestamp_rows"] > 0).sum()
