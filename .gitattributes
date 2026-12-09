@@ -25,3 +25,6 @@ data/processed/bhayli/engineering/road_node_coordinate_audit_v1/*.csv -filter -d
 
 # Small versioned scenario route tables remain reviewable text.
 data/processed/bhayli/engineering/ford_network_accessibility_v2/*.csv -filter -diff -merge text
+
+# Small agency catalogue reference table; keep reviewable in Git, not Git LFS.
+docs/reference/SAVAR_BWDB_STATION_AVAILABILITY.csv -filter -diff -merge text
