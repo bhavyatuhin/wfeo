@@ -13,16 +13,21 @@ AREAS = {"savar", "bhayli"}
 TIMESTAMP_CONVENTIONS = {"interval_start", "interval_end", "observation_time", "receipt_time"}
 QUANTITIES = {"interval_accumulation", "instantaneous_intensity", "cumulative_counter", "other"}
 REQUIRED = (
-    "study_area_id", "station_id", "official_station_name", "district", "latitude",
-    "longitude", "timezone_iana", "timestamp_convention", "measurement_quantity",
-    "measurement_units", "nominal_sampling_interval_minutes", "missing_value_semantics",
-    "negative_value_semantics", "duplicate_timestamp_policy", "quality_flag_definition",
-    "sensor_type", "manufacturer_model", "calibration_history_reference",\n    "maintenance_history_reference", "operating_period_start", "operating_period_end",\n    "station_relocation_history", "source_dataset_version", "source_url", "citation_terms",
-    "verified_by", "verified_at", "metadata_evidence_reference",
+    "study_area_id", "station_id", "official_station_name", "district",
+    "latitude", "longitude", "timezone_iana", "timestamp_convention",
+    "measurement_quantity", "measurement_units", "nominal_sampling_interval_minutes",
+    "missing_value_semantics", "negative_value_semantics", "duplicate_timestamp_policy",
+    "quality_flag_definition", "sensor_type", "manufacturer_model",
+    "calibration_history_reference", "maintenance_history_reference",
+    "operating_period_start", "operating_period_end", "station_relocation_history",
+    "source_dataset_version", "source_url", "citation_terms", "verified_by",
+    "verified_at", "metadata_evidence_reference",
 )
 
 
-def positive(value: str, field: str, errors: list[str], required: bool = True) -> float | None:
+def positive(
+    value: str, field: str, errors: list[str], required: bool = True
+) -> float | None:
     if not value.strip():
         if required:
             errors.append(f"{field} is required and must be positive")
@@ -44,7 +49,9 @@ def validate_rows(rows: list[dict[str, str]]) -> dict[str, Any]:
             "valid": False,
             "metadata_ready_station_count_by_area": {},
             "forcing_candidate_count": 0,
-            "errors": ["input contains no station metadata rows; an empty template is not metadata"],
+            "errors": [
+                "input contains no station metadata rows; an empty template is not metadata"
+            ],
             "records": [],
         }
 
@@ -97,21 +104,33 @@ def validate_rows(rows: list[dict[str, str]]) -> dict[str, Any]:
         quantity = row.get("measurement_quantity", "").strip()
         if quantity and quantity not in QUANTITIES:
             row_errors.append("measurement_quantity is not a supported quantity")
-        positive(row.get("nominal_sampling_interval_minutes", ""),
-                 "nominal_sampling_interval_minutes", row_errors)
+        if quantity == "other" and not row.get(
+            "measurement_quantity_description", ""
+        ).strip():
+            row_errors.append(
+                "measurement_quantity_description is required when quantity is other"
+            )
+
+        positive(
+            row.get("nominal_sampling_interval_minutes", ""),
+            "nominal_sampling_interval_minutes",
+            row_errors,
+        )
         accumulation = positive(
             row.get("accumulation_interval_minutes", ""),
             "accumulation_interval_minutes",
             row_errors,
             required=quantity == "interval_accumulation",
         )
-        if quantity == "cumulative_counter" and not row.get("counter_reset_policy", "").strip():
+        if quantity == "cumulative_counter" and not row.get(
+            "counter_reset_policy", ""
+        ).strip():
             row_errors.append("counter_reset_policy is required for cumulative_counter")
 
         source_url = row.get("source_url", "").strip()
         if source_url:
-            parsed = urlparse(source_url)
-            if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            parsed_url = urlparse(source_url)
+            if parsed_url.scheme not in {"http", "https"} or not parsed_url.netloc:
                 row_errors.append("source_url must be an absolute HTTP(S) URL")
 
         verified_at = row.get("verified_at", "").strip()
@@ -122,6 +141,21 @@ def validate_rows(rows: list[dict[str, str]]) -> dict[str, Any]:
                     row_errors.append("verified_at must include a UTC offset")
             except ValueError:
                 row_errors.append("verified_at must be ISO-8601 with a UTC offset")
+
+        start_date = row.get("operating_period_start", "").strip()
+        end_date = row.get("operating_period_end", "").strip()
+        try:
+            if start_date:
+                date.fromisoformat(start_date)
+        except ValueError:
+            row_errors.append("operating_period_start must be an ISO date")
+        try:
+            if end_date:
+                date.fromisoformat(end_date)
+        except ValueError:
+            row_errors.append("operating_period_end must be an ISO date")
+        if start_date and end_date and end_date < start_date:
+            row_errors.append("operating_period_end must not precede operating_period_start")
 
         if not row_errors and area in ready:
             ready[area] += 1
@@ -144,7 +178,8 @@ def validate_rows(rows: list[dict[str, str]]) -> dict[str, Any]:
             "measurement_units": row.get("measurement_units", "").strip() or None,
             "nominal_sampling_interval_minutes": positive(
                 row.get("nominal_sampling_interval_minutes", ""),
-                "nominal_sampling_interval_minutes", [],
+                "nominal_sampling_interval_minutes",
+                [],
             ),
             "accumulation_interval_minutes": accumulation,
             "errors": row_errors,
@@ -166,11 +201,14 @@ def validate_rows(rows: list[dict[str, str]]) -> dict[str, Any]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Validate provider-confirmed rainfall station metadata.")
+    parser = argparse.ArgumentParser(
+        description="Validate provider-confirmed rainfall station metadata."
+    )
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
+
     with args.input.open(newline="", encoding="utf-8-sig") as source:
         rows = list(csv.DictReader(source))
     result = validate_rows(rows)
