@@ -10,7 +10,6 @@ from typing import Any
 import geopandas as gpd
 import pandas as pd
 from pyrosm import OSM
-from shapely.geometry import Point
 
 from extract_waterways import (
     WATERBODY_LANDUSE,
