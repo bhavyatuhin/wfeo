@@ -61,7 +61,8 @@ def retain_intersecting_context(
 
 
 def _osm_ref(row: pd.Series) -> str:
-    osm_type = str(row.get("osm_type") or "unknown")
+    osm_type_value = row.get("osm_type")
+    osm_type = str(osm_type_value) if pd.notna(osm_type_value) else "unknown"
     osm_id = row.get("id")
     return f"{osm_type}:{osm_id}" if pd.notna(osm_id) else ""
 
