@@ -88,6 +88,8 @@ class BhayliTelemetryStationQATests(unittest.TestCase):
         location_audit = MODULE.build_station_audit(data)
 
         self.assertEqual(len(review), 1)
+        self.assertEqual(review.iloc[0]["station"], "Padra_1")
+        self.assertEqual(review.iloc[0]["district"], "Vadodara")
         self.assertEqual(review.iloc[0]["location_variant_count"], 2)
         self.assertEqual(len(location_audit), 2)
         self.assertEqual(
