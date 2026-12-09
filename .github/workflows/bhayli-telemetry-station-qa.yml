@@ -24,10 +24,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --locked
         working-directory: backend
+      - name: Hydrate only the two required rainfall archives
+        shell: bash
+        run: |
+          git lfs install
+          git lfs pull --include="data/raw/rainfall/gujarat_sw_gw/rainfall_tel_hr_gujarat-sw-gw_gj_1991_2020.csv,data/raw/rainfall/gujarat_sw_gw/rainfall_tel_hr_gujarat_sw_gw_gj_2021_2025.csv"
+
       - name: Verify source archives are hydrated
         run: |
           python - <<'PY'
