@@ -371,3 +371,12 @@ Across the archive, timezone and accumulation semantics remain unconfirmed. The 
 - The manual and real-time catalogue entries for SW69 and SW14.5 have different coordinates and/or station names. They are preserved as separate source records pending BWDB identity confirmation.
 - Prepared separate BWDB and BMD request drafts. BMD portal restrictions, historical-period eligibility, charges, and publication/redistribution terms must be confirmed before any request or purchase.
 - No agency request was submitted, no payment was made, and no underlying Savar observations were downloaded. Catalogue availability is not an observation record or evidence of completeness.
+
+
+## 2026-12-09 — Vertical control and road-observation evidence gate
+
+- Added a vertical control-point register and validator. A point marked verified must have a named datum, benchmark authority/identifier, method, equipment calibration reference, stated horizontal/vertical accuracy, UTC observation timestamp, traceable evidence and checksum, and independent review.
+- Updated drainage, road-crossing and flood-observation templates to record control-point links, accuracy and instrument provenance.
+- Added stable road-segment linkage fields and road-network versioning to event/road observation templates. The incident location remains separate from the matched road segment and must retain its matching method, distance and confidence.
+- Savar and Bhayli control networks remain separate; no vertical datum transformation is performed automatically.
+- Actual field data acquisition remains subject to permissions and trained, qualified adult/institutional supervision. No hazardous or unsupervised field activity is part of this software milestone.
