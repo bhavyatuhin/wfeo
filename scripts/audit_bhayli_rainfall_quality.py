@@ -267,7 +267,6 @@ def build_station_identity_review(data: pd.DataFrame) -> pd.DataFrame:
     ).reset_index(drop=True)
 
 
-
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Conservative station-level QA for Gujarat hourly rainfall telemetry."
