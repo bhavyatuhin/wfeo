@@ -105,3 +105,8 @@ See `docs/EVENT_RAINFALL_SERIES_AND_CHAIN_GATES.md` for the source-separated eve
 ## Bhayli telemetry station QA v2
 
 The legacy archive-wide temporal audit is retained for reproducibility, but its median-reduced duplicate series and hourly rolling summaries are exploratory only. Use `scripts/audit_bhayli_rainfall_quality.py` for conservative station-level screening. Version 2 detects duplicate timestamps and conflicting duplicate values across both source files, reports observed timestamp cadence, and flags missing, negative, unparsed and extreme records separately. It does not aggregate duplicate values, calculate rolling rainfall totals, infer timestamp timezone or accumulation semantics, or promote any station to forcing. See `docs/BHAYLI_TELEMETRY_STATION_QA_V2.md`.
+
+
+## Provider-confirmed station metadata
+
+Before using provider telemetry in an event series, capture the official station, instrument, timezone, timestamp convention, measurement quantity/units, sampling and accumulation intervals, missing/negative/duplicate semantics, quality flags, calibration and maintenance history, operating period, source terms and verification evidence. Use `data/templates/rainfall_station_metadata_template.csv` and validate it with `scripts/validate_rainfall_station_metadata.py`. A pass permits event-series review only; it never promotes a station to rainfall forcing. See `docs/RAINFALL_STATION_METADATA_GATE.md`.
