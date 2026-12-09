@@ -337,8 +337,10 @@ The conservative v2 audit was run against both hydrated National Water Data Port
 |---|---:|
 | Stations with duplicate timestamp rows | 16 |
 | Stations with conflicting duplicate-value groups | 16 |
+| Stations with negative rainfall records | 13 |
 | Negative rainfall records | 37 |
 | Missing rainfall values | 0 |
+| Stations with records above the 100 mm review trigger | 44 |
 | Records above the 100 mm review trigger | 52,375 |
 | Stations with at least 90% of timestamp intervals in the 45–75 minute band | 1 |
 | Promoted rainfall forcing stations | 0 |
