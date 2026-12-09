@@ -232,8 +232,8 @@ def build_station_identity_review(data: pd.DataFrame) -> pd.DataFrame:
         if len(locations) <= 1:
             continue
         coordinates = [
-            {"latitude": float(row._latitude_key), "longitude": float(row._longitude_key)}
-            for row in locations.itertuples(index=False)
+            {"latitude": float(latitude), "longitude": float(longitude)}
+            for latitude, longitude in locations.itertuples(index=False, name=None)
         ]
         rows.append({
             "station": sorted(group["Station"].dropna().astype(str).unique())[0],
