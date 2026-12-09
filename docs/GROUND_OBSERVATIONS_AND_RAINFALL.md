@@ -100,3 +100,8 @@ No rainfall-to-depth conversion is activated in this milestone. No catchment run
 ## Event rainfall series
 
 See `docs/EVENT_RAINFALL_SERIES_AND_CHAIN_GATES.md` for the source-separated event-interval builder, its no-gap-filling and overlap rules, and the staged rainfall-to-catchment-to-inundation-to-road-passability activation gates. The rainfall audit can optionally emit this series with `--event-series-output`; event forcing candidates are withheld whenever the source audit fails.
+
+
+## Bhayli telemetry station QA v2
+
+The legacy archive-wide temporal audit is retained for reproducibility, but its median-reduced duplicate series and hourly rolling summaries are exploratory only. Use `scripts/audit_bhayli_rainfall_quality.py` for conservative station-level screening. Version 2 detects duplicate timestamps and conflicting duplicate values across both source files, reports observed timestamp cadence, and flags missing, negative, unparsed and extreme records separately. It does not aggregate duplicate values, calculate rolling rainfall totals, infer timestamp timezone or accumulation semantics, or promote any station to forcing. See `docs/BHAYLI_TELEMETRY_STATION_QA_V2.md`.
