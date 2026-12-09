@@ -317,7 +317,7 @@ def main() -> int:
         })
         args.event_series_output.parent.mkdir(parents=True, exist_ok=True)
         args.event_series_output.write_text(
-            json.dumps(event_series, indent=2, allow_nan=False) + "\\n", encoding="utf-8"
+            json.dumps(event_series, indent=2, allow_nan=False) + "\n", encoding="utf-8"
         )
         print(f"Event series written: {args.event_series_output}")
     return 1 if args.strict and not result["valid"] else 0
