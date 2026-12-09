@@ -199,7 +199,6 @@ def build_station_audit(data: pd.DataFrame) -> pd.DataFrame:
     ).reset_index(drop=True)
 
 
-
 def build_station_identity_review(data: pd.DataFrame) -> pd.DataFrame:
     """Flag station labels associated with multiple rounded coordinate pairs.
 
@@ -211,8 +210,12 @@ def build_station_identity_review(data: pd.DataFrame) -> pd.DataFrame:
         "coordinate_variants", "source_files",
     ]
     work = data.copy()
-    work["_station_key"] = work["Station"].fillna("").astype(str).str.strip().str.casefold()
-    work["_district_key"] = work["District"].fillna("").astype(str).str.strip().str.casefold()
+    work["_station_key"] = (
+        work["Station"].fillna("").astype(str).str.strip().str.casefold()
+    )
+    work["_district_key"] = (
+        work["District"].fillna("").astype(str).str.strip().str.casefold()
+    )
     work = work.loc[
         work["_station_key"].ne("")
         & work["_district_key"].ne("")
@@ -232,18 +235,33 @@ def build_station_identity_review(data: pd.DataFrame) -> pd.DataFrame:
         if len(locations) <= 1:
             continue
         coordinates = [
-            {"latitude": float(latitude), "longitude": float(longitude)}
+            {
+                "latitude": float(latitude),
+                "longitude": float(longitude),
+            }
             for latitude, longitude in locations.itertuples(index=False, name=None)
         ]
-        rows.append({
-            "station": sorted(group["Station"].dropna().astype(str).unique())[0],
-            "district": sorted(group["District"].dropna().astype(str).unique())[0],
-            "location_variant_count": len(coordinates),
-            "coordinate_variants": json.dumps(coordinates, sort_keys=True),
-            "source_files": json.dumps(
-                sorted(group["source_file"].dropna().astype(str).unique().tolist())
-            ),
-        })
+        rows.append(
+            {
+                "station": sorted(
+                    group["Station"].dropna().astype(str).unique()
+                )[0],
+                "district": sorted(
+                    group["District"].dropna().astype(str).unique()
+                )[0],
+                "location_variant_count": len(coordinates),
+                "coordinate_variants": json.dumps(coordinates, sort_keys=True),
+                "source_files": json.dumps(
+                    sorted(
+                        group["source_file"]
+                        .dropna()
+                        .astype(str)
+                        .unique()
+                        .tolist()
+                    )
+                ),
+            }
+        )
     return pd.DataFrame(rows, columns=columns).sort_values(
         ["district", "station"]
     ).reset_index(drop=True)
@@ -266,7 +284,9 @@ def main() -> None:
     identity_review = build_station_identity_review(data)
     args.output_dir.mkdir(parents=True, exist_ok=False)
     audit.to_csv(args.output_dir / "station_qa.csv", index=False)
-    identity_review.to_csv(args.output_dir / "station_identity_review.csv", index=False)
+    identity_review.to_csv(
+        args.output_dir / "station_identity_review.csv", index=False
+    )
 
     summary = {
         "study_area": "bhayli",
