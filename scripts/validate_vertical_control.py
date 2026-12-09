@@ -4,6 +4,7 @@ import argparse
 import csv
 import json
 import math
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -128,6 +129,10 @@ def validate_rows(rows: list[dict[str, str]]) -> dict[str, Any]:
                 row_errors.append("source_url must be an absolute HTTP(S) URL")
         if not source_url and not source_document:
             row_errors.append("source_url or source_document is required")
+
+        digest = row.get("source_sha256", "").strip()
+        if digest and not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
+            row_errors.append("source_sha256 must be a 64-character hexadecimal digest")
 
         if status == "verified":
             for field in ("reviewed_by", "reviewed_at_utc", "source_sha256"):
