@@ -363,3 +363,11 @@ Across the archive, timezone and accumulation semantics remain unconfirmed. The 
 - Cumulative-counter semantics require reset behaviour; `other` measurement quantities require a provider definition.
 - Savar and Bhayli station identities are scoped separately. A successful metadata validation permits event-series review only and always reports zero forcing candidates.
 - Updated the Gujarat SW-GW provider request draft with the full-archive station QA results. The request has not been submitted.
+
+
+## 2026-12-09 — Savar agency acquisition leads
+
+- Recorded BWDB catalogue availability for CL31 Savar rainfall (1962-04-01 to 2026-09-30), SW69 Savar/Dhaleswari manual and real-time water level, SW14.5 Nayarahat/Noarhat/Bangshi water level, and SW14.5 discharge.
+- The manual and real-time catalogue entries for SW69 and SW14.5 have different coordinates and/or station names. They are preserved as separate source records pending BWDB identity confirmation.
+- Prepared separate BWDB and BMD request drafts. BMD portal restrictions, historical-period eligibility, charges, and publication/redistribution terms must be confirmed before any request or purchase.
+- No agency request was submitted, no payment was made, and no underlying Savar observations were downloaded. Catalogue availability is not an observation record or evidence of completeness.

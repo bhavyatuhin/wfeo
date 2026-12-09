@@ -110,3 +110,8 @@ The legacy archive-wide temporal audit is retained for reproducibility, but its 
 ## Provider-confirmed station metadata
 
 Before using provider telemetry in an event series, capture the official station, instrument, timezone, timestamp convention, measurement quantity/units, sampling and accumulation intervals, missing/negative/duplicate semantics, quality flags, calibration and maintenance history, operating period, source terms and verification evidence. Use `data/templates/rainfall_station_metadata_template.csv` and validate it with `scripts/validate_rainfall_station_metadata.py`. A pass permits event-series review only; it never promotes a station to rainfall forcing. See `docs/RAINFALL_STATION_METADATA_GATE.md`.
+
+
+## Savar agency acquisition
+
+Savar-area BWDB catalogue leads and the request workflow are recorded in `data/reference/savar_bwdb_station_availability.csv` and `docs/SAVAR_RAINFALL_AND_RIVER_STAGE_ACQUISITION.md`. These are availability metadata only; the raw observations, missing-data matrices, station identity, datum, and quality flags still require agency confirmation. No BMD/BWDB request has been submitted.
