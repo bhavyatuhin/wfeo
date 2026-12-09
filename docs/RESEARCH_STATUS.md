@@ -380,3 +380,6 @@ Across the archive, timezone and accumulation semantics remain unconfirmed. The 
 - Added stable road-segment linkage fields and road-network versioning to event/road observation templates. The incident location remains separate from the matched road segment and must retain its matching method, distance and confidence.
 - Savar and Bhayli control networks remain separate; no vertical datum transformation is performed automatically.
 - Actual field data acquisition remains subject to permissions and trained, qualified adult/institutional supervision. No hazardous or unsupervised field activity is part of this software milestone.
+
+
+The vertical-control milestone now also includes `scripts/validate_survey_control_links.py`, which rejects absolute elevations without a verified benchmark in the same study area and an exact vertical-datum match. A separate transformation-record template is provided; no datum conversion is automated.
