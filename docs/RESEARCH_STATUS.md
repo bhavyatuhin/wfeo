@@ -325,3 +325,32 @@ These are prepared request specifications only; no request has been sent and no 
 - Removed rolling rainfall totals from this audit because provider-confirmed accumulation semantics and timestamp timezone are not yet available.
 - No station is promoted to event forcing. Provider metadata, event completeness, spatial representativeness and independent cross-checks remain required.
 - Added synthetic regression tests and a reproducible QA specification. The large source archive is Git LFS-backed; the v2 script must be run with hydrated LFS objects to produce the station report.
+
+
+## 2026-12-09 — Full Gujarat telemetry station QA v2 results
+
+The conservative v2 audit was run against both hydrated National Water Data Portal / Gujarat SW-GW source archives using workflow run [48341621702](https://github.com/bhavyatuhin/wfeo/actions/runs/48341621702). The report artifact is `bhayli-telemetry-station-qa-v2` (90-day retention).
+
+**Screening result:** 126,222 raw records across 80 unique station-location identities within 100 km of the Bhayli study centre. This is an inventory QA screen, not a set of event observations.
+
+| QA measure | Result |
+|---|---:|
+| Stations with duplicate timestamp rows | 16 |
+| Stations with conflicting duplicate-value groups | 16 |
+| Stations with negative rainfall records | 13 |
+| Negative rainfall records | 37 |
+| Missing rainfall values | 0 |
+| Stations with records above the 100 mm review trigger | 44 |
+| Records above the 100 mm review trigger | 52,375 |
+| Stations with at least 90% of timestamp intervals in the 45–75 minute band | 1 |
+| Promoted rainfall forcing stations | 0 |
+
+**Nearest station review:**
+
+- `Padra_1` (6.986 km): 4,164 records; 3,573 records (85.8%) exceed the 100 mm review trigger; maximum 496.8 mm and median 496.3 mm. Its timestamp intervals fall in the 45–75 minute band only 71.7% of the time. No duplicate or negative rows were detected in this station's screened records, but the magnitude pattern and cadence require provider clarification.
+- `Vadodara_1` (12.701 km): 546 records; no duplicate, negative, or >100 mm review-trigger records; maximum 54.5 mm and median 1.5 mm. Only 50.46% of intervals fall in the 45–75 minute band, and its sparse record span does not establish continuous coverage.
+- `Anklav_1` (13.220 km): 731 records; nine records exceed the review trigger; maximum 893 mm and median 1.5 mm. Only 58.49% of intervals fall in the 45–75 minute band.
+
+Across the archive, timezone and accumulation semantics remain unconfirmed. The single station passing the provisional cadence ratio screen (Ghoghamba, 59.809 km away) has only 32.19% descriptive hourly-slot coverage and has 7,228 records above the review trigger. It is not a forcing candidate.
+
+**Decision:** none of Padra_1, Vadodara_1 or Anklav_1 is selected as a Bhayli event gauge. Request provider confirmation of sensor output meaning/units, accumulation window, timestamp timezone and cadence, quality flags, duplicate handling, negative-value semantics, instrument history and station metadata before event extraction. The 100 mm trigger is a review heuristic only; it does not diagnose the cause of a high value. No rainfall values have been corrected, removed, summed or temporally disaggregated.
