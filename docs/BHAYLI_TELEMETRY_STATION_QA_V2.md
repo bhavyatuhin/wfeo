@@ -39,3 +39,8 @@ The output directory is immutable by default: the script refuses to overwrite an
 The audit always reports zero forcing candidates. A station can only be considered in a separately reviewed event-series workflow after obtaining provider-confirmed station ID and coordinates, sensor/instrument type, units, accumulation interval, timestamp timezone/clock convention, missing-value semantics, quality flags, calibration and maintenance history, and source terms. Event completeness, independent cross-checks, spatial representativeness, and Savar/Bhayli separation remain mandatory.
 
 No rainfall-runoff, inundation, road-depth, or passability inference is produced by this audit.
+
+
+## Reproducible full-archive execution
+
+The GitHub Actions workflow `.github/workflows/bhayli-telemetry-station-qa.yml` checks out both Git LFS archives, verifies that the LFS pointers were hydrated, runs the v2 station audit, and publishes `station_qa.csv` plus `audit_summary.json` as a 90-day workflow artifact. It runs when the audit script or source archives change on `main`, and it also supports manual execution with a configurable screening radius. This workflow does not commit or alter the raw archives.
