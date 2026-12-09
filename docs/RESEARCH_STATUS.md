@@ -283,3 +283,26 @@ Code CI and the separate data-integrity workflow serve different purposes. The c
 - BWDB's public availability register lists SW69 (Savar, Dhaleswari River) with historical water-level availability. This is a potential river-boundary series only; it cannot be used as road-surface depth or speed calibration. See `docs/requests/BWDB_SW69_DATA_REQUEST.md`.
 - **No road-level field measurements have been fabricated or added. Local calibration remains blocked until verified observations are acquired.**
 - Full schema, commands, quality rules and scientific chain: `docs/FLOOD_OBSERVATION_CALIBRATION.md`.
+
+
+## 2026-12-09 — Rainfall and ground-observation acquisition readiness
+
+- Added `docs/GROUND_OBSERVATIONS_AND_RAINFALL.md` with source hierarchy and limitations for BMD/BARC/BWDB (Savar), GSW-GW/VMC (Bhayli), GPM IMERG, CHIRPS v3 and ERA5-Land.
+- Added a rainfall-observation intake template and a strict validator for timestamped accumulation intervals, station/grid support, evidence class, product version, quality state and source provenance.
+- The validator keeps point-gauge records separate from radar, satellite, reanalysis and media-reported values. It does not spatially interpolate or convert rainfall to runoff/depth.
+- Existing Bhayli GSW-GW hourly telemetry remains the strongest currently committed source of genuine rainfall observations, subject to the existing station-level temporal QA and relevance review. VMC sensor records and Savar BMD/BWDB rainfall series have not yet been acquired as verified station time series.
+- Existing road observations remain a separate schema. No new road-depth, flow-velocity, drainage-level or passability observations are claimed. Local hydraulic calibration remains blocked until genuine road-segment observations and independent events are available.
+
+
+### Bhayli rainfall telemetry — current acquisition audit
+
+The National Water Data Portal / Gujarat SW-GW hourly telemetry archive is already committed under `data/raw/rainfall/gujarat_sw_gw/`, with source URLs, retrieval dates, byte sizes and SHA-256 digests in its manifest. The existing inventory identifies 535 unique station locations, including 18 within 50 km of the Bhayli study centre. The closest inventory candidates in the 2021–2025 extract are Padra_1 (6.986 km; 4,164 records), Vadodara_1 (12.701 km; 546 records) and Anklav_1 (13.220 km; 731 records). These counts do not imply continuous coverage or hydrologic representativeness.
+
+The existing temporal audit covers 83 station-period entries / 80 station names within 100 km and reports 23,832 duplicate timestamp rows and 37 negative rainfall records across that screened set. These are archive-wide QA findings, not counts attributed to the nearest stations. The inventory also contains extreme values that require source-unit, accumulation/counter and sensor-fault clarification. Do not use raw maxima as validated rainfall intensities. A station-level quality review and provider clarification are required before event extraction or rainfall-runoff calibration.
+
+Agency request templates now exist:
+- `docs/requests/GSW_GW_BHAYLI_TELEMETRY_METADATA_REQUEST.md` — confirm station coordinates, measurement semantics, timestamps, duplicates, negative values, quality flags and instrument history.
+- `docs/requests/VMC_BHAYLI_RAINFALL_WATERLEVEL_REQUEST.md` — request municipal rainfall/water-level time series and timestamped road-waterlogging/closure records.
+- `docs/requests/BMD_SAVAR_RAINFALL_DATA_REQUEST.md` — request relevant BMD station IDs and historical October 2023 rainfall, including the portal's historical-data restriction and research-use terms.
+
+These are prepared request specifications only; no request has been sent and no new provider data has been obtained through them.

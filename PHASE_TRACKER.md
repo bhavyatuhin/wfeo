@@ -171,4 +171,4 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 - Added event-separated training/validation requirements (30 train pairs, 10 holdout pairs, at least 3 training events, one independent holdout event, disjoint event IDs and at least 3 depth values). Reports compare holdout RMSE/MAE/R² with the Pregnolato literature baseline; fitted candidates are never auto-activated.
 - Added explicit current data-source notes: BWDB SW69 is river-stage context only, not road depth. No local road depth/velocity/speed observations have been inserted.
 - Fixed the Leaflet map teardown race by disabling animated zoom for the analytical map and stopping map motion before removing panes. The main-branch browser CI had exposed a late zoom-transition callback after map teardown.
-- Tests and full CI are running on the feature branch; do not merge until the browser regression and all checks pass.
+- PR checks passed, but the post-merge main browser workflow reproduced a Leaflet `_leaflet_pos` teardown error in the operations map. The follow-up branch disables map transition animations and stops/removes map event handlers before teardown.
