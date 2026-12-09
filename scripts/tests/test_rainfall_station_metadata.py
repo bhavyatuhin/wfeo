@@ -18,13 +18,13 @@ def station(**overrides: str) -> dict[str, str]:
         "latitude": "22.240933", "longitude": "73.085284",
         "elevation_m": "", "elevation_vertical_datum": "",
         "timezone_iana": "Asia/Kolkata", "timestamp_convention": "interval_end",
-        "measurement_quantity": "interval_accumulation", "measurement_units": "mm",
+        "measurement_quantity": "interval_accumulation", "measurement_quantity_description": "",\n        "measurement_units": "mm",
         "nominal_sampling_interval_minutes": "60", "accumulation_interval_minutes": "60",
         "missing_value_semantics": "Blank means no observation; not zero rainfall.",
         "negative_value_semantics": "Negative values invalid; provider to confirm sentinel meaning.",
         "duplicate_timestamp_policy": "Provider-confirmed retransmission; original values retained.",
         "counter_reset_policy": "", "quality_flag_definition": "Provider QC code dictionary v1.",
-        "sensor_type": "Tipping bucket gauge", "manufacturer_model": "",
+        "sensor_type": "Tipping bucket gauge", "manufacturer_model": "Model-ABC",
         "calibration_history_reference": "Provider calibration register 123",
         "maintenance_history_reference": "Provider maintenance register 123",
         "operating_period_start": "2021-01-01", "operating_period_end": "2025-12-31",
@@ -88,6 +88,20 @@ class RainfallStationMetadataTests(unittest.TestCase):
         self.assertTrue(result["valid"], result["errors"])
         self.assertEqual(result["metadata_ready_station_count_by_area"]["bhayli"], 1)
         self.assertEqual(result["metadata_ready_station_count_by_area"]["savar"], 1)
+
+    def test_other_measurement_quantity_requires_definition(self) -> None:
+        result = MODULE.validate_rows([
+            station(measurement_quantity="other", accumulation_interval_minutes="")
+        ])
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("measurement_quantity_description" in e for e in result["errors"]))
+
+    def test_invalid_operating_period_is_rejected(self) -> None:
+        result = MODULE.validate_rows([
+            station(operating_period_start="2025-01-01", operating_period_end="2024-01-01")
+        ])
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("operating_period_end" in e for e in result["errors"]))
 
     def test_bad_coordinates_and_accumulation_block_review(self) -> None:
         result = MODULE.validate_rows([
