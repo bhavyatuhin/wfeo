@@ -93,6 +93,8 @@ def validate_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
                for k, v in raw.items()}
         row_errors_before = len(errors)
         for field in REQUIRED_FIELDS:
+            if field == "rainfall_mm" and row.get("quality_status") == "missing":
+                continue
             if not row.get(field):
                 errors.append(f"row {index}: {field} is required")
 
