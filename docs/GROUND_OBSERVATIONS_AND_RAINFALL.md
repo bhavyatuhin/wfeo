@@ -95,3 +95,8 @@ No rainfall-to-depth conversion is activated in this milestone. No catchment run
 - BWDB Hydrology Portal: https://hydrology.bwdb.gov.bd/
 - VMC rainfall sensor page: https://vmc.gov.in/RainFallLevelSensor.aspx
 - VMC water-level sensor page: https://vmc.gov.in/WaterLevelSensor.aspx
+
+
+## Event rainfall series
+
+See `docs/EVENT_RAINFALL_SERIES_AND_CHAIN_GATES.md` for the source-separated event-interval builder, its no-gap-filling and overlap rules, and the staged rainfall-to-catchment-to-inundation-to-road-passability activation gates. The rainfall audit can optionally emit this series with `--event-series-output`; event forcing candidates are withheld whenever the source audit fails.
