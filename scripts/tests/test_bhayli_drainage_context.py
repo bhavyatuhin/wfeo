@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 import geopandas as gpd
+import pandas as pd
 from shapely.geometry import LineString, Point, box
 
 SCRIPT = Path(__file__).resolve().parents[1] / "extract_bhayli_drainage_context.py"
@@ -56,7 +57,7 @@ class BhayliDrainageContextTests(unittest.TestCase):
             result.iloc[0]["hydraulic_connectivity_status"], "UNKNOWN"
         )
         self.assertTrue(
-            gpd.pd.isna(
+            pd.isna(
                 result.iloc[0]["nearest_explicit_drainage_distance_m"]
             )
         )
