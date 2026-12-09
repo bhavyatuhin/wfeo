@@ -354,3 +354,12 @@ The conservative v2 audit was run against both hydrated National Water Data Port
 Across the archive, timezone and accumulation semantics remain unconfirmed. The single station passing the provisional cadence ratio screen (Ghoghamba, 59.809 km away) has only 32.19% descriptive hourly-slot coverage and has 7,228 records above the review trigger. It is not a forcing candidate.
 
 **Decision:** none of Padra_1, Vadodara_1 or Anklav_1 is selected as a Bhayli event gauge. Request provider confirmation of sensor output meaning/units, accumulation window, timestamp timezone and cadence, quality flags, duplicate handling, negative-value semantics, instrument history and station metadata before event extraction. The 100 mm trigger is a review heuristic only; it does not diagnose the cause of a high value. No rainfall values have been corrected, removed, summed or temporally disaggregated.
+
+
+## 2026-12-09 — Provider-confirmed station metadata gate
+
+- Added a blank station metadata response template and validator for the provider fields needed before event-series review.
+- The gate requires official station identity, coordinates, timezone, timestamp convention, measurement quantity/units, sampling and (where applicable) accumulation interval, missing/negative/duplicate semantics, quality flags, sensor and instrument model, calibration/maintenance references, operating period, relocation history, source terms and verifiable provider evidence.
+- Cumulative-counter semantics require reset behaviour; `other` measurement quantities require a provider definition.
+- Savar and Bhayli station identities are scoped separately. A successful metadata validation permits event-series review only and always reports zero forcing candidates.
+- Updated the Gujarat SW-GW provider request draft with the full-archive station QA results. The request has not been submitted.
