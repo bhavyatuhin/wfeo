@@ -37,7 +37,8 @@ jobs:
               Path("data/raw/rainfall/gujarat_sw_gw/rainfall_tel_hr_gujarat_sw_gw_gj_2021_2025.csv"),
           ]
           for path in files:
-              first = path.read_text(encoding="utf-8", errors="replace")[:100]
+              with path.open("r", encoding="utf-8", errors="replace") as source:
+                  first = source.read(100)
               if first.startswith("version https://git-lfs.github.com/spec/v1"):
                   raise SystemExit(f"Git LFS object was not hydrated: {path}")
               if not path.exists() or path.stat().st_size < 100:
