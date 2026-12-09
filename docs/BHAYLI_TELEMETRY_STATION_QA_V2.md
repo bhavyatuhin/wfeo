@@ -50,6 +50,6 @@ The GitHub Actions workflow `.github/workflows/bhayli-telemetry-station-qa.yml` 
 
 Workflow run [48341621702](https://github.com/bhavyatuhin/wfeo/actions/runs/48341621702) successfully hydrated both source archives and generated artifact `bhayli-telemetry-station-qa-v2`.
 
-The audit screened 126,222 records across 80 station-location identities within 100 km. It found 16 stations with duplicate timestamp rows (all 16 also have conflicting duplicate-value groups), 37 negative records, 52,375 records above the 100 mm review trigger, and 79 stations below the 90% hourly-cadence screen. No station was promoted to forcing.
+The audit screened 126,222 records across 80 station-location identities within 100 km. It found 16 stations with duplicate timestamp rows (all 16 also have conflicting duplicate-value groups), 37 negative records across 13 stations, 52,375 records above the 100 mm review trigger across 44 stations, and 79 stations below the 90% hourly-cadence screen. No station was promoted to forcing.
 
 Nearest-station results do not justify choosing a gauge by proximity: Padra_1 (6.986 km) has 3,573/4,164 records above the review trigger; Vadodara_1 (12.701 km) has no such extreme records but only 50.46% of timestamp intervals in the 45–75 minute band and sparse temporal coverage; Anklav_1 (13.220 km) has nine review-trigger records and a maximum of 893 mm. Provider-confirmed timestamp timezone, units, accumulation semantics and instrument metadata remain missing. See the Research Status section for the full station-by-station decision.
