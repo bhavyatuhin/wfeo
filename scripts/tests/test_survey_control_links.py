@@ -107,6 +107,21 @@ class SurveyControlLinkTests(unittest.TestCase):
         self.assertFalse(result["valid"])
         self.assertTrue(any("finite and positive" in e for e in result["errors"]))
 
+    def test_road_flood_observation_absolute_levels_use_observed_at_and_measurement_method(self) -> None:
+        row = survey(
+            study_id="savar",
+            invert_upstream_m="",
+            water_surface_elevation_m="8.6",
+            road_reference_elevation_m="8.2",
+            survey_date_utc="",
+            survey_method="",
+            observed_at="2026-12-09T08:00:00Z",
+            measurement_method="Staff gauge and surveyed road reference",
+        )
+        result = MODULE.validate_survey_rows([row], [control()])
+        self.assertTrue(result["valid"], result["errors"])
+        self.assertEqual(result["linked_survey_count_by_area"]["savar"], 1)
+
     def test_relative_only_record_does_not_claim_vertical_control(self) -> None:
         row = survey(
             invert_upstream_m="",
