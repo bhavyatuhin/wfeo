@@ -748,13 +748,16 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   const baseLine = routeGeometry(selectedBaseline);
   useEffect(() => {
     if (loading || error || !mapHost.current || mapRef.current) return;
-    const map = L.map(mapHost.current, { zoomControl: true, preferCanvas: true }).setView([origin[1], origin[0]], 14);
+    const map = L.map(mapHost.current, { zoomControl: true, preferCanvas: true, zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false }).setView([origin[1], origin[0]], 14);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
     mapRef.current = map;
     overlayRef.current = L.layerGroup().addTo(map);
     const resize = window.setTimeout(() => map.invalidateSize(), 120);
     return () => {
       window.clearTimeout(resize);
+      // Prevent a delayed Leaflet transition callback after React detaches the host.
+      map.stop();
+      map.off();
       map.remove();
       mapRef.current = null;
       overlayRef.current = null;
