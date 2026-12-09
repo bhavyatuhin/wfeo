@@ -46,6 +46,10 @@ class BhayliTelemetryStationQATests(unittest.TestCase):
         ))
         self.assertEqual(result["median_observed_timestamp_interval_minutes"], 30.0)
         self.assertIn("record_cadence_not_verified_as_hourly", result["blockers"])
+        self.assertIsNone(result["unique_timestamp_hourly_slot_coverage_pct"])
+        self.assertEqual(
+            result["hourly_coverage_status"], "not_calculated_cadence_not_verified"
+        )
 
     def test_negative_missing_and_extreme_values_are_separate_flags(self) -> None:
         result = MODULE.audit_station_group(records(
