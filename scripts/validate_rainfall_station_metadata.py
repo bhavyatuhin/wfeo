@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -17,7 +17,7 @@ REQUIRED = (
     "longitude", "timezone_iana", "timestamp_convention", "measurement_quantity",
     "measurement_units", "nominal_sampling_interval_minutes", "missing_value_semantics",
     "negative_value_semantics", "duplicate_timestamp_policy", "quality_flag_definition",
-    "sensor_type", "source_dataset_version", "source_url", "citation_terms",
+    "sensor_type", "manufacturer_model", "calibration_history_reference",\n    "maintenance_history_reference", "operating_period_start", "operating_period_end",\n    "station_relocation_history", "source_dataset_version", "source_url", "citation_terms",
     "verified_by", "verified_at", "metadata_evidence_reference",
 )
 
