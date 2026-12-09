@@ -241,14 +241,18 @@ def build_station_identity_review(data: pd.DataFrame) -> pd.DataFrame:
             }
             for latitude, longitude in locations.itertuples(index=False, name=None)
         ]
+        station_labels = [
+            str(value).strip() for value in group["Station"].dropna()
+        ]
+        district_labels = [
+            str(value).strip() for value in group["District"].dropna()
+        ]
+        station_labels.sort(key=str.casefold)
+        district_labels.sort(key=str.casefold)
         rows.append(
             {
-                "station": sorted(
-                    group["Station"].dropna().astype(str).unique()
-                )[0],
-                "district": sorted(
-                    group["District"].dropna().astype(str).unique()
-                )[0],
+                "station": station_labels[0],
+                "district": district_labels[0],
                 "location_variant_count": len(coordinates),
                 "coordinate_variants": json.dumps(coordinates, sort_keys=True),
                 "source_files": json.dumps(
