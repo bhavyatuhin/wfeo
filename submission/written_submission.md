@@ -1,7 +1,7 @@
 # R-ACCESS: Resilient Access Continuity and Early-warning Support System
 
 **WFEO 2027 Hackathon — Challenge 4: Resilient Urban and Territorial Transport Systems**  
-**Submission draft · 7 December 2026 · English**
+**Submission draft · 10 December 2026 · English**
 
 ## 1. Problem
 
@@ -63,13 +63,15 @@ Three candidate upstream D8 basins were delineated under four terrain-conditioni
 
 ### Evidence boundaries and remaining gaps
 
+A separate Bhayli OSM geometry-topology audit screened 23,302 road segments against seven mapped waterway lines in the 2 km context. It found six exact road/waterway geometry intersections and 93 additional pairs within 15 m that do not intersect. All six exact intersections remain NOT_SURVEYED; there are zero field-verified physical crossings and zero field-verified hydraulic links. None of the three P1 terrain-screening candidates has an exact mapped road/waterway intersection within the 500 m review radius; the nearest investigation records are proximity-only. These are map-topology screening results, not proof of a physical opening, hydraulic connection or absence of unmapped drains.
+
 The mapped OSM hydrology inventory in Savar contains only seven line features and is explicitly incomplete, so unrecorded roadside drains remain possible. We do not yet have authoritative, complete stormwater-drain and culvert geometry, invert levels, surveyed road low points, local water-depth observations or a calibrated hydraulic model for either study area. VMC's municipal rainfall sensor page is an acquisition lead, but station coordinates and export access have not been confirmed; the snapshot reviewed displayed readings dated 30 November 2026. Gujarat rainfall telemetry was rejected for design use due to quality concerns, and the regional IIT Madras IDF capture is not a site-calibrated design storm. None of these analyses predicts a future flood or establishes hydraulic capacity.
 
 ## 6. Prototype
 
-The web prototype demonstrates the operational logic using synthetic test readings. An operator can add samples, change illustrative thresholds, observe the alert state, simulate a sensor outage, acknowledge an advisory, record a demonstration field-check step and reveal the precomputed hypothetical Bhayli closure result. The current browser prototype does not dynamically recalculate the road graph; it presents the documented output from the earlier network analysis. It clearly labels synthetic input and does not change a real road status or send public warnings.
+The browser prototype now contains two deliberately separate workspaces. The Network Analysis workspace loads committed road, healthcare-facility, terrain-flow exposure and population-cell datasets for the selected study area. An operator can select screened road links and the browser removes them from the directed road graph, recalculates alternate routes and facility accessibility, and recomputes population-weighted access where the underlying population cells are available. Screened links can be found by road name, highway class, OSM way ID or endpoint-node pair. The facility impact matrix can be searched by facility name, category or OSM ID and filtered to all facilities, detoured/newly disconnected facilities, or newly disconnected facilities only. Scenario JSON and facility-impact CSV exports preserve the assumptions, limitations and facility-level results. The JSON export is schema version 4 and records the deterministic intervention ranking rule: newly disconnected facilities first, then aggregate additional network distance, then terrain-flow overlap length. This is a screening order, not a calibrated flood-risk or cost-benefit score; single-link stress results are independent and non-additive.
 
-This digital prototype demonstrates the workflow and the integration between monitoring logic and network consequences. It does not represent a deployed sensor, live data feed or field-validated warning service.
+The Network Analysis workspace performs this arbitrary-link recomputation in the browser from committed datasets; it does not call the separate FastAPI recomputation endpoints. The Operations panel also offers explicit buttons for two fixed, versioned reference scenarios: Savar N5 and the Bhayli mapped ford. When the FastAPI service and required inputs are available, the backend independently rebuilds the directed graph and reports graph diagnostics, bidirectional facility reachability, detour counts and scenario limitations. These fixed server scenarios are operator-initiated, do not consume synthetic sensor readings and do not provide arbitrary server-side link editing. If the service or inputs are unavailable, the panel reports the failure rather than substituting an archived result. The incident-monitoring demonstration remains a separate, synthetic-only workflow: an operator can add test readings, change illustrative thresholds, observe alert states, simulate sensor outage, acknowledge an advisory and record a demonstration field-check step. Its event log is session-only and is not connected to the road-closure graph. No live sensor, persistent operational log, real road-status change, public warning or field-validated warning service is claimed.
 
 ## 7. Feasibility and affordability
 
