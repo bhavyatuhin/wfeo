@@ -135,6 +135,13 @@ class BhayliDrainageTopologyTests(unittest.TestCase):
         self.assertEqual(
             result.iloc[0]["field_verification_status"], "NOT_SURVEYED"
         )
+        self.assertAlmostEqual(
+            result.iloc[0]["nearest_mapped_road_waterway_crossing_distance_m"],
+            150.0,
+        )
+        self.assertEqual(
+            result.iloc[0]["exact_mapped_crossings_within_500m"], 1
+        )
 
 
 if __name__ == "__main__":
