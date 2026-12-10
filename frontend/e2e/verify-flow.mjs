@@ -196,7 +196,7 @@ try {
     const jsonPath = await jsonDownload.path();
     assert.ok(jsonPath);
     const report = JSON.parse(await readFile(jsonPath, 'utf8'));
-    assert.equal(report.schemaVersion, 3);
+    assert.equal(report.schemaVersion, 4);
     assert.equal(report.depthScenario.localCalibrationStatus, 'not-calibrated');
     assert.equal(report.depthScenario.depthSource, 'scenario_assumption');
     assert.equal(report.studyArea.id, studyId);
