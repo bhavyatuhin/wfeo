@@ -41,7 +41,7 @@ jobs:
 
       - name: Validate versioned evidence outputs
         run: |
-          python - <<'PY'
+          uv run --project backend python - <<'PY'
           import json
           from pathlib import Path
           import pandas as pd
