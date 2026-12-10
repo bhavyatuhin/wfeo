@@ -743,7 +743,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     impact: row.beforeDistance === undefined ? 'NO BASELINE' : row.afterDistance === undefined ? 'DISCONNECTED' : (row.delta ?? 0) > 5 ? 'DETOUR' : 'NO CHANGE',
   }));
   const scenarioReport: ScenarioExport = {
-    schemaVersion: 3, generatedAt: new Date().toISOString(),
+    schemaVersion: 4, generatedAt: new Date().toISOString(),
     studyArea: { id: studyId, name: studyName },
     origin: { longitude: origin[0], latitude: origin[1], roadSnapOffsetM: snappedOrigin.distance },
     depthScenario: {
