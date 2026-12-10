@@ -223,7 +223,7 @@ describe("OperationsPrototype", () => {
     fireEvent.click(screen.getByRole("button", { name: "Run Savar N5 server scenario" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/Failed to fetch/);
     expect(screen.queryByLabelText("Server-side network scenario result")).not.toBeInTheDocument();
-    expect(screen.getByText(/No server scenario has been run/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/No server scenario has been run/)).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
