@@ -31,6 +31,7 @@ export type ScenarioExport = {
     flowVelocityStatus: 'not-modelled';
     interpretation: string;
   };
+  interventionRankingRule: string;
   scenario: {
     type: 'hypothetical-road-closure' | 'flood-stress-screening';
     conditionPreset: 'baseline' | 'localized' | 'moderate' | 'high' | 'manual';
