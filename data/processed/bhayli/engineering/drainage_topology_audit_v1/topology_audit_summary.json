@@ -1,0 +1,38 @@
+{
+  "study_area": "Bhayli, Vadodara, India",
+  "audit_version": "v1",
+  "processed_utc": "2026-12-10T14:43:17.629450+00:00",
+  "metric_crs": "EPSG:32643",
+  "inputs": {
+    "data/processed/bhayli/engineering/drainage_context_2km_v1/waterways_2km.geojson": "15c15368330417ec223afbb05f5f84ba23893378784a4e083aaf628c49f3e555",
+    "data/processed/bhayli/engineering/drainage_context_2km_v1/explicit_drainage_candidates_2km.geojson": "510d61badf5f52a0b72510b76c1766b3761b9a695980703fb692026495bd9c2f",
+    "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson": "48fce5db05c45948f0b5ef6c2846e0ddc094b804cbf81244ee5ca851b0439bcd",
+    "data/processed/bhayli/engineering/candidate_site_prioritisation_v1/candidate_sites_30m.geojson": "71ce160381302fd73a7d9a985f245f54d42b47731491100e55bdebdf32e9cfa1"
+  },
+  "mapped_waterway_line_count": 7,
+  "mapped_road_segment_count": 23302,
+  "explicit_drainage_candidate_count": 2,
+  "waterway_pair_relations_with_intersection_or_gap_le_0_5m": 4,
+  "waterway_pair_exact_geometry_intersections": 4,
+  "road_waterway_pairs_within_15m": 99,
+  "road_waterway_exact_geometry_intersections": 6,
+  "road_waterway_nearby_nonintersections": 93,
+  "field_verified_crossings": 0,
+  "field_verified_hydraulic_links": 0,
+  "p1_candidate_count": 3,
+  "interpretation_rules": [
+    "A geometric line intersection is a mapped crossing-investigation lead, not a verified physical crossing.",
+    "Bridge, tunnel and layer tags are context only; they do not prove a water passage or hydraulic connection.",
+    "Near-crossing records within 15 m are proximity candidates and are not intersections.",
+    "Waterway line intersections are map-topology evidence only; flow direction and hydraulic continuity remain unknown.",
+    "No feature is field verified by this audit.",
+    "No drainage capacity, discharge, flood depth, overtopping or road passability is calculated.",
+    "OSM absence is not evidence of physical absence."
+  ],
+  "outputs": [
+    "waterway_topology_relations.csv",
+    "road_waterway_crossing_candidates.csv",
+    "road_waterway_crossing_candidates.geojson",
+    "p1_connectivity_evidence_summary.csv"
+  ]
+}
