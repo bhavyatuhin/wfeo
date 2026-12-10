@@ -41,7 +41,7 @@ These are design contributions. Do not claim measured performance until a pilot 
 
 ### Demonstration boundary
 
-The current browser prototype has a dynamic network-analysis workspace and a separate synthetic incident-monitoring demonstration. The network workspace recalculates route/facility/population-access consequences from committed datasets when hypothetical road links are removed. The monitoring demonstration uses synthetic/manual readings and is not connected to that graph. Neither workspace may label synthetic values as live sensor data, a field deployment, an observed flood or a calibrated forecast. A physical sensor remains a proposed component unless an actual unit is built and tested before submission.
+The current browser prototype has a dynamic network-analysis workspace, a server-backed fixed-scenario action and a separate synthetic incident-monitoring demonstration. The network workspace recalculates route/facility/population-access consequences from committed datasets when hypothetical road links are removed. The Operations panel can explicitly invoke the versioned Savar N5 or Bhayli ford scenario through FastAPI, showing graph diagnostics and bidirectional access results; it does not consume sensor readings or permit arbitrary server-side closure editing. Missing service or inputs produce an explicit error, never a precomputed substitute. The monitoring demonstration uses synthetic/manual readings and is not connected to either network calculation. Neither workspace may label synthetic values as live sensor data, a field deployment, an observed flood or a calibrated forecast. A physical sensor remains a proposed component unless an actual unit is built and tested before submission.
 
 ### Case-study strategy
 
@@ -171,9 +171,10 @@ This is a deadline-driven sequence. A work package is not complete until its out
 - Recalculate alternate routes, facility reachability/detours and population-weighted access for selected hypothetical link removals.
 - Provide facility-matrix search and filters for all, impacted and newly disconnected destinations; keep exports complete regardless of the visible filter.
 - Export scenario JSON schema v4 and facility-impact CSV, including the deterministic intervention ranking rule and explicit model limitations.
-- Keep the synthetic incident-monitoring demonstration visibly separate; retain its DEMO/SYNTHETIC label and UNKNOWN-on-outage behaviour. Do not imply it drives the graph or stores a persistent authority log.
+- Connect explicit operator buttons to the fixed, versioned Savar N5 and Bhayli ford FastAPI scenarios; display graph diagnostics, bidirectional facility access and limitations, and fail visibly when the backend or inputs are unavailable.
+- Keep the synthetic incident-monitoring demonstration visibly separate; retain its DEMO/SYNTHETIC label and UNKNOWN-on-outage behaviour. Do not imply it drives either network scenario or stores a persistent authority log.
 
-**Exit gate:** fresh-user browser E2E passes for Savar and Bhayli; the user can search/select a road, inspect recalculated routes and facility impacts, filter the matrix, and export a versioned scenario. Backend API tests and smoke checks pass independently. Live sensor integration, persistent operational records and field validation remain future work.
+**Exit gate:** fresh-user browser E2E passes for Savar and Bhayli; the user can search/select a road, inspect recalculated routes and facility impacts, filter the matrix, export a versioned scenario and explicitly run the matching server reference scenario. Backend API tests and smoke checks pass independently. Live sensor integration, persistent operational records and field validation remain future work.
 
 ### WP4 — Case-study analysis
 - Complete the defensible Bhayli access-continuity worked example.
