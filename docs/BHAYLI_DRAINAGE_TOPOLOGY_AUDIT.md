@@ -10,7 +10,7 @@ This audit adds a separate, reproducible geometry-topology pass over the committ
 
 ## Inputs and outputs
 
-Script: `scripts/audit_bhayli_drainage_topology.py`
+Core functions: `scripts/audit_bhayli_drainage_topology.py`\nRunner: `scripts/run_bhayli_drainage_topology_audit.py`
 
 Inputs:
 - `data/processed/bhayli/engineering/drainage_context_2km_v1/waterways_2km.geojson`
