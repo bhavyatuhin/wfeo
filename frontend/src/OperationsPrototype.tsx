@@ -26,6 +26,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
   const [warningThreshold, setWarningThreshold] = useState(45);
   const [samples, setSamples] = useState<number[]>([]);
   const [sensorAvailable, setSensorAvailable] = useState(true);
+  const [staleInput, setStaleInput] = useState(false);
   const [reviewed, setReviewed] = useState(false);
   const [fieldChecked, setFieldChecked] = useState(false);
   const [serverRunning, setServerRunning] = useState(false);
@@ -57,10 +58,10 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
     warningThreshold > watchThreshold;
   const alertState = useMemo(
     () =>
-      !sensorAvailable || !thresholdsValid
+      !sensorAvailable || staleInput || !thresholdsValid
         ? "unknown"
         : classify(samples, watchThreshold, warningThreshold),
-    [samples, sensorAvailable, thresholdsValid, watchThreshold, warningThreshold],
+    [samples, sensorAvailable, staleInput, thresholdsValid, watchThreshold, warningThreshold],
   );
   const lastReading = samples.length ? samples[samples.length - 1] : null;
   function clearScenarioResult() {
@@ -75,10 +76,20 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
   function addSample() {
     if (!sensorAvailable || !thresholdsValid) return;
     setSamples((current) => [...current, reading].slice(-20));
+    setStaleInput(false);
     setReviewed(false);
     setFieldChecked(false);
     clearScenarioResult();
     addLog(`Synthetic water-level sample recorded · ${reading} cm`);
+  }
+
+  function simulateStaleInput() {
+    if (!sensorAvailable || samples.length === 0 || staleInput) return;
+    setStaleInput(true);
+    setReviewed(false);
+    setFieldChecked(false);
+    clearScenarioResult();
+    addLog("Synthetic sample marked stale · state becomes UNKNOWN until a fresh sample arrives");
   }
 
   function acknowledge() {
@@ -176,6 +187,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
 
   function toggleSensor() {
     if (!sensorAvailable) setSamples([]);
+    setStaleInput(false);
     setSensorAvailable((available) => !available);
     setReviewed(false);
     setFieldChecked(false);
@@ -219,13 +231,14 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
             <span className="ops-tag">SIMULATED</span>
           </div>
           <div className="ops-reading"><strong>{lastReading === null ? "—" : lastReading.toFixed(0)}</strong><span>cm</span></div>
-          <p className="ops-muted">{lastReading === null ? "No sample recorded in this session." : "Latest synthetic reading · relative level only"}</p>
+          <p className="ops-muted">{lastReading === null ? "No sample recorded in this session." : staleInput ? "Latest synthetic reading marked stale · UNKNOWN" : "Latest synthetic reading · relative level only"}</p>
           <label className="ops-field">
             <span>Test reading <b>{reading} cm</b></span>
             <input aria-label="Synthetic water level reading" type="range" min="0" max="100" step="1" value={reading} onChange={(event) => setReading(Number(event.target.value))} />
           </label>
           <button className="ops-primary" type="button" onClick={addSample} disabled={!sensorAvailable || !thresholdsValid}>Add synthetic sample</button>
           <button className="ops-secondary" type="button" onClick={toggleSensor}>{sensorAvailable ? "Simulate feed outage" : "Restore demo feed"}</button>
+          <button className="ops-secondary" type="button" onClick={simulateStaleInput} disabled={!sensorAvailable || samples.length === 0 || staleInput}>{staleInput ? "Stale input · add a fresh sample" : "Simulate stale reading"}</button>
           <div className="ops-sample-meta"><span>Samples in rolling window</span><strong>{samples.slice(-5).length} / 5</strong></div>
         </article>
 

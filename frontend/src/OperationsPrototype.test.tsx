@@ -57,6 +57,26 @@ describe("OperationsPrototype", () => {
     expect(screen.getByText("No sample recorded in this session.")).toBeInTheDocument();
   });
 
+  it("forces UNKNOWN for stale synthetic readings until a fresh sample is added", () => {
+    render(<OperationsPrototype studyName="Savar, Bangladesh" isBhayli={false} />);
+    const slider = screen.getByRole("slider", { name: "Synthetic water level reading" });
+    fireEvent.change(slider, { target: { value: "50" } });
+    const add = screen.getByRole("button", { name: "Add synthetic sample" });
+    fireEvent.click(add);
+    fireEvent.click(add);
+    fireEvent.click(add);
+    expect(screen.getByText("WARNING")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Simulate stale reading" }));
+    expect(screen.getByText("UNKNOWN")).toBeInTheDocument();
+    expect(screen.getByText(/Latest synthetic reading marked stale/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Stale input · add a fresh sample/ })).toBeDisabled();
+
+    fireEvent.click(add);
+    expect(screen.getByText("WARNING")).toBeInTheDocument();
+    expect(screen.getByText(/Latest synthetic reading · relative level only/)).toBeInTheDocument();
+  });
+
   it("rejects invalid threshold ordering", () => {
     render(<OperationsPrototype studyName="Bhayli, Vadodara, India" isBhayli />);
     fireEvent.change(screen.getByLabelText("Watch threshold (cm)"), { target: { value: "60" } });
