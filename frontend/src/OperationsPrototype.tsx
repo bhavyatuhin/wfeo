@@ -31,6 +31,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
   const [serverRunning, setServerRunning] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [serverResult, setServerResult] = useState<NetworkScenarioResult | null>(null);
+  const [serverFacilitySearch, setServerFacilitySearch] = useState("");
   const [log, setLog] = useState<string[]>([
     "Prototype session opened · synthetic input only · no live device connected",
   ]);
@@ -99,6 +100,50 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
     } finally {
       setServerRunning(false);
     }
+  }
+
+  function downloadServerResult(format: "json" | "csv") {
+    if (!serverResult) return;
+    const quote = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+    let body: string;
+    let mime: string;
+    let extension: string;
+    if (format === "json") {
+      body = JSON.stringify(serverResult, null, 2);
+      mime = "application/json";
+      extension = "json";
+    } else {
+      const headers = [
+        "facility_id", "facility_name", "facility_category", "facility_snap_distance_m", "facility_snap_method",
+        "origin_to_facility_baseline_status", "origin_to_facility_baseline_distance_m",
+        "origin_to_facility_closure_status", "origin_to_facility_closure_distance_m",
+        "origin_to_facility_detour_m", "origin_to_facility_detour_percent", "origin_to_facility_effect",
+        "facility_to_origin_baseline_status", "facility_to_origin_baseline_distance_m",
+        "facility_to_origin_closure_status", "facility_to_origin_closure_distance_m",
+        "facility_to_origin_detour_m", "facility_to_origin_detour_percent", "facility_to_origin_effect",
+      ];
+      const rows = serverResult.routes.map((route) => [
+        route.facility_id, route.facility_name, route.facility_category, route.facility_snap_distance_m, route.facility_snap_method,
+        route.origin_to_facility_baseline_status, route.origin_to_facility_baseline_distance_m,
+        route.origin_to_facility_closure_status, route.origin_to_facility_closure_distance_m,
+        route.origin_to_facility_detour_m, route.origin_to_facility_detour_percent, route.origin_to_facility_effect,
+        route.facility_to_origin_baseline_status, route.facility_to_origin_baseline_distance_m,
+        route.facility_to_origin_closure_status, route.facility_to_origin_closure_distance_m,
+        route.facility_to_origin_detour_m, route.facility_to_origin_detour_percent, route.facility_to_origin_effect,
+      ]);
+      body = [headers, ...rows].map((row) => row.map(quote).join(",")).join("\r\n");
+      mime = "text/csv;charset=utf-8";
+      extension = "csv";
+    }
+    const blob = new Blob([body], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `r-access-${serverResult.study_id}-${serverResult.scenario_id}-server-results.${extension}`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function completeRecovery() {
@@ -219,7 +264,27 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
                 </div>;
               })}
             </div>
+            <span>Origin: OSM node {serverResult.origin.node_id} · snap offset {serverResult.origin.snap_distance_m.toFixed(1)} m · {serverResult.origin.location_basis}</span>
+            <span>{serverResult.scenario_assumption}</span>
             <span>Snap method: mapped points or polygon representative points; network distance only, not travel time.</span>
+            <div className="ops-server-exports">
+              <button className="ops-secondary" type="button" onClick={() => downloadServerResult("json")}>Download full server JSON</button>
+              <button className="ops-secondary" type="button" onClick={() => downloadServerResult("csv")}>Download facility impact CSV</button>
+            </div>
+            <details className="ops-server-matrix">
+              <summary>Facility route matrix ({serverResult.routes.filter((route) => [route.facility_id, route.facility_name, route.facility_category].some((value) => value.toLocaleLowerCase().includes(serverFacilitySearch.trim().toLocaleLowerCase()))).length} of {serverResult.routes.length})</summary>
+              <input type="search" aria-label="Search server facility results" placeholder="Search facility name, category or ID" value={serverFacilitySearch} onChange={(event) => setServerFacilitySearch(event.target.value)} />
+              <div className="ops-server-table-wrap"><table><thead><tr><th>Facility</th><th>Category</th><th>Baseline</th><th>After closure</th><th>Detour</th><th>Effect</th><th>Snap</th></tr></thead><tbody>
+                {serverResult.routes.filter((route) => [route.facility_id, route.facility_name, route.facility_category].some((value) => value.toLocaleLowerCase().includes(serverFacilitySearch.trim().toLocaleLowerCase()))).map((route) => <tr key={route.facility_id}>
+                  <td>{route.facility_name}<small>{route.facility_id}</small></td><td>{route.facility_category}</td>
+                  <td>{route.origin_to_facility_baseline_distance_m === null ? "—" : `${Math.round(route.origin_to_facility_baseline_distance_m)} m`}</td>
+                  <td>{route.origin_to_facility_closure_status === "unreachable" ? "UNREACHABLE" : route.origin_to_facility_closure_distance_m === null ? "—" : `${Math.round(route.origin_to_facility_closure_distance_m)} m`}</td>
+                  <td>{route.origin_to_facility_detour_m === null ? "—" : `${Math.round(route.origin_to_facility_detour_m)} m`}</td>
+                  <td>{route.origin_to_facility_effect.replace(/_/g, " ").toUpperCase()}</td>
+                  <td>{Math.round(route.facility_snap_distance_m)} m</td>
+                </tr>)}
+              </tbody></table></div>
+            </details>
             <details><summary>Scenario limitations</summary><ul>{serverResult.limitations.map((limitation, index) => <li key={index}>{limitation}</li>)}</ul></details>
           </div>}
           {!serverResult && !serverError && <div className="ops-placeholder" role="status">

@@ -1,12 +1,12 @@
 # Network disruption engine
 
-**Status:** the FastAPI recomputation service and endpoints are implemented and tested. The browser Network Analysis workspace independently loads committed GeoJSON/WorldPop inputs and recomputes selected-link scenarios client-side; it is not connected to these backend endpoints. The adjacent incident-workflow demonstration uses synthetic readings and session-only state. The repository does not yet include a production backend deployment route.
+**Status:** the FastAPI recomputation service and endpoints are implemented and tested. The browser Network Analysis workspace independently loads committed GeoJSON/WorldPop inputs and recomputes selected-link scenarios client-side. The Operations workspace can also invoke the backend's two fixed reference scenarios on explicit operator action, inspect facility-level results and export the server response. The adjacent incident-workflow demonstration still uses synthetic readings and session-only state.
 
 ## Browser workflow and backend API boundary
 
 The browser Network Analysis workspace is a static-host-compatible implementation. It loads versioned road, facility, terrain-flow exposure and population-cell datasets from the repository's raw-content URLs, builds a directed road graph in the browser, snaps the selected origin and mapped healthcare features, and recalculates route and population-access metrics when screened links are selected or a stress preset is changed. Its exports are generated from the active browser calculation. This is a real recomputation from committed source datasets, not a display of the archived scenario output.
 
-The FastAPI endpoints documented below are a separate server-side implementation. They rebuild the study-specific directed graph and execute the two versioned Savar/Bhayli closure stress tests when the backend and required data files are available. The current static browser workspace does not invoke these endpoints. The separate synthetic incident panel is a demonstration of a human-review sequence only; its readings and audit log are not live or persistent.
+The FastAPI endpoints documented below rebuild the study-specific directed graph and execute the two versioned Savar/Bhayli closure stress tests when the backend and required data files are available. The Operations workspace checks scenario availability and invokes the selected run endpoint only after the operator presses its run button. It displays graph diagnostics, closure provenance, bidirectional facility impacts, detour summaries and limitations; the facility matrix can be searched and exported as CSV, and the complete response including route geometries can be downloaded as JSON. API failures and missing inputs are shown explicitly, with no silent fallback to archived results. The synthetic incident panel remains a human-review demonstration only; its readings and audit log are not live or persistent.
 
 ## Endpoints
 
