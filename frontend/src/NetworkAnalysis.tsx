@@ -27,6 +27,25 @@ export function filterCandidateLinks<T extends { label: string; highway: string;
   );
 }
 
+export type FacilityImpactFilter = 'all' | 'impacted' | 'disconnected';
+
+export function filterFacilityImpactRows<T extends {
+  facility: { id: string; name: string; category: string };
+  beforeDistance: number | undefined;
+  afterDistance: number | undefined;
+  delta: number | null;
+}>(rows: T[], query: string, filter: FacilityImpactFilter): T[] {
+  const normalized = query.trim().toLocaleLowerCase();
+  return rows.filter((row) => {
+    const matchesQuery = !normalized || [row.facility.id, row.facility.name, row.facility.category]
+      .some((value) => value.toLocaleLowerCase().includes(normalized));
+    const disconnected = row.beforeDistance !== undefined && row.afterDistance === undefined;
+    const impacted = disconnected || (row.beforeDistance !== undefined && row.afterDistance !== undefined && (row.delta ?? 0) > 5);
+    const matchesFilter = filter === 'all' || (filter === 'disconnected' ? disconnected : impacted);
+    return matchesQuery && matchesFilter;
+  });
+}
+
 export function selectFloodConditionCandidateKeys(
   candidates: Array<{ key: string; exposure: number; stable: boolean }>,
   preset: Exclude<FloodConditionPreset, 'manual'>,
@@ -509,6 +528,8 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   const [waterDepthMm, setWaterDepthMm] = useState(0);
   const [autoScenarioApplied, setAutoScenarioApplied] = useState(false);
   const [selectedFacility, setSelectedFacility] = useState('');
+  const [facilitySearch, setFacilitySearch] = useState('');
+  const [facilityFilter, setFacilityFilter] = useState<FacilityImpactFilter>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [origin, setOrigin] = useState<Point>(SOURCES[studyId].origin);
@@ -519,7 +540,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true); setError(''); setRoads([]); setFacilities([]); setCandidates([]); setPopulationMetrics(null); setPopulationCells([]); setSelectedClosures([]); setCandidateSearch(''); setConditionPreset('localized'); setAutoScenarioApplied(false);
+    setLoading(true); setError(''); setRoads([]); setFacilities([]); setCandidates([]); setPopulationMetrics(null); setPopulationCells([]); setSelectedClosures([]); setCandidateSearch(''); setFacilitySearch(''); setFacilityFilter('all'); setConditionPreset('localized'); setAutoScenarioApplied(false);
     const source = SOURCES[studyId];
     async function load() {
       try {
@@ -681,6 +702,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     const impact = (row: { beforeDistance: number | undefined; afterDistance: number | undefined; delta: number | null }) => row.beforeDistance !== undefined && row.afterDistance === undefined ? Number.POSITIVE_INFINITY : row.delta ?? -1;
     return impact(b) - impact(a);
   });
+  const visibleMatrix = useMemo(() => filterFacilityImpactRows(matrix, facilitySearch, facilityFilter), [matrix, facilitySearch, facilityFilter]);
   const impacted = matrix.filter((row) => row.beforeDistance !== undefined && row.afterDistance === undefined).length;
   const detoured = matrix.filter((row) => row.beforeDistance !== undefined && row.afterDistance !== undefined && (row.delta ?? 0) > 5).length;
   const rankedInterventions = selectedClosures.map((key) => candidateImpacts.find((item) => item.key === key)).filter((item): item is (typeof candidateImpacts)[number] => Boolean(item)).sort((a, b) => b.disconnected - a.disconnected || b.extra - a.extra || b.exposure - a.exposure);
@@ -912,13 +934,21 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
                 {selectedClosureContributions.map((item) => <tr key={item.key}><td>{item.label}</td><td>{item.facilitiesRecovered}</td><td>{formatKm(item.aggregateDistanceSaved)}</td></tr>)}
               </tbody></table></div>
             </>}
-            {rankedInterventions.length ? <><p className="network-muted">Single-link stress tests from the active origin, ranked independently. These values are not additive.</p><ol className="network-priority">{rankedInterventions.map((item, index) => <li key={item.key}><b>{index + 1}. {item.label ?? 'Road link'}</b><span>{item.disconnected} facilities disconnected · {formatKm(item.extra)} aggregate detour</span><small>{interventionRecommendation(item.disconnected, item.extra)}</small></li>)}</ol></> : <p className="network-muted">Select exposure-screened links to calculate individual and combined-scenario accessibility impacts.</p>}
+            {rankedInterventions.length ? <><p className="network-muted">Deterministic priority order: newly disconnected facilities first, then aggregate additional network distance, then terrain-flow overlap length. This is a lexicographic screening rank, not a calibrated flood-risk or cost-benefit score; single-link stress tests are independent and their impacts are not additive.</p><ol className="network-priority">{rankedInterventions.map((item, index) => <li key={item.key}><b>{index + 1}. {item.label ?? 'Road link'}</b><span>{item.disconnected} facilities disconnected · {formatKm(item.extra)} aggregate detour</span><small>{interventionRecommendation(item.disconnected, item.extra)}</small></li>)}</ol></> : <p className="network-muted">Select exposure-screened links to calculate individual and combined-scenario accessibility impacts.</p>}
           </article>
         </div>
         <article className="network-card network-matrix">
-          <div className="network-card-title"><div><span>FACILITY ACCESSIBILITY IMPACT MATRIX</span><h3>Reachability before and after disruption</h3></div><small>{matrix.length} facilities · healthcare points</small></div>
+          <div className="network-card-title"><div><span>FACILITY ACCESSIBILITY IMPACT MATRIX</span><h3>Reachability before and after disruption</h3></div><small>{visibleMatrix.length} shown · {matrix.length} facilities · healthcare points</small></div>
+          <div className="network-matrix-controls">
+            <input type="search" aria-label="Search facilities" placeholder="Facility name, category or OSM ID" value={facilitySearch} onChange={(event) => setFacilitySearch(event.target.value)} />
+            <select aria-label="Filter facility impacts" value={facilityFilter} onChange={(event) => setFacilityFilter(event.target.value as FacilityImpactFilter)}>
+              <option value="all">All facilities</option>
+              <option value="impacted">Detours or disconnected</option>
+              <option value="disconnected">Disconnected only</option>
+            </select>
+          </div>
           <div className="network-table-wrap"><table><thead><tr><th>Facility</th><th>Category</th><th>Baseline</th><th>Disrupted</th><th>Distance change</th><th>Baseline time</th><th>Depth-adjusted time</th><th>Time change</th><th>Road snap offset</th><th>Impact</th></tr></thead><tbody>
-            {matrix.map((row) => <tr key={row.facility.id}><td>{row.facility.name}</td><td>{row.facility.category}</td><td>{row.beforeDistance !== undefined ? formatKm(row.beforeDistance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.afterDistance !== undefined ? formatKm(row.afterDistance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.delta === null ? '—' : row.delta > 5 ? '+' + formatKm(row.delta) : '0.00 km'}</td><td>{row.baselineMinutes === undefined ? '—' : row.baselineMinutes.toFixed(1) + ' min'}</td><td>{row.depthMinutes === undefined ? '—' : row.depthMinutes.toFixed(1) + ' min'}</td><td>{row.timeDeltaMinutes === null ? '—' : row.timeDeltaMinutes > 0.05 ? '+' + row.timeDeltaMinutes.toFixed(1) + ' min' : '0.0 min'}</td><td>{Math.round(row.facility.snapMetres)} m{row.facility.snapMetres > 250 ? ' · verify' : ''}</td><td><span data-impact={row.beforeDistance === undefined ? 'unknown' : row.afterDistance === undefined ? 'critical' : (row.delta ?? 0) > 5 ? 'detour' : 'stable'}>{row.beforeDistance === undefined ? 'NO BASELINE' : row.afterDistance === undefined ? 'DISCONNECTED' : (row.delta ?? 0) > 5 ? 'DETOUR' : 'NO CHANGE'}</span></td></tr>)}
+            {visibleMatrix.map((row) => <tr key={row.facility.id}><td>{row.facility.name}</td><td>{row.facility.category}</td><td>{row.beforeDistance !== undefined ? formatKm(row.beforeDistance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.afterDistance !== undefined ? formatKm(row.afterDistance + row.facility.snapMetres + snappedOrigin.distance) : '—'}</td><td>{row.delta === null ? '—' : row.delta > 5 ? '+' + formatKm(row.delta) : '0.00 km'}</td><td>{row.baselineMinutes === undefined ? '—' : row.baselineMinutes.toFixed(1) + ' min'}</td><td>{row.depthMinutes === undefined ? '—' : row.depthMinutes.toFixed(1) + ' min'}</td><td>{row.timeDeltaMinutes === null ? '—' : row.timeDeltaMinutes > 0.05 ? '+' + row.timeDeltaMinutes.toFixed(1) + ' min' : '0.0 min'}</td><td>{Math.round(row.facility.snapMetres)} m{row.facility.snapMetres > 250 ? ' · verify' : ''}</td><td><span data-impact={row.beforeDistance === undefined ? 'unknown' : row.afterDistance === undefined ? 'critical' : (row.delta ?? 0) > 5 ? 'detour' : 'stable'}>{row.beforeDistance === undefined ? 'NO BASELINE' : row.afterDistance === undefined ? 'DISCONNECTED' : (row.delta ?? 0) > 5 ? 'DETOUR' : 'NO CHANGE'}</span></td></tr>)}
           </tbody></table></div>
         </article>
         <p className="network-method">Method: OSM road segments retain unique source-feature identities; selected closures remove only the matching source road segment. Condition presets use overlap-ranked intersections with stable and conditioning-sensitive terrain-flow corridors; depth-aware speeds use the cited Pregnolato et al. (2017) literature curve, transferred without local calibration. The selected depth is a user-defined scenario assumption, not measured water. Flow velocity and rainfall-to-depth hydrology are not modelled. Population cells are boundary-weighted WorldPop estimates snapped to their nearest road node by the reproducible data build; nearest-healthcare network distances are recalculated for the active closure set. This remains a hypothetical network stress test, not an observed flood impact.</p>

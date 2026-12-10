@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSnappedGraph, calculatePopulationScenario, filterCandidateLinks, nearestFacilityDistances, normalizeOsmRoadDirection, parseRoadFeatures, parseFacilityFeatures, resolveRankedCandidateEdge, routeGeometry, selectFloodConditionCandidateKeys, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
+import { buildSnappedGraph, calculatePopulationScenario, filterCandidateLinks, filterFacilityImpactRows, nearestFacilityDistances, normalizeOsmRoadDirection, parseRoadFeatures, parseFacilityFeatures, resolveRankedCandidateEdge, routeGeometry, selectFloodConditionCandidateKeys, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
 
 function edge(u: string, v: string, length: number, key: string): Edge {
   return { id: key, u, v, length, key, endpointKey: [u, v].sort().join('|'), wayId: key, osmType: 'way', onewayTag: '', coords: [], highway: 'residential', name: key, speed: 20, oneway: false };
@@ -335,5 +335,31 @@ describe('screened road-link search', () => {
   it('returns the full ranked candidate list for an empty query and no rows for an unmatched query', () => {
     expect(filterCandidateLinks(links, '  ')).toEqual(links);
     expect(filterCandidateLinks(links, 'nonexistent')).toEqual([]);
+  });
+});
+
+
+describe('facility impact matrix filters', () => {
+  const rows = [
+    { facility: { id: 'node:1', name: 'Central Hospital', category: 'hospital' }, beforeDistance: 100, afterDistance: 250, delta: 150 },
+    { facility: { id: 'way:2', name: 'Community Clinic', category: 'clinic' }, beforeDistance: 300, afterDistance: undefined, delta: null },
+    { facility: { id: 'node:3', name: 'Health Post', category: 'health_post' }, beforeDistance: 500, afterDistance: 500, delta: 0 },
+    { facility: { id: 'node:4', name: 'Unrouted Facility', category: 'clinic' }, beforeDistance: undefined, afterDistance: undefined, delta: null },
+  ];
+
+  it('searches facility name, category and source ID without case sensitivity', () => {
+    expect(filterFacilityImpactRows(rows, 'HOSPITAL', 'all').map((row) => row.facility.id)).toEqual(['node:1']);
+    expect(filterFacilityImpactRows(rows, 'WAY:2', 'all').map((row) => row.facility.id)).toEqual(['way:2']);
+    expect(filterFacilityImpactRows(rows, 'clinic', 'all').map((row) => row.facility.id)).toEqual(['way:2', 'node:4']);
+  });
+
+  it('separates all, impacted and newly disconnected facilities', () => {
+    expect(filterFacilityImpactRows(rows, '', 'all')).toHaveLength(4);
+    expect(filterFacilityImpactRows(rows, '', 'impacted').map((row) => row.facility.id)).toEqual(['node:1', 'way:2']);
+    expect(filterFacilityImpactRows(rows, '', 'disconnected').map((row) => row.facility.id)).toEqual(['way:2']);
+  });
+
+  it('combines text search and impact state filters', () => {
+    expect(filterFacilityImpactRows(rows, 'clinic', 'disconnected').map((row) => row.facility.id)).toEqual(['way:2']);
   });
 });
