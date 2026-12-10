@@ -69,7 +69,7 @@ describe("OperationsPrototype", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Simulate stale reading" }));
     expect(screen.getByText("UNKNOWN")).toBeInTheDocument();
-    expect(screen.getByText(/marked stale/)).toBeInTheDocument();
+    expect(screen.getByText(/Latest synthetic reading marked stale/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Stale input · add a fresh sample/ })).toBeDisabled();
 
     fireEvent.click(add);
