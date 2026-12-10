@@ -1,6 +1,6 @@
 # Research status and evidence register
 
-Last updated: 2026-12-08  
+Last updated: 2026-12-10  
 Research-results revision audited: f51d39f (WP01 documentation corrections are recorded separately).
 
 ## 1. Scope and geography
@@ -122,6 +122,35 @@ Detailed methods and limitations: `reports/BHAYLI_NETWORK_TOPOLOGY_REMEDIATION_2
 - `data/processed/bhayli/engineering/ford_network_accessibility_v2/analysis_summary.json`
 - `data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json`
 - `data/manifests/worldpop_bhayli_2025_100m.json`
+
+
+### Bhayli mapped drainage topology audit (2026-12-10)
+
+A reproducible geometry audit now compares the committed 2 km OSM waterway layer with the buffered road network and the three P1 terrain-screening candidates. The successful GitHub Actions run `48613769683` rebuilt and validated the versioned output bundle; its summary records SHA-256 hashes for all four source layers.
+
+| Audit measure | Result |
+|---|---:|
+| Mapped waterway line features | 7 |
+| Mapped road segments screened | 23,302 |
+| Explicit drainage candidates in the 2 km context | 2 |
+| Exact waterway-pair geometry intersections | 4 |
+| Road/waterway pairs within 15 m | 99 |
+| Exact road/waterway geometry intersections | 6 |
+| Nearby road/waterway pairs without intersection | 93 |
+| Field-verified physical crossings | 0 |
+| Field-verified hydraulic links | 0 |
+
+The six exact road/waterway geometry intersections are investigation leads only: three road features carry a `bridge=yes` tag and three are unclassified; all six remain `NOT_SURVEYED`. The 93 pairs within 15 m are proximity-only records and are not called crossings. The four waterway-pair intersections establish map geometry only; flow direction and hydraulic continuity remain unknown.
+
+The corrected P1 summary separates the nearest proximity-only investigation record from the nearest exact mapped intersection. No P1 candidate has an exact mapped road/waterway intersection within the 500 m review radius:
+
+| P1 candidate | Nearest mapped waterway | Nearest road/waterway investigation record | Nearest exact mapped intersection | Exact intersections within 500 m |
+|---|---:|---:|---:|---:|
+| BHY-30M-C29FA48608 | 2,161.6 m | 2,359.1 m (proximity only) | 3,013.1 m | 0 |
+| BHY-30M-C6941365ED | 2,765.6 m | 2,917.0 m (proximity only) | 3,571.1 m | 0 |
+| BHY-30M-37070D13C7 | 2,978.3 m | 3,129.5 m (proximity only) | 3,783.0 m | 0 |
+
+The 500 m radius is a review-prioritisation tolerance, not an engineering standard. These distances do not establish that physical drains are absent, that mapped features are hydraulically connected, or that any road is flooded or impassable. OSM absence is not evidence of physical absence. The reproducible method and interpretation rules are documented in `docs/BHAYLI_DRAINAGE_TOPOLOGY_AUDIT.md`; generated files are under `data/processed/bhayli/engineering/drainage_topology_audit_v1/`.
 
 ### Rainfall evidence
 
