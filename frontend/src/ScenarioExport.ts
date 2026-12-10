@@ -13,7 +13,7 @@ export type FacilityImpactExportRow = {
 };
 
 export type ScenarioExport = {
-  schemaVersion: 3;
+  schemaVersion: 4;
   generatedAt: string;
   studyArea: { id: string; name: string };
   origin: { longitude: number; latitude: number; roadSnapOffsetM: number };
@@ -31,6 +31,7 @@ export type ScenarioExport = {
     flowVelocityStatus: 'not-modelled';
     interpretation: string;
   };
+  interventionRankingRule: string;
   scenario: {
     type: 'hypothetical-road-closure' | 'flood-stress-screening';
     conditionPreset: 'baseline' | 'localized' | 'moderate' | 'high' | 'manual';
