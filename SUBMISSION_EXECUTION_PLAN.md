@@ -96,7 +96,9 @@ The official Challenge 4 page requires a response to disruption from shocks and 
 - Bhayli road-network and healthcare accessibility baseline.
 - A hypothetical mapped-ford closure test in which ten healthcare destinations remain reachable but shortest routes become longer.
 - Four-scenario D8 catchment delineation for three Bhayli candidate road sites, with sensitivity and overlap explicitly reported.
-- Rainfall source-quality review that rejects unreliable telemetry for design use.\n- Browser-side multi-link route recomputation, alternative routes, facility accessibility matrix, population-weighted access and transparent intervention ranking.\n- Backend-connected Savar/Bhayli reference-scenario recomputation with graph diagnostics, bidirectional facility impacts, searchable server matrix and JSON/CSV exports.
+- Rainfall source-quality review that rejects unreliable telemetry for design use.
+- Browser-side multi-link route recomputation, alternative routes, facility accessibility matrix, population-weighted access and transparent intervention ranking.
+- Backend-connected Savar/Bhayli reference-scenario recomputation with graph diagnostics, bidirectional facility impacts, searchable server matrix and JSON/CSV exports.
 
 **Material weaknesses that prevent a winning claim today**
 - No verified event-specific observed flood extent or field-confirmed road closure.
