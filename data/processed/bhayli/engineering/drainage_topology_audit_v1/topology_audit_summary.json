@@ -1,7 +1,7 @@
 {
   "study_area": "Bhayli, Vadodara, India",
   "audit_version": "v1",
-  "processed_utc": "2026-12-10T14:43:17.629450+00:00",
+  "processed_utc": "2026-12-10T18:14:33.895221+00:00",
   "metric_crs": "EPSG:32643",
   "inputs": {
     "data/processed/bhayli/engineering/drainage_context_2km_v1/waterways_2km.geojson": "15c15368330417ec223afbb05f5f84ba23893378784a4e083aaf628c49f3e555",
