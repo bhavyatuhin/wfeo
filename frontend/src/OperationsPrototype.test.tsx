@@ -155,7 +155,7 @@ describe("OperationsPrototype", () => {
   });
 
   it("aborts an in-flight scenario and clears results when the study area changes", () => {
-    const fetchMock = vi.fn(() => new Promise<Response>(() => undefined));
+    const fetchMock = vi.fn((_input: RequestInfo | URL, _init?: RequestInit) => new Promise<Response>(() => undefined));
     vi.stubGlobal("fetch", fetchMock);
     const { rerender } = render(<OperationsPrototype studyName="Savar, Bangladesh" isBhayli={false} />);
     fireEvent.click(screen.getByRole("button", { name: "Run Savar N5 server scenario" }));
