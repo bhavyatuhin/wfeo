@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSnappedGraph, calculatePopulationScenario, nearestFacilityDistances, normalizeOsmRoadDirection, parseRoadFeatures, parseFacilityFeatures, resolveRankedCandidateEdge, routeGeometry, selectFloodConditionCandidateKeys, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
+import { buildSnappedGraph, calculatePopulationScenario, filterCandidateLinks, nearestFacilityDistances, normalizeOsmRoadDirection, parseRoadFeatures, parseFacilityFeatures, resolveRankedCandidateEdge, routeGeometry, selectFloodConditionCandidateKeys, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
 
 function edge(u: string, v: string, length: number, key: string): Edge {
   return { id: key, u, v, length, key, endpointKey: [u, v].sort().join('|'), wayId: key, osmType: 'way', onewayTag: '', coords: [], highway: 'residential', name: key, speed: 20, oneway: false };
@@ -311,5 +311,29 @@ describe('flood-condition screening presets', () => {
     expect(selectFloodConditionCandidateKeys([], 'localized')).toEqual([]);
     expect(selectFloodConditionCandidateKeys([], 'moderate')).toEqual([]);
     expect(selectFloodConditionCandidateKeys([], 'high')).toEqual([]);
+  });
+});
+
+
+describe('screened road-link search', () => {
+  const links = [
+    { key: 'way:101', label: 'North access road', highway: 'residential', wayId: '101', endpointKey: 'A|B' },
+    { key: 'way:202', label: 'Market Street', highway: 'tertiary', wayId: '202', endpointKey: 'C|D' },
+    { key: 'way:303', label: 'Unnamed link', highway: 'service', wayId: '303', endpointKey: 'NODE-7|NODE-8' },
+  ];
+
+  it('matches road names and classes without case sensitivity', () => {
+    expect(filterCandidateLinks(links, 'MARKET').map((item) => item.wayId)).toEqual(['202']);
+    expect(filterCandidateLinks(links, 'RESIDENTIAL').map((item) => item.wayId)).toEqual(['101']);
+  });
+
+  it('matches exact OSM way IDs and endpoint node pairs', () => {
+    expect(filterCandidateLinks(links, '303').map((item) => item.key)).toEqual(['way:303']);
+    expect(filterCandidateLinks(links, 'node-7|node-8').map((item) => item.key)).toEqual(['way:303']);
+  });
+
+  it('returns the full ranked candidate list for an empty query and no rows for an unmatched query', () => {
+    expect(filterCandidateLinks(links, '  ')).toEqual(links);
+    expect(filterCandidateLinks(links, 'nonexistent')).toEqual([]);
   });
 });
