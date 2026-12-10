@@ -63,6 +63,8 @@ Three candidate upstream D8 basins were delineated under four terrain-conditioni
 
 ### Evidence boundaries and remaining gaps
 
+A separate Bhayli OSM geometry-topology audit screened 23,302 road segments against seven mapped waterway lines in the 2 km context. It found six exact road/waterway geometry intersections and 93 additional pairs within 15 m that do not intersect. All six exact intersections remain NOT_SURVEYED; there are zero field-verified physical crossings and zero field-verified hydraulic links. None of the three P1 terrain-screening candidates has an exact mapped road/waterway intersection within the 500 m review radius; the nearest investigation records are proximity-only. These are map-topology screening results, not proof of a physical opening, hydraulic connection or absence of unmapped drains.
+
 The mapped OSM hydrology inventory in Savar contains only seven line features and is explicitly incomplete, so unrecorded roadside drains remain possible. We do not yet have authoritative, complete stormwater-drain and culvert geometry, invert levels, surveyed road low points, local water-depth observations or a calibrated hydraulic model for either study area. VMC's municipal rainfall sensor page is an acquisition lead, but station coordinates and export access have not been confirmed; the snapshot reviewed displayed readings dated 30 November 2026. Gujarat rainfall telemetry was rejected for design use due to quality concerns, and the regional IIT Madras IDF capture is not a site-calibrated design storm. None of these analyses predicts a future flood or establishes hydraulic capacity.
 
 ## 6. Prototype
