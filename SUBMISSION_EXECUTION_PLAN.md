@@ -72,7 +72,7 @@ The official Challenge 4 page requires a response to disruption from shocks and 
 - Team must have 3–5 members and be led by an engineering student or young engineer under 30. Cross-country and cross-institution teams are permitted.
 - AI assistance is permitted, but generated material must not misrepresent feasibility or evidence. Use original or properly licensed media.
 
-**Administrative gate (not yet verified):** no final registered roster or eligible team lead is recorded in the project files. Lock a 3–5-person team and confirm the lead is an engineering student or young engineer under 30 by **9 December**; confirm individual registration and participant details. Any participant under 18 needs the required parent/guardian consent. The team photo must be ready by 10 December. This repository cannot verify Zealous registration or participant identity. The public brief does not expose the exact Zealous field-level word limits or accepted file-size/format constraints; these must be checked in the live submission form before final export. Do not invent a word limit.
+**Administrative gate (not yet verified):** no final registered roster or eligible team lead is recorded in the project files. Before upload, verify a 3–5-person team and confirm the lead is an engineering student or young engineer under 30; confirm individual registration and participant details. Any participant under 18 needs the required parent/guardian consent. Confirm the team photo is ready. This repository cannot verify Zealous registration or participant identity. The public brief does not expose the exact Zealous field-level word limits or accepted file-size/format constraints; check these in the live submission form before final export. Do not invent a word limit.
 
 ---
 
