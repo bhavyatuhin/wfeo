@@ -218,38 +218,73 @@ def build_p1_summary(
             if not waterways.empty
             else None
         )
-        nearest_crossing_distance = None
-        nearest_crossing_ref = ""
-        nearest_crossing_road_ref = ""
-        nearest_crossing_class = ""
+        nearest_record_distance = None
+        nearest_record_waterway_ref = ""
+        nearest_record_road_ref = ""
+        nearest_record_class = ""
+        nearest_exact_distance = None
+        nearest_exact_waterway_ref = ""
+        nearest_exact_road_ref = ""
         exact_crossings_within_500m = 0
+
         if not crossing_points.empty:
-            distances = crossing_points.geometry.distance(point)
-            nearest_index = distances.idxmin()
-            nearest_crossing_distance = float(distances.loc[nearest_index])
-            nearest_row = crossings.iloc[int(nearest_index)]
-            nearest_crossing_ref = str(nearest_row["waterway_osm_ref"])
-            nearest_crossing_road_ref = str(nearest_row["road_osm_ref"])
-            nearest_crossing_class = str(nearest_row["crossing_evidence_class"])
+            record_distances = crossing_points.geometry.distance(point)
+            nearest_record_index = int(record_distances.idxmin())
+            nearest_record_distance = float(
+                record_distances.loc[nearest_record_index]
+            )
+            nearest_record = crossings.iloc[nearest_record_index]
+            nearest_record_waterway_ref = str(
+                nearest_record["waterway_osm_ref"]
+            )
+            nearest_record_road_ref = str(nearest_record["road_osm_ref"])
+            nearest_record_class = str(
+                nearest_record["crossing_evidence_class"]
+            )
+
             exact_mask = crossings["geometry_intersects"].astype(bool)
-            exact_crossing_points = crossing_points.loc[exact_mask.to_numpy()]
+            exact_crossing_points = (
+                crossing_points.loc[exact_mask.to_numpy()].reset_index(drop=True)
+            )
+            exact_crossing_rows = crossings.loc[exact_mask].reset_index(drop=True)
             if not exact_crossing_points.empty:
                 exact_distances = exact_crossing_points.geometry.distance(point)
-                exact_crossings_within_500m = int((exact_distances <= 500).sum())
+                nearest_exact_index = int(exact_distances.idxmin())
+                nearest_exact_distance = float(
+                    exact_distances.loc[nearest_exact_index]
+                )
+                nearest_exact = exact_crossing_rows.iloc[nearest_exact_index]
+                nearest_exact_waterway_ref = str(
+                    nearest_exact["waterway_osm_ref"]
+                )
+                nearest_exact_road_ref = str(nearest_exact["road_osm_ref"])
+                exact_crossings_within_500m = int(
+                    (exact_distances <= 500).sum()
+                )
+
         rows.append(
             {
                 "candidate_id": candidate["candidate_id"],
                 "osm_road_ids": candidate.get("osm_road_ids", ""),
                 "nearest_mapped_waterway_distance_m": nearest_waterway,
-                "nearest_mapped_road_waterway_crossing_distance_m": nearest_crossing_distance,
-                "nearest_crossing_waterway_osm_ref": nearest_crossing_ref,
-                "nearest_crossing_road_osm_ref": nearest_crossing_road_ref,
-                "nearest_crossing_evidence_class": nearest_crossing_class,
+                "nearest_road_waterway_investigation_record_distance_m": nearest_record_distance,
+                "nearest_investigation_record_waterway_osm_ref": nearest_record_waterway_ref,
+                "nearest_investigation_record_road_osm_ref": nearest_record_road_ref,
+                "nearest_investigation_record_evidence_class": nearest_record_class,
+                "nearest_exact_mapped_crossing_distance_m": nearest_exact_distance,
+                "nearest_exact_crossing_waterway_osm_ref": nearest_exact_waterway_ref,
+                "nearest_exact_crossing_road_osm_ref": nearest_exact_road_ref,
                 "exact_mapped_crossings_within_500m": exact_crossings_within_500m,
                 "crossing_evidence_status": (
-                    "MAPPED_CROSSINGS_EXIST_IN_CONTEXT_REQUIRES_FIELD_CHECK"
+                    "EXACT_MAPPED_CROSSING_WITHIN_500M_REQUIRES_FIELD_CHECK"
+                    if exact_crossings_within_500m > 0
+                    else "NO_EXACT_MAPPED_CROSSING_WITHIN_500M"
+                ),
+                "mapped_crossing_context_status": (
+                    "EXACT_MAPPED_CROSSINGS_EXIST_IN_2KM_CONTEXT"
                     if not crossings.empty
-                    else "NO_MAPPED_ROAD_WATERWAY_RELATION_IN_CONTEXT"
+                    and bool(crossings["geometry_intersects"].astype(bool).any())
+                    else "NO_EXACT_MAPPED_CROSSINGS_IN_2KM_CONTEXT"
                 ),
                 "physical_crossing_status": "UNKNOWN",
                 "hydraulic_connectivity_status": "UNKNOWN",
