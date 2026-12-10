@@ -38,6 +38,9 @@ jobs:
       - name: Run drainage topology regression tests
         run: uv run --project backend pytest scripts/tests/test_bhayli_drainage_topology.py -q
 
+      - name: Clear previous generated output in the ephemeral runner
+        run: rm -rf data/processed/bhayli/engineering/drainage_topology_audit_v1
+
       - name: Run mapped drainage topology audit
         run: uv run --project backend python scripts/run_bhayli_drainage_topology_audit.py
 
