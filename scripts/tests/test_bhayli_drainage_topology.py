@@ -136,11 +136,41 @@ class BhayliDrainageTopologyTests(unittest.TestCase):
             result.iloc[0]["field_verification_status"], "NOT_SURVEYED"
         )
         self.assertAlmostEqual(
-            result.iloc[0]["nearest_mapped_road_waterway_crossing_distance_m"],
+            result.iloc[0]["nearest_road_waterway_investigation_record_distance_m"],
             150.0,
+        )
+        self.assertAlmostEqual(
+            result.iloc[0]["nearest_exact_mapped_crossing_distance_m"], 150.0
         )
         self.assertEqual(
             result.iloc[0]["exact_mapped_crossings_within_500m"], 1
+        )
+        self.assertEqual(
+            result.iloc[0]["crossing_evidence_status"],
+            "EXACT_MAPPED_CROSSING_WITHIN_500M_REQUIRES_FIELD_CHECK",
+        )
+
+        far_candidate = gpd.GeoDataFrame(
+            {
+                "candidate_id": ["BHY-TEST-FAR"],
+                "osm_road_ids": ["way:2"],
+            },
+            geometry=[Point(1000, 0)],
+            crs="EPSG:32643",
+        )
+        far_result = MODULE.build_p1_summary(
+            far_candidate, crossings, points, waterways
+        )
+        self.assertEqual(
+            far_result.iloc[0]["exact_mapped_crossings_within_500m"], 0
+        )
+        self.assertEqual(
+            far_result.iloc[0]["crossing_evidence_status"],
+            "NO_EXACT_MAPPED_CROSSING_WITHIN_500M",
+        )
+        self.assertAlmostEqual(
+            far_result.iloc[0]["nearest_exact_mapped_crossing_distance_m"],
+            850.0,
         )
 
     def test_runner_entrypoint_is_importable(self):
