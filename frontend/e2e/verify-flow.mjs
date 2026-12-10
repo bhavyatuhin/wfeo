@@ -63,6 +63,18 @@ async function openOperations(studyId) {
   const candidates = workspace.locator('.network-candidate-list input[type="checkbox"]');
   await candidates.first().waitFor({ state: 'visible' });
   assert.ok(await candidates.count() >= 2, `${studyId}: fewer than two closure candidates loaded`);
+
+  const firstCandidate = workspace.locator('.network-candidate-list label').first();
+  const candidateText = await firstCandidate.locator('small').textContent();
+  const wayId = candidateText?.match(/OSM way (\\d+)/)?.[1];
+  assert.ok(wayId, `${studyId}: screened candidate did not expose its OSM way identity`);
+  const search = workspace.getByRole('searchbox', { name: 'Search exposed road links' });
+  await search.fill(wayId);
+  const searchResults = workspace.locator('.network-candidate-list label');
+  await searchResults.first().waitFor({ state: 'visible' });
+  assert.ok(await searchResults.count() >= 1, `${studyId}: OSM way search returned no candidate`);
+  assert.match((await searchResults.first().textContent()) ?? '', new RegExp(`OSM way ${wayId}\\b`));
+  await search.fill('');
   return workspace;
 }
 
