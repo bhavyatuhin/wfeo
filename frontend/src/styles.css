@@ -2288,6 +2288,10 @@ input.select {
 .network-priority b { font-size: 12px; }
 .network-priority span { margin: 3px 0; color: var(--signal); font: 10px var(--font-data); }
 .network-priority small, .network-muted { color: var(--text-dim); font-size: 11px; }
+.network-matrix-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.network-matrix-controls input, .network-matrix-controls select { min-width: 0; padding: 8px 9px; border: 1px solid var(--line-strong); background: var(--bg-0); color: var(--text); }
+.network-matrix-controls input { flex: 1 1 240px; }
+.network-matrix-controls select { flex: 0 1 210px; }
 .network-matrix { margin-top: 12px; }
 .network-table-wrap { overflow: auto; max-height: 330px; }
 .network-table-wrap table { width: 100%; border-collapse: collapse; text-align: left; font-size: 11px; }
