@@ -22,14 +22,14 @@ Outputs:
 - `waterway_topology_relations.csv`: pairwise mapped line intersections and near gaps up to 0.5 m.
 - `road_waterway_crossing_candidates.csv`: road/waterway pairs that geometrically intersect or lie within 15 m.
 - `road_waterway_crossing_candidates.geojson`: point locations for map review; for near-only records the point is a midpoint between nearest geometries.
-- `p1_connectivity_evidence_summary.csv`: nearest mapped waterway and nearest road/waterway crossing investigation lead for each P1 site.
+- `p1_connectivity_evidence_summary.csv`: nearest mapped waterway, nearest road/waterway investigation record (which may be proximity-only), nearest exact mapped line intersection, and exact intersections within a 500 m P1 review radius.
 - `topology_audit_summary.json`: counts, input hashes, processing CRS and interpretation rules.
 
 ## Interpretation rules
 
 - Exact line intersections are classified as mapped geometry intersections. They are field-investigation leads, not proof of a culvert, bridge opening, open channel, flow direction or hydraulic continuity.
 - Road bridge/tunnel/layer tags are retained as context. A bridge-tagged road intersecting a mapped waterway line does not establish that the waterway passes beneath it or that a functioning opening exists.
-- Road/waterway pairs within 15 m but without an exact intersection are retained as proximity-only candidates and are explicitly not called crossings.
+- Road/waterway pairs within 15 m but without an exact intersection are retained as proximity-only candidates and are explicitly not called crossings. P1 reporting keeps these proximity records separate from exact mapped intersections; the 500 m P1 review radius is a prioritization tolerance, not an engineering standard.
 - Waterway pairs with a geometry gap no greater than 0.5 m are recorded as near gaps, not connected links. Exact intersections are still only map-topology evidence.
 - Every physical crossing and hydraulic link remains `UNKNOWN`; every record remains `NOT_SURVEYED`.
 - Distances use EPSG:32643. The 15 m and 0.5 m thresholds are screening tolerances, not engineering standards.
