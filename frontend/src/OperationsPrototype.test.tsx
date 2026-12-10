@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import OperationsPrototype from "./OperationsPrototype";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("OperationsPrototype", () => {
   it("starts unknown, exposes the explicit server action, and makes no backend requests", () => {
@@ -145,6 +145,28 @@ describe("OperationsPrototype", () => {
     expect(screen.getByText(/Hypothetical road closure only/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download full server JSON" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download facility impact CSV" })).toBeInTheDocument();
+    const exportedBlobs: Blob[] = [];
+    const createObjectURL = vi.fn((blob: Blob) => {
+      exportedBlobs.push(blob);
+      return `blob:server-result-${exportedBlobs.length}`;
+    });
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal("URL", { createObjectURL, revokeObjectURL });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+
+    fireEvent.click(screen.getByRole("button", { name: "Download facility impact CSV" }));
+    expect(createObjectURL).toHaveBeenCalledTimes(1);
+    const csv = await exportedBlobs[0].text();
+    expect(csv).toContain('"facility_name"');
+    expect(csv).toContain('"North Clinic"');
+    expect(csv).toContain('"322.77"');
+
+    fireEvent.click(screen.getByRole("button", { name: "Download full server JSON" }));
+    expect(createObjectURL).toHaveBeenCalledTimes(2);
+    const json = JSON.parse(await exportedBlobs[1].text());
+    expect(json.scenario_id).toBe("savar_n5_2023");
+    expect(json.route_geometries.type).toBe("FeatureCollection");
+
     fireEvent.click(screen.getByText(/Facility route matrix/));
     expect(screen.getByText("North Clinic")).toBeInTheDocument();
     fireEvent.change(screen.getByRole("searchbox", { name: "Search server facility results" }), { target: { value: "not-a-facility" } });
