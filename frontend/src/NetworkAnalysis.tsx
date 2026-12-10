@@ -540,7 +540,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true); setError(''); setRoads([]); setFacilities([]); setCandidates([]); setPopulationMetrics(null); setPopulationCells([]); setSelectedClosures([]); setCandidateSearch(''); setConditionPreset('localized'); setAutoScenarioApplied(false);
+    setLoading(true); setError(''); setRoads([]); setFacilities([]); setCandidates([]); setPopulationMetrics(null); setPopulationCells([]); setSelectedClosures([]); setCandidateSearch(''); setFacilitySearch(''); setFacilityFilter('all'); setConditionPreset('localized'); setAutoScenarioApplied(false);
     const source = SOURCES[studyId];
     async function load() {
       try {
