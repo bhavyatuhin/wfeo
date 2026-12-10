@@ -216,6 +216,17 @@ describe("OperationsPrototype", () => {
     expect(screen.queryByLabelText("Server-side network scenario result")).not.toBeInTheDocument();
   });
 
+  it("shows backend network failure without falling back to archived scenario results", async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error("Failed to fetch"));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<OperationsPrototype studyName="Savar, Bangladesh" isBhayli={false} />);
+    fireEvent.click(screen.getByRole("button", { name: "Run Savar N5 server scenario" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Failed to fetch/);
+    expect(screen.queryByLabelText("Server-side network scenario result")).not.toBeInTheDocument();
+    expect(screen.queryByText(/No server scenario has been run/)).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("reports unavailable backend inputs without presenting a scenario result", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
