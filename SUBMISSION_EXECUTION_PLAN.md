@@ -41,7 +41,7 @@ These are design contributions. Do not claim measured performance until a pilot 
 
 ### Demonstration boundary
 
-The current digital prototype can demonstrate the workflow using clearly labelled synthetic/manual test readings and hypothetical closures. It must never label those values as live sensor data, a field deployment, an observed flood or a calibrated forecast. A physical sensor is a proposed deployable component unless an actual unit is built and tested before submission.
+The current browser prototype has a dynamic network-analysis workspace and a separate synthetic incident-monitoring demonstration. The network workspace recalculates route/facility/population-access consequences from committed datasets when hypothetical road links are removed. The monitoring demonstration uses synthetic/manual readings and is not connected to that graph. Neither workspace may label synthetic values as live sensor data, a field deployment, an observed flood or a calibrated forecast. A physical sensor remains a proposed component unless an actual unit is built and tested before submission.
 
 ### Case-study strategy
 
@@ -59,9 +59,9 @@ The official Challenge 4 page requires a response to disruption from shocks and 
 
 | Required output | What our submission must contain | Current position |
 |---|---|---|
-| Technical design | System architecture, component description, data flow, alert logic, human decision points, network-continuity workflow and deployment diagram | Research platform exists; end-to-end operational design and demonstrator need completion |
+| Technical design | System architecture, component description, data flow, alert logic, human decision points, network-continuity workflow and deployment diagram | Architecture, network workflow, alert logic and deployment concept are drafted; live sensor-to-network integration and field validation remain future work |
 | Feasibility study | Technical feasibility, itemised indicative cost, maintenance, staffing, communications, installation, risks and staged implementation | Not yet complete; costs must be sourced or clearly labelled estimates |
-| Small prototype | A working digital or physical model showing the proposed system in operation | Map/data platform exists; a coherent incident-to-detour demonstration must be implemented and tested |
+| Small prototype | A working digital or physical model showing the proposed system in operation | Browser road-link selection, dynamic route/facility/population-access recalculation, matrix filters and JSON/CSV export are implemented and covered by CI/E2E; synthetic monitoring remains separate and is not live |
 
 ### Submission package
 
@@ -85,7 +85,7 @@ The official Challenge 4 page requires a response to disruption from shocks and 
 | Technical feasibility and practical implementation | 20% | Real components, deployment steps, operating roles, communications fallback and maintenance | Component architecture can be specified; installation site, threshold calibration and authority approval are not established |
 | Affordability and sustainability | 15% | Transparent bill of materials, low-power design, repairability, recurring costs and lifecycle assumptions | Costed bill of materials and lifecycle plan are missing |
 | Inclusiveness, scalability and societal impact | 20% | Essential-service access, vulnerable-user considerations, local language/accessibility, replicable deployment | Bhayli healthcare detour analysis exists; population denominators, stakeholder validation and Savar parity are missing |
-| Prototype functionality and demonstration | 10% | A judge can operate the prototype and see a complete incident response | Current map is functional; analysis/scenario/export navigation is not yet a complete operational demonstrator |
+| Prototype functionality and demonstration | 10% | A judge can operate the prototype and see a complete incident response | A judge can operate the browser network stress-test workflow and export results; the synthetic sensor demonstration is separate, so a live sensor-to-route response is not yet integrated |
 
 ### Honest current standing
 
@@ -105,7 +105,7 @@ The official Challenge 4 page requires a response to disruption from shocks and 
 - Savar's network/service analysis is not yet comparable to Bhayli.
 - No validated population-impact estimate.
 - No sourced and itemised deployment/maintenance cost model.
-- The current map does not yet demonstrate the complete sensor/incident-to-response workflow; navigation tabs exist but are not all backed by finished operational views.
+- The synthetic monitoring workflow is not connected to the network engine, has no live sensor feed and keeps only a session-level demonstration log; no persistent operational audit service is implemented.
 - No evidence of a physical sensor deployment or field trial.
 
 **Position:** a credible research and software foundation, but not yet a complete competition submission. Do not claim field validation, live monitoring, flood prediction, design discharge, verified savings or quantified lives saved.
@@ -165,16 +165,15 @@ This is a deadline-driven sequence. A work package is not complete until its out
 
 **Exit gate:** design can be built by a local team, cost assumptions are transparent, and operational responsibilities are clear.
 
-### WP3 — Working digital prototype
-- Add a dedicated incident operations view to the existing React application.
-- Support an explicitly synthetic/manual test water-level reading and timestamp.
-- Show stale/invalid data, alert states and configurable illustrative thresholds.
-- Let the operator review and record the demonstration field-check step.
-- Reveal the precomputed Bhayli hypothetical closure result with clear source and limitation labels; do not imply the browser prototype dynamically recalculates the road graph.
-- Provide a clear event log and recovery/reopen workflow.
-- Include an always-visible DEMO / SYNTHETIC DATA label when using test values.
+### WP3 — Operational browser prototype
+- Maintain the browser-side directed-graph workflow over committed road, facility, terrain-flow and population-cell datasets.
+- Support screened road-link search by name, highway class, OSM way ID and endpoint-node pair.
+- Recalculate alternate routes, facility reachability/detours and population-weighted access for selected hypothetical link removals.
+- Provide facility-matrix search and filters for all, impacted and newly disconnected destinations; keep exports complete regardless of the visible filter.
+- Export scenario JSON schema v4 and facility-impact CSV, including the deterministic intervention ranking rule and explicit model limitations.
+- Keep the synthetic incident-monitoring demonstration visibly separate; retain its DEMO/SYNTHETIC label and UNKNOWN-on-outage behaviour. Do not imply it drives the graph or stores a persistent authority log.
 
-**Exit gate:** a fresh user can complete the synthetic alert → human review → precomputed network-result demonstration without developer tools; automated tests cover thresholds, minimum samples, outage/unknown states and approval invalidation. Dynamic graph recalculation is a separate future implementation, not a claimed current capability.
+**Exit gate:** fresh-user browser E2E passes for Savar and Bhayli; the user can search/select a road, inspect recalculated routes and facility impacts, filter the matrix, and export a versioned scenario. Backend API tests and smoke checks pass independently. Live sensor integration, persistent operational records and field validation remain future work.
 
 ### WP4 — Case-study analysis
 - Complete the defensible Bhayli access-continuity worked example.
@@ -185,16 +184,16 @@ This is a deadline-driven sequence. A work package is not complete until its out
 **Exit gate:** at least one case study has a reproducible baseline → disruption → access impact → response chain.
 
 ### WP5 — Submission writing and visuals
-- Write an English technical submission with problem, users, design, method, results, limitations, feasibility, costs, maintenance, impact and scale-up.
-- Produce a technical architecture diagram, prototype screenshots, case-study map and results charts from actual repository outputs.
-- Prepare a five-minute script/storyboard and subtitles if needed.
-- Prepare the team-photo asset and check all third-party media licences.
+- Fact-check and align the English written submission, five-minute script and storyboard with the current working prototype; remove obsolete precomputed-network descriptions.
+- Capture clean screenshots of the searchable road-link workflow, recalculated route map, facility impact matrix, export and separate synthetic monitoring demo.
+- Produce a technical architecture diagram, case-study map and results visuals from committed repository outputs.
+- Prepare subtitles if needed, the team-photo asset and third-party media licence notes.
 
-**Exit gate:** every statement in the written submission and video is traceable to evidence or explicitly labelled as a design proposal/assumption.
+**Exit gate:** every statement in the written submission and video matches the committed UI or is explicitly labelled as a design proposal/assumption.
 
 ### WP6 — Final verification and upload
 - Run backend tests, frontend typecheck/tests/build and data integrity checks.
-- Verify deployed prototype and direct links from a clean browser.
+- Verify a clean local/static-host browser run, API smoke tests, scenario exports and direct repository links; do not make a Vercel deployment a release gate.
 - Check team eligibility, submission fields, video duration, subtitle language, image and file formats.
 - Upload before the published deadline; retain submission confirmation.
 
@@ -206,12 +205,9 @@ This is a deadline-driven sequence. A work package is not complete until its out
 
 | Date (Bangladesh time) | Required state |
 |---|---|
-| 7 Dec | Freeze the solution concept, judging matrix, evidence rules and execution plan |
-| 8 Dec | Research audit closed; technical design and sourced cost framework drafted; team roster/lead eligibility checked; prototype workflow implemented |
-| 9 Dec | End-to-end digital prototype functional; Bhayli case-study results integrated; final team roster locked |
-| 10 Dec | Feasibility study, Savar transferability note, visuals, full written draft and team photo complete |
-| 11 Dec | Video recorded/edited, subtitles checked, team photo and submission files prepared; full regression |
-| 12 Dec | Final review, upload and confirmation well before 05:59 on 13 Dec Bangladesh time |
+| 10 Dec | Network-analysis UX, topology-audit reproducibility, evidence boundaries and submission text brought into line; CI/E2E verification in progress/completed on merged changes |
+| 11 Dec | Record the actual browser workflow; capture screenshots; finalise feasibility/maintenance detail, subtitles and team photo; complete clean-browser and export regression |
+| 12 Dec | Final evidence/claim review, team eligibility and Zealous fields, final upload and saved confirmation well before 05:59 on 13 Dec Bangladesh time |
 
 The sequence is deliberately aggressive. If evidence acquisition threatens the submission deadline, protect the working prototype and written engineering design first; do not replace missing evidence with invented results.
 
