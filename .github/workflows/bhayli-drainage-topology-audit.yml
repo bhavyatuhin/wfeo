@@ -1,0 +1,86 @@
+name: Bhayli drainage topology evidence audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit_bhayli_drainage_topology.py"
+      - ".github/workflows/bhayli-drainage-topology-audit.yml"
+      - "data/processed/bhayli/engineering/drainage_context_2km_v1/**"
+      - "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson"
+      - "data/processed/bhayli/engineering/candidate_site_prioritisation_v1/candidate_sites_30m.geojson"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wfeo-bhayli-drainage-topology-audit-main
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Build mapped drainage topology evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Install locked project dependencies
+        run: uv sync --project backend --locked
+
+      - name: Run drainage topology regression tests
+        run: uv run --project backend pytest scripts/tests/test_bhayli_drainage_topology.py -q
+
+      - name: Run mapped drainage topology audit
+        run: uv run --project backend python scripts/audit_bhayli_drainage_topology.py
+
+      - name: Validate versioned evidence outputs
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import pandas as pd
+
+          root = Path("data/processed/bhayli/engineering/drainage_topology_audit_v1")
+          summary = json.loads((root / "topology_audit_summary.json").read_text())
+          p1 = pd.read_csv(root / "p1_connectivity_evidence_summary.csv")
+          assert summary["p1_candidate_count"] == 3
+          assert len(p1) == 3
+          assert p1["candidate_id"].nunique() == 3
+          assert summary["field_verified_crossings"] == 0
+          assert summary["field_verified_hydraulic_links"] == 0
+          for name in summary["outputs"]:
+              assert (root / name).is_file(), name
+          assert set(p1["physical_crossing_status"]) == {"UNKNOWN"}
+          assert set(p1["hydraulic_connectivity_status"]) == {"UNKNOWN"}
+          print(json.dumps(summary, indent=2))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bhayli-drainage-topology-audit-v1
+          path: data/processed/bhayli/engineering/drainage_topology_audit_v1/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Commit reproducible topology evidence
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/processed/bhayli/engineering/drainage_topology_audit_v1
+          git commit -m "data: add Bhayli drainage topology evidence audit"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another main update; retrying ($attempt/5)."
+          done
+          exit 1
