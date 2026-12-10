@@ -207,6 +207,7 @@ def build_road_crossings(
 def build_p1_summary(
     candidates: gpd.GeoDataFrame,
     crossings: pd.DataFrame,
+    crossing_points: gpd.GeoDataFrame,
     waterways: gpd.GeoDataFrame,
 ) -> pd.DataFrame:
     rows = []
@@ -217,30 +218,38 @@ def build_p1_summary(
             if not waterways.empty
             else None
         )
-        subset = crossings[
-            crossings["nearest_p1_candidate_id"] == str(candidate["candidate_id"])
-        ] if not crossings.empty else pd.DataFrame()
-        exact = (
-            subset[subset["geometry_intersects"]]
-            if not subset.empty
-            else pd.DataFrame()
-        )
+        nearest_crossing_distance = None
+        nearest_crossing_ref = ""
+        nearest_crossing_road_ref = ""
+        nearest_crossing_class = ""
+        exact_crossings_within_500m = 0
+        if not crossing_points.empty:
+            distances = crossing_points.geometry.distance(point)
+            nearest_index = distances.idxmin()
+            nearest_crossing_distance = float(distances.loc[nearest_index])
+            nearest_row = crossings.iloc[int(nearest_index)]
+            nearest_crossing_ref = str(nearest_row["waterway_osm_ref"])
+            nearest_crossing_road_ref = str(nearest_row["road_osm_ref"])
+            nearest_crossing_class = str(nearest_row["crossing_evidence_class"])
+            exact_mask = crossings["geometry_intersects"].astype(bool)
+            exact_crossing_points = crossing_points.loc[exact_mask.to_numpy()]
+            if not exact_crossing_points.empty:
+                exact_distances = exact_crossing_points.geometry.distance(point)
+                exact_crossings_within_500m = int((exact_distances <= 500).sum())
         rows.append(
             {
                 "candidate_id": candidate["candidate_id"],
                 "osm_road_ids": candidate.get("osm_road_ids", ""),
                 "nearest_mapped_waterway_distance_m": nearest_waterway,
-                "nearby_road_waterway_records_within_15m": int(len(subset)),
-                "exact_mapped_road_waterway_intersections": int(len(exact)),
-                "nearest_crossing_investigation_distance_m": (
-                    float(subset["distance_to_nearest_p1_candidate_m"].min())
-                    if not subset.empty
-                    else None
-                ),
+                "nearest_mapped_road_waterway_crossing_distance_m": nearest_crossing_distance,
+                "nearest_crossing_waterway_osm_ref": nearest_crossing_ref,
+                "nearest_crossing_road_osm_ref": nearest_crossing_road_ref,
+                "nearest_crossing_evidence_class": nearest_crossing_class,
+                "exact_mapped_crossings_within_500m": exact_crossings_within_500m,
                 "crossing_evidence_status": (
-                    "MAPPED_INTERSECTION_REQUIRES_FIELD_CHECK"
-                    if not exact.empty
-                    else "NO_EXACT_MAPPED_INTERSECTION_IN_SCREENED_CONTEXT"
+                    "MAPPED_CROSSINGS_EXIST_IN_CONTEXT_REQUIRES_FIELD_CHECK"
+                    if not crossings.empty
+                    else "NO_MAPPED_ROAD_WATERWAY_RELATION_IN_CONTEXT"
                 ),
                 "physical_crossing_status": "UNKNOWN",
                 "hydraulic_connectivity_status": "UNKNOWN",
@@ -248,111 +257,3 @@ def build_p1_summary(
             }
         )
     return pd.DataFrame(rows)
-
-
-def run_audit() -> dict[str, Any]:
-    if OUTPUT_DIR.exists():
-        raise FileExistsError(
-            f"Refusing to overwrite existing output: {OUTPUT_DIR}"
-        )
-    required = [
-        CONTEXT_DIR / "waterways_2km.geojson",
-        CONTEXT_DIR / "explicit_drainage_candidates_2km.geojson",
-        ROADS_FILE,
-        CANDIDATES_FILE,
-    ]
-    for path in required:
-        if not path.is_file():
-            raise FileNotFoundError(path)
-
-    waterways = gpd.read_file(required[0])
-    explicit_drainage = gpd.read_file(required[1])
-    roads = gpd.read_file(ROADS_FILE)
-    candidates = gpd.read_file(CANDIDATES_FILE)
-    for name, frame in [
-        ("waterways", waterways),
-        ("roads", roads),
-        ("candidates", candidates),
-    ]:
-        if frame.empty or frame.crs is None:
-            raise ValueError(f"{name} layer is empty or has no CRS")
-    if waterways.geometry.geom_type.isin(["LineString", "MultiLineString"]).sum() != len(waterways):
-        raise ValueError("Waterway context must contain only line geometries")
-
-    waterways = waterways.to_crs(CRS).reset_index(drop=True)
-    roads = roads.to_crs(CRS).reset_index(drop=True)
-    candidates = candidates[
-        candidates["candidate_id"].isin(P1_IDS)
-    ].to_crs(CRS).reset_index(drop=True)
-    explicit_drainage = explicit_drainage.to_crs(CRS).reset_index(drop=True)
-    if set(candidates["candidate_id"]) != P1_IDS:
-        raise ValueError("All three required P1 candidate IDs must be present")
-
-    topology = build_waterway_topology(waterways)
-    crossings, crossing_points = build_road_crossings(
-        roads, waterways, candidates
-    )
-    p1_summary = build_p1_summary(candidates, crossings, waterways)
-
-    OUTPUT_DIR.mkdir(parents=True)
-    topology.to_csv(OUTPUT_DIR / "waterway_topology_relations.csv", index=False)
-    crossings.to_csv(OUTPUT_DIR / "road_waterway_crossing_candidates.csv", index=False)
-    p1_summary.to_csv(OUTPUT_DIR / "p1_connectivity_evidence_summary.csv", index=False)
-    crossing_points.to_file(
-        OUTPUT_DIR / "road_waterway_crossing_candidates.geojson",
-        driver="GeoJSON",
-    )
-
-    exact_crossings = (
-        crossings[crossings["geometry_intersects"]]
-        if not crossings.empty
-        else pd.DataFrame()
-    )
-    summary = {
-        "study_area": "Bhayli, Vadodara, India",
-        "audit_version": "v1",
-        "processed_utc": datetime.now(timezone.utc).isoformat(),
-        "metric_crs": CRS,
-        "inputs": {
-            str(path.relative_to(ROOT)): sha256_file(path)
-            for path in required
-        },
-        "mapped_waterway_line_count": int(len(waterways)),
-        "mapped_road_segment_count": int(len(roads)),
-        "explicit_drainage_candidate_count": int(len(explicit_drainage)),
-        "waterway_pair_relations_with_intersection_or_gap_le_0_5m": int(len(topology)),
-        "waterway_pair_exact_geometry_intersections": int(
-            topology["geometry_intersects"].sum()
-        ) if not topology.empty else 0,
-        "road_waterway_pairs_within_15m": int(len(crossings)),
-        "road_waterway_exact_geometry_intersections": int(len(exact_crossings)),
-        "road_waterway_nearby_nonintersections": int(
-            len(crossings) - len(exact_crossings)
-        ),
-        "field_verified_crossings": 0,
-        "field_verified_hydraulic_links": 0,
-        "p1_candidate_count": int(len(candidates)),
-        "interpretation_rules": [
-            "A geometric line intersection is a mapped crossing-investigation lead, not a verified physical crossing.",
-            "Bridge, tunnel and layer tags are context only; they do not prove a water passage or hydraulic connection.",
-            "Near-crossing records within 15 m are proximity candidates and are not intersections.",
-            "Waterway line intersections are map-topology evidence only; flow direction and hydraulic continuity remain unknown.",
-            "No feature is field verified by this audit.",
-            "No drainage capacity, discharge, flood depth, overtopping or road passability is calculated.",
-            "OSM absence is not evidence of physical absence."
-        ],
-        "outputs": [
-            "waterway_topology_relations.csv",
-            "road_waterway_crossing_candidates.csv",
-            "road_waterway_crossing_candidates.geojson",
-            "p1_connectivity_evidence_summary.csv",
-        ],
-    }
-    (OUTPUT_DIR / "topology_audit_summary.json").write_text(
-        json.dumps(summary, indent=2), encoding="utf-8"
-    )
-    return summary
-
-
-if __name__ == "__main__":
-    print(json.dumps(run_audit(), indent=2))
