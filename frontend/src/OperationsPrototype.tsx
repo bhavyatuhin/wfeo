@@ -131,7 +131,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
         route.facility_to_origin_closure_status, route.facility_to_origin_closure_distance_m,
         route.facility_to_origin_detour_m, route.facility_to_origin_detour_percent, route.facility_to_origin_effect,
       ]);
-      body = [headers, ...rows].map((row) => row.map(quote).join(",")).join("\\r\\n");
+      body = [headers, ...rows].map((row) => row.map(quote).join(",")).join("\r\n");
       mime = "text/csv;charset=utf-8";
       extension = "csv";
     }
@@ -280,7 +280,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
                   <td>{route.origin_to_facility_baseline_distance_m === null ? "—" : `${Math.round(route.origin_to_facility_baseline_distance_m)} m`}</td>
                   <td>{route.origin_to_facility_closure_status === "unreachable" ? "UNREACHABLE" : route.origin_to_facility_closure_distance_m === null ? "—" : `${Math.round(route.origin_to_facility_closure_distance_m)} m`}</td>
                   <td>{route.origin_to_facility_detour_m === null ? "—" : `${Math.round(route.origin_to_facility_detour_m)} m`}</td>
-                  <td>{route.origin_to_facility_effect.replaceAll("_", " ").toUpperCase()}</td>
+                  <td>{route.origin_to_facility_effect.replace(/_/g, " ").toUpperCase()}</td>
                   <td>{Math.round(route.facility_snap_distance_m)} m</td>
                 </tr>)}
               </tbody></table></div>
