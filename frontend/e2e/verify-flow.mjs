@@ -79,7 +79,7 @@ async function openOperations(studyId) {
   }
   await impactFilter.selectOption('all');
 
-  const candidates = workspace.locator('.network-candidate-list input[type="checkbox"]);
+  const candidates = workspace.locator('.network-candidate-list input[type="checkbox"]');
   await candidates.first().waitFor({ state: 'visible' });
   assert.ok(await candidates.count() >= 2, `${studyId}: fewer than two closure candidates loaded`);
 
