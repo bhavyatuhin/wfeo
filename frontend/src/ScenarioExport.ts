@@ -13,7 +13,7 @@ export type FacilityImpactExportRow = {
 };
 
 export type ScenarioExport = {
-  schemaVersion: 3;
+  schemaVersion: 4;
   generatedAt: string;
   studyArea: { id: string; name: string };
   origin: { longitude: number; latitude: number; roadSnapOffsetM: number };
