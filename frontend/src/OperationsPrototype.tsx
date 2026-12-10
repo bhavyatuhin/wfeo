@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchNetworkScenarios, runNetworkScenario, type NetworkScenarioResult } from "./api";
 
 type AlertState = "unknown" | "normal" | "watch" | "warning";
@@ -32,6 +32,20 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
   const [serverError, setServerError] = useState<string | null>(null);
   const [serverResult, setServerResult] = useState<NetworkScenarioResult | null>(null);
   const [serverFacilitySearch, setServerFacilitySearch] = useState("");
+  const serverRequestRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    serverRequestRef.current?.abort();
+    serverRequestRef.current = null;
+    setServerRunning(false);
+    setServerError(null);
+    setServerResult(null);
+    setServerFacilitySearch("");
+    return () => {
+      serverRequestRef.current?.abort();
+      serverRequestRef.current = null;
+    };
+  }, [isBhayli, apiBase]);
   const [log, setLog] = useState<string[]>([
     "Prototype session opened · synthetic input only · no live device connected",
   ]);
@@ -79,26 +93,34 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
 
   async function runReproducibleScenario() {
     if (serverRunning) return;
+    const controller = new AbortController();
+    serverRequestRef.current?.abort();
+    serverRequestRef.current = controller;
     setServerRunning(true);
     setServerError(null);
     setServerResult(null);
     const scenarioId = isBhayli ? "bhayli_ford" : "savar_n5_2023";
     try {
-      const catalog = await fetchNetworkScenarios(apiBase);
+      const catalog = await fetchNetworkScenarios(apiBase, controller.signal);
       const scenario = catalog.scenarios.find((item) => item.scenario_id === scenarioId);
       if (!scenario) throw new Error(`The backend does not advertise scenario "${scenarioId}".`);
       if (!scenario.available) {
         throw new Error(`Scenario inputs are unavailable: ${scenario.missing_inputs.join(", ") || "required files missing"}`);
       }
-      const result = await runNetworkScenario(scenarioId, apiBase);
+      const result = await runNetworkScenario(scenarioId, apiBase, controller.signal);
+      if (controller.signal.aborted) return;
       setServerResult(result);
       addLog(`Backend recomputation completed · ${result.facility_count} mapped facilities · ${result.closure.physical_segments_removed} physical segment(s) removed in hypothetical scenario`);
     } catch (error) {
+      if (controller.signal.aborted) return;
       const message = error instanceof Error ? error.message : "Unknown backend error.";
       setServerError(message);
       addLog(`Backend scenario unavailable · ${message}`);
     } finally {
-      setServerRunning(false);
+      if (serverRequestRef.current === controller) {
+        serverRequestRef.current = null;
+        setServerRunning(false);
+      }
     }
   }
 

@@ -5,7 +5,7 @@ import OperationsPrototype from "./OperationsPrototype";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("OperationsPrototype", () => {
-  it("starts unknown, explains static capabilities, and makes no backend requests", () => {
+  it("starts unknown, exposes the explicit server action, and makes no backend requests", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
@@ -152,6 +152,21 @@ describe("OperationsPrototype", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock.mock.calls[0][0]).toBe("https://api.example.test/api/network/scenarios");
     expect(fetchMock.mock.calls[1][0]).toBe("https://api.example.test/api/network/scenarios/savar_n5_2023/run");
+  });
+
+  it("aborts an in-flight scenario and clears results when the study area changes", () => {
+    const fetchMock = vi.fn((_input: RequestInfo | URL, _init?: RequestInit) => new Promise<Response>(() => undefined));
+    vi.stubGlobal("fetch", fetchMock);
+    const { rerender } = render(<OperationsPrototype studyName="Savar, Bangladesh" isBhayli={false} />);
+    fireEvent.click(screen.getByRole("button", { name: "Run Savar N5 server scenario" }));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const signal = fetchMock.mock.calls[0][1]?.signal as AbortSignal;
+    expect(signal.aborted).toBe(false);
+
+    rerender(<OperationsPrototype studyName="Bhayli, Vadodara, India" isBhayli />);
+    expect(signal.aborted).toBe(true);
+    expect(screen.getByRole("button", { name: "Run Bhayli ford server scenario" })).toBeEnabled();
+    expect(screen.queryByLabelText("Server-side network scenario result")).not.toBeInTheDocument();
   });
 
   it("reports unavailable backend inputs without presenting a scenario result", async () => {
