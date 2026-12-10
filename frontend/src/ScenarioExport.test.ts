@@ -7,6 +7,7 @@ const report: ScenarioExport = {
   origin: { longitude: 90.2, latitude: 23.8, roadSnapOffsetM: 12 },
   depthScenario: { modelId: 'pregnolato-2017', citation: 'Pregnolato et al. (2017)', doi: '10.1016/j.trd.2017.06.020', equation: 'v(w)', assumedStandingWaterDepthMm: 100, selectedExposedLinkCount: 1, slowedLinkCount: 1, impassableLinkCount: 0, depthSource: 'scenario_assumption', localCalibrationStatus: 'not-calibrated', flowVelocityStatus: 'not-modelled', interpretation: 'Hypothetical depth scenario.' },
   scenario: { type: 'hypothetical-road-closure', conditionPreset: 'manual', conditionLabel: 'Manual link selection', selectionRule: 'Operator-selected links.', candidateCounts: { stable: 1, sensitivity: 0, selected: 1 }, closureLinkKeys: ['way/123'], selectedClosureCount: 1, disconnectedFacilityCount: 1, detouredFacilityCount: 2, facilityCount: 3, interpretation: 'Hypothetical network stress test.' },
+  interventionRankingRule: 'Disconnected facilities, then aggregate detour, then exposure overlap.',
   selectedLinkScreening: [],
   facilityImpacts: [{ id: 'h1', name: 'Clinic, North', category: 'clinic', baselineDistanceM: 1000, disruptedDistanceM: null, deltaM: null, snapOffsetM: 18, baselineTravelTimeMinutes: 3, depthAdjustedTravelTimeMinutes: 4, travelTimeDeltaMinutes: 1, impact: 'DISCONNECTED' }],
 };
@@ -18,6 +19,7 @@ describe('scenario exports', () => {
     expect(parsed.depthScenario.localCalibrationStatus).toBe('not-calibrated');
     expect(parsed.depthScenario.assumedStandingWaterDepthMm).toBe(100);
     expect(parsed.scenario.conditionPreset).toBe('manual');
+    expect(parsed.interventionRankingRule).toContain('aggregate detour');
     expect(parsed.scenario.closureLinkKeys).toEqual(['way/123']);
     expect(parsed.facilityImpacts[0].disruptedDistanceM).toBeNull();
     expect(parsed.studyArea.id).toBe('savar');
