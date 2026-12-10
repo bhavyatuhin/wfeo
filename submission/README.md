@@ -10,4 +10,4 @@ This folder contains the current submission artefacts:
 
 Supporting engineering documents: [Technical design](../docs/TECHNICAL_DESIGN.md), [Feasibility study](../docs/FEASIBILITY_STUDY.md), and [challenge execution plan](../SUBMISSION_EXECUTION_PLAN.md).
 
-The draft is not final until all figures, links, team details, prototype screenshots, five-minute video, team photo and official Zealous fields are checked. The prototype uses synthetic test readings; do not remove those evidence boundaries.
+The written submission and video must match the current prototype: browser-side selected-link network recomputation and the separate FastAPI actions for two fixed Savar/Bhayli reference scenarios. The facility results and scenario assumptions are exportable. Synthetic sensor readings and the field-check action remain demo-only; there is no live sensor-to-network connection or persistent operational log. The package is not final until all figures, source links, team eligibility/registration, prototype screenshots, five-minute video, team photo and official Zealous fields are checked.
