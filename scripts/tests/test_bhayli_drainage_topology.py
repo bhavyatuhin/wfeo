@@ -143,6 +143,19 @@ class BhayliDrainageTopologyTests(unittest.TestCase):
             result.iloc[0]["exact_mapped_crossings_within_500m"], 1
         )
 
+    def test_runner_entrypoint_is_importable(self):
+        runner_path = (
+            Path(__file__).resolve().parents[1]
+            / "run_bhayli_drainage_topology_audit.py"
+        )
+        runner_spec = importlib.util.spec_from_file_location(
+            "run_bhayli_drainage_topology_audit", runner_path
+        )
+        runner = importlib.util.module_from_spec(runner_spec)
+        assert runner_spec and runner_spec.loader
+        runner_spec.loader.exec_module(runner)
+        self.assertTrue(callable(runner.run_audit))
+
 
 if __name__ == "__main__":
     unittest.main()
