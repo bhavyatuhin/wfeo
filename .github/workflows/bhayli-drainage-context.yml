@@ -1,0 +1,86 @@
+name: Bhayli drainage connectivity evidence register
+
+on:
+  workflow_dispatch:
+    inputs:
+      buffer_m:
+        description: "Context buffer around the project boundary (metres)"
+        required: true
+        default: "2000"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/extract_bhayli_drainage_context.py"
+      - ".github/workflows/bhayli-drainage-context.yml"
+      - "data/raw/osm_extracts/western-zone-latest.osm.pbf"
+      - "data/processed/bhayli/engineering/candidate_site_prioritisation_v1/candidate_sites_30m.geojson"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wfeo-bhayli-drainage-context-main
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: astral-sh/setup-uv@v5
+      - name: Install locked project dependencies
+        run: uv sync --project backend --locked
+      - name: Hydrate only the required regional OSM extract
+        shell: bash
+        run: |
+          git lfs install
+          git lfs pull --include="data/raw/osm_extracts/western-zone-latest.osm.pbf"
+          test -s data/raw/osm_extracts/western-zone-latest.osm.pbf
+          if head -c 80 data/raw/osm_extracts/western-zone-latest.osm.pbf | grep -q "version https://git-lfs.github.com/spec"; then
+            echo "OSM PBF is still an LFS pointer."
+            exit 1
+          fi
+      - name: Run buffered drainage context extraction
+        env:
+          BUFFER_M: ${{ github.event.inputs.buffer_m || '2000' }}
+        run: |
+          uv run --project backend python scripts/extract_bhayli_drainage_context.py --buffer-m "$BUFFER_M"
+      - name: Validate evidence outputs
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("data/processed/bhayli/engineering/drainage_context_2km_v1")
+          summary = json.loads((root / "drainage_context_summary.json").read_text())
+          assert summary["p1_candidate_count"] == 3
+          assert summary["field_verified_assets"] == 0
+          assert summary["field_verified_connectivity_links"] == 0
+          for name in summary["outputs"]:
+              assert (root / name).is_file(), name
+          print(json.dumps(summary, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bhayli-drainage-context-2km-v1
+          path: data/processed/bhayli/engineering/drainage_context_2km_v1/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Commit reproducible evidence register
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/processed/bhayli/engineering/drainage_context_2km_v1
+          git commit -m "data: add Bhayli buffered drainage evidence register"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another main update; retrying ($attempt/5)."
+          done
+          exit 1
