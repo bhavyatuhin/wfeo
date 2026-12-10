@@ -5,18 +5,17 @@ Use this runbook to prepare a clean, repeatable five-minute recording. The two n
 ## 1. Preflight
 
 1. Use a clean browser window and a stable internet connection.
-2. Start the backend and frontend from a hydrated repository clone:
+2. From the repository root, hydrate the data and install dependencies:
    ```bash
    git lfs install
    git lfs pull
    make setup
-   make backend
-   make frontend
    ```
-3. Confirm the API health endpoint responds at `http://localhost:8000/api/health`.
-4. Open the frontend at `http://localhost:5173`.
-5. If the API is hosted separately, set `VITE_API_URL` for the frontend build and include the exact frontend origin in the backend `CORS_ORIGINS` allowlist.
-6. In a clean browser, confirm both Savar and Bhayli study data load. Do not start recording until the map, Network Analysis workspace and Operations panel are ready.
+3. Open two terminal windows. Run `make backend` in the first and `make frontend` in the second.
+4. Confirm the API health endpoint responds at `http://localhost:8000/api/health`.
+5. Open the frontend at `http://localhost:5173`.
+6. If the API is hosted separately, set `VITE_API_URL` for the frontend build and include the exact frontend origin in the backend `CORS_ORIGINS` allowlist.
+7. In a clean browser, confirm both Savar and Bhayli study data load. Do not start recording until the map, Network Analysis workspace and Operations panel are ready.
 
 ## 2. Demonstrate the synthetic monitoring state machine
 
