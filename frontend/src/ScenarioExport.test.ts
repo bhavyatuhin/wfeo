@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildFacilityImpactCsv, buildScenarioJson, type ScenarioExport } from './ScenarioExport';
 
 const report: ScenarioExport = {
-  schemaVersion: 3, generatedAt: '2026-12-09T12:00:00.000Z',
+  schemaVersion: 4, generatedAt: '2026-12-09T12:00:00.000Z',
   studyArea: { id: 'savar', name: 'Savar' },
   origin: { longitude: 90.2, latitude: 23.8, roadSnapOffsetM: 12 },
   depthScenario: { modelId: 'pregnolato-2017', citation: 'Pregnolato et al. (2017)', doi: '10.1016/j.trd.2017.06.020', equation: 'v(w)', assumedStandingWaterDepthMm: 100, selectedExposedLinkCount: 1, slowedLinkCount: 1, impassableLinkCount: 0, depthSource: 'scenario_assumption', localCalibrationStatus: 'not-calibrated', flowVelocityStatus: 'not-modelled', interpretation: 'Hypothetical depth scenario.' },
