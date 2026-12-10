@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { fetchNetworkScenarios, runNetworkScenario, type NetworkScenarioResult } from "./api";
 
 type AlertState = "unknown" | "normal" | "watch" | "warning";
 
@@ -19,7 +20,7 @@ function classify(samples: number[], watch: number, warning: number): AlertState
   return "normal";
 }
 
-export default function OperationsPrototype({ studyName, onScenarioResult }: Props) {
+export default function OperationsPrototype({ studyName, isBhayli, apiBase = "", onScenarioResult }: Props) {
   const [reading, setReading] = useState(18);
   const [watchThreshold, setWatchThreshold] = useState(30);
   const [warningThreshold, setWarningThreshold] = useState(45);
@@ -27,6 +28,9 @@ export default function OperationsPrototype({ studyName, onScenarioResult }: Pro
   const [sensorAvailable, setSensorAvailable] = useState(true);
   const [reviewed, setReviewed] = useState(false);
   const [fieldChecked, setFieldChecked] = useState(false);
+  const [serverRunning, setServerRunning] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [serverResult, setServerResult] = useState<NetworkScenarioResult | null>(null);
   const [log, setLog] = useState<string[]>([
     "Prototype session opened · synthetic input only · no live device connected",
   ]);
@@ -70,6 +74,31 @@ export default function OperationsPrototype({ studyName, onScenarioResult }: Pro
   function completeFieldCheck() {
     setFieldChecked(true);
     addLog("Field-check step completed in prototype · not a real inspection");
+  }
+
+  async function runReproducibleScenario() {
+    if (serverRunning) return;
+    setServerRunning(true);
+    setServerError(null);
+    setServerResult(null);
+    const scenarioId = isBhayli ? "bhayli_ford" : "savar_n5_2023";
+    try {
+      const catalog = await fetchNetworkScenarios(apiBase);
+      const scenario = catalog.scenarios.find((item) => item.scenario_id === scenarioId);
+      if (!scenario) throw new Error(`The backend does not advertise scenario "${scenarioId}".`);
+      if (!scenario.available) {
+        throw new Error(`Scenario inputs are unavailable: ${scenario.missing_inputs.join(", ") || "required files missing"}`);
+      }
+      const result = await runNetworkScenario(scenarioId, apiBase);
+      setServerResult(result);
+      addLog(`Backend recomputation completed · ${result.facility_count} mapped facilities · ${result.closure.physical_segments_removed} physical segment(s) removed in hypothetical scenario`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown backend error.";
+      setServerError(message);
+      addLog(`Backend scenario unavailable · ${message}`);
+    } finally {
+      setServerRunning(false);
+    }
   }
 
   function completeRecovery() {
@@ -169,12 +198,33 @@ export default function OperationsPrototype({ studyName, onScenarioResult }: Pro
         <article className="ops-card ops-network">
           <div className="ops-card-head">
             <div><span className="ops-step">04 / PRESERVE ACCESS</span><h3>Road-network response</h3></div>
-            <span className="ops-tag">STATIC WORKSPACE</span>
+            <span className="ops-tag">BACKEND RECOMPUTATION</span>
           </div>
-          <p className="ops-muted">This GitHub-hosted workspace uses committed study data and does not contact a backend service.</p>
-          <div className="ops-placeholder" role="status">
-            Live road-closure recomputation is not available in this static build. The map layers, measurements, study selection and demonstration workflow remain usable.
-          </div>
+          <p className="ops-muted">Run the committed, versioned study scenario through the FastAPI service. This independently rebuilds the directed road graph and recomputes baseline and post-closure routes; it does not use the synthetic sensor readings above.</p>
+          <button className="ops-primary" type="button" onClick={runReproducibleScenario} disabled={serverRunning}>
+            {serverRunning ? "Recomputing network…" : `Run ${isBhayli ? "Bhayli ford" : "Savar N5"} server scenario`}
+          </button>
+          {serverError && <p className="ops-error" role="alert">Backend scenario could not run: {serverError}. Check the API service and VITE_API_URL configuration.</p>}
+          {serverResult && <div className="ops-placeholder ops-server-result" role="status" aria-label="Server-side network scenario result">
+            <strong>Server recomputation complete · {new Date(serverResult.generated_utc).toLocaleString()}</strong>
+            <span>Graph: {serverResult.graph.nodes.toLocaleString()} nodes · {serverResult.graph.directed_edges.toLocaleString()} directed edges</span>
+            <span>Closure assumption: OSM way {serverResult.closure.way_id} · {serverResult.closure.physical_segments_removed} physical segment(s) removed · {serverResult.closure.total_removed_edge_length_m.toFixed(1)} m</span>
+            <div className="ops-server-directions">
+              {(["origin_to_facility", "facility_to_origin"] as const).map((direction) => {
+                const summary = serverResult.directions[direction];
+                return <div key={direction}>
+                  <b>{direction === "origin_to_facility" ? "Origin → facilities" : "Facilities → origin"}</b>
+                  <span>{summary.closure_reachable}/{serverResult.facility_count} reachable · {summary.newly_unreachable} newly unreachable · {summary.facilities_with_longer_routes} longer routes</span>
+                  <span>Median detour among affected routes: {summary.median_detour_m_affected_routes === null ? "—" : `${summary.median_detour_m_affected_routes.toFixed(1)} m`}</span>
+                </div>;
+              })}
+            </div>
+            <span>Snap method: mapped points or polygon representative points; network distance only, not travel time.</span>
+            <details><summary>Scenario limitations</summary><ul>{serverResult.limitations.map((limitation, index) => <li key={index}>{limitation}</li>)}</ul></details>
+          </div>}
+          {!serverResult && !serverError && <div className="ops-placeholder" role="status">
+            No server scenario has been run in this session. The static map analysis remains available independently; this action requires a reachable backend with committed study inputs.
+          </div>}
           <button className="ops-secondary" type="button" onClick={completeRecovery} disabled={!reviewed && !fieldChecked}>
             Reset demonstration workflow
           </button>

@@ -14,6 +14,10 @@ The FastAPI endpoints documented below are a separate server-side implementation
 - **POST /api/network/scenarios/savar_n5_2023/run** — rebuild the Savar directed road graph, remove the configured N5 segment, and recompute routes to the 95 mapped healthcare features.
 - **POST /api/network/scenarios/bhayli_ford/run** — rebuild the Bhayli directed road graph, remove the configured mapped-ford way, and recompute routes to the mapped healthcare/emergency features in the 2 km buffer (88 in the current extract).
 
+## Browser integration
+
+The Operations workspace uses `VITE_API_URL` as the API base URL. Leave it empty for a same-origin API or local Vite proxy; set it to the deployed FastAPI origin for a separately hosted frontend. The API's `CORS_ORIGINS` setting must include the exact frontend origin when the services are on different origins. The UI makes no network-scenario request until the operator explicitly selects **Run Savar N5 server scenario** or **Run Bhayli ford server scenario**. These are fixed, versioned reference scenarios; arbitrary road-link selection and combined-closure analysis remain in the browser Network Analysis workspace.
+
 ## Local run
 
 From the repository root:

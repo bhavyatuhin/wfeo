@@ -2129,6 +2129,24 @@ input.select {
   text-align: center;
 }
 
+.ops-placeholder.ops-server-result {
+  display: grid;
+  justify-items: stretch;
+  gap: 8px;
+  min-height: 0;
+  text-align: left;
+}
+.ops-server-result > strong { color: var(--signal); }
+.ops-server-result > span,
+.ops-server-directions span { color: var(--text-dim); font-size: 11px; line-height: 1.5; }
+.ops-server-directions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ops-server-directions > div { display: grid; gap: 4px; padding: 9px; border: 1px solid var(--line); background: var(--bg-0); }
+.ops-server-directions b { color: var(--text); font-size: 11px; }
+.ops-server-result details { border-top: 1px solid var(--line); padding-top: 7px; color: var(--text-dim); font-size: 11px; }
+.ops-server-result summary { cursor: pointer; color: var(--signal); }
+.ops-server-result ul { margin: 7px 0 0; padding-left: 18px; line-height: 1.5; }
+@media (max-width: 700px) { .ops-server-directions { grid-template-columns: 1fr; } }
+
 .ops-footer-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.8fr);

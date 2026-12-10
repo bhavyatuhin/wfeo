@@ -13,7 +13,7 @@ describe("OperationsPrototype", () => {
 
     expect(screen.getByText("UNKNOWN")).toBeInTheDocument();
     expect(screen.getByText("No sample recorded in this session.")).toBeInTheDocument();
-    expect(screen.getByText(/does not contact a backend service/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Run Savar N5 server scenario" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Acknowledge advisory" })).toBeDisabled();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -100,4 +100,56 @@ describe("OperationsPrototype", () => {
     expect(onScenarioResult).toHaveBeenCalledWith(null);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it("runs the committed scenario through the backend only after operator action", async () => {
+    const result = {
+      scenario_id: "savar_n5_2023",
+      scenario_name: "Savar N5 reported-event segment",
+      study_id: "savar",
+      generated_utc: "2026-12-10T18:00:00Z",
+      scenario_assumption: "Hypothetical full closure of the selected mapped road segment.",
+      origin: { node_id: "123", snap_distance_m: 4, location_basis: "mapped event landmark proxy" },
+      closure: { way_id: "384957857", directed_edges_removed: 1, physical_segments_removed: 1, total_removed_edge_length_m: 111.08, oneway_tags: ["yes"] },
+      graph: { nodes: 5537, directed_edges: 11583, directed_edges_after_closure: 11582, skipped_road_features: 0, nodes_spread_over_1m: 0, maximum_node_coordinate_spread_m: 0 },
+      facility_count: 95,
+      directions: {
+        origin_to_facility: { baseline_reachable: 95, closure_reachable: 95, newly_unreachable: 0, facilities_with_longer_routes: 30, median_detour_m_all_routes: 0, median_detour_m_affected_routes: 322.77, maximum_detour_m: 800 },
+        facility_to_origin: { baseline_reachable: 93, closure_reachable: 93, newly_unreachable: 0, facilities_with_longer_routes: 0, median_detour_m_all_routes: 0, median_detour_m_affected_routes: null, maximum_detour_m: null },
+      },
+      routes: [],
+      route_geometries: { type: "FeatureCollection", features: [] },
+      limitations: ["Hypothetical road closure only.", "Network distance only; not travel time."],
+      input_paths: {},
+    };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ scenarios: [{ scenario_id: "savar_n5_2023", available: true, missing_inputs: [] }] }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => result });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<OperationsPrototype studyName="Savar, Bangladesh" isBhayli={false} apiBase="https://api.example.test" />);
+    expect(fetchMock).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Run Savar N5 server scenario" }));
+
+    expect(await screen.findByText(/Server recomputation complete/)).toBeInTheDocument();
+    expect(screen.getByText(/95 mapped facilities/)).toBeInTheDocument();
+    expect(screen.getByText(/30 longer routes/)).toBeInTheDocument();
+    expect(screen.getByText(/Hypothetical road closure only/)).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0][0]).toBe("https://api.example.test/api/network/scenarios");
+    expect(fetchMock.mock.calls[1][0]).toBe("https://api.example.test/api/network/scenarios/savar_n5_2023/run");
+  });
+
+  it("reports unavailable backend inputs without presenting a scenario result", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ scenarios: [{ scenario_id: "bhayli_ford", available: false, missing_inputs: ["roads.geojson"] }] }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<OperationsPrototype studyName="Bhayli, Vadodara, India" isBhayli />);
+    fireEvent.click(screen.getByRole("button", { name: "Run Bhayli ford server scenario" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Scenario inputs are unavailable/);
+    expect(screen.queryByLabelText("Server-side network scenario result")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
 });
