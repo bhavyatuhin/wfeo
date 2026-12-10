@@ -194,13 +194,13 @@ def build_road_crossings(
     if point_features:
         points = gpd.GeoDataFrame(
             point_features, geometry="geometry", crs=CRS
-        ).to_crs("EPSG:4326")
+        )
     else:
         points = gpd.GeoDataFrame(
             columns=["crossing_evidence_class", "geometry"],
             geometry="geometry",
             crs=CRS,
-        ).to_crs("EPSG:4326")
+        )
     return pd.DataFrame(rows), points
 
 
