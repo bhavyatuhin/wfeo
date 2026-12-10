@@ -80,7 +80,7 @@ The official Challenge 4 page requires a response to disruption from shocks and 
 
 | WFEO criterion | Weight | What judges need to see | Evidence / gap |
 |---|---:|---|---|
-| Innovation and creativity | 15% | A joined-up monitoring → verification → access-continuity workflow, not only a map | Proposed R-ACCESS architecture; implement the full demonstrable workflow |
+| Innovation and creativity | 15% | A joined-up monitoring → verification → access-continuity workflow, not only a map | R-ACCESS architecture, browser-side disruption analysis, on-demand backend recomputation and a separate human-review demonstration; live sensor integration remains proposed |
 | Engineering design and technical quality | 20% | Traceable inputs, clear algorithms, robust network analysis, alert logic, uncertainty and tests | Existing GIS/network foundation and CI; catchment sensitivity and field verification remain limitations |
 | Technical feasibility and practical implementation | 20% | Real components, deployment steps, operating roles, communications fallback and maintenance | Component architecture can be specified; installation site, threshold calibration and authority approval are not established |
 | Affordability and sustainability | 15% | Transparent bill of materials, low-power design, repairability, recurring costs and lifecycle assumptions | An indicative hardware BOM exists; site-specific installation, power sizing, connectivity, commissioning, maintenance and lifecycle costs remain incomplete |
