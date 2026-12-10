@@ -60,7 +60,26 @@ async function openOperations(studyId) {
   await workspace.getByText(/Live recalculation from [1-9][0-9,]* boundary-weighted population cells/i).waitFor({ state: 'visible', timeout: 60_000 });
   await workspace.locator('.network-matrix tbody tr').first().waitFor({ state: 'visible' });
 
-  const candidates = workspace.locator('.network-candidate-list input[type="checkbox"]');
+  const matrixRows = workspace.locator('.network-matrix tbody tr');
+  const initialMatrixCount = await matrixRows.count();
+  assert.ok(initialMatrixCount > 0, `${studyId}: facility impact matrix is empty`);
+  const firstFacilityName = (await matrixRows.first().locator('td').first().textContent())?.trim();
+  assert.ok(firstFacilityName, `${studyId}: first facility row has no name`);
+  const facilitySearch = workspace.getByRole('searchbox', { name: 'Search facilities' });
+  await facilitySearch.fill(firstFacilityName);
+  assert.ok(await matrixRows.count() >= 1, `${studyId}: facility name search returned no row`);
+  assert.ok(((await matrixRows.first().textContent()) ?? '').includes(firstFacilityName));
+  await facilitySearch.fill('');
+  const impactFilter = workspace.getByRole('combobox', { name: 'Filter facility impacts' });
+  await impactFilter.selectOption('disconnected');
+  const disconnectedRows = await matrixRows.count();
+  assert.ok(disconnectedRows <= initialMatrixCount);
+  for (let index = 0; index < disconnectedRows; index++) {
+    assert.equal(await matrixRows.nth(index).locator('[data-impact]').getAttribute('data-impact'), 'critical');
+  }
+  await impactFilter.selectOption('all');
+
+  const candidates = workspace.locator('.network-candidate-list input[type="checkbox"]);
   await candidates.first().waitFor({ state: 'visible' });
   assert.ok(await candidates.count() >= 2, `${studyId}: fewer than two closure candidates loaded`);
 
