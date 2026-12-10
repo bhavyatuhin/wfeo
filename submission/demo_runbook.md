@@ -23,7 +23,7 @@ Use this runbook to prepare a clean, repeatable five-minute recording. The two n
 2. In the water-level input control, set the test value to 50 cm.
 3. Select **Add synthetic sample** three times. The state should move from UNKNOWN to WARNING under the illustrative 30 cm watch / 45 cm warning thresholds.
 4. Select **Acknowledge advisory**, then **Record demo field check**.
-5. Select **Simulate stale reading**. The state must return to UNKNOWN until a fresh sample is added. Also select **Simulate feed outage** to show the independent feed-loss path to UNKNOWN.
+5. Select **Simulate stale reading**. The state must return to UNKNOWN until a fresh sample is added. Add one fresh sample to restore the test alert state, then select **Simulate feed outage** to show the independent feed-loss path to UNKNOWN.
 6. State explicitly that the values and thresholds are synthetic/uncalibrated, the field-check action is not a real inspection, and the sample stream is not connected to routing.
 
 ## 3. Demonstrate browser-side network recomputation
