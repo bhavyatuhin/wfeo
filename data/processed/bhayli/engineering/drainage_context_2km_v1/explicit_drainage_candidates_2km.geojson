@@ -1,0 +1,9 @@
+{
+"type": "FeatureCollection",
+"name": "explicit_drainage_candidates_2km",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "id": 1569986609, "lon": null, "lat": null, "visible": true, "version": 1, "timestamp": 1792489769, "changeset": null, "natural": null, "man_made": null, "osm_type": "way", "waterway": "canal", "water": null, "landuse": null, "residential": null, "tunnel": "culvert", "covered": null, "nodes": [ 14302393147, 14302393156 ], "drainage_candidate_type": "mapped_culvert_tunnel", "drainage_evidence_tags": "tunnel=culvert" }, "geometry": { "type": "LineString", "coordinates": [ [ 73.1451353, 22.2596654 ], [ 73.1450187, 22.2598292 ] ] } },
+{ "type": "Feature", "properties": { "id": 1569986622, "lon": null, "lat": null, "visible": true, "version": 1, "timestamp": 1792489769, "changeset": null, "natural": null, "man_made": null, "osm_type": "way", "waterway": "canal", "water": null, "landuse": null, "residential": null, "tunnel": "culvert", "covered": null, "nodes": [ 14302393164, 14302393165 ], "drainage_candidate_type": "mapped_culvert_tunnel", "drainage_evidence_tags": "tunnel=culvert" }, "geometry": { "type": "LineString", "coordinates": [ [ 73.143693, 22.2618684 ], [ 73.1438023, 22.2617071 ] ] } }
+]
+}

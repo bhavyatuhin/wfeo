@@ -1,0 +1,40 @@
+{
+  "study_area": "Bhayli, Vadodara, India",
+  "boundary_file": "data/boundaries/bhayli_study_area.geojson",
+  "boundary_status": "Project-defined candidate polygon; not an official administrative boundary",
+  "source": "OpenStreetMap contributors via Geofabrik regional PBF",
+  "source_file": "data/raw/osm_extracts/western-zone-latest.osm.pbf",
+  "source_sha256": "7f0993add9ace818f7f43a7f92cff580cecedd1d0afff52ac66f5017af0be909",
+  "source_license": "Open Database License (ODbL) 1.0",
+  "attribution": "\u00a9 OpenStreetMap contributors",
+  "processed_utc": "2026-12-10T14:24:52.344289+00:00",
+  "metric_crs": "EPSG:32643",
+  "context_buffer_m": 2000.0,
+  "geometry_policy": "Retain complete mapped geometries intersecting the buffered study area; do not clip features to the project boundary.",
+  "raw_water_related_feature_count": 93,
+  "mapped_waterway_line_count": 7,
+  "mapped_waterbody_count": 6,
+  "explicit_drainage_candidate_count": 2,
+  "drainage_candidate_types": {
+    "mapped_culvert_tunnel": 2
+  },
+  "p1_candidate_count": 3,
+  "field_verified_assets": 0,
+  "field_verified_connectivity_links": 0,
+  "limitations": [
+    "OSM features are volunteered mapped records and may be incomplete or mis-tagged.",
+    "No OSM feature is field-verified by this workflow.",
+    "Distance to a P1 candidate is a screening metric, not hydraulic connectivity.",
+    "No dimensions, invert levels, condition, ownership, capacity or operating status are inferred.",
+    "Absence of a mapped drain does not establish absence of a physical drain.",
+    "The project boundary is a candidate analytical extent, not an official municipal boundary.",
+    "No rainfall, runoff, inundation depth, overtopping or passability is calculated."
+  ],
+  "outputs": [
+    "waterways_2km.geojson",
+    "waterbodies_2km.geojson",
+    "explicit_drainage_candidates_2km.geojson",
+    "p1_candidate_proximity.csv",
+    "drainage_field_investigation_priority.csv"
+  ]
+}
