@@ -6,6 +6,7 @@ on:
     paths:
       - "scripts/audit_bhayli_drainage_topology.py"
       - "scripts/run_bhayli_drainage_topology_audit.py"
+      - "scripts/tests/test_bhayli_drainage_topology.py"
       - ".github/workflows/bhayli-drainage-topology-audit.yml"
       - "data/processed/bhayli/engineering/drainage_context_2km_v1/**"
       - "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson"
