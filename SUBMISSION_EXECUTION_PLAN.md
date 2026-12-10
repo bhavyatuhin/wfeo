@@ -41,7 +41,7 @@ These are design contributions. Do not claim measured performance until a pilot 
 
 ### Demonstration boundary
 
-The current digital prototype can demonstrate the workflow using clearly labelled synthetic/manual test readings and hypothetical closures. It must never label those values as live sensor data, a field deployment, an observed flood or a calibrated forecast. A physical sensor is a proposed deployable component unless an actual unit is built and tested before submission.
+The current digital prototype demonstrates synthetic/manual alert testing and hypothetical road-network disruption. The browser Network Analysis workspace recalculates operator-selected link closures, alternate routes, facility impacts and population-weighted access from committed datasets. The Operations workspace can invoke the FastAPI service to recompute the two fixed Savar N5 and Bhayli ford reference scenarios on demand, then inspect and export facility-level results. The synthetic sensor, thresholds and field-check step remain demonstrations only; there is no live sensor, persistent incident database, field-validated warning service or authority-confirmed closure. A physical sensor remains a proposed component unless an actual unit is built and tested.
 
 ### Case-study strategy
 
@@ -59,9 +59,9 @@ The official Challenge 4 page requires a response to disruption from shocks and 
 
 | Required output | What our submission must contain | Current position |
 |---|---|---|
-| Technical design | System architecture, component description, data flow, alert logic, human decision points, network-continuity workflow and deployment diagram | Research platform exists; end-to-end operational design and demonstrator need completion |
+| Technical design | System architecture, component description, data flow, alert logic, human decision points, network-continuity workflow and deployment diagram | Research platform, browser-based selected-link scenario engine and backend-connected Operations demonstrator are implemented; no live sensor or persistent incident service is claimed |
 | Feasibility study | Technical feasibility, itemised indicative cost, maintenance, staffing, communications, installation, risks and staged implementation | Not yet complete; costs must be sourced or clearly labelled estimates |
-| Small prototype | A working digital or physical model showing the proposed system in operation | Map/data platform exists; a coherent incident-to-detour demonstration must be implemented and tested |
+| Small prototype | A working digital or physical model showing the proposed system in operation | A working digital prototype now combines synthetic alert-state testing, browser-side multi-link route recomputation, backend recomputation of two fixed reference scenarios, facility-impact matrices and JSON/CSV exports |
 
 ### Submission package
 
@@ -105,7 +105,7 @@ The official Challenge 4 page requires a response to disruption from shocks and 
 - Savar's network/service analysis is not yet comparable to Bhayli.
 - No validated population-impact estimate.
 - No sourced and itemised deployment/maintenance cost model.
-- The current map does not yet demonstrate the complete sensor/incident-to-response workflow; navigation tabs exist but are not all backed by finished operational views.
+- The digital workflow is now functional, but sensor input remains synthetic, field verification is only a demonstration step, the event log is session-only, and the backend supports two fixed reference scenarios rather than arbitrary operator-submitted closure sets.
 - No evidence of a physical sensor deployment or field trial.
 
 **Position:** a credible research and software foundation, but not yet a complete competition submission. Do not claim field validation, live monitoring, flood prediction, design discharge, verified savings or quantified lives saved.
@@ -166,15 +166,14 @@ This is a deadline-driven sequence. A work package is not complete until its out
 **Exit gate:** design can be built by a local team, cost assumptions are transparent, and operational responsibilities are clear.
 
 ### WP3 — Working digital prototype
-- Add a dedicated incident operations view to the existing React application.
-- Support an explicitly synthetic/manual test water-level reading and timestamp.
-- Show stale/invalid data, alert states and configurable illustrative thresholds.
-- Let the operator review and record the demonstration field-check step.
-- Reveal the precomputed Bhayli hypothetical closure result with clear source and limitation labels; do not imply the browser prototype dynamically recalculates the road graph.
-- Provide a clear event log and recovery/reopen workflow.
-- Include an always-visible DEMO / SYNTHETIC DATA label when using test values.
+- Implement and test the synthetic/manual sensor-input state machine, including minimum sample count, illustrative thresholds, feed outage and UNKNOWN state.
+- Implement browser-side selected-link and multi-link network recomputation, alternative routes, facility accessibility matrix, population-weighted access and transparent intervention ranking.
+- Connect the Operations workspace to the FastAPI scenario catalogue and fixed Savar/Bhayli recomputation endpoints; show returned graph diagnostics, bidirectional impacts and limitations.
+- Provide searchable facility-level server results and JSON/CSV exports.
+- Keep the DEMO / SYNTHETIC DATA banner visible and keep sensor inputs separate from network scenario assumptions.
+- Preserve explicit failure states for unavailable API services or missing scenario inputs.
 
-**Exit gate:** a fresh user can complete the synthetic alert → human review → precomputed network-result demonstration without developer tools; automated tests cover thresholds, minimum samples, outage/unknown states and approval invalidation. Dynamic graph recalculation is a separate future implementation, not a claimed current capability.
+**Exit gate:** a fresh user can exercise the synthetic alert and UNKNOWN states, select a hypothetical road link and inspect the resulting facility impacts, then run a fixed backend reference scenario and export its results. CI must pass frontend typecheck, unit tests, build, browser E2E, backend tests and API smoke checks. The incident log remains session-only; no live sensor or persistent field-incident service is claimed.
 
 ### WP4 — Case-study analysis
 - Complete the defensible Bhayli access-continuity worked example.
