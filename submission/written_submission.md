@@ -1,7 +1,7 @@
 # R-ACCESS: Resilient Access Continuity and Early-warning Support System
 
 **WFEO 2027 Hackathon — Challenge 4: Resilient Urban and Territorial Transport Systems**  
-**Submission draft · 7 December 2026 · English**
+**Submission draft · 10 December 2026 · English**
 
 ## 1. Problem
 
@@ -67,9 +67,9 @@ The mapped OSM hydrology inventory in Savar contains only seven line features an
 
 ## 6. Prototype
 
-The web prototype demonstrates the operational logic using synthetic test readings. An operator can add samples, change illustrative thresholds, observe the alert state, simulate a sensor outage, acknowledge an advisory, record a demonstration field-check step and reveal the precomputed hypothetical Bhayli closure result. The current browser prototype does not dynamically recalculate the road graph; it presents the documented output from the earlier network analysis. It clearly labels synthetic input and does not change a real road status or send public warnings.
+The browser prototype now contains two deliberately separate workspaces. The Network Analysis workspace loads committed road, healthcare-facility, terrain-flow exposure and population-cell datasets for the selected study area. An operator can select screened road links and the browser removes them from the directed road graph, recalculates alternate routes and facility accessibility, and recomputes population-weighted access where the underlying population cells are available. Screened links can be found by road name, highway class, OSM way ID or endpoint-node pair. The facility impact matrix can be searched by facility name, category or OSM ID and filtered to all facilities, detoured/newly disconnected facilities, or newly disconnected facilities only. Scenario JSON and facility-impact CSV exports preserve the assumptions, limitations and facility-level results. The JSON export is schema version 4 and records the deterministic intervention ranking rule: newly disconnected facilities first, then aggregate additional network distance, then terrain-flow overlap length. This is a screening order, not a calibrated flood-risk or cost-benefit score; single-link stress results are independent and non-additive.
 
-This digital prototype demonstrates the workflow and the integration between monitoring logic and network consequences. It does not represent a deployed sensor, live data feed or field-validated warning service.
+The Network Analysis workspace performs this recomputation in the browser from committed datasets; it does not call the separate FastAPI recomputation endpoints. The incident-monitoring demonstration remains a separate, synthetic-only workflow: an operator can add test readings, change illustrative thresholds, observe alert states, simulate sensor outage, acknowledge an advisory and record a demonstration field-check step. Its event log is session-only and is not connected to the road-closure graph. No live sensor, persistent operational log, real road-status change, public warning or field-validated warning service is claimed.
 
 ## 7. Feasibility and affordability
 
