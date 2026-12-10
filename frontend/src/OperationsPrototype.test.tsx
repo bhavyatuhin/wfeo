@@ -66,15 +66,20 @@ describe("OperationsPrototype", () => {
     fireEvent.click(add);
     fireEvent.click(add);
     expect(screen.getByText("WARNING")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Acknowledge advisory" }));
+    fireEvent.click(screen.getByRole("button", { name: "Record demo field check" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Simulate stale reading" }));
     expect(screen.getByText("UNKNOWN")).toBeInTheDocument();
     expect(screen.getByText(/Latest synthetic reading marked stale/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Stale input · add a fresh sample/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Acknowledge advisory" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Record demo field check" })).toBeDisabled();
 
     fireEvent.click(add);
     expect(screen.getByText("WARNING")).toBeInTheDocument();
     expect(screen.getByText(/Latest synthetic reading · relative level only/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Acknowledge advisory" })).toBeEnabled();
   });
 
   it("rejects invalid threshold ordering", () => {
