@@ -18,6 +18,15 @@ export const FLOOD_CONDITION_RULES: Record<Exclude<FloodConditionPreset, 'manual
   high: 'Remove every uniquely matched road link intersecting the available stable or sensitivity-tested flow-corridor layers.',
 };
 
+export function filterCandidateLinks<T extends { label: string; highway: string; wayId: string; endpointKey: string }>(candidates: T[], query: string): T[] {
+  const normalized = query.trim().toLocaleLowerCase();
+  if (!normalized) return candidates;
+  return candidates.filter((candidate) =>
+    [candidate.label, candidate.highway, candidate.wayId, candidate.endpointKey]
+      .some((value) => value.toLocaleLowerCase().includes(normalized)),
+  );
+}
+
 export function selectFloodConditionCandidateKeys(
   candidates: Array<{ key: string; exposure: number; stable: boolean }>,
   preset: Exclude<FloodConditionPreset, 'manual'>,
@@ -495,6 +504,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   const [populationMetrics, setPopulationMetrics] = useState<PopulationMetrics | null>(null);
   const [populationCells, setPopulationCells] = useState<PopulationCell[]>([]);
   const [selectedClosures, setSelectedClosures] = useState<string[]>([]);
+  const [candidateSearch, setCandidateSearch] = useState('');
   const [conditionPreset, setConditionPreset] = useState<FloodConditionPreset>('localized');
   const [waterDepthMm, setWaterDepthMm] = useState(0);
   const [autoScenarioApplied, setAutoScenarioApplied] = useState(false);
@@ -509,7 +519,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true); setError(''); setRoads([]); setFacilities([]); setCandidates([]); setPopulationMetrics(null); setPopulationCells([]); setSelectedClosures([]); setConditionPreset('localized'); setAutoScenarioApplied(false);
+    setLoading(true); setError(''); setRoads([]); setFacilities([]); setCandidates([]); setPopulationMetrics(null); setPopulationCells([]); setSelectedClosures([]); setCandidateSearch(''); setConditionPreset('localized'); setAutoScenarioApplied(false);
     const source = SOURCES[studyId];
     async function load() {
       try {
@@ -613,6 +623,8 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
     setConditionPreset('localized');
     setAutoScenarioApplied(true);
   }, [loading, error, autoScenarioApplied, candidateImpacts]);
+
+  const candidateResults = useMemo(() => filterCandidateLinks(candidateImpacts, candidateSearch), [candidateImpacts, candidateSearch]);
 
   const closures = useMemo(() => new Set(selectedClosures), [selectedClosures]);
   const disruptedDistanceMap = useMemo(() => {
@@ -827,11 +839,18 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
               <p>Only the selected flow-exposure road links receive this assumed depth. Their speeds are recalculated using the published Pregnolato et al. (2017) standing-water curve; Dijkstra then selects the minimum-time route. This is not a measured depth or rainfall-to-flood conversion.</p>
               <small>{depthSlowedCount} selected link(s) slowed · {depthImpassableCount} screened impassable · flow velocity not modelled · local calibration pending.</small>
             </div>
-            <div className="network-candidate-list">
-              {candidateImpacts.slice(0, 12).map((candidate) => <label key={candidate.key}>
+            <label className="network-candidate-search">
+              <span>Find a screened road link</span>
+              <input type="search" aria-label="Search exposed road links" placeholder="Road name, class, OSM way ID or node pair" value={candidateSearch} onChange={(event) => setCandidateSearch(event.target.value)} />
+              <small>{candidateResults.length.toLocaleString()} matching screened links · {candidateImpacts.length.toLocaleString()} total candidates. Search results include source OSM way IDs.</small>
+            </label>
+            <div className="network-candidate-list" aria-label="Screened road links available for scenario selection">
+              {candidateResults.slice(0, candidateSearch.trim() ? 40 : 12).map((candidate) => <label key={candidate.key}>
                 <input type="checkbox" checked={selectedClosures.includes(candidate.key)} onChange={() => toggleClosure(candidate.key)} />
-                <span><b>{candidate.label}</b><small>{candidate.highway} · {Math.round(candidate.exposure)} m overlap · {candidate.disconnected} facilities disconnected · {formatKm(candidate.extra)} aggregate detour · {candidate.stable ? 'stable flow' : 'sensitivity'}</small></span>
+                <span><b>{candidate.label}</b><small>{candidate.highway} · OSM way {candidate.wayId} · {Math.round(candidate.exposure)} m overlap · {candidate.disconnected} facilities disconnected · {formatKm(candidate.extra)} aggregate detour · {candidate.stable ? 'stable flow' : 'sensitivity'}</small></span>
               </label>)}
+              {candidateResults.length === 0 && <p className="network-muted">No screened road links match this search. Try a road class, OSM way ID or endpoint node.</p>}
+              {candidateResults.length > (candidateSearch.trim() ? 40 : 12) && <p className="network-muted">Showing the first {candidateSearch.trim() ? 40 : 12} ranked matches. Refine the search to narrow the list.</p>}
             </div>
             <button type="button" className="network-clear" onClick={() => applyConditionPreset('baseline')} disabled={!selectedClosures.length}>Clear simulated closures</button>
           </div>
