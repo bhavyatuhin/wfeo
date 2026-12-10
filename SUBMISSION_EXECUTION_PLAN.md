@@ -80,12 +80,12 @@ The official Challenge 4 page requires a response to disruption from shocks and 
 
 | WFEO criterion | Weight | What judges need to see | Evidence / gap |
 |---|---:|---|---|
-| Innovation and creativity | 15% | A joined-up monitoring → verification → access-continuity workflow, not only a map | Proposed R-ACCESS architecture; implement the full demonstrable workflow |
+| Innovation and creativity | 15% | A joined-up monitoring → verification → access-continuity workflow, not only a map | R-ACCESS architecture plus working synthetic alert, browser-side disruption analysis and backend scenario recomputation; field deployment remains proposed |
 | Engineering design and technical quality | 20% | Traceable inputs, clear algorithms, robust network analysis, alert logic, uncertainty and tests | Existing GIS/network foundation and CI; catchment sensitivity and field verification remain limitations |
 | Technical feasibility and practical implementation | 20% | Real components, deployment steps, operating roles, communications fallback and maintenance | Component architecture can be specified; installation site, threshold calibration and authority approval are not established |
 | Affordability and sustainability | 15% | Transparent bill of materials, low-power design, repairability, recurring costs and lifecycle assumptions | Costed bill of materials and lifecycle plan are missing |
 | Inclusiveness, scalability and societal impact | 20% | Essential-service access, vulnerable-user considerations, local language/accessibility, replicable deployment | Bhayli healthcare detour analysis exists; population denominators, stakeholder validation and Savar parity are missing |
-| Prototype functionality and demonstration | 10% | A judge can operate the prototype and see a complete incident response | Current map is functional; analysis/scenario/export navigation is not yet a complete operational demonstrator |
+| Prototype functionality and demonstration | 10% | A judge can operate the prototype and see a complete incident response | Working browser analysis, backend reference-scenario recomputation, searchable facility matrix and JSON/CSV exports; synthetic sensor and field-check steps are clearly labelled |
 
 ### Honest current standing
 
@@ -96,7 +96,7 @@ The official Challenge 4 page requires a response to disruption from shocks and 
 - Bhayli road-network and healthcare accessibility baseline.
 - A hypothetical mapped-ford closure test in which ten healthcare destinations remain reachable but shortest routes become longer.
 - Four-scenario D8 catchment delineation for three Bhayli candidate road sites, with sensitivity and overlap explicitly reported.
-- Rainfall source-quality review that rejects unreliable telemetry for design use.
+- Rainfall source-quality review that rejects unreliable telemetry for design use.\n- Browser-side multi-link route recomputation, alternative routes, facility accessibility matrix, population-weighted access and transparent intervention ranking.\n- Backend-connected Savar/Bhayli reference-scenario recomputation with graph diagnostics, bidirectional facility impacts, searchable server matrix and JSON/CSV exports.
 
 **Material weaknesses that prevent a winning claim today**
 - No verified event-specific observed flood extent or field-confirmed road closure.
@@ -104,11 +104,11 @@ The official Challenge 4 page requires a response to disruption from shocks and 
 - Bhayli candidate catchments are highly sensitive to DEM depression conditioning; they are not design catchments.
 - Savar's network/service analysis is not yet comparable to Bhayli.
 - No validated population-impact estimate.
-- No sourced and itemised deployment/maintenance cost model.
+- An indicative hardware BOM exists, but installation labour, site-specific power sizing, connectivity, commissioning, maintenance and lifecycle costs remain incomplete.
 - The digital workflow is now functional, but sensor input remains synthetic, field verification is only a demonstration step, the event log is session-only, and the backend supports two fixed reference scenarios rather than arbitrary operator-submitted closure sets.
 - No evidence of a physical sensor deployment or field trial.
 
-**Position:** a credible research and software foundation, but not yet a complete competition submission. Do not claim field validation, live monitoring, flood prediction, design discharge, verified savings or quantified lives saved.
+**Position:** a working digital proof of concept with a credible evidence base, but not a validated operational warning service or a finished competition package. The remaining high-risk gaps are field/authority validation, persistent incident records, deployment evidence and final media/administrative submission checks. Do not claim field validation, live monitoring, flood prediction, design discharge, verified savings or quantified lives saved.
 
 ---
 
