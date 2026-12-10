@@ -148,6 +148,7 @@ class BhayliDrainageTopologyTests(unittest.TestCase):
             Path(__file__).resolve().parents[1]
             / "run_bhayli_drainage_topology_audit.py"
         )
+        sys.path.insert(0, str(runner_path.parent))
         runner_spec = importlib.util.spec_from_file_location(
             "run_bhayli_drainage_topology_audit", runner_path
         )
