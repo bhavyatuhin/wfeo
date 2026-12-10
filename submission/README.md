@@ -5,6 +5,7 @@ This folder contains the current submission artefacts:
 - [Written submission draft](written_submission.md)
 - [Five-minute presentation script](five_minute_script.md)
 - [Video storyboard](storyboard.md)
+- [Prototype demonstration runbook](demo_runbook.md)
 - [Evidence register](evidence_register.csv)
 - [Bill of materials (CSV)](bill_of_materials.csv)
 
