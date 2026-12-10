@@ -15,7 +15,7 @@ const report: ScenarioExport = {
 describe('scenario exports', () => {
   it('serializes a complete, versioned scenario report as JSON', () => {
     const parsed = JSON.parse(buildScenarioJson(report));
-    expect(parsed.schemaVersion).toBe(3);
+    expect(parsed.schemaVersion).toBe(4);
     expect(parsed.depthScenario.localCalibrationStatus).toBe('not-calibrated');
     expect(parsed.depthScenario.assumedStandingWaterDepthMm).toBe(100);
     expect(parsed.scenario.conditionPreset).toBe('manual');
