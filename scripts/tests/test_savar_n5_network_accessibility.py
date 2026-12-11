@@ -11,6 +11,7 @@ from shapely.geometry import LineString, Point, box
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from run_savar_n5_network_accessibility import (
+    access_is_routable,
     build_graph,
     compare_routes,
     oneway_direction,
@@ -33,6 +34,11 @@ def test_oneway_direction_normalization():
     assert oneway_direction("alternating") == "unknown"
     assert oneway_direction(None, "roundabout") == "forward"
     assert oneway_direction("no", "roundabout") == "both"
+    assert oneway_direction(None, None, "motorway") == "forward"
+    assert oneway_direction(None, None, "motorway_link") == "forward"
+    assert oneway_direction("yes", None, None, "no @ (wet)") == "unknown"
+    assert access_is_routable({"access": "private"}) is False
+    assert access_is_routable({"access": "private", "motor_vehicle": "yes"}) is True
 
 
 def test_savar_n5_graph_excludes_unknown_direction_roads():
