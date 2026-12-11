@@ -121,6 +121,8 @@ def test_weighted_baseline_access_uses_population_weights_and_directed_paths():
     distances, paths = routes_to_healthcare(graph)
     result = baseline_metrics(demand, distances, paths, graph, 400.0)
     assert result["population_weighted_mean_travel_time_min_reachable_only"] == pytest.approx(12.5)
+    assert result["population_within_5_min"] == pytest.approx(100.0)
+    assert result["population_within_10_min"] == pytest.approx(100.0)
     assert result["population_within_15_min"] == pytest.approx(400.0)
     assert result["reachable_population_share_pct"] == pytest.approx(100.0)
 
@@ -139,6 +141,8 @@ def test_single_link_removal_keeps_parallel_alternative_and_scores_detour():
     assert impact["population_newly_unreachable"] == 0
     assert impact["population_weighted_mean_travel_time_min_reachable_only"] == pytest.approx(8.0)
     assert impact["population_with_added_time_over_1_min"] == pytest.approx(250.0)
+    assert impact["population_within_5_min"] == pytest.approx(0.0)
+    assert impact["population_within_10_min"] == pytest.approx(250.0)
     assert impact[
         "population_weighted_mean_added_fastest_route_distance_m_reachable_comparable"
     ] == pytest.approx(60.0)
