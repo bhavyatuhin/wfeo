@@ -117,14 +117,16 @@ jobs:
               with (root / f"{study_id}_population_edge_redundancy.csv").open(encoding="utf-8") as stream:
                   edge_rows = list(csv.DictReader(stream))
                   assert len(edge_rows) == edge_redundancy["population_origins_tested"]
-                  assert sum(float(row["population_weight"]) for row in edge_rows) == pytest.approx(
-                      edge_redundancy["population_weight_tested"], rel=1e-6
+                  assert math.isclose(
+                      sum(float(row["population_weight"]) for row in edge_rows),
+                      edge_redundancy["population_weight_tested"], rel_tol=1e-6
                   )
               with (root / f"{study_id}_population_edge_dependency_by_link.csv").open(encoding="utf-8") as stream:
                   dependency_rows = list(csv.DictReader(stream))
                   assert len(dependency_rows) == edge_redundancy["single_route_cut_physical_segment_count"]
-                  assert sum(float(row["population_weight_with_single_edge_cut"]) for row in dependency_rows) == pytest.approx(
-                      edge_redundancy["population_weight_assigned_to_single_segment_cuts"], rel=1e-6
+                  assert math.isclose(
+                      sum(float(row["population_weight_with_single_edge_cut"]) for row in dependency_rows),
+                      edge_redundancy["population_weight_assigned_to_single_segment_cuts"], rel_tol=1e-6
                   )
               for feature in redundancy_geo["features"]:
                   assert feature["geometry"]["type"] == "Point"
