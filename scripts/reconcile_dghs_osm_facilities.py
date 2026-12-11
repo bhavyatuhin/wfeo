@@ -96,6 +96,8 @@ def name_similarity(left: str, right: str) -> float:
 
 def allowed_osm_categories(facility_type: Any) -> set[str]:
     normalized = normalize_text(facility_type)
+    if normalized in NON_CARE_TYPES:
+        return set()
     if normalized in HOSPITAL_TYPES:
         return {"hospital", "clinic"}
     if normalized in PRIMARY_CARE_TYPES:
@@ -188,31 +190,17 @@ def generate_match_candidates(
         compatible_categories = allowed_osm_categories(registry_type)
         if not compatible_categories:
             non_care_excluded += 1
-            output.append({
-                "dghs_facility_id": registry_id,
-                "dghs_name": " | ".join(sorted(registry_names)),
-                "dghs_type": str(registry_type),
-                "dghs_district": str(registry.get(district_field, "")),
-                "dghs_upazila": str(registry.get(upazila_field, "")),
-                "dghs_active_status": str(registry.get(active_field, "")),
-                "osm_feature_id": "",
-                "osm_name": "",
-                "osm_category": "",
-                "match_method": "excluded_non_care_or_unclassified_type",
-                "name_similarity": 0.0,
-                "candidate_rank": 0,
-                "candidate_count_for_registry_record": 0,
-                "osm_admin_match": "not_evaluated",
-                "review_status": "manual_type_review_required",
-            })
-            continue
 
         registry_code = normalize_text(registry_id)
         candidates: list[dict[str, Any]] = []
         for osm in osm_records:
-            if osm["category"] not in compatible_categories:
-                continue
             props = osm["properties"]
+            type_compatible = osm["category"] in compatible_categories
+            code_match = bool(
+                registry_code and registry_code in osm["codes"]
+            )
+            if not type_compatible and not code_match:
+                continue
             district_tags = osm["admin_values"]["district"]
             upazila_tags = osm["admin_values"]["upazila"]
             if not district_tags and not upazila_tags:
@@ -226,10 +214,9 @@ def generate_match_candidates(
                 osm_admin_match = "match"
             else:
                 osm_admin_match = "partial_match"
-            if osm_admin_match == "mismatch":
+            if osm_admin_match == "mismatch" and not code_match:
                 continue
 
-            code_match = bool(registry_code and registry_code in osm["codes"])
             similarities = [
                 name_similarity(left, right)
                 for left in registry_names
@@ -239,8 +226,14 @@ def generate_match_candidates(
             exact_name = score == 1.0
             generic_only = bool(registry_names) and registry_names.issubset(GENERIC_NAMES)
             if code_match:
-                method = "exact_registry_code"
+                method = (
+                    "exact_registry_code"
+                    if type_compatible
+                    else "exact_registry_code_type_mismatch"
+                )
                 score = 1.0
+            elif not type_compatible:
+                continue
             elif exact_name and not generic_only:
                 method = "exact_name_and_compatible_type"
             elif (
@@ -264,10 +257,19 @@ def generate_match_candidates(
                 "osm_amenity": str(props.get("amenity", "")),
                 "osm_healthcare": str(props.get("healthcare", "")),
                 "osm_code_match": code_match,
+                "service_type_compatible": type_compatible,
                 "match_method": method,
                 "name_similarity": round(score, 4),
                 "osm_admin_match": osm_admin_match,
-                "review_status": "manual_review_required",
+                "review_status": (
+                    "manual_type_review_required"
+                    if not type_compatible
+                    else (
+                        "exact_code_admin_mismatch_review_required"
+                        if osm_admin_match == "mismatch"
+                        else "manual_review_required"
+                    )
+                ),
             })
 
         candidates.sort(
@@ -298,12 +300,18 @@ def generate_match_candidates(
                 "osm_feature_id": "",
                 "osm_name": "",
                 "osm_category": "",
-                "match_method": "no_candidate",
+                "match_method": (
+                    "excluded_non_care_or_unclassified_type"
+                    if not compatible_categories else "no_candidate"
+                ),
                 "name_similarity": 0.0,
                 "candidate_rank": 0,
                 "candidate_count_for_registry_record": 0,
                 "osm_admin_match": "not_evaluated",
-                "review_status": "unmatched_registry_record",
+                "review_status": (
+                    "manual_type_review_required"
+                    if not compatible_categories else "unmatched_registry_record"
+                ),
             })
 
     for row in output:
