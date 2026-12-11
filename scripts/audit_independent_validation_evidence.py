@@ -300,7 +300,7 @@ def build_audit(root: Path = ROOT) -> tuple[dict[str, Any], list[dict[str, Any]]
         allowed_role = (
             "reported_event_landmark_reference"
             if study_id == "savar" else "area_report_anchor"
-        ),
+        )
         for feature in data.get("features", []):
             props = feature.get("properties") or {}
             if props.get("feature_role") != allowed_role:
