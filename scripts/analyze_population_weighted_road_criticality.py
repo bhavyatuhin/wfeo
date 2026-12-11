@@ -712,7 +712,7 @@ def main():
         "comparison_note": "Savar and Bhayli are separate case studies; compare rates and methods, not raw population totals.",
     }
     (OUTPUT / "criticality_summary.json").write_text(json.dumps(cross, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
-    lines = ["# Population-weighted road criticality and healthcare-access resilience", "", "Modelled network screening. Each road-link disruption is hypothetical and evaluated independently.", ""]
+    lines = ["# Population-weighted road criticality and healthcare-access resilience", "", "Modelled network screening. Each road-link disruption is hypothetical and evaluated independently. Rankings measure consequence, not failure probability or hazard risk.", ""]
     for _sid, s in summaries.items():
         b = s["baseline_access"]
         lines += [
