@@ -163,10 +163,23 @@
       "spatial_detail": "The public organization-list report exposes filters for facility ID, type, ownership, function, level, division, district, city corporation, upazila, paurashava, union and ward. The displayed columns include ID, name, code, agency, type, ownership, administrative area and active status. The DGHS user manual documents an Export (Excel) function. No latitude/longitude fields are visible in the displayed table.",
       "validation_use": "A filtered Savar extract can independently cross-check facility names, IDs, types, ownership, administrative location and active flag against OSM. Exported Excel can be archived with date/hash; separate geocoding or coordinates are needed for spatial matching.",
       "limitations": [
-        "No Savar-filtered Excel extract has been downloaded or archived.",
-        "No point coordinates are visible in the inspected public table; facility names/administrative codes alone do not establish precise entrance locations.",
-        "Registry completeness and current operational status need independent confirmation; active flag is not a capacity or service-quality measure."
-      ]
+        "No Savar-filtered Excel detail export has been downloaded or archived.",
+        "The public organization-summary page provides upazila/type aggregates; the inspected table does not expose facility-level coordinates.",
+        "The Savar aggregate is an upazila-wide count and cannot be assigned to the project circle without facility locations.",
+        "The sum of type buckets (259) has not been reconciled to unique facility IDs; duplicate or overlapping records must be checked in the detailed export.",
+        "Facility types differ in service role; diagnostic centres, blood banks, training institutes and ambiguous 'Other' entries must not be treated as equivalent to emergency hospitals.",
+        "The registry's active flag is not proof of current capacity, opening hours, service quality or public access."
+      ],
+      "report_url": "https://hris.mohfw.gov.bd/public/facility-registry/reports/organization-summary",
+      "detail_report_url": "https://hris.mohfw.gov.bd/public/facility-registry/reports/organization-list",
+      "aggregate_snapshot": {
+        "retrieved_date": "2026-12-11",
+        "national_registry_items_displayed": 39455,
+        "savar_upazila_displayed_type_rows": 13,
+        "savar_upazila_sum_of_type_counts": 259,
+        "snapshot_path": "data/validation/dghs_savar_facility_type_counts_20261211.csv",
+        "interpretation": "Administrative aggregate only; not a distinct facility count until detailed IDs are deduplicated, not a project-circle point inventory, and not evidence of operational status."
+      }
     },
     {
       "source_id": "lged_gis_savar",
