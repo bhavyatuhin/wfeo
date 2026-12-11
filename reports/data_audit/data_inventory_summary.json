@@ -1,29 +1,37 @@
 {
-  "generated_utc": "2026-12-11T13:04:37.914558+00:00",
-  "repository_commit": "c5864cab55c8d99063af486a669284db96e0b2be",
-  "tracked_data_files": 423,
+  "generated_utc": "2026-12-11T13:22:51.502222+00:00",
+  "repository_commit": "156f6e3aa361b1306c630c115ca55e7e3a2b80cf",
+  "tracked_data_files": 434,
   "files_by_area": {
     "boundaries": 3,
     "interim": 1,
-    "other": 17,
-    "processed": 373,
+    "other": 19,
+    "processed": 382,
     "raw": 29
   },
-  "git_lfs_tracked_files": 156,
+  "git_lfs_tracked_files": 158,
   "status_counts": {
-    "verified_lfs": 156,
-    "verified_non_lfs": 267
+    "verified_lfs": 158,
+    "verified_non_lfs": 276
   },
-  "lfs_verified": 156,
+  "lfs_verified": 158,
   "lfs_not_hydrated": 0,
   "lfs_hash_mismatches": 0,
   "lfs_size_mismatches": 0,
   "lfs_metadata_missing": 0,
   "missing_from_worktree": 0,
-  "non_lfs_files_hashed": 267,
-  "exact_duplicate_groups": 16,
-  "files_in_exact_duplicate_groups": 33,
+  "non_lfs_files_hashed": 276,
+  "exact_duplicate_groups": 19,
+  "files_in_exact_duplicate_groups": 39,
   "exact_duplicates": [
+    {
+      "sha256": "0f7e36be2b68112257fdffcdcdb9f64cfad8fe99c4151d35059be1d1c891bead",
+      "size_bytes": 28333,
+      "paths": [
+        "data/processed/savar/network_resilience/n5_event_accessibility_v3/healthcare_route_closure_comparison.csv",
+        "data/processed/savar/network_resilience/n5_event_accessibility_v4/healthcare_route_closure_comparison.csv"
+      ]
+    },
     {
       "sha256": "265a5adac34acc0045e4ce770c5deaa6bebe10e39679e62523e8dbb53309cf31",
       "size_bytes": 3679378,
@@ -98,6 +106,14 @@
       ]
     },
     {
+      "sha256": "8bffa766fe21633ba9f3d5eebaf1f32508c5c8bed6f6ee181f97c3425aa990c7",
+      "size_bytes": 11450,
+      "paths": [
+        "data/processed/savar/engineering/population_weighted_access_v1/healthcare_feature_snap_diagnostics.csv",
+        "data/processed/savar/engineering/population_weighted_access_v2/healthcare_feature_snap_diagnostics.csv"
+      ]
+    },
+    {
       "sha256": "99714402203eaaa704146df70b824c91ff93926d39f432a7e2a9dbac9bc0b3f9",
       "size_bytes": 272516,
       "paths": [
@@ -127,6 +143,14 @@
       "paths": [
         "data/processed/population_weighted_road_criticality_v1/savar_population_redundancy.geojson",
         "data/processed/population_weighted_road_criticality_v2/savar_population_redundancy.geojson"
+      ]
+    },
+    {
+      "sha256": "ace6f52c3fb2c4cd951d63adca19ed175e63ddeb7ee66b00c778c2e6840d8eb7",
+      "size_bytes": 52105,
+      "paths": [
+        "data/manifests/worldpop_savar_2025_100m_population_access_v2.json",
+        "data/processed/savar/engineering/population_weighted_access_v2/worldpop_manifest.json"
       ]
     },
     {

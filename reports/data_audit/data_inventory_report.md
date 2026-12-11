@@ -1,10 +1,10 @@
 # Data inventory and Git LFS integrity report
 
-- Generated (UTC): 2026-12-11T13:04:37.914558+00:00
-- Repository commit: c5864cab55c8d99063af486a669284db96e0b2be
-- Tracked data files: **423**
-- Git LFS tracked files: **156**
-- LFS objects verified: **156**
+- Generated (UTC): 2026-12-11T13:22:51.502222+00:00
+- Repository commit: 156f6e3aa361b1306c630c115ca55e7e3a2b80cf
+- Tracked data files: **434**
+- Git LFS tracked files: **158**
+- LFS objects verified: **158**
 - LFS pointers not hydrated: **0**
 - LFS hash mismatches: **0**
 - LFS size mismatches: **0**
@@ -17,19 +17,22 @@
 |---|---:|
 | boundaries | 3 |
 | interim | 1 |
-| other | 17 |
-| processed | 373 |
+| other | 19 |
+| processed | 382 |
 | raw | 29 |
 
 ## Status counts
 
 | Status | Files |
 |---|---:|
-| verified_lfs | 156 |
-| verified_non_lfs | 267 |
+| verified_lfs | 158 |
+| verified_non_lfs | 276 |
 
 ## Exact duplicate files
 
+- SHA-256 `0f7e36be2b68112257fdffcdcdb9f64cfad8fe99c4151d35059be1d1c891bead` (28333 bytes):
+  - `data/processed/savar/network_resilience/n5_event_accessibility_v3/healthcare_route_closure_comparison.csv`
+  - `data/processed/savar/network_resilience/n5_event_accessibility_v4/healthcare_route_closure_comparison.csv`
 - SHA-256 `265a5adac34acc0045e4ce770c5deaa6bebe10e39679e62523e8dbb53309cf31` (3679378 bytes):
   - `data/processed/bhayli/engineering/dem_mosaic_15km_v1/bhayli_dem_mosaic_30m_utm.tif`
   - `data/processed/bhayli/engineering/drainage_catchment_15km_mosaic_v1/dem_utm_30m.tif`
@@ -58,6 +61,9 @@
   - `data/processed/bhayli/hydrology_robustness/transport_evidence/roads_mapped_waterway_intersections.geojson`
   - `data/processed/bhayli/hydrology_robustness/transport_evidence/roads_stable_100ha.geojson`
   - `data/processed/bhayli/hydrology_robustness/transport_evidence/roads_within_30m_mapped_waterways.geojson`
+- SHA-256 `8bffa766fe21633ba9f3d5eebaf1f32508c5c8bed6f6ee181f97c3425aa990c7` (11450 bytes):
+  - `data/processed/savar/engineering/population_weighted_access_v1/healthcare_feature_snap_diagnostics.csv`
+  - `data/processed/savar/engineering/population_weighted_access_v2/healthcare_feature_snap_diagnostics.csv`
 - SHA-256 `99714402203eaaa704146df70b824c91ff93926d39f432a7e2a9dbac9bc0b3f9` (272516 bytes):
   - `data/processed/population_weighted_road_criticality_v1/bhayli_population_redundancy.csv`
   - `data/processed/population_weighted_road_criticality_v2/bhayli_population_redundancy.csv`
@@ -70,6 +76,9 @@
 - SHA-256 `a91b0b496989ebd5471ce7b860a6536f851f75aa28840276867477b99e49577b` (116 bytes):
   - `data/processed/population_weighted_road_criticality_v1/savar_population_redundancy.geojson`
   - `data/processed/population_weighted_road_criticality_v2/savar_population_redundancy.geojson`
+- SHA-256 `ace6f52c3fb2c4cd951d63adca19ed175e63ddeb7ee66b00c778c2e6840d8eb7` (52105 bytes):
+  - `data/manifests/worldpop_savar_2025_100m_population_access_v2.json`
+  - `data/processed/savar/engineering/population_weighted_access_v2/worldpop_manifest.json`
 - SHA-256 `b38864cebbc5ec143cc8cabec3f3787df03daa8d195a203b0516e058a3f1a0f7` (51383 bytes):
   - `data/manifests/worldpop_bhayli_2025_100m.json`
   - `data/processed/bhayli/engineering/population_weighted_access_v1/worldpop_manifest.json`
