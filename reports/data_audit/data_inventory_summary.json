@@ -1,18 +1,18 @@
 {
-  "generated_utc": "2026-12-11T09:37:09.202051+00:00",
-  "repository_commit": "5b2125b943f8ddccff6e54c63686e48a688a40c6",
-  "tracked_data_files": 379,
+  "generated_utc": "2026-12-11T11:20:49.798733+00:00",
+  "repository_commit": "18ec72eeabd7f639b60e816ad7f34e0e6c51128e",
+  "tracked_data_files": 399,
   "files_by_area": {
     "boundaries": 3,
     "interim": 1,
     "other": 15,
-    "processed": 332,
+    "processed": 352,
     "raw": 28
   },
   "git_lfs_tracked_files": 154,
   "status_counts": {
     "verified_lfs": 154,
-    "verified_non_lfs": 225
+    "verified_non_lfs": 245
   },
   "lfs_verified": 154,
   "lfs_not_hydrated": 0,
@@ -20,9 +20,9 @@
   "lfs_size_mismatches": 0,
   "lfs_metadata_missing": 0,
   "missing_from_worktree": 0,
-  "non_lfs_files_hashed": 225,
-  "exact_duplicate_groups": 10,
-  "files_in_exact_duplicate_groups": 21,
+  "non_lfs_files_hashed": 245,
+  "exact_duplicate_groups": 16,
+  "files_in_exact_duplicate_groups": 33,
   "exact_duplicates": [
     {
       "sha256": "265a5adac34acc0045e4ce770c5deaa6bebe10e39679e62523e8dbb53309cf31",
@@ -33,11 +33,43 @@
       ]
     },
     {
+      "sha256": "4340199e3565742f2d3acde2a3a340638d508f55e53543871ceebaf86797d1fb",
+      "size_bytes": 242853,
+      "paths": [
+        "data/processed/population_weighted_road_criticality_v1/savar_population_access_baseline.csv",
+        "data/processed/population_weighted_road_criticality_v2/savar_population_access_baseline.csv"
+      ]
+    },
+    {
+      "sha256": "443559f022fa5993fbc31f1ff3323bcc8e455367163aa77f4d667658c163d18d",
+      "size_bytes": 6043,
+      "paths": [
+        "data/processed/population_weighted_road_criticality_v1/bhayli_population_redundancy.geojson",
+        "data/processed/population_weighted_road_criticality_v2/bhayli_population_redundancy.geojson"
+      ]
+    },
+    {
       "sha256": "4a213dafe84f6f41613ffb2005c6892b4e1147a2b402eb6dd44dc825e780e6e7",
       "size_bytes": 3236,
       "paths": [
         "data/processed/bhayli/engineering/candidate_catchment_delineation_v1/scenario_metrics.csv",
         "data/processed/bhayli/engineering/candidate_catchment_delineation_v2/scenario_metrics.csv"
+      ]
+    },
+    {
+      "sha256": "51b656ab28d6556d2209526062e0bfaee1b1a42f09b767b735b9b4f1aa39b36c",
+      "size_bytes": 316594,
+      "paths": [
+        "data/processed/population_weighted_road_criticality_v1/savar_population_redundancy.csv",
+        "data/processed/population_weighted_road_criticality_v2/savar_population_redundancy.csv"
+      ]
+    },
+    {
+      "sha256": "5df1e966547e7680ceff4d76cc97837d6a684be8a16155b3b7b152c2b16bad8d",
+      "size_bytes": 225301,
+      "paths": [
+        "data/processed/population_weighted_road_criticality_v1/bhayli_population_access_baseline.csv",
+        "data/processed/population_weighted_road_criticality_v2/bhayli_population_access_baseline.csv"
       ]
     },
     {
@@ -66,6 +98,14 @@
       ]
     },
     {
+      "sha256": "99714402203eaaa704146df70b824c91ff93926d39f432a7e2a9dbac9bc0b3f9",
+      "size_bytes": 272516,
+      "paths": [
+        "data/processed/population_weighted_road_criticality_v1/bhayli_population_redundancy.csv",
+        "data/processed/population_weighted_road_criticality_v2/bhayli_population_redundancy.csv"
+      ]
+    },
+    {
       "sha256": "99f0c7559abef61473cf65217e26867313dbf37d2ff689bb9e1ddd50770cad81",
       "size_bytes": 3405,
       "paths": [
@@ -79,6 +119,14 @@
       "paths": [
         "data/processed/bhayli/engineering/candidate_catchment_delineation_v1/candidate_outlets_by_scenario.geojson",
         "data/processed/bhayli/engineering/candidate_catchment_delineation_v2/candidate_outlets_by_scenario.geojson"
+      ]
+    },
+    {
+      "sha256": "a91b0b496989ebd5471ce7b860a6536f851f75aa28840276867477b99e49577b",
+      "size_bytes": 116,
+      "paths": [
+        "data/processed/population_weighted_road_criticality_v1/savar_population_redundancy.geojson",
+        "data/processed/population_weighted_road_criticality_v2/savar_population_redundancy.geojson"
       ]
     },
     {
