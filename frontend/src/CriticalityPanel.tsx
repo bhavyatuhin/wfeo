@@ -24,6 +24,16 @@ type Summary = {
     population_with_nearest_healthcare_route: number;
   };
   single_link_disruption_method: { evaluated_candidate_count: number; candidate_screen: string; ranking: string; independent_scenarios_non_additive: boolean };
+  edge_disjoint_redundancy: {
+    method: string;
+    population_origins_tested: number;
+    single_edge_disjoint_route_origins: number;
+    two_or_more_edge_disjoint_route_origins: number;
+    co_located_with_healthcare_origins: number;
+    population_weight_tested: number;
+    population_weight_with_only_one_edge_disjoint_route: number;
+    interpretation: string;
+  };
   sensitivity: {
     road_class_default_speed_factors: Array<{ default_speed_factor: number; top_10_overlap_with_base: number }>;
     unreachable_penalty_top_10_segment_keys: Record<string, string[]>;
@@ -45,25 +55,30 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
   const [summary, setSummary] = useState<Summary | null>(null);
   const [geojson, setGeojson] = useState<GeoJson | null>(null);
   const [redundancyGeojson, setRedundancyGeojson] = useState<GeoJson | null>(null);
+  const [edgeRedundancyGeojson, setEdgeRedundancyGeojson] = useState<GeoJson | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const mapHost = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true); setError(''); setSummary(null); setGeojson(null); setRedundancyGeojson(null);
+    setLoading(true); setError(''); setSummary(null); setGeojson(null); setRedundancyGeojson(null); setEdgeRedundancyGeojson(null);
     const base = 'data/processed/population_weighted_road_criticality_v1/';
     Promise.all([
       fetch(RAW + base + studyId + '_criticality_summary.json'),
       fetch(RAW + base + studyId + '_critical_links.geojson'),
       fetch(RAW + base + studyId + '_population_redundancy.geojson'),
-    ]).then(async ([summaryResponse, mapResponse, redundancyResponse]) => {
-      if (!summaryResponse.ok || !mapResponse.ok || !redundancyResponse.ok) throw new Error('Reproducible criticality outputs are not available for this study yet.');
-      const [summaryData, mapData, redundancyData] = await Promise.all([summaryResponse.json(), mapResponse.json(), redundancyResponse.json()]);
+      fetch(RAW + base + studyId + '_population_edge_redundancy.geojson'),
+    ]).then(async ([summaryResponse, mapResponse, redundancyResponse, edgeRedundancyResponse]) => {
+      if (!summaryResponse.ok || !mapResponse.ok || !redundancyResponse.ok || !edgeRedundancyResponse.ok) throw new Error('Reproducible criticality outputs are not available for this study yet.');
+      const [summaryData, mapData, redundancyData, edgeRedundancyData] = await Promise.all([
+        summaryResponse.json(), mapResponse.json(), redundancyResponse.json(), edgeRedundancyResponse.json(),
+      ]);
       if (!cancelled) {
         setSummary(summaryData as Summary);
         setGeojson(mapData as GeoJson);
         setRedundancyGeojson(redundancyData as GeoJson);
+        setEdgeRedundancyGeojson(edgeRedundancyData as GeoJson);
       }
     }).catch((reason: unknown) => {
       if (!cancelled) setError(reason instanceof Error ? reason.message : 'Unable to load criticality outputs.');
@@ -72,7 +87,7 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
   }, [studyId]);
 
   useEffect(() => {
-    if (!geojson || !redundancyGeojson || !mapHost.current) return;
+    if (!geojson || !redundancyGeojson || !edgeRedundancyGeojson || !mapHost.current) return;
     const map = L.map(mapHost.current, { scrollWheelZoom: false, zoomControl: true });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '&copy; OpenStreetMap contributors',
@@ -115,11 +130,29 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
         );
       },
     }).addTo(map);
-    const bounds = L.featureGroup([links, vulnerableOrigins]).getBounds();
+    const singleRouteOrigins = L.geoJSON(edgeRedundancyGeojson as never, {
+      pointToLayer: (feature, latlng) => {
+        const population = Number(feature?.properties?.population_weight ?? 0);
+        return L.circleMarker(latlng, {
+          radius: Math.max(3, Math.min(8, 3 + Math.sqrt(Math.max(0, population)) / 30)),
+          color: '#6846b5', fillColor: '#8b70d0', fillOpacity: 0.78, weight: 1.5,
+        });
+      },
+      onEachFeature: (feature, layer) => {
+        const p = feature.properties ?? {};
+        layer.bindPopup(
+          '<strong>Only one edge-disjoint directed route to mapped healthcare</strong>' +
+          '<br>Modelled population weight: ' + escapeHtml(fmt(Number(p.population_weight), 0)) +
+          '<br>Nearest-care travel time: ' + escapeHtml(fmt(Number(p.nearest_healthcare_travel_time_min), 2)) + ' min' +
+          '<br>Edge-disjoint route count: ' + escapeHtml(p.edge_disjoint_paths_capped_at_2),
+        );
+      },
+    }).addTo(map);
+    const bounds = L.featureGroup([links, vulnerableOrigins, singleRouteOrigins]).getBounds();
     if (bounds.isValid()) map.fitBounds(bounds.pad(0.12));
     else map.setView(studyId === 'savar' ? [23.84713, 90.25718] : [22.29052, 73.12697], 13);
     return () => { map.remove(); };
-  }, [geojson, redundancyGeojson, studyId]);
+  }, [geojson, redundancyGeojson, edgeRedundancyGeojson, studyId]);
 
   const topLinks = useMemo(() => summary?.critical_links.slice(0, 10) ?? [], [summary]);
   const maxScore = Math.max(1, ...topLinks.map((link) => link.access_loss_population_minutes_penalty_60));
@@ -144,13 +177,15 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
         <div className="criticality-downloads">
           <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_road_link_criticality.csv'} target="_blank" rel="noreferrer">Download ranked road-link CSV</a>
           <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_redundancy.csv'} target="_blank" rel="noreferrer">Download population redundancy CSV</a>
-          <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_redundancy.geojson'} target="_blank" rel="noreferrer">Download redundancy hotspot GeoJSON</a>
+          <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_redundancy.geojson'} target="_blank" rel="noreferrer">Download scenario redundancy GeoJSON</a>
+          <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_edge_redundancy.csv'} target="_blank" rel="noreferrer">Download edge-disjoint route CSV</a>
+          <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_edge_redundancy.geojson'} target="_blank" rel="noreferrer">Download single-route origin GeoJSON</a>
           <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_access_baseline.csv'} target="_blank" rel="noreferrer">Download population access baseline CSV</a>
         </div>
         <div className="criticality-map-wrap">
-          <div className="criticality-map-legend"><span><i className="criticality-rank-1" /> Rank 1–10 links</span><span><i className="criticality-rank-2" /> Rank 11–30 links</span><span><i className="criticality-rank-3" /> Rank 31–100 links</span><span><i className="criticality-origin" /> Demand origins with reduced tested-failure tolerance</span></div>
+          <div className="criticality-map-legend"><span><i className="criticality-rank-1" /> Rank 1–10 links</span><span><i className="criticality-rank-2" /> Rank 11–30 links</span><span><i className="criticality-rank-3" /> Rank 31–100 links</span><span><i className="criticality-origin" /> Scenario-vulnerable origins</span><span><i className="criticality-single-route" /> Only one edge-disjoint healthcare route</span></div>
           <div ref={mapHost} className="criticality-map" aria-label="Map of population-weighted critical road links" />
-          <small className="network-muted">Top 100 screened links and up to 200 demand origins affected by at least one tested high-demand link failure. Click a line or point for details.</small>
+          <small className="network-muted">Top 100 screened links, scenario-vulnerable origins and sampled origins with only one edge-disjoint directed healthcare route. Click a line or point for details.</small>
         </div>
         <div className="criticality-ranking">
           <div className="network-card-title"><div><span>INTERVENTION SCREENING</span><h3>Top ten single-link disruption results</h3></div><small>Ranked by access-loss person-minutes</small></div>
@@ -179,6 +214,7 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
           <summary>Method, redundancy, sensitivity and limitations</summary>
           <p>{summary.single_link_disruption_method.candidate_screen}</p>
           <p>{summary.single_link_disruption_method.ranking}</p>
+          <p>Exact directed edge-disjoint route screen: {summary.edge_disjoint_redundancy.population_origins_tested} sampled population origins; {summary.edge_disjoint_redundancy.single_edge_disjoint_route_origins} have only one independent road-edge route to any mapped healthcare node, and {summary.edge_disjoint_redundancy.two_or_more_edge_disjoint_route_origins} have at least two. {summary.edge_disjoint_redundancy.interpretation}</p>
           <p>Speed sensitivity: top-ten overlap under ±20% road-class default speeds was {summary.sensitivity.road_class_default_speed_factors.map((item) => String(item.top_10_overlap_with_base) + '/10').join(' and ')}. Explicit OSM speed limits were held fixed.</p>
           <p>Facility snap median/P90: {fmt(summary.healthcare.facility_snap_median_m)} / {fmt(summary.healthcare.facility_snap_p90_m)} m; {summary.healthcare.facility_snap_over_100m} mapped features exceed 100 m.</p>
           <ul>{summary.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul>
