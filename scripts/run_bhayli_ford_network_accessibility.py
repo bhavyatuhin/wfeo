@@ -46,6 +46,7 @@ transformer = Transformer.from_crs(TARGET_CRS, TARGET_CRS, always_xy=True)
 # Build a directed graph. OSM one-way tags are respected.
 G = nx.MultiDiGraph()
 node_xy_samples = {}
+unknown_direction_features = 0
 
 def add_node_sample(node_id, point):
     node_id = str(node_id)
