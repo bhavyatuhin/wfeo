@@ -7,6 +7,7 @@ flooded road. All outputs therefore remain catalogue metadata, not observed floo
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from collections import defaultdict
@@ -57,13 +58,16 @@ def load_boundary_wkt() -> tuple[str, dict[str, Any]]:
         ring.append(ring[0])
     coordinates = ",".join(f"{x:.7f} {y:.7f}" for x, y in ring)
     wkt = f"POLYGON(({coordinates}))"
+    boundary_hash = hashlib.sha256(BOUNDARY_PATH.read_bytes()).hexdigest()
+    query_hash = hashlib.sha256(wkt.encode("utf-8")).hexdigest()
     return wkt, {
         "source_boundary": str(BOUNDARY_PATH.relative_to(ROOT)),
+        "source_boundary_sha256": boundary_hash,
         "source_geometry_type": geometry.geom_type,
         "source_vertex_count": len(geometry.exterior.coords),
         "query_vertex_count": len(ring),
         "simplification_tolerance_degrees": 0.00001,
-        "query_wkt": wkt,
+        "query_geometry_sha256": query_hash,
     }
 
 
@@ -121,8 +125,13 @@ def search_window(name: str, window: dict[str, str], wkt: str) -> dict[str, Any]
     return {
         "window_name": name,
         **window,
-        "request_parameters": parameters,
-        "request_url": url,
+        "request_parameters": {
+            key: value for key, value in parameters.items()
+            if key != "intersectsWith"
+        },
+        "intersects_with_geometry_sha256": hashlib.sha256(
+            wkt.encode("utf-8")
+        ).hexdigest(),
         "http_status": status,
         "feature_count": len(records),
         "records": records,
