@@ -312,7 +312,8 @@ def near_miss_endpoint_audit(
         "interpretation": (
             "Close endpoints in separate weak components are inspection candidates only. "
             "They may be mapping gaps, parallel carriageways, bridges, tunnels or grade-separated "
-            "crossings. No edges are created or connected by this audit."
+            "crossings. Pair counts are not unique gap counts and may share endpoint nodes. "
+            "No edges are created or connected by this audit."
         ),
     }
 
@@ -481,6 +482,7 @@ def markdown_report(report: dict[str, Any]) -> str:
         f"- Savar: {savar['near_miss_endpoint_candidates']['candidate_pair_count']:,} cross-component endpoint pairs within {NEAR_MISS_THRESHOLD_M:.0f} m.",
         f"- Bhayli: {bhayli['near_miss_endpoint_candidates']['candidate_pair_count']:,} cross-component endpoint pairs within {NEAR_MISS_THRESHOLD_M:.0f} m.",
         "- These are review candidates, not confirmed missing links. Bridges, tunnels, parallel carriageways and grade-separated intersections may explain proximity.",
+        "- Pair counts are not unique gap counts; multiple candidates can share the same endpoint node.",
         "- No nearby endpoints were automatically connected.",
         "",
         "## Interpretation and limitations",
