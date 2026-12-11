@@ -1,0 +1,119 @@
+name: Cross-study road network topology audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit_network_topology.py"
+      - "scripts/tests/test_network_topology_audit.py"
+      - "backend/app/network/disruption.py"
+      - ".github/workflows/network-topology-audit.yml"
+      - "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
+      - "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
+      - "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json"
+      - "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson"
+      - "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson"
+      - "data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json"
+      - "data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json"
+      - "data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json"
+      - "data/processed/transport_network/savar_roads_enriched.geojson"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wfeo-cross-study-road-topology-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Audit buffered Savar and Bhayli road graphs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository without hydrating the full LFS archive
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+
+      - name: Set up uv and locked dependencies
+        uses: astral-sh/setup-uv@v5
+      - name: Install research dependencies
+        run: uv sync --project backend --locked
+
+      - name: Run topology audit regression tests
+        run: uv run --project backend pytest scripts/tests/test_network_topology_audit.py -q
+
+      - name: Generate comparable topology audit
+        run: |
+          rm -rf data/processed/network_topology_audit_v1
+          uv run --project backend python scripts/audit_network_topology.py
+
+      - name: Validate machine-readable and human-readable audit outputs
+        run: |
+          uv run --project backend python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("data/processed/network_topology_audit_v1")
+          report = json.loads((root / "network_topology_audit.json").read_text(encoding="utf-8"))
+          markdown = (root / "network_topology_audit.md").read_text(encoding="utf-8")
+          assert set(report["studies"]) == {"savar", "bhayli"}
+          for study_id, study in report["studies"].items():
+              assert study["graph"]["nodes"] == study["inventory"]["graph_endpoint_node_count"]
+              assert study["graph"]["nodes_spread_over_1m"] == 0
+              assert study["graph"]["invalid_geometry_features"] == 0
+              assert study["graph"]["zero_length_features"] == 0
+              assert study["graph"]["skipped_road_features"] == 0
+              assert study["facility_snapping"]["summary"]["snapped_feature_count"] == study["inventory"]["healthcare_feature_count"]
+              for pair in study["near_miss_endpoint_candidates"]["candidate_pairs"]:
+                  assert pair["review_only"] is True
+                  assert pair["auto_connected"] is False
+          legacy = report["legacy_savar_before_state"]["graph_quality"]
+          assert legacy["nodes_spread_over_1m"] >= 1
+          assert "Savar clipped-to-buffered comparison" in markdown
+          assert "No nearby endpoints were automatically connected" in markdown
+          print(json.dumps({
+              "savar": {
+                  "nodes": report["studies"]["savar"]["graph"]["nodes"],
+                  "weak_components": report["studies"]["savar"]["graph"]["weakly_connected_components"],
+                  "strong_components": report["studies"]["savar"]["graph"]["strongly_connected_components"],
+                  "near_miss_pairs": report["studies"]["savar"]["near_miss_endpoint_candidates"]["candidate_pair_count"]
+              },
+              "bhayli": {
+                  "nodes": report["studies"]["bhayli"]["graph"]["nodes"],
+                  "weak_components": report["studies"]["bhayli"]["graph"]["weakly_connected_components"],
+                  "strong_components": report["studies"]["bhayli"]["graph"]["strongly_connected_components"],
+                  "near_miss_pairs": report["studies"]["bhayli"]["near_miss_endpoint_candidates"]["candidate_pair_count"]
+              },
+              "legacy_savar_nodes_spread_over_1m": legacy["nodes_spread_over_1m"]
+          }, indent=2))
+          PY
+
+      - name: Upload topology audit package
+        uses: actions/upload-artifact@v4
+        with:
+          name: cross-study-road-network-topology-audit-v1
+          path: data/processed/network_topology_audit_v1/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Commit reproducible audit outputs
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/processed/network_topology_audit_v1
+          git commit -m "data: add cross-study road network topology audit"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another main update; retrying ($attempt/5)."
+          done
+          echo "Could not publish after five rebases."
+          exit 1
