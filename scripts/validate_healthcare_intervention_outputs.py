@@ -10,7 +10,8 @@ OUTPUT = ROOT / "data/processed/healthcare_intervention_optimisation_v1"
 
 
 def validate_study(study_id: str) -> dict:
-    summary = json.loads((OUTPUT / f"{study_id}_intervention_summary.json").read_text(encoding="utf-8"))
+    summary_path = OUTPUT / f"{study_id}_intervention_summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
     assert summary["study_id"] == study_id
     assert summary["analysis_version"] == "healthcare-intervention-optimisation-v1"
     assert summary["baseline_access"]["population_with_directed_healthcare_route"] > 0
@@ -36,11 +37,17 @@ def validate_study(study_id: str) -> dict:
     with (OUTPUT / f"{study_id}_intervention_origin_benefits.csv").open(encoding="utf-8") as stream:
         origin_rows = list(csv.DictReader(stream))
     assert len(origin_rows) == len(scenarios) * sum(
-        int(value) for value in summary["baseline_route_distribution"]["origin_node_counts"].values()
+        int(value)
+        for value in summary["baseline_route_distribution"]["origin_node_counts"].values()
     )
-    with (OUTPUT / f"{study_id}_intervention_disruption_comparison.csv").open(encoding="utf-8") as stream:
+    disruption_path = OUTPUT / f"{study_id}_intervention_disruption_comparison.csv"
+    with disruption_path.open(encoding="utf-8") as stream:
         disruption_rows = list(csv.DictReader(stream))
-    assert len(disruption_rows) == len(scenarios) * scenarios[0]["screened_critical_links_tested"] if scenarios else len(disruption_rows) == 0
+    expected_disruptions = (
+        len(scenarios) * scenarios[0]["screened_critical_links_tested"]
+        if scenarios else 0
+    )
+    assert len(disruption_rows) == expected_disruptions
     for filename in (
         f"{study_id}_intervention_priorities.geojson",
         f"{study_id}_modelled_alternative_routes.geojson",
@@ -59,7 +66,8 @@ def validate_study(study_id: str) -> dict:
 
 
 def main() -> None:
-    cross = json.loads((OUTPUT / "intervention_optimisation_summary.json").read_text(encoding="utf-8"))
+    cross_path = OUTPUT / "intervention_optimisation_summary.json"
+    cross = json.loads(cross_path.read_text(encoding="utf-8"))
     assert set(cross["studies"]) == {"savar", "bhayli"}
     studies = {study: validate_study(study) for study in ("savar", "bhayli")}
     assert (OUTPUT / "intervention_optimisation_report.md").stat().st_size > 100
@@ -67,7 +75,10 @@ def main() -> None:
         study: {
             "interventions": summary["intervention_count"],
             "connectors": summary["candidate_connector_count"],
-            "top_priority": summary["interventions"][0]["scenario_id"] if summary["interventions"] else None,
+            "top_priority": (
+                summary["interventions"][0]["scenario_id"]
+                if summary["interventions"] else None
+            ),
         }
         for study, summary in studies.items()
     }, indent=2))
