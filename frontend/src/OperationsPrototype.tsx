@@ -88,6 +88,10 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
     setServerError(null);
     setServerResult(null);
     setServerFacilitySearch("");
+    setSamples([]);
+    setStaleInput(false);
+    setReviewed(false);
+    setFieldChecked(false);
     return () => {
       serverRequestRef.current?.abort();
       serverRequestRef.current = null;
