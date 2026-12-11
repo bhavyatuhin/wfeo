@@ -866,7 +866,7 @@ def main():
             OUTPUT / f"{study_id}_population_edge_redundancy.csv", index=False
         )
         (OUTPUT / f"{study_id}_population_edge_redundancy.geojson").write_text(
-            json.dumps(edge_redundancy_geojson, indent=2, ensure_ascii=False) + "\\n",
+            json.dumps(edge_redundancy_geojson, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
         pd.DataFrame(cells).to_csv(OUTPUT / f"{study_id}_population_access_baseline.csv", index=False)
