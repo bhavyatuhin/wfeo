@@ -19,8 +19,6 @@ import networkx as nx
 import numpy as np
 from pyproj import Transformer
 from scipy.spatial import cKDTree
-from pyproj import Transformer
-from scipy.spatial import cKDTree
 from shapely.geometry import LineString, mapping
 
 from analyze_population_weighted_road_criticality import (
