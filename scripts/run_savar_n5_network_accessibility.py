@@ -329,7 +329,13 @@ def main() -> int:
         events_m["feature_role"] == "nearest_osm_road_edge"
     ].geometry.iloc[0]
 
-    candidate_rows = roads_m.loc[roads_m["id"].map(normalize_id) == TARGET_WAY_ID]
+    candidate_rows = roads_m.loc[
+        (roads_m["id"].map(normalize_id) == TARGET_WAY_ID)
+        & roads_m.apply(
+            lambda row: oneway_direction(row.get("oneway"), row.get("junction")) != "unknown",
+            axis=1,
+        )
+    ]
     if candidate_rows.empty:
         raise RuntimeError(f"OSM way {TARGET_WAY_ID} is absent from the current road inventory.")
     distances = candidate_rows.geometry.apply(lambda geom: geom.hausdorff_distance(event_line_m))
@@ -346,7 +352,7 @@ def main() -> int:
     target_segment_id = str(target_index)
     target_u = normalize_id(target_row["u"])
     target_v = normalize_id(target_row["v"])
-    target_oneway = oneway_direction(target_row.get("oneway"))
+    target_oneway = oneway_direction(target_row.get("oneway"), target_row.get("junction"))
     target_length_m = float(target_row.geometry.length)
 
     graph, node_spread = build_graph(roads_m)
@@ -500,6 +506,10 @@ def main() -> int:
         ),
         "graph_nodes": graph.number_of_nodes(),
         "graph_directed_edges_before_closure": graph.number_of_edges(),
+        "graph_unique_osm_node_ids": node_spread["unique_osm_node_ids"],
+        "graph_routable_road_features": node_spread["routable_road_features"],
+        "graph_unknown_direction_features": node_spread["unknown_direction_features"],
+        "graph_oneway_segment_counts": node_spread["oneway_segment_counts"],
         "graph_weakly_connected_components": node_spread["weakly_connected_components"],
         "graph_largest_weak_component_nodes": node_spread["largest_weak_component_nodes"],
         "graph_isolated_nodes": node_spread["isolated_nodes"],
@@ -529,6 +539,7 @@ def main() -> int:
             "The selected N5 segment is the nearest OSM road-edge proxy, not a surveyed flooded segment.",
             "The full edge removal is hypothetical; no source confirms that the road was fully closed.",
             "OSM roads, one-way tags, facility points and network connectivity are not field verified.",
+            "Roads tagged reversible, alternating or with unrecognized one-way values are excluded because a static extract cannot establish their permitted direction.",
             "Routes are network distances, not travel times; traffic, capacity and emergency-vehicle rules are not modelled.",
             "The network retains complete OSM segments intersecting a 2 km metric buffer; roads beyond the buffer may be omitted.",
             "Nearest-node snapping introduces positional error; per-facility snap distances are reported.",
@@ -551,7 +562,7 @@ def main() -> int:
         "road_source_sha256": sha256_file(ROADS_PATH),
         "facility_source_sha256": sha256_file(FACILITIES_PATH),
         "event_source_sha256": sha256_file(EVENT_PATH),
-        "network_method": "OSM u/v endpoint-node MultiDiGraph; oneway tags respected",
+        "network_method": "OSM u/v endpoint-node MultiDiGraph; known oneway tags respected, dynamic/unknown direction excluded, untagged roundabouts one-way",
         "distance_method": "Projected LineString geometry length in metres",
         "closure_method": "Remove only the matched road feature segment, not every segment in the parent OSM way",
         "target_segment_match": "Minimum Hausdorff distance to the event evidence road-edge geometry; must be <= 1 m",
