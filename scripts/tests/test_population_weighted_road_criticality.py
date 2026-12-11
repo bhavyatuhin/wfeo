@@ -13,7 +13,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from analyze_population_weighted_road_criticality import (  # noqa: E402
     baseline_metrics,
     build_graph,
+    build_road_capacity_graph,
     demand_with_snap_threshold,
+    edge_disjoint_route_count,
     direction_for,
     evaluate_link,
     make_redundancy_geojson,
@@ -211,3 +213,37 @@ def test_redundancy_geojson_contains_only_origins_with_reduced_tolerance():
     assert feature["properties"]["node_id"] == "n1"
     assert feature["properties"]["tested_failure_tolerance_share_pct"] == 25.0
     assert len(feature["geometry"]["coordinates"]) == 2
+
+
+def test_two_edge_disjoint_routes_to_any_healthcare_node():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("origin", "a", key="oa", segment_key="oa")
+    graph.add_edge("a", "clinic", key="ac", segment_key="ac")
+    graph.add_edge("origin", "b", key="ob", segment_key="ob")
+    graph.add_edge("b", "clinic", key="bc", segment_key="bc")
+    capacity_graph, sink = build_road_capacity_graph(graph, {"clinic-id": "clinic"})
+    assert edge_disjoint_route_count(capacity_graph, "origin", sink) == 2
+
+
+def test_parallel_physical_segments_count_as_independent_routes():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("origin", "clinic", key="segment-1", segment_key="segment-1")
+    graph.add_edge("origin", "clinic", key="segment-2", segment_key="segment-2")
+    capacity_graph, sink = build_road_capacity_graph(graph, {"clinic-id": "clinic"})
+    assert capacity_graph["origin"]["clinic"]["capacity"] == 2
+    assert edge_disjoint_route_count(capacity_graph, "origin", sink) == 2
+
+
+def test_edge_disjoint_healthcare_routes_respect_one_way_direction():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("clinic", "origin", key="one-way", segment_key="one-way")
+    capacity_graph, sink = build_road_capacity_graph(graph, {"clinic-id": "clinic"})
+    assert edge_disjoint_route_count(capacity_graph, "origin", sink) == 0
+
+
+def test_single_directed_route_is_not_misreported_as_redundant():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("origin", "mid", key="om", segment_key="om")
+    graph.add_edge("mid", "clinic", key="mc", segment_key="mc")
+    capacity_graph, sink = build_road_capacity_graph(graph, {"clinic-id": "clinic"})
+    assert edge_disjoint_route_count(capacity_graph, "origin", sink) == 1
