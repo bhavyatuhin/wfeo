@@ -64,8 +64,8 @@ jobs:
         shell: bash
         run: |
           rm -f data/raw/population/worldpop/savar_2025_100m.tif
-          rm -rf data/processed/savar/engineering/population_weighted_access_v1
-          rm -f data/manifests/worldpop_savar_2025_100m.json
+          rm -rf data/processed/savar/engineering/population_weighted_access_v2
+          rm -f data/manifests/worldpop_savar_2025_100m_population_access_v2.json
           uv run --project backend python scripts/build_savar_population_weighted_access.py
 
       - name: Validate the raster, buffered network and access outputs
@@ -77,15 +77,15 @@ jobs:
           import rasterio
 
           raster = Path("data/raw/population/worldpop/savar_2025_100m.tif")
-          metrics_path = Path("data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json")
-          manifest_path = Path("data/processed/savar/engineering/population_weighted_access_v1/worldpop_manifest.json")
+          metrics_path = Path("data/processed/savar/engineering/population_weighted_access_v2/population_access_metrics.json")
+          manifest_path = Path("data/processed/savar/engineering/population_weighted_access_v2/worldpop_manifest.json")
           inventory_path = Path("data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json")
           assert raster.is_file() and raster.stat().st_size > 0
           with rasterio.open(raster) as src:
               assert src.crs.to_epsg() == 4326
               assert src.width > 0 and src.height > 0
           metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
-          cells_path = Path("data/processed/savar/engineering/population_weighted_access_v1/population_cells.json")
+          cells_path = Path("data/processed/savar/engineering/population_weighted_access_v2/population_cells.json")
           cells = json.loads(cells_path.read_text(encoding="utf-8"))
           assert cells["schema_version"] == 1 and cells["study_area_id"] == "savar"
           assert len(cells["cells"]) == metrics["population_cell_count"]
@@ -124,7 +124,7 @@ jobs:
           assert sum(metrics["healthcare_feature_snap_status_counts"].values()) == metrics["healthcare_related_osm_feature_count"]
           assert metrics["unique_healthcare_network_seed_node_count"] > 0
           snap_diagnostics = pd.read_csv(
-              base / "engineering/population_weighted_access_v1/healthcare_feature_snap_diagnostics.csv"
+              base / "engineering/population_weighted_access_v2/healthcare_feature_snap_diagnostics.csv"
           )
           assert len(snap_diagnostics) == metrics["healthcare_related_osm_feature_count"]
           assert "snap_distance_m" in snap_diagnostics.columns
@@ -150,8 +150,8 @@ jobs:
           name: savar-worldpop-population-weighted-access
           path: |
             data/raw/population/worldpop/savar_2025_100m.tif
-            data/processed/savar/engineering/population_weighted_access_v1/
-            data/manifests/worldpop_savar_2025_100m.json
+            data/processed/savar/engineering/population_weighted_access_v2/
+            data/manifests/worldpop_savar_2025_100m_population_access_v2.json
             data/processed/savar/transport_network/savar_roads_buffer_2km.geojson
             data/processed/savar/transport_network/savar_road_nodes_buffer_2km.geojson
             data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json
@@ -170,8 +170,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f data/raw/population/worldpop/savar_2025_100m.tif
-          git add -f data/processed/savar/engineering/population_weighted_access_v1
-          git add -f data/manifests/worldpop_savar_2025_100m.json
+          git add -f data/processed/savar/engineering/population_weighted_access_v2
+          git add -f data/manifests/worldpop_savar_2025_100m_population_access_v2.json
           git add -f data/processed/savar/transport_network/savar_roads_buffer_2km.geojson
           git add -f data/processed/savar/transport_network/savar_road_nodes_buffer_2km.geojson
           git add -f data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json
