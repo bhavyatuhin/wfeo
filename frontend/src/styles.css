@@ -2410,3 +2410,6 @@ input.select {
   .criticality-row-main { flex-direction: column; gap: .25rem; }
   .criticality-map { height: 260px; }
 }
+
+.criticality-downloads { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin: .75rem 0; font-size: .8rem; }
+.criticality-downloads a { color: var(--accent, #d7aa52); text-decoration: underline; text-underline-offset: 3px; }
