@@ -344,3 +344,16 @@ def test_unknown_route_redundancy_class_fails_closed():
     }]
     with pytest.raises(ValueError, match="Unknown baseline route redundancy status"):
         route_distribution_from_csv(rows, {"ambiguous": 10.0}, {"ambiguous": 1.0})
+
+
+def test_baseline_route_csv_must_cover_exactly_all_reachable_demand_nodes():
+    rows = [{
+        "node_id": "a", "population_weight": "10",
+        "route_redundancy_status": "single_edge_disjoint_route",
+        "edge_disjoint_paths_capped_at_2": "1",
+        "minimum_cut_witness_is_exact": "True",
+    }]
+    with pytest.raises(ValueError, match="exactly the reachable demand nodes"):
+        route_distribution_from_csv(
+            rows, {"a": 10.0, "b": 20.0}, {"a": 1.0, "b": 2.0}
+        )
