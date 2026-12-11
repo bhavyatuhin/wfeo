@@ -69,7 +69,7 @@ jobs:
           assert audit["validation_checks"]["bhayli_catalogue_not_classified"]
           assert len(evidence) == 3
           assert len(sources) >= 15
-          assert len(geo["features"]) == 3
+          assert len(geo["features"]) == 4
           assert all(feature["geometry"]["type"] == "Point" for feature in geo["features"])
           assert all(feature["properties"]["study_id"] in {"savar", "bhayli"} for feature in geo["features"])
           assert (root / "independent_validation_report.md").stat().st_size > 1000
