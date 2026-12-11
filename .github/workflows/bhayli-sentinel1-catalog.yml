@@ -18,6 +18,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: research-validation-artifacts
+  cancel-in-progress: false
+
 jobs:
   catalogue:
     runs-on: ubuntu-latest
