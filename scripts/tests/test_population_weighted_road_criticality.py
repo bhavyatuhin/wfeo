@@ -332,7 +332,10 @@ def test_all_reachable_population_origins_are_counted_and_single_route_path_load
     assert summary["baseline_unreachable_population_origin_nodes_excluded"] == 0
     assert len(geojson["features"]) == 2
     assert summary["origins_with_exact_one_or_two_edge_minimum_cut_witness"] == 2
-    assert all(row["minimum_cut_witness_segment_keys"] == ["cut-link"] for row in rows if row["node_id"] != "clinic")
+    assert all(
+        row["minimum_cut_witness_segment_keys"] == ["cut-link"]
+        for row in rows if row["node_id"] != "clinic"
+    )
     cut_path_load = next(row for row in path_loads if row["segment_key"] == "cut-link")
     assert cut_path_load["single_route_origin_baseline_path_load_population"] == pytest.approx(30.0)
     assert {row["minimum_cut_witness_size"] for row in rows if row["node_id"] != "clinic"} == {1}
