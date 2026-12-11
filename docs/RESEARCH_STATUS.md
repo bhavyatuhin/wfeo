@@ -462,6 +462,10 @@ The current accessibility and resilience outputs remain modelled analyses using 
 The new audit script generates data/processed/independent_validation_audit_v1/ JSON, CSV, GeoJSON and Markdown outputs, including SHA-256 provenance and checks that publication dates are not misrepresented as event dates. The evidence map contains only media-location point proxies, not candidate flooded roads.
 
 
+### DGHS Savar facility aggregate snapshot — 2026-12-11
+
+The official DGHS Organization Summary currently displays 39,455 registry items nationally. Its Savar Upazila rows list 13 facility-type categories whose displayed counts sum to 259. The dated category snapshot is in `data/validation/dghs_savar_facility_type_counts_20261211.csv`; interpretation and caveats are in `docs/DGHS_SAVAR_FACILITY_AGGREGATE_AUDIT.md`. This is an upazila-wide aggregate, not a distinct-ID verified count or point inventory. It cannot be compared directly with the 98 OSM features or assigned to the project circle. The detailed Savar export, duplicate-ID review, operational-status checks and coordinate matching remain outstanding.
+
 ### Administrative population crosswalk update
 BBS 2022 U01 provides union geocodes/population totals for 12 Savar unions, but no project-circle crosswalk or union polygon join is complete. Census India 2011 PCA TV lists Bhayli (OG) Ward 26 under Vadodara Municipal Corporation (location code 24 486 03898 802596 0026, MDDS 519925); the workbook and compatible ward polygon have not been acquired. These are independent aggregate benchmark leads, not a validated comparison with the WorldPop 100 m grid.
 
