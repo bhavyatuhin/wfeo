@@ -130,6 +130,17 @@ jobs:
                       sum(float(row["population_weight"]) for row in edge_rows),
                       edge_redundancy["population_weight_tested"], rel_tol=1e-6
                   )
+                  for row in edge_rows:
+                      witness = (
+                          json.loads(row["minimum_cut_witness_segment_keys_json"])
+                          if row["minimum_cut_witness_segment_keys_json"] else None
+                      )
+                      if row["route_redundancy_status"] == "single_edge_disjoint_route":
+                          assert len(witness) == 1
+                      elif row["edge_disjoint_paths_capped_at_2"] == "2" and row["minimum_cut_witness_is_exact"] == "True":
+                          assert len(witness) == 2
+                      else:
+                          assert witness is None
               with (root / f"{study_id}_population_single_route_path_load_by_link.csv").open(encoding="utf-8") as stream:
                   path_load_rows = list(csv.DictReader(stream))
                   assert len(path_load_rows) == edge_redundancy["single_route_origin_path_load_segment_count"]
