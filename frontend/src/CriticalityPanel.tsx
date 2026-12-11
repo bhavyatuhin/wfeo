@@ -213,7 +213,7 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
             <div className="criticality-row" key={link.segment_key}>
               <div className="criticality-row-main">
                 <b>#{link.criticality_rank} · {link.name || 'Unnamed road'} <small>OSM {link.osm_way_id} · {link.highway} · {fmt(link.length_m, 0)} m</small></b>
-                <span>Score {fmt(link.criticality_score_0_100, 1)} / 100 · {fmt(link.access_loss_population_minutes_penalty_60, 0)} person-min
+                <span>Score {fmt(link.criticality_score_0_100, 1)} / 100 · {fmt(link.access_loss_population_minutes_penalty_60, 0)} person-min</span>
               </div>
               <div className="criticality-bar"><i style={{ width: String(100 * link.criticality_score_0_100 / maxScore) + '%' }} /></div>
               <div className="criticality-row-stats">
