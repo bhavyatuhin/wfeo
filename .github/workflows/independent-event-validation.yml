@@ -28,6 +28,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: research-validation-artifacts
+  cancel-in-progress: false
+
 jobs:
   audit:
     runs-on: ubuntu-latest
