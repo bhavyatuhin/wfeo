@@ -93,3 +93,16 @@ For Bangladesh-specific road-damage evidence, a Teesta River Basin study develop
 ## 7. Reproducible software tests
 
 frontend/src/FloodTransportModel.test.ts checks curve units, free-flow capping, monotonic speed reduction, the 300 mm screening boundary, invalid inputs, shortest-time route switching, alternative routes around impassable edges and explicit non-modelling of flow velocity. Browser E2E verifies the depth control, passability count and exported model provenance for both study areas.
+
+
+## 8. Routing input integrity
+
+The browser-side routing engine now applies explicit input checks before travel-time routing:
+
+- OSM `maxspeed` values with `mph`, `mi/h`, `km/h`, `kph`, `kmh` or knot units are converted to km/h. Multiple unconditional numeric values use the lowest valid limit. Conditional values containing `@` and symbolic values such as `signals` or `GB:urban` are not guessed; the existing road-class default is used instead.
+- A `junction=roundabout` feature is treated as one-way when no explicit `oneway` tag is present. Explicit `oneway=no` remains bidirectional.
+- `oneway=reversible`, `oneway=alternating` and unrecognized non-empty direction tags are excluded from routing and snapping because their permitted direction cannot be established from the static extract. The interface reports how many such links were excluded.
+- If a road's declared length is missing, non-finite or non-positive, its length falls back to the sum of geodesic lengths along the full polyline, not the straight-line distance between its endpoints. Zero-length geometries are excluded.
+- Travel-time routing rejects non-finite or non-positive edge lengths and free-flow speeds. A depth-screened edge at or above the model's impassability threshold remains unavailable (infinite travel time).
+
+These are data-integrity and directionality safeguards, not local traffic calibration. Road-class default speeds remain assumptions; no live traffic or measured emergency-vehicle speeds are available.
