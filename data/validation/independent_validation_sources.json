@@ -158,14 +158,14 @@
       "data_type": [
         "health_facility_register"
       ],
-      "status": "official_public_registry_verified_not_extracted",
+      "status": "official_public_registry_and_excel_export_verified_not_extracted",
       "independent_of_current_model": true,
-      "spatial_detail": "Public registry supports filters by facility type, ownership, function, level, division, district, upazila, union and ward; displayed table includes facility ID, name, code, agency, type, ownership, administrative areas and active status.",
-      "validation_use": "Potential facility-name, administrative assignment, type and active-status cross-check for Savar.",
+      "spatial_detail": "The public organization-list report exposes filters for facility ID, type, ownership, function, level, division, district, city corporation, upazila, paurashava, union and ward. The displayed columns include ID, name, code, agency, type, ownership, administrative area and active status. The DGHS user manual documents an Export (Excel) function. No latitude/longitude fields are visible in the displayed table.",
+      "validation_use": "A filtered Savar extract can independently cross-check facility names, IDs, types, ownership, administrative location and active flag against OSM. Exported Excel can be archived with date/hash; separate geocoding or coordinates are needed for spatial matching.",
       "limitations": [
-        "No filtered Savar extract acquired.",
-        "The public table inspected did not expose point coordinates in its displayed columns.",
-        "Registry may not cover private/other providers consistently and does not by itself verify current operating status or clinical capacity."
+        "No Savar-filtered Excel extract has been downloaded or archived.",
+        "No point coordinates are visible in the inspected public table; facility names/administrative codes alone do not establish precise entrance locations.",
+        "Registry completeness and current operational status need independent confirmation; active flag is not a capacity or service-quality measure."
       ]
     },
     {
