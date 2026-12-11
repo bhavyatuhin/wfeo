@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
+import CriticalityPanel from './CriticalityPanel';
 import { buildFacilityImpactCsv, buildScenarioJson, type FacilityImpactExportRow, type ScenarioExport } from './ScenarioExport';
 import { DEPTH_SPEED_MODEL, shortestTimePath, shortestTravelTimes, speedAtStandingWaterDepth } from './FloodTransportModel';
 
@@ -971,6 +972,7 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
           <details className="details"><summary>Population model and interpretation limits</summary><p>{populationMetrics.interpretation}</p><ul>{populationMetrics.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul></details>
           <p className="network-method">Source: {populationMetrics.population_source}. Population is modelled and boundary-weighted, not a census count. Distances are network distances, not travel times; this precomputed closure is hypothetical, not an observed flood impact.</p>
         </article>}
+        <CriticalityPanel studyId={studyId} onSelectLink={toggleClosure} />
         <div className="network-route-grid">
           <article className="network-card">
             <div className="network-card-title"><div><span>ROUTE COMPARISON</span><h3>Baseline vs disrupted access</h3></div><select aria-label="Facility destination" value={selected?.id ?? ''} onChange={(event) => setSelectedFacility(event.target.value)}>{facilities.map((facility) => <option key={facility.id} value={facility.id}>{facility.name}</option>)}</select></div>
