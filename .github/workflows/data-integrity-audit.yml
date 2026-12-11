@@ -8,6 +8,12 @@ on:
       - "scripts/tests/test_audit_data_inventory.py"
       - ".gitattributes"
       - "data/**"
+  pull_request:
+    paths:
+      - ".gitattributes"
+      - "scripts/audit_data_inventory.py"
+      - "scripts/tests/test_audit_data_inventory.py"
+      - "data/validation/dghs_savar_facility_type_counts_20261211.csv"
   workflow_dispatch:
 
 permissions:
@@ -37,6 +43,10 @@ jobs:
       - name: Test inventory verifier
         run: python -m unittest discover -s scripts/tests -p 'test_audit_data_inventory.py' -v
 
+      - name: Verify the DGHS aggregate CSV is not an LFS payload
+        run: |
+          test "$(git check-attr filter -- data/validation/dghs_savar_facility_type_counts_20261211.csv | awk '{print $3}')" = "unspecified"
+
       - name: Hydrate all Git LFS objects
         id: lfs
         continue-on-error: true
@@ -60,7 +70,7 @@ jobs:
         run: python scripts/audit_data_inventory.py --strict --output-dir reports/data_audit
 
       - name: Commit verified inventory report
-        if: success()
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
