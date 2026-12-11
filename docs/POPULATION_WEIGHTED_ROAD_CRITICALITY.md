@@ -80,9 +80,18 @@ Each link is tested independently. The results are not additive and must not be 
 
 ## Alternative-route redundancy and dependence
 
-For each population road-node origin, the model counts how often the tested high-demand link failures cause new unreachability or more than five minutes of added travel time. It reports the share of tested failures tolerated without either outcome.
+Two distinct measures are retained and must not be conflated:
 
-This is a scenario-based dependence measure over the selected candidate set. It is not a complete edge-disjoint-path count, does not enumerate every possible link failure, and depends on the candidate screen and assumed speeds. Baseline-unreachable demand is excluded from this redundancy denominator; its network status is reported separately.
+1. **Scenario failure tolerance** counts how often the screened, independently tested high-demand link removals cause a demand origin to become unreachable or add more than five indicative free-flow minutes. This is limited to the candidate disruption set.
+2. **Directed edge-disjoint healthcare routes** uses NetworkX 3.6.1's Edmonds–Karp maximum-flow implementation on a directed capacity graph. Every distinct physical OSM road segment contributes one unit of cut capacity. Parallel physical segments remain separate units; a bidirectional segment is represented by reciprocal directed arcs with the same physical identity, so any directed cut counts that segment once. Explicit one-way restrictions remain directional. A super-sink connects to each unique mapped healthcare graph node with capacity two. The flow calculation stops at two, distinguishing one route from at least two; it does not claim an exact count above two.
+
+The flow model is topological edge connectivity, not traffic capacity or road throughput. Unit capacity means one physical road segment can fail as a single link; it does not estimate how many vehicles the road carries. Routes may share junction vertices, bridge structures, drainage crossings, hazards, or other common-mode failure points, so edge-disjoint does not mean vertex-disjoint or hazard-independent. Healthcare destination capacity is not modelled. Multiple mapped facilities snapped to one road node share that graph destination; they are not treated as separate access points.
+
+Every baseline-reachable population demand graph node is tested, not just the top 100. WorldPop cells assigned to the same road node are aggregated for the flow calculation. The CSV records each tested node, its population weight, route count capped at two, and nearest-healthcare baseline time. Origins co-located with a mapped healthcare node are reported separately and are not assigned a road-route count. Demand nodes that were already baseline-unreachable are excluded from the edge-connectivity denominator and reported with their population weight; this does not prove that a real community is isolated.
+
+For every origin with exactly one edge-disjoint route, the residual minimum-cut partition identifies the single physical segment whose removal disconnects that origin from all mapped healthcare nodes in the graph. Population weights are aggregated by that segment in `{study}_population_edge_dependency_by_link.csv`. These are modelled residents whose *minimum directed physical-road cut* is that segment, not observed users or traffic. A one-route origin's minimum cut can be located at any segment along its only route; the chosen cut is an exact graph-theoretic witness, not a claim that other links along the route are unimportant.
+
+The origin GeoJSON maps all tested baseline-reachable origins with only one edge-disjoint route. The dependency CSV maps population weights to their identified one-segment cuts. These results remain dependent on OSM completeness, motor-vehicle access tags, nearest-node snapping and the mapped healthcare inventory.
 
 ## Sensitivity and uncertainty
 
@@ -95,6 +104,16 @@ The analysis includes:
 - Input hashes, graph direction counts, unknown-direction exclusions, component counts and maximum shared-node endpoint spread.
 
 These tests do not remove all uncertainty. OSM data can be incomplete or stale; WorldPop is modelled; nearest-node snaps are proxies; facility capacity is unknown; default speeds are uncalibrated; and no field validation is implied.
+
+## Redundancy-aware criticality priority score
+
+The original access-loss person-minute score and its 30/60/120-minute unreachable penalties remain available as separate components. The decision rank additionally uses a non-compensatory 0–100 empirical percentile score:
+
+`criticality_score = max(percentile(access_loss_person_minutes), percentile(newly_unreachable_population), percentile(single_route_dependent_population), percentile(baseline_path_load_population))`
+
+The four component percentiles are computed within each study's screened candidate-link set. No additive weights are used: a link ranks highly if it is extreme on at least one transparent consequence/dependence component, and a weak value on another component cannot offset it. The component percentile columns and the original access-loss-only rank are retained in the road-link CSV. Sensitivity diagnostics report top-ten overlap with each component-only ranking. Scores are study-relative and must not be compared as absolute quantities between Savar and Bhayli.
+
+This is a prioritisation index, not a failure probability, hazard-risk score, cost-benefit result or estimate of intervention benefit. The candidate-link screen remains bounded to the top demand-loaded baseline shortest-time paths; links outside it are not shown to be unimportant.
 
 ## Decision-use and intervention interpretation
 
