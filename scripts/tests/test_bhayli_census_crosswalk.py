@@ -45,7 +45,7 @@ def test_population_requires_archived_source_checksum_and_verified_status():
 
 def test_verified_population_requires_consistent_sex_totals():
     result = validate_crosswalk([row(
-        households="1929", population_total="8750", population_male="4400",
+        households="1929", population_total="8750", population_male="4450",
         population_female="4300", workbook_archived="true",
         workbook_sha256="a" * 64,
         benchmark_status="verified_official_workbook_extraction",
