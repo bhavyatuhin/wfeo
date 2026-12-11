@@ -429,7 +429,7 @@ def markdown_report(report: dict[str, Any]) -> str:
         f"| Unique OSM ways | {savar['inventory']['unique_osm_way_count']:,} | {bhayli['inventory']['unique_osm_way_count']:,} |",
         f"| All OSM endpoint node IDs | {savar['graph']['unique_osm_node_ids']:,} | {bhayli['graph']['unique_osm_node_ids']:,} |",
         f"| Routable graph nodes | {savar['graph']['nodes']:,} | {bhayli['graph']['nodes']:,} |",
-        f"| Routable road features / unknown direction excluded | {savar['graph']['routable_road_features']:,} / {savar['graph']['unknown_direction_features']:,} | {bhayli['graph']['routable_road_features']:,} / {bhayli['graph']['unknown_direction_features']:,} |",
+        f"| Routable road features / unknown direction / access restricted | {savar['graph']['routable_road_features']:,} / {savar['graph']['unknown_direction_features']:,} / {savar['graph']['access_restricted_features']:,} | {bhayli['graph']['routable_road_features']:,} / {bhayli['graph']['unknown_direction_features']:,} / {bhayli['graph']['access_restricted_features']:,} |",
         f"| Directed edges | {savar['graph']['directed_edges']:,} | {bhayli['graph']['directed_edges']:,} |",
         f"| Weak components | {savar['graph']['weakly_connected_components']:,} | {bhayli['graph']['weakly_connected_components']:,} |",
         f"| Strong components | {savar['graph']['strongly_connected_components']:,} | {bhayli['graph']['strongly_connected_components']:,} |",
