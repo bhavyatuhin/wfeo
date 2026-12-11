@@ -13,14 +13,18 @@
       "properties": {
         "evidence_id": "BHY-FLOOD-2019-001",
         "feature_role": "area_report_anchor",
-        "event_date": "2019-07-01",
+        "event_date": null,
         "reported_area": "Vasna-Bhayli, Town Planning Schemes TP-3 and TP-4",
         "reported_condition": "Residents in Bhayli TP-3 and TP-4 reported recurring waterlogging; article attributes the problem to incomplete drainage network. It does not name a specific flooded street or give event depth/duration.",
         "evidence_class": "media_reported_area_level",
         "location_source": "Gujarat RERA project/plot reference coordinate for TP-3 FP-118; representative parcel anchor, not event GPS",
         "source_url": "https://timesofindia.indiatimes.com/city/vadodara/after-downpours-deluge-of-woes-in-developing-areas/articleshow/70015980.cms",
         "study_boundary_relation": "Inside project-defined 14 km² candidate circle; boundary is not an official TP scheme boundary",
-        "location_reference_url": "https://gethorizon.in/projects/pmay-ews-tp-03-fp-118-bhayli-vadodara-9ymo8p97"
+        "location_reference_url": "https://gethorizon.in/projects/pmay-ews-tp-03-fp-118-bhayli-vadodara-9ymo8p97",
+        "report_published_date": "2019-07-01",
+        "event_date_precision": "not_reported",
+        "reported_temporal_description": "Residents in Bhayli TP-3 and TP-4 were described as suffering recurring waterlogging at the beginning of the 2019 monsoon; no discrete event date, duration, depth or exact flooded road was reported.",
+        "temporal_interpretation": "Publication date is not an event date."
       },
       "geometry": {
         "type": "Point",
@@ -35,14 +39,18 @@
       "properties": {
         "evidence_id": "BHY-FLOOD-2019-001",
         "feature_role": "area_report_anchor",
-        "event_date": "2019-07-01",
+        "event_date": null,
         "reported_area": "Vasna-Bhayli, Town Planning Schemes TP-3 and TP-4",
         "reported_condition": "Residents in Bhayli TP-3 and TP-4 reported recurring waterlogging; article attributes the problem to incomplete drainage network. It does not name a specific flooded street or give event depth/duration.",
         "evidence_class": "media_reported_area_level",
         "location_source": "Gujarat RERA project/plot reference coordinate for TP-4 FP-134; representative parcel anchor, not event GPS",
         "source_url": "https://timesofindia.indiatimes.com/city/vadodara/after-downpours-deluge-of-woes-in-developing-areas/articleshow/70015980.cms",
         "study_boundary_relation": "Inside project-defined 14 km² candidate circle; boundary is not an official TP scheme boundary",
-        "location_reference_url": "https://gethorizon.in/projects/pmay-ews-tp-04-fp-134-bhayli-vadodara-1zoj5ia9"
+        "location_reference_url": "https://gethorizon.in/projects/pmay-ews-tp-04-fp-134-bhayli-vadodara-1zoj5ia9",
+        "report_published_date": "2019-07-01",
+        "event_date_precision": "not_reported",
+        "reported_temporal_description": "Residents in Bhayli TP-3 and TP-4 were described as suffering recurring waterlogging at the beginning of the 2019 monsoon; no discrete event date, duration, depth or exact flooded road was reported.",
+        "temporal_interpretation": "Publication date is not an event date."
       },
       "geometry": {
         "type": "Point",
