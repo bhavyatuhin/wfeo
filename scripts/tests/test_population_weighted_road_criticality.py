@@ -169,3 +169,15 @@ def test_population_snap_sensitivity_filters_cells_not_whole_nodes():
     ]
     assert demand_with_snap_threshold(cells, graph, 50.0) == {"n": 40.0}
     assert demand_with_snap_threshold(cells, graph, 200.0) == {"n": 100.0}
+
+
+def test_missing_osm_name_and_road_class_do_not_become_nan_strings():
+    feature = road("a", "b", [(0, 0), (100, 0)], way_id=9)
+    feature["name"] = float("nan")
+    feature["highway"] = float("nan")
+    roads = gpd.GeoDataFrame([feature], crs="EPSG:32646")
+    graph, _, _ = build_graph(roads, "EPSG:32646")
+    edge = next(iter(graph["a"]["b"].values()))
+    assert edge["name"] == ""
+    assert edge["highway"] == "unclassified"
+    assert edge["speed_kmh"] == 25.0
