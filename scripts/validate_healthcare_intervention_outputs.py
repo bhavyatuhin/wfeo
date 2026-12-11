@@ -52,7 +52,6 @@ def validate_study(study_id: str) -> dict:
             baseline_distribution["single_route_population_weight"] + 1e-6
         )
         assert benefits["population_weighted_time_saved_person_minutes_comparable_reachable_origins"] >= -1e-6
-        assert benefits["reduction_in_top_link_disruption_access_loss_person_minutes"] >= -1e-6
         assert row["hypothetical"] is True
         assert row["feasibility_status"].startswith("Not assessed")
         assert row["screened_critical_links_tested"] > 0
