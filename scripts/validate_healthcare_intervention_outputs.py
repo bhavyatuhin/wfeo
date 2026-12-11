@@ -68,6 +68,20 @@ def validate_study(study_id: str) -> dict:
         scenario_rows = list(csv.DictReader(stream))
     assert len(scenario_rows) == len(scenarios)
     assert len({row["scenario_id"] for row in scenario_rows}) == len(scenario_rows)
+    summary_by_id = {row["scenario_id"]: row for row in scenarios}
+    for row in scenario_rows:
+        source = summary_by_id[row["scenario_id"]]
+        assert row["benefit_status"] == source["benefit_status"]
+        assert math.isclose(
+            float(row["intervention_single_route_population_weight"]),
+            source["intervention_route_distribution"]["single_route_population_weight"],
+            rel_tol=1e-6,
+        )
+        assert math.isclose(
+            float(row["intervention_three_or_more_route_population_weight"]),
+            source["intervention_route_distribution"]["three_or_more_route_population_weight"],
+            rel_tol=1e-6,
+        )
     with (OUTPUT / f"{study_id}_intervention_origin_benefits.csv").open(encoding="utf-8") as stream:
         origin_rows = list(csv.DictReader(stream))
     assert len(origin_rows) == len(scenarios) * sum(
