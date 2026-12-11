@@ -34,15 +34,17 @@ def normalize_id(value: Any) -> str | None:
     return str(value)
 
 
-def oneway_direction(value: Any) -> str:
+def oneway_direction(value: Any, junction_value: Any = None) -> str:
     if value is None or pd.isna(value):
-        return "both"
+        value = ""
     value = str(value).strip().lower()
     if value in {"yes", "true", "1"}:
         return "forward"
     if value == "-1":
         return "reverse"
     if value in {"no", "false", "0", ""}:
+        if not value and str(junction_value or "").strip().lower() == "roundabout":
+            return "forward"
         return "both"
     return "unknown"
 
@@ -104,7 +106,7 @@ def build_graph(
             seen_geometries.add(canonical_geometry)
 
         way_id = normalize_id(row.get("id"))
-        direction = oneway_direction(row.get("oneway"))
+        direction = oneway_direction(row.get("oneway"), row.get("junction"))
         oneway_counts[direction] += 1
         if direction == "unknown":
             unknown_direction_features += 1
