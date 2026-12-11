@@ -75,6 +75,12 @@ export type TravelEdge = {
 };
 
 export function edgeTravelTimeMinutes(edge: TravelEdge, depthByEdge: ReadonlyMap<string, number>): number {
+  if (!Number.isFinite(edge.length) || edge.length <= 0) {
+    throw new RangeError("Road-edge length must be a finite positive metre value.");
+  }
+  if (!Number.isFinite(edge.speed) || edge.speed <= 0) {
+    throw new RangeError("Road-edge free-flow speed must be a finite positive km/h value.");
+  }
   const depth = depthByEdge.get(edge.key);
   const speed = depth === undefined
     ? edge.speed
