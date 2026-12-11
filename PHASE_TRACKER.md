@@ -54,7 +54,7 @@ single-edge criticality computed and tested; facility screening table produced.
 - [ ] P1-T2 Validate and approve the two working study-area boundaries (human review)
 - [~] P1-T3 Regional OSM extracts committed; build and validate study-area-specific road/facility graphs with provenance
 - [x] P1-T4 Buffered road/facility networks, initial accessibility analyses and comparable Savar/Bhayli component, geometry and facility-snapping audit generated; near-miss candidates remain review-only
-- [ ] P1-T5 Complete comparable topological and functional criticality analyses for both case studies
+- [x] P1-T5 Complete comparable topological and functional criticality analyses for both case studies; population-weighted link disruption, all-origin directed edge redundancy, exact one-/two-edge cut witnesses, one-route path exposure and redundancy-aware priority scores are generated independently for Savar and Bhayli in criticality v2.
 
 ## Phase 2 - Terrain, rainfall and flood-observation data
 Verify provider docs; DEM tiles; IMERG for chosen dates; query real Sentinel-1 catalogue; choose events (D-015); manifests.
@@ -63,7 +63,10 @@ Verify provider docs; DEM tiles; IMERG for chosen dates; query real Sentinel-1 c
 SAR-detected inundation per acquisition (`observed_flood`); DEM susceptibility index (`environmental_susceptibility`); comparison with caveats.
 
 ## Phase 4 - Disruption simulation and criticality
-Scenario families S1-S3; functional criticality; speed assumptions documented (D-017).
+- [x] Population-weighted single-link disruption consequence analysis with explicit speed assumptions and 30/60/120-minute unreachable-penalty sensitivity.
+- [x] Directed Edmonds-Karp road-edge redundancy for every baseline-reachable population-origin graph node; one / exactly two / at-least-three route classification and exact minimum-cut witnesses when proven.
+- [x] Redundancy-aware criticality priority score using five empirical percentile components without additive weights; component ranks and top-ten overlap sensitivity retained.
+- [ ] Hazard-conditioned failure likelihood, observed passability calibration and event-specific road closure validation remain open; current link failures are hypothetical network stress tests.
 
 ## Phase 5 - Accessibility and population impact
 WorldPop selection; facility types (D-016); access metrics; baseline vs disrupted.
@@ -163,6 +166,17 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 - Calibration audit: Savar's 2023 event record has qualitative waterlogging but no measured depth at the N5 point; Bhayli's 2019 record is TP-3/TP-4 area-level with no surveyed road depth. Neither case has matched depth + speed/passability data. Local numerical calibration is therefore **not possible yet** and is not claimed.
 - Flow velocity is explicitly not modelled. Rainfall is not translated into road depth without a validated rainfall-runoff/drainage model. See `docs/DEPTH_DISRUPTION_MODEL.md`.
 
+
+## 2026-12-11 — Population-weighted healthcare route redundancy v2
+
+- Verified PR #53 and PR #54 are merged; the current criticality base is the merged population-weighted model.
+- Added directed Edmonds-Karp maximum-flow analysis using one topological capacity unit per distinct physical OSM road segment and a non-binding healthcare super-sink. Counts are capped at two, with the residual graph distinguishing exactly two from at least three.
+- Tested every baseline-reachable population-origin graph node in each study; WorldPop cells assigned to the same graph node are aggregated. Baseline-unreachable demand remains separately reported and is not treated as proof of real-world isolation.
+- Added exact one-/two-segment minimum-cut witnesses when the residual proves the cut size. A witness is one example, not an exhaustive enumeration of all possible cuts.
+- Added one-route-origin population path-load exposure by road link, alongside the exact newly-unreachable population from independent candidate-link disruptions.
+- Criticality v2 uses five non-compensatory empirical percentile components: access-loss person-minutes, newly unreachable population, one-route-origin path load, baseline nearest-care travel time for assigned path users, and deterministic baseline path load. No additive weights are applied.
+- Outputs are versioned separately under `data/processed/population_weighted_road_criticality_v2/`; JSON, CSV, GeoJSON, methodology and frontend integration are included. The dedicated workflow regenerates and validates Savar and Bhayli separately.
+- Limits: modelled WorldPop demand, mapped (not verified) OSM healthcare inventory, indicative free-flow speeds, top-120 link disruption screen, unit topological capacities, edge-disjoint but not vertex-/hazard-independent routes, and no observed closures or flood conditions inferred.
 
 ## 2026-12-09 — Road observation ingestion and calibration gate
 
