@@ -202,7 +202,10 @@ def main() -> None:
         "boundary": boundary,
         "report_contexts": {
             "tp3_tp4_early_monsoon": {
-                "source_url": "https://timesofindia.indiatimes.com/city/vadodara/after-downpours-deluge-of-woes-in-developing-areas/articleshow/70015980.cms",
+                "source_url": (
+                    "https://timesofindia.indiatimes.com/city/vadodara/"
+                    "after-downpours-deluge-of-woes-in-developing-areas/articleshow/70015980.cms"
+                ),
                 "report_published_date": "2019-07-01",
                 "event_date": None,
                 "interpretation": (
@@ -211,11 +214,17 @@ def main() -> None:
                 ),
             },
             "vadodara_regional_rainfall": {
-                "source_url": "https://timesofindia.indiatimes.com/city/vadodara/fast-growing-areas-sink-faster-thanks-to-poor-infra/articleshow/70527443.cms",
+                "source_url": (
+                    "https://timesofindia.indiatimes.com/city/vadodara/"
+                    "fast-growing-areas-sink-faster-thanks-to-poor-infra/articleshow/70527443.cms"
+                ),
                 "report_published_date": "2019-08-05",
                 "regional_rainfall_date": "2019-07-31",
                 "local_TP3_TP4_event_date": None,
-                "interpretation": "Bhayli is named among affected peripheral areas; the specific road cutoff in the article is at Undera, not a TP-3/TP-4 road.",
+                "interpretation": (
+                    "Bhayli is named among affected peripheral areas; the specific road "
+                    "cutoff in the article is at Undera, not a TP-3/TP-4 road."
+                ),
             },
         },
         "search_windows": windows,
@@ -226,10 +235,19 @@ def main() -> None:
         "status": "catalogue_inventory_only_no_imagery_downloaded_or_classified",
         "interpretation": [
             "The 1 July 2019 TP-3/TP-4 report publication date is not an event date.",
-            "31 July 2019 is a regional Vadodara rainfall date from a separate report, not a confirmed TP-3/TP-4 road event.",
-            "Catalogue footprints intersect the project-defined boundary; this does not prove floodwater was present.",
+            (
+                "31 July 2019 is a regional Vadodara rainfall date from a separate report, "
+                "not a confirmed TP-3/TP-4 road event."
+            ),
+            (
+                "Catalogue footprints intersect the project-defined boundary; "
+                "this does not prove floodwater was present."
+            ),
             "No imagery has been downloaded, calibrated, classified or compared with road links.",
-            "No road closure, water depth or inundation extent is inferred from catalogue presence.",
+            (
+                "No road closure, water depth or inundation extent is inferred "
+                "from catalogue presence."
+            ),
         ],
     }
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
