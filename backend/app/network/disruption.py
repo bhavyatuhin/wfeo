@@ -594,7 +594,7 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
             row.pop("facility_node", None)
     closure_oneway = sorted(
         {
-            oneway_direction(row.get("oneway"))
+            oneway_direction(row.get("oneway"), row.get("junction"), row.get("highway"), row.get("oneway:conditional"))
             for _, row in roads_m.iterrows()
             if normalize_id(row.get("id")) == str(closure["way_id"])
         }
