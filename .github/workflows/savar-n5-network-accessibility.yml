@@ -6,6 +6,16 @@ on:
     paths:
       - "scripts/run_savar_n5_network_accessibility.py"
       - "scripts/tests/test_savar_n5_network_accessibility.py"
+      - "backend/app/network/disruption.py"
+      - "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
+      - ".github/workflows/savar-n5-network-accessibility.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/run_savar_n5_network_accessibility.py"
+      - "scripts/tests/test_savar_n5_network_accessibility.py"
+      - "backend/app/network/disruption.py"
+      - "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
       - ".github/workflows/savar-n5-network-accessibility.yml"
   workflow_dispatch:
 
@@ -47,17 +57,17 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: savar-n5-network-accessibility
-          path: data/processed/savar/network_resilience/n5_event_accessibility_v3/
+          name: savar-n5-network-accessibility-v4
+          path: data/processed/savar/network_resilience/n5_event_accessibility_v4/
           if-no-files-found: warn
           retention-days: 14
 
       - name: Commit reproducible analysis outputs
-        if: success()
+        if: success() && github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f data/processed/savar/network_resilience/n5_event_accessibility_v3/
+          git add -f data/processed/savar/network_resilience/n5_event_accessibility_v4/
           if git diff --cached --quiet; then
             echo "No analysis output changes."
             exit 0
