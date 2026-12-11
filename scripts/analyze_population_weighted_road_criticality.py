@@ -770,7 +770,7 @@ def add_redundancy_aware_criticality_score(
                 -row["access_loss_population_minutes_penalty_60"], row["segment_key"]
             ),
         ),
-        "single_route_dependency_only": sorted(
+        "single_route_origin_path_load_only": sorted(
             rows,
             key=lambda row: (
                 -row["single_route_origin_baseline_path_load_population"],
@@ -790,7 +790,7 @@ def add_redundancy_aware_criticality_score(
         key=lambda row: (
             -row["criticality_score_0_100"],
             -row["population_newly_unreachable"],
-            -row["population_weight_with_only_one_edge_disjoint_route_depending_on_segment"],
+            -row["single_route_origin_baseline_path_load_population"],
             -row["access_loss_population_minutes_penalty_60"],
             -row["baseline_path_load_population"],
             row["segment_key"],
@@ -803,7 +803,7 @@ def add_redundancy_aware_criticality_score(
         "method": (
             "Non-compensatory max-component percentile score: maximum empirical percentile "
             "rank across access-loss person-minutes, newly unreachable population, population "
-            "whose single-link minimum cut is this segment, and deterministic baseline path load."
+            "of one-route origins whose deterministic baseline fastest path uses the segment, and baseline path load."
         ),
         "scale": "0-100 empirical percentile; larger means more critical on at least one component.",
         "weights": (
@@ -1138,8 +1138,8 @@ def main():
             f"- Individually tested high-demand links: {len(s['critical_links'])}.",
             f"- All baseline-reachable demand graph nodes tested for directed edge redundancy: {s['edge_disjoint_redundancy']['population_origins_tested']}.",
             f"- One edge-disjoint healthcare route: {s['edge_disjoint_redundancy']['single_edge_disjoint_route_origins']} origins; {s['edge_disjoint_redundancy']['population_weight_single_route_share_pct_of_tested']:.2f}% of tested population weight.",
-            f"- Population weight whose single-link minimum cut is a specific road segment: {s['edge_disjoint_redundancy']['population_weight_assigned_to_single_segment_cuts']:,.1f}.",
-            f"- Top redundancy-aware link: {s['critical_links'][0]['segment_key']}; score {s['critical_links'][0]['criticality_score_0_100']:.1f}/100; access loss {s['critical_links'][0]['access_loss_population_minutes_penalty_60']:,.1f} person-minutes; single-cut dependent population {s['critical_links'][0]['population_weight_with_only_one_edge_disjoint_route_depending_on_segment']:,.1f}.", "",
+            f"- Distinct links on deterministic fastest paths of one-route origins: {s['edge_disjoint_redundancy']['single_route_origin_path_load_segment_count']}.",
+            f"- Top redundancy-aware link: {s['critical_links'][0]['segment_key']}; score {s['critical_links'][0]['criticality_score_0_100']:.1f}/100; access loss {s['critical_links'][0]['access_loss_population_minutes_penalty_60']:,.1f} person-minutes; one-route origin path-load population {s['critical_links'][0]['single_route_origin_baseline_path_load_population']:,.1f}.", "",
         ]
     lines += ["## Limitations", "", "Road-class speeds are assumptions; healthcare features are OSM-mapped, not verified service inventories; population weights are WorldPop estimates; snaps are nearest-node proxies; candidate failures are independent and non-additive; no observed flood or closure is inferred.", ""]
     (OUTPUT / "criticality_report.md").write_text("\n".join(lines), encoding="utf-8")
