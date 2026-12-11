@@ -460,3 +460,7 @@ The independent-source audit and evidence chronology are in docs/INDEPENDENT_VAL
 The current accessibility and resilience outputs remain modelled analyses using WorldPop weights, OSM roads/facilities and indicative free-flow speeds. Edge-disjoint routes are topological redundancy, not necessarily hazard-independent routes. Intervention connectors remain hypothetical. No event-scale satellite flood classification or verified road-passability observation currently supports local hazard calibration.
 
 The new audit script generates data/processed/independent_validation_audit_v1/ JSON, CSV, GeoJSON and Markdown outputs, including SHA-256 provenance and checks that publication dates are not misrepresented as event dates. The evidence map contains only media-location point proxies, not candidate flooded roads.
+
+
+### Administrative population crosswalk update
+BBS 2022 U01 provides union geocodes/population totals for 12 Savar unions, but no project-circle crosswalk or union polygon join is complete. Census India 2011 PCA TV lists Bhayli (OG) Ward 26 under Vadodara Municipal Corporation (location code 24 486 03898 802596 0026, MDDS 519925); the workbook and compatible ward polygon have not been acquired. These are independent aggregate benchmark leads, not a validated comparison with the WorldPop 100 m grid.
