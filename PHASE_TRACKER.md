@@ -206,3 +206,5 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 
 - [x] Identified BBS 2022 Savar union geocode/population table as an aggregate benchmark lead; no polygon join claimed.
 - [x] Identified Bhayli (OG) Ward 26 in Census India 2011 PCA TV (location code 24 486 03898 802596 0026); no population value or ward polygon claimed.
+
+- [x] Queried ASF Sentinel-1 catalogue for Bhayli 2019 report contexts: 5 unique scenes, zero on the 31 July regional rainfall date, first later acquisition 31 days afterwards; catalogue metadata only.
