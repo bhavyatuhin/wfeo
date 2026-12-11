@@ -124,6 +124,11 @@ jobs:
             exit 0
           fi
           git commit -m "data: add Savar population access revision 6"
+          git reset --hard HEAD
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            exit 1
+          fi
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git rebase origin/main
