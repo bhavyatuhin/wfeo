@@ -373,6 +373,10 @@ def test_alternative_route_geojson_uses_source_road_geometry_and_correct_directi
         "a", "b", key="road", segment_key="road",
         u="a", v="b", feature_index=0, time_min=1.0,
     )
+    graph.add_edge(
+        "b", "a", key="road-reverse", segment_key="road",
+        u="a", v="b", feature_index=0, time_min=1.0,
+    )
     roads = gpd.GeoDataFrame(
         {"source": ["osm-way"]},
         geometry=[LineString([(10.0, 20.0), (25.0, 22.0), (50.0, 20.0)])],
@@ -394,6 +398,10 @@ def test_proposed_connector_route_geometry_uses_traversal_direction():
     graph.add_node("anchor", x=11.0, y=21.0)
     graph.add_edge(
         "origin", "anchor", key="connector", segment_key="connector",
+        u="origin", v="anchor", time_min=1.0,
+    )
+    graph.add_edge(
+        "anchor", "origin", key="connector-reverse", segment_key="connector",
         u="origin", v="anchor", time_min=1.0,
     )
     roads = gpd.GeoDataFrame({"unused": []}, geometry=[], crs="EPSG:4326")
