@@ -135,7 +135,7 @@ def speed_for(row: Any, factor: float) -> tuple[float, str]:
     parsed = parse_maxspeed_kmh(row.get("maxspeed"))
     if parsed is not None:
         return parsed, "osm_maxspeed"
-    road_class = str(row.get("highway") or "unclassified").strip().lower()
+    road_class = tag_text(row.get("highway")) or "unclassified"
     return DEFAULT_SPEEDS.get(road_class, 25.0) * factor, "road_class_assumption"
 
 
@@ -180,13 +180,16 @@ def build_graph(roads_wgs84: gpd.GeoDataFrame, crs: str, factor: float = 1.0):
         key = f"{way_id}:{u}:{v}:{index}"
         osm_type = norm_id(row.get("osm_type")) or "way"
         frontend_edge_key = f"{osm_type}:{way_id}:{u}:{v}:{index}"
+        highway = tag_text(row.get("highway")) or "unclassified"
+        name_value = row.get("name")
+        road_name = "" if missing(name_value) else str(name_value).strip()
         attrs = {
             "segment_key": key, "frontend_edge_key": frontend_edge_key,
             "way_id": way_id, "u": u, "v": v,
             "length_m": length, "speed_kmh": speed,
             "speed_source": source, "time_min": length / (speed * 1000 / 60),
-            "highway": str(row.get("highway") or "unspecified"),
-            "name": str(row.get("name") or ""), "direction": direction,
+            "highway": highway,
+            "name": road_name, "direction": direction,
             "feature_index": int(index),
         }
         row_by_key[key] = int(index)
