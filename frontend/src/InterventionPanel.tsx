@@ -27,6 +27,8 @@ type Intervention = {
     population_weight_upgraded_from_one_to_two_or_more_routes: number;
     population_weighted_time_saved_person_minutes_comparable_reachable_origins: number;
     population_weighted_mean_time_reduction_min_among_comparable_improved_origins: number;
+    population_weighted_p50_time_reduction_min: number | null;
+    population_weighted_p90_time_reduction_min: number | null;
     reduction_in_top_link_disruption_access_loss_person_minutes: number;
     reduction_in_top_link_disruption_newly_unreachable_population: number;
     change_in_population_weighted_mean_travel_time_min: number | null;
@@ -252,6 +254,7 @@ export default function InterventionPanel({ studyId }: { studyId: 'savar' | 'bha
                   <span>One-route population upgraded <b>{fmt(b.population_weight_upgraded_from_one_to_two_or_more_routes, 0)}</b></span>
                   <span>Comparable person-minutes saved <b>{fmt(b.population_weighted_time_saved_person_minutes_comparable_reachable_origins, 0)}</b></span>
                 <span>Mean reduction among improved comparable origins <b>{fmt(b.population_weighted_mean_time_reduction_min_among_comparable_improved_origins, 3)} min</b></span>
+                <span>P50 / P90 reduction among improved origins <b>{fmt(b.population_weighted_p50_time_reduction_min, 3)} / {fmt(b.population_weighted_p90_time_reduction_min, 3)} min</b></span>
                   <span>Stress-test access-loss reduction <b>{fmt(b.reduction_in_top_link_disruption_access_loss_person_minutes, 0)} person-min</b></span>
                   <span>Stress-test newly unreachable reduction <b>{fmt(b.reduction_in_top_link_disruption_newly_unreachable_population, 0)}</b></span>
                 </div>
