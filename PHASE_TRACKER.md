@@ -206,3 +206,24 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 - [ ] Merge only after all backend/frontend/browser/data-artifact checks pass.
 
 Methodology and limitations: docs/HEALTHCARE_ACCESS_INTERVENTION_OPTIMISATION.md. This is a cost-independent modelled benefit screen, not a construction-ready project list or cost-benefit analysis.
+
+
+## 2026-12-11 — Independent validation evidence audit
+
+- [x] Reviewed Savar 6 October 2023 N5 media evidence and corrected the interpretation of the point/road references: landmark proxy and OSM centerline only, not surveyed event GPS or flood extent.
+- [x] Reconciled the Savar ASF catalogue with local event time: 11 scenes intersect the landmark proxy, zero acquisitions on 6 October local date, two same-geometry pre/post catalogue candidates; no imagery downloaded or classified.
+- [x] Corrected Bhayli TP-3/TP-4 chronology: 1 July 2019 is the article publication date, not a discrete flood-event date. Two representative parcel anchors and nearby road candidates are not event GPS or confirmed flooded roads.
+- [x] Separated the 31 July 2019 Vadodara regional heavy-rain context from the TP-3/TP-4 report; the explicit road cutoff in the 5 August article is at Undera and is not attributed to Bhayli.
+- [x] Added a source-availability register for BBS 2022, DGHS Facility Registry, LGED/RHD road sources, Survey of India boundaries, Bharat Maps/Gram Manchitra, Census India 2011, NIN-to-HFI, Vadodara district facilities and NRSC flood products.
+- [x] Added a reproducible evidence audit that generates JSON, CSV and point-proxy GeoJSON outputs with input hashes and fail-closed regression checks.
+- [ ] Acquire and spatially reconcile official independent road, facility, administrative-boundary and population data for both studies.
+- [ ] Query the ASF Sentinel-1 archive for Bhayli's two media-report contexts; catalogue metadata must not be described as a classified flood observation.
+- [ ] Obtain event-specific satellite-derived inundation products or field/agency road observations before hazard-conditioned road-failure calibration.
+
+**Current scientific status:** independent source discovery and evidence-precision audit complete; independent spatial validation and local event-scale flood classification remain open. The two study areas remain separate. No observed road closure or event-specific inundation extent has been added.
+
+
+- [x] Identified BBS 2022 Savar union geocode/population table as an aggregate benchmark lead; no polygon join claimed.
+- [x] Identified Bhayli (OG) Ward 26 in Census India 2011 PCA TV (location code 24 486 03898 802596 0026); no population value or ward polygon claimed.
+
+- [x] Queried ASF Sentinel-1 catalogue for Bhayli 2019 report contexts: 5 unique scenes, zero on the 31 July regional rainfall date, first later acquisition 31 days afterwards; catalogue metadata only.
