@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import geopandas as gpd
 import networkx as nx
 import pytest
 from shapely.geometry import LineString
@@ -15,6 +16,7 @@ from optimise_healthcare_access_interventions import (  # noqa: E402
     improve_existing_link,
     origin_benefits,
     pareto_priority,
+    path_geometry_wgs84,
     route_distribution_after,
     route_distribution_from_csv,
 )
@@ -361,3 +363,41 @@ def test_baseline_route_csv_must_cover_exactly_all_reachable_demand_nodes():
         route_distribution_from_csv(
             rows, {"a": 10.0, "b": 20.0}, {"a": 1.0, "b": 2.0}
         )
+
+
+def test_alternative_route_geojson_uses_source_road_geometry_and_correct_direction():
+    graph = nx.MultiDiGraph()
+    graph.add_node("a", x=10.0, y=20.0)
+    graph.add_node("b", x=50.0, y=20.0)
+    graph.add_edge(
+        "a", "b", key="road", segment_key="road",
+        u="a", v="b", feature_index=0, time_min=1.0,
+    )
+    roads = gpd.GeoDataFrame(
+        {"source": ["osm-way"]},
+        geometry=[LineString([(10.0, 20.0), (25.0, 22.0), (50.0, 20.0)])],
+        crs="EPSG:4326",
+    )
+    forward = path_geometry_wgs84(graph, roads, ["a", "b"], "EPSG:4326")
+    reverse = path_geometry_wgs84(graph, roads, ["b", "a"], "EPSG:4326")
+    assert list(forward.coords) == [
+        (10.0, 20.0), (25.0, 22.0), (50.0, 20.0)
+    ]
+    assert list(reverse.coords) == [
+        (50.0, 20.0), (25.0, 22.0), (10.0, 20.0)
+    ]
+
+
+def test_proposed_connector_route_geometry_uses_traversal_direction():
+    graph = nx.MultiDiGraph()
+    graph.add_node("origin", x=10.0, y=20.0)
+    graph.add_node("anchor", x=11.0, y=21.0)
+    graph.add_edge(
+        "origin", "anchor", key="connector", segment_key="connector",
+        u="origin", v="anchor", time_min=1.0,
+    )
+    roads = gpd.GeoDataFrame({"unused": []}, geometry=[], crs="EPSG:4326")
+    geometry = path_geometry_wgs84(
+        graph, roads, ["anchor", "origin"], "EPSG:4326"
+    )
+    assert list(geometry.coords) == [(11.0, 21.0), (10.0, 20.0)]
