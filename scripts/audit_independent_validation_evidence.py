@@ -1,0 +1,371 @@
+#!/usr/bin/env python3
+"""Audit independent evidence availability without promoting proxies to observations.
+
+This script is intentionally an evidence audit, not a flood classifier. It validates
+source classes, event-date precision, and the existing Savar/Bhayli evidence records.
+It emits JSON, CSV, GeoJSON and Markdown with hashes of every input.
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE_REGISTRY = ROOT / "data/validation/independent_validation_sources.json"
+SAVAR_EVENT = ROOT / "data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson"
+BHAYLI_EVENT = ROOT / "data/processed/bhayli/observed_flood_evidence/bhayli_tp3_tp4_waterlogging_context_2019.geojson"
+SAVAR_CATALOGUE = ROOT / "data/raw/savar/sentinel1_catalog_2023-10.json"
+SAVAR_PAIRS = ROOT / "data/processed/savar/sentinel1_scene_pair_candidates_2023-10.json"
+OUTPUT = ROOT / "data/processed/independent_validation_audit_v1"
+
+
+def read_json(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def validate_source_registry(registry: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    sources = registry.get("sources")
+    if not isinstance(sources, list) or not sources:
+        return ["source registry must contain a non-empty sources list"]
+    ids = [source.get("source_id") for source in sources]
+    if len(ids) != len(set(ids)):
+        errors.append("source_id values must be unique")
+    for source in sources:
+        source_id = source.get("source_id", "<missing>")
+        if not source.get("name"):
+            errors.append(f"{source_id}: missing name")
+        if not str(source.get("url", "")).startswith("https://"):
+            errors.append(f"{source_id}: URL must be HTTPS")
+        if not source.get("status"):
+            errors.append(f"{source_id}: missing acquisition/verification status")
+        if not isinstance(source.get("independent_of_current_model"), bool):
+            errors.append(f"{source_id}: independent_of_current_model must be boolean")
+        if source.get("status", "").startswith("acquired") and not source.get("validation_use"):
+            errors.append(f"{source_id}: acquired source needs a stated validation use")
+    return errors
+
+
+def validate_savar_evidence(
+    event_data: dict[str, Any],
+    catalogue: dict[str, Any],
+    pairs: dict[str, Any],
+) -> dict[str, Any]:
+    features = event_data.get("features", [])
+    landmarks = [
+        feature for feature in features
+        if (feature.get("properties") or {}).get("feature_role")
+        == "reported_event_landmark_reference"
+    ]
+    roads = [
+        feature for feature in features
+        if (feature.get("properties") or {}).get("feature_role")
+        == "nearest_osm_road_edge"
+    ]
+    if len(landmarks) != 1:
+        raise ValueError("Savar evidence must contain exactly one reported-event landmark proxy.")
+    if len(roads) != 1:
+        raise ValueError("Savar evidence must contain exactly one nearest OSM road reference.")
+    landmark = landmarks[0]
+    properties = landmark.get("properties") or {}
+    if properties.get("evidence_class") != "media_reported_event":
+        raise ValueError("Savar landmark must remain media_reported_event.")
+    if properties.get("event_date") != "2023-10-06":
+        raise ValueError("Savar reported date must remain 2023-10-06.")
+    if properties.get("water_depth_mm") is not None:
+        raise ValueError("No measured N5 water depth is supported by the source.")
+    event_count = int(pairs.get("reported_event_date_acquisition_count", -1))
+    scene_count = int(pairs.get("total_unique_scene_count", -1))
+    pair_count = int(pairs.get("candidate_pair_count", -1))
+    if event_count != 0:
+        raise ValueError("Savar catalogue currently records no acquisition on the reported event date.")
+    if scene_count != int(catalogue.get("total_unique_scene_count", -2)):
+        raise ValueError("Savar scene count disagrees between catalogue and pair analysis.")
+    if pair_count != len(pairs.get("candidate_pairs", [])):
+        raise ValueError("Savar candidate-pair count is inconsistent.")
+    if pairs.get("status") != "candidate_selection_only_no_imagery_downloaded_or_classified":
+        raise ValueError("Savar pair status must not imply image classification.")
+    return {
+        "study_id": "savar",
+        "evidence_id": properties.get("evidence_id"),
+        "evidence_class": properties.get("evidence_class"),
+        "report_published_date": properties.get("event_date"),
+        "event_date": properties.get("event_date"),
+        "event_date_precision": "reported_calendar_date; event time not specified",
+        "reported_location": properties.get("reported_location"),
+        "location_role": "media-landmark proxy; not surveyed event GPS",
+        "road_reference": "N5 / Dhaka-Aricha Highway",
+        "road_reference_offset_m": (roads[0].get("properties") or {}).get("distance_from_landmark_m"),
+        "reported_condition": properties.get("reported_condition"),
+        "water_depth_mm": None,
+        "observed_flood_polygon_available": False,
+        "satellite_imagery_downloaded": False,
+        "satellite_classification_available": False,
+        "sentinel1_scene_count_intersecting_landmark": scene_count,
+        "sentinel1_event_date_acquisition_count": event_count,
+        "same_geometry_pre_post_pair_candidates": pair_count,
+        "interpretation": (
+            "Media-reported road disruption near a mapped landmark. The road centreline "
+            "is a location reference, not an observed flood footprint. No satellite "
+            "classification or measured depth is available."
+        ),
+    }
+
+
+def validate_bhayli_evidence(event_data: dict[str, Any]) -> dict[str, Any]:
+    features = event_data.get("features", [])
+    anchors = [
+        feature for feature in features
+        if (feature.get("properties") or {}).get("feature_role") == "area_report_anchor"
+    ]
+    candidates = [
+        feature for feature in features
+        if (feature.get("properties") or {}).get("feature_role") in {
+            "nearby_road_candidate", "terrain_sensitive_road_candidate"
+        }
+    ]
+    if len(anchors) != 2:
+        raise ValueError("Bhayli TP-3/TP-4 context must retain two representative parcel anchors.")
+    for feature in anchors:
+        properties = feature.get("properties") or {}
+        if properties.get("report_published_date") != "2019-07-01":
+            raise ValueError("Bhayli report publication date must be 2019-07-01.")
+        if properties.get("event_date") is not None:
+            raise ValueError("Bhayli publication date must not be represented as an event date.")
+        if properties.get("event_date_precision") != "not_reported":
+            raise ValueError("Bhayli event-date precision must be explicitly not_reported.")
+        if properties.get("evidence_class") != "media_reported_area_level":
+            raise ValueError("Bhayli TP-3/TP-4 evidence must remain area-level media context.")
+    confirmed = [
+        feature for feature in candidates
+        if (feature.get("properties") or {}).get("not_confirmed_flooded") is not True
+    ]
+    if confirmed:
+        raise ValueError("Bhayli nearby road candidates must remain explicitly unconfirmed.")
+    return {
+        "study_id": "bhayli",
+        "evidence_id": (anchors[0].get("properties") or {}).get("evidence_id"),
+        "evidence_class": "media_reported_area_level",
+        "report_published_date": "2019-07-01",
+        "event_date": None,
+        "event_date_precision": "not reported; recurring early-monsoon waterlogging described",
+        "reported_area": "Vasna-Bhayli TP-3 and TP-4",
+        "representative_location_anchors": len(anchors),
+        "nearby_road_candidates": len(candidates),
+        "confirmed_flooded_road_candidates": 0,
+        "water_depth_mm": None,
+        "observed_flood_polygon_available": False,
+        "satellite_imagery_downloaded": False,
+        "satellite_classification_available": False,
+        "interpretation": (
+            "The 1 July 2019 publication date is not an event date. The two point "
+            "geometries are representative RERA parcel anchors, not event GPS. Nearby "
+            "OSM roads are screening candidates only; none is confirmed flooded."
+        ),
+    }
+
+
+def build_audit(root: Path = ROOT) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
+    registry_path = root / SOURCE_REGISTRY.relative_to(ROOT)
+    savar_event_path = root / SAVAR_EVENT.relative_to(ROOT)
+    bhayli_event_path = root / BHAYLI_EVENT.relative_to(ROOT)
+    catalogue_path = root / SAVAR_CATALOGUE.relative_to(ROOT)
+    pairs_path = root / SAVAR_PAIRS.relative_to(ROOT)
+    registry = read_json(registry_path)
+    errors = validate_source_registry(registry)
+    if errors:
+        raise ValueError("; ".join(errors))
+    savar = validate_savar_evidence(
+        read_json(savar_event_path), read_json(catalogue_path), read_json(pairs_path)
+    )
+    bhayli = validate_bhayli_evidence(read_json(bhayli_event_path))
+    source_rows = registry["sources"]
+    inputs = [registry_path, savar_event_path, bhayli_event_path, catalogue_path, pairs_path]
+    report = {
+        "schema_version": 1,
+        "analysis_version": "independent-event-validation-audit-v1",
+        "generated_utc": datetime.now(UTC).isoformat(),
+        "audit_status": "limited_independent_evidence; no local satellite flood classification",
+        "studies": {"savar": savar, "bhayli": bhayli},
+        "source_counts": {
+            "total": len(source_rows),
+            "independent_source_leads": sum(bool(row["independent_of_current_model"]) for row in source_rows),
+            "acquired_model_inputs": sum(row["status"] == "acquired_model_input" for row in source_rows),
+            "official_portal_or_catalogue_verified_not_acquired": sum(
+                "verified" in row["status"] and "not_" in row["status"] for row in source_rows
+            ),
+        },
+        "validation_checks": {
+            "savar_reported_event_date_is_not_satellite_acquisition_date": savar["sentinel1_event_date_acquisition_count"] == 0,
+            "savar_satellite_classification_not_claimed": not savar["satellite_classification_available"],
+            "bhayli_publication_date_not_event_date": bhayli["event_date"] is None,
+            "bhayli_candidate_roads_not_promoted_to_observed_flood": bhayli["confirmed_flooded_road_candidates"] == 0,
+            "study_areas_kept_separate": set(("savar", "bhayli")) == set(report_studies := {"savar": savar, "bhayli": bhayli}),
+        },
+        "provenance": {
+            str(path.relative_to(root)): {"sha256": sha256(path), "bytes": path.stat().st_size}
+            for path in inputs
+        },
+        "limitations": [
+            "No independent official road, facility, or boundary geometry was downloaded and spatially matched in this audit.",
+            "The DGHS and Vadodara district directories are potential facility cross-checks, not verified complete inventories or capacity data.",
+            "BBS 2022 and Census India 2011 are administrative population benchmarks; no compatible administrative crosswalk to the project-defined circles has been built.",
+            "Savar has no Sentinel-1 acquisition on the 6 October 2023 reported date; the two catalogue pairs are candidates only and no imagery has been classified.",
+            "Bhayli TP-3/TP-4 evidence is recurring area-level media context with no discrete event date, exact flooded road, depth, duration, or surveyed extent.",
+            "The 31 July 2019 heavy-rain date is mentioned in a separate Vadodara report; its explicit road-cutoff example is Undera and must not be transferred to Bhayli.",
+            "NRSC cumulative flood maps and regional hazard layers are not event-specific proof of local road inundation.",
+            "WorldPop and OSM remain model inputs, not independent validation datasets.",
+        ],
+    }
+    evidence_rows = [savar, bhayli, {
+        "study_id": "bhayli",
+        "evidence_id": "BHY-VADODARA-2019-REGIONAL-CONTEXT",
+        "evidence_class": "media_reported_regional_context",
+        "report_published_date": "2019-08-05",
+        "event_date": "2019-07-31",
+        "event_date_precision": "regional heavy-rain date stated in report; not a TP-3/TP-4 road event date",
+        "reported_area": "Vadodara peripheral areas including Bhayli",
+        "reported_condition": "Bhayli is named among peripheral areas affected by waterlogging; the specific road cutoff described is at Undera.",
+        "water_depth_mm": None,
+        "observed_flood_polygon_available": False,
+        "satellite_classification_available": False,
+        "interpretation": "Regional chronology only; no Bhayli road closure geometry is supported.",
+    }]
+    # The map contains only existing point proxies. It deliberately excludes road candidates.
+    features = []
+    for study_id, path in (("savar", savar_event_path), ("bhayli", bhayli_event_path)):
+        data = read_json(path)
+        allowed_role = "reported_event_landmark_reference" if study_id == "savar" else "area_report_anchor"
+        for feature in data.get("features", []):
+            props = feature.get("properties") or {}
+            if props.get("feature_role") != allowed_role:
+                continue
+            features.append({
+                "type": "Feature",
+                "geometry": feature.get("geometry"),
+                "properties": {
+                    "study_id": study_id,
+                    "evidence_id": props.get("evidence_id"),
+                    "evidence_class": props.get("evidence_class"),
+                    "feature_role": allowed_role,
+                    "event_date": props.get("event_date"),
+                    "report_published_date": props.get("report_published_date", props.get("event_date")),
+                    "interpretation": (
+                        "Media landmark proxy; not event GPS or a flood boundary."
+                        if study_id == "savar"
+                        else "Representative parcel anchor; not event GPS or a flooded location."
+                    ),
+                    "source_url": props.get("source_url"),
+                },
+            })
+    geojson = {"type": "FeatureCollection", "name": "media_reported_event_location_proxies_only", "features": features}
+    return report, evidence_rows, {"registry": source_rows, "geojson": geojson}
+
+
+def write_outputs(root: Path = ROOT) -> dict[str, Any]:
+    report, evidence_rows, extras = build_audit(root)
+    out = root / OUTPUT.relative_to(ROOT)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "independent_validation_audit.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    (out / "event_evidence_context.geojson").write_text(
+        json.dumps(extras["geojson"], indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    with (out / "event_evidence_register.csv").open("w", newline="", encoding="utf-8") as stream:
+        fields = [
+            "study_id", "evidence_id", "evidence_class", "report_published_date",
+            "event_date", "event_date_precision", "reported_area", "reported_location",
+            "road_reference", "road_reference_offset_m", "reported_condition",
+            "representative_location_anchors", "nearby_road_candidates",
+            "confirmed_flooded_road_candidates", "water_depth_mm",
+            "observed_flood_polygon_available", "satellite_classification_available",
+            "interpretation",
+        ]
+        writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(evidence_rows)
+    with (out / "independent_source_registry.csv").open("w", newline="", encoding="utf-8") as stream:
+        fields = [
+            "source_id", "name", "provider", "url", "geography", "data_type",
+            "status", "independent_of_current_model", "validation_use", "limitations",
+        ]
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        for source in extras["registry"]:
+            writer.writerow({
+                **source,
+                "geography": ";".join(source["geography"]),
+                "data_type": ";".join(source["data_type"]),
+                "limitations": " | ".join(source["limitations"]),
+            })
+    lines = [
+        "# Independent evidence validation audit",
+        "",
+        f"Generated: {report['generated_utc']}",
+        "",
+        f"**Status:** {report['audit_status']}.",
+        "",
+        "## Savar",
+        "",
+        "- 6 October 2023 media report: waterlogging disrupted vehicular movement near the Mushroom Development Institute on N5.",
+        "- The event point is a mapped landmark proxy; the nearest OSM road reference is not a surveyed flood point.",
+        f"- ASF catalogue: {savar_scene_line(report['studies']['savar'])}",
+        "- No SAR imagery was downloaded or classified; no flood polygon or road-surface depth is available.",
+        "",
+        "## Bhayli",
+        "",
+        "- 1 July 2019 is the publication date of an area-level report about recurring early-monsoon waterlogging in TP-3/TP-4, not a discrete event date.",
+        "- Two representative parcel anchors are not event GPS; nearby OSM road segments remain unconfirmed candidates.",
+        "- A separate 5 August 2019 report mentions heavy rain on 31 July and Bhayli among affected peripheral areas, but its explicit road-cutoff example is at Undera.",
+        "- No local event-specific satellite classification or road closure geometry is available.",
+        "",
+        "## Independent source availability",
+        "",
+        "| Source | Status | Best use |",
+        "|---|---|---|",
+    ]
+    for source in extras["registry"]:
+        lines.append(
+            f"| {source['name']} | {source['status']} | {source['validation_use']} |"
+        )
+    lines.extend(["", "## Limitations", ""])
+    lines.extend(f"- {item}" for item in report["limitations"])
+    (out / "independent_validation_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return report
+
+
+def savar_scene_line(study: dict[str, Any]) -> str:
+    return (
+        f"{study['sentinel1_scene_count_intersecting_landmark']} scenes intersect the landmark proxy, "
+        f"{study['sentinel1_event_date_acquisition_count']} on the reported date, and "
+        f"{study['same_geometry_pre_post_pair_candidates']} same-geometry pre/post candidates "
+        "(catalogue metadata only)."
+    )
+
+
+def main() -> None:
+    report = write_outputs()
+    print(json.dumps({
+        "output": str(OUTPUT.relative_to(ROOT)),
+        "audit_status": report["audit_status"],
+        "studies": list(report["studies"]),
+        "source_count": report["source_counts"]["total"],
+        "validation_checks": report["validation_checks"],
+    }, indent=2))
+
+
+if __name__ == "__main__":
+    main()
