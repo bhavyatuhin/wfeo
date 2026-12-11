@@ -89,7 +89,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/processed/independent_validation_audit_v1/
+          git add -f data/processed/independent_validation_audit_v1/
           if git diff --cached --quiet; then
             echo "Generated evidence audit outputs are already current."
           else
