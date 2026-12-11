@@ -22,14 +22,18 @@ from analyze_population_weighted_road_criticality import (  # noqa: E402
 
 def road(
     u, v, coords, *, oneway=None, junction=None, maxspeed=None,
-    highway="residential", way_id=1,
+    highway="residential", way_id=1, access=None, motor_vehicle=None,
+    oneway_conditional=None,
 ):
     return {
         "id": way_id,
         "u": u,
         "v": v,
         "oneway": oneway,
+        "oneway:conditional": oneway_conditional,
         "junction": junction,
+        "access": access,
+        "motor_vehicle": motor_vehicle,
         "maxspeed": maxspeed,
         "highway": highway,
         "name": "",
@@ -55,6 +59,9 @@ def test_direction_parser_respects_roundabouts_reverse_and_unknown_tags():
     assert direction_for("reversible", None) == "unknown"
     assert direction_for("alternating", None) == "unknown"
     assert direction_for(None, None) == "both"
+    assert direction_for(None, None, "motorway") == "forward"
+    assert direction_for(None, "circular", "residential") == "forward"
+    assert direction_for(None, None, "residential", "yes @ (Mo-Fr)") == "unknown"
 
 
 def test_graph_respects_oneway_roundabout_reverse_and_skips_unknown_direction():
@@ -134,3 +141,19 @@ def test_single_link_removal_keeps_parallel_alternative_and_scores_detour():
         "population_weighted_mean_added_fastest_route_distance_m_reachable_comparable"
     ] == pytest.approx(60.0)
     assert nodes["a"]["newly_unreachable"] is False
+
+
+def test_motor_vehicle_access_tags_override_general_access_restrictions():
+    roads = gpd.GeoDataFrame(
+        [
+            road("a", "b", [(0, 0), (10, 0)], access="private", way_id=1),
+            road("b", "c", [(10, 0), (20, 0)], access="no", motor_vehicle="yes", way_id=2),
+            road("c", "d", [(20, 0), (30, 0)], access="yes", motor_vehicle="no", way_id=3),
+        ],
+        crs="EPSG:32646",
+    )
+    graph, metadata, _ = build_graph(roads, "EPSG:32646")
+    assert not graph.has_edge("a", "b")
+    assert graph.has_edge("b", "c")
+    assert not graph.has_edge("c", "d")
+    assert metadata["access_restricted_features_excluded"] == 2
