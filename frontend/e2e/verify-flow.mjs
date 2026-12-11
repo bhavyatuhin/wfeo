@@ -11,6 +11,83 @@ page.on('pageerror', (error) => pageErrors.push(error.stack ?? error.message));
 // Raster tiles are decorative for this workflow; skip them so the test exercises
 // the actual application/data flow without depending on a tile provider.
 await page.route(/https:\/\/[^/]*tile\.openstreetmap\.org\//, (route) => route.abort());
+await page.route('**/data/processed/healthcare_intervention_optimisation_v1/**', async (route) => {
+  const url = route.request().url();
+  const studyId = url.includes('/savar_') ? 'savar' : 'bhayli';
+  const summary = {
+    study_id: studyId, study_area: studyId === 'savar' ? 'Savar, Bangladesh' : 'Bhayli, Vadodara, India',
+    generated_utc: '2026-12-11T10:00:00Z', candidate_connector_count: 1, intervention_count: 1,
+    baseline_access: { population_weighted_mean_travel_time_min_reachable_only: 2.1, population_with_directed_healthcare_route: 100, reachable_share_pct_of_graph_node_population: 99 },
+    baseline_route_distribution: {
+      origin_node_counts: { single_edge_disjoint_route: 10, exactly_two_edge_disjoint_routes: 20, at_least_three_edge_disjoint_routes: 5 },
+      population_weight_by_route_class: { single_edge_disjoint_route: 30, exactly_two_edge_disjoint_routes: 50, at_least_three_edge_disjoint_routes: 20 },
+      single_route_population_weight: 30, two_or_more_route_population_weight: 70,
+      exactly_two_route_population_weight: 50, three_or_more_route_population_weight: 20,
+      co_located_healthcare_population_weight: 0, no_directed_route_population_weight: 0
+    },
+    interventions: [{
+      scenario_id: 'connector:origin:anchor', intervention_type: 'hypothetical_bidirectional_connector',
+      cost_independent_priority_rank: 1, pareto_priority_tier: 1,
+      assumptions: { connector_length_m: 80, assumed_speed_kmh: 20, directionality: 'bidirectional model assumption' },
+      benefits: {
+        population_weight_benefiting_with_new_route_or_faster_access: 20, population_weight_newly_reachable: 0,
+        population_weight_with_improved_route_availability: 20, population_weight_upgraded_from_one_to_two_or_more_routes: 20,
+        population_weighted_time_saved_person_minutes_comparable_reachable_origins: 15,
+        population_weighted_mean_time_reduction_min_among_comparable_improved_origins: 0.75,
+        reduction_in_top_link_disruption_access_loss_person_minutes: 100,
+        reduction_in_top_link_disruption_newly_unreachable_population: 5,
+        change_in_population_weighted_mean_travel_time_min: -0.15
+      },
+      baseline_access: { population_weighted_mean_travel_time_min_reachable_only: 2.1, population_with_directed_healthcare_route: 100, reachable_share_pct_of_graph_node_population: 99 },
+      intervention_access: { population_weighted_mean_travel_time_min_reachable_only: 1.95, population_with_directed_healthcare_route: 100, reachable_share_pct_of_graph_node_population: 99 },
+      baseline_route_distribution: {
+        population_weight_by_route_class: { single_edge_disjoint_route: 30, exactly_two_edge_disjoint_routes: 50, at_least_three_edge_disjoint_routes: 20 },
+        single_route_population_weight: 30, two_or_more_route_population_weight: 70,
+        exactly_two_route_population_weight: 50, three_or_more_route_population_weight: 20, no_directed_route_population_weight: 0
+      },
+      intervention_route_distribution: {
+        population_weight_by_route_class: { single_edge_disjoint_route: 10, exactly_two_edge_disjoint_routes: 70, at_least_three_edge_disjoint_routes: 20 },
+        single_route_population_weight: 10, two_or_more_route_population_weight: 90,
+        exactly_two_route_population_weight: 70, three_or_more_route_population_weight: 20, no_directed_route_population_weight: 0
+      },
+      screened_critical_links_tested: 5, feasibility_status: 'Not assessed; requires field and engineering verification.',
+      top_link_disruption_stress_test: []
+    }],
+    ranking_method: {
+      method: 'Non-compensatory Pareto-front ranking over access and redundancy benefits.',
+      additive_weights: null, construction_costs: 'Not available; no cost-effectiveness claim is made.',
+      engineering_feasibility: 'Not assessed.'
+    },
+    limitations: ['WorldPop weights are modelled estimates; OSM healthcare features are mapped, not verified.']
+  };
+  const empty = { type: 'FeatureCollection', features: [] };
+  const priorities = {
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature', geometry: { type: 'LineString', coordinates: [[90.25, 23.84], [90.251, 23.841]] },
+      properties: { scenario_id: 'connector:origin:anchor', intervention_type: 'hypothetical_bidirectional_connector', hypothetical: true, length_m: 80, benefit_population_weight: 20, note: 'Straight-line model candidate.' }
+    }]
+  };
+  const alternatives = {
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature', geometry: { type: 'LineString', coordinates: [[90.25, 23.84], [90.252, 23.842]] },
+      properties: { scenario_id: 'connector:origin:anchor', origin_node: 'origin', population_weight: 20, route_time_min: 1.5, not_observed: true }
+    }]
+  };
+  const origins = {
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature', geometry: { type: 'Point', coordinates: [90.25, 23.84] },
+      properties: { scenario_id: 'connector:origin:anchor', node_id: 'origin', population_weight: 20, baseline_travel_time_min: 2, intervention_travel_time_min: 1.5, baseline_route_class: 'single_edge_disjoint_route', intervention_route_class: 'exactly_two_edge_disjoint_routes' }
+    }]
+  };
+  if (url.endsWith('_intervention_summary.json')) return route.fulfill({ json: summary });
+  if (url.endsWith('_intervention_priorities.geojson')) return route.fulfill({ json: priorities });
+  if (url.endsWith('_modelled_alternative_routes.geojson')) return route.fulfill({ json: alternatives });
+  if (url.endsWith('_intervention_benefit_origins.geojson')) return route.fulfill({ json: origins });
+  return route.fulfill({ json: empty });
+});
 
 async function verifyMapLayers(studyId) {
   const layerRow = (name) => page.locator('.layers label').filter({ hasText: name }).first();
@@ -59,6 +136,14 @@ async function openOperations(studyId) {
   await workspace.locator('.network-population').waitFor({ state: 'visible' });
   await workspace.getByText(/Live recalculation from [1-9][0-9,]* boundary-weighted population cells/i).waitFor({ state: 'visible', timeout: 60_000 });
   await workspace.locator('.network-matrix tbody tr').first().waitFor({ state: 'visible' });
+  const interventionPanel = page.getByRole('region', { name: 'Healthcare access intervention optimisation' });
+  await interventionPanel.waitFor({ state: 'visible', timeout: 60_000 });
+  await interventionPanel.getByText('Which modelled improvements deliver the greatest access benefit?').waitFor({ state: 'visible' });
+  await interventionPanel.locator('.intervention-row').first().waitFor({ state: 'visible' });
+  assert.ok((await interventionPanel.locator('.intervention-row').count()) >= 1, studyId + ': intervention ranking did not render');
+  await interventionPanel.getByText('Proposed alternative connection').waitFor({ state: 'visible' });
+  await interventionPanel.getByText(/Stress-test access-loss reduction/).waitFor({ state: 'visible' });
+
 
   const matrixRows = workspace.locator('.network-matrix tbody tr');
   const initialMatrixCount = await matrixRows.count();

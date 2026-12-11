@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
+import InterventionPanel from './InterventionPanel';
 
 const RAW = 'https://raw.githubusercontent.com/bhavyatuhin/wfeo/main/';
 type Link = {
@@ -242,6 +243,7 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
             </div>
           ))}
         </div>
+        <InterventionPanel studyId={studyId} />
         <details className="details">
           <summary>Method, redundancy, sensitivity and limitations</summary>
           <p>{summary.single_link_disruption_method.candidate_screen}</p>
