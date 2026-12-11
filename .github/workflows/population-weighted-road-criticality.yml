@@ -139,7 +139,7 @@ jobs:
                   "population_access_baseline.csv",
               ):
                   assert (root / f"{study_id}_{suffix}").stat().st_size > 50
-              assert (root / f"{study_id}_population_edge_dependency_by_link.csv").exists()
+              assert (root / f"{study_id}_population_single_route_path_load_by_link.csv").exists()
           assert (root / "criticality_report.md").stat().st_size > 100
           print("Both case studies passed population-weighted criticality output validation.")
           PY
