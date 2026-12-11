@@ -129,7 +129,11 @@ def build_simple_digraph(graph: nx.MultiDiGraph, closed: bool) -> tuple[nx.DiGra
 
 
 def facility_seeds(
-    facilities: gpd.GeoDataFrame, graph: nx.MultiDiGraph, facility_access_point: Any
+    facilities: gpd.GeoDataFrame,
+    graph: nx.MultiDiGraph,
+    facility_access_point: Any,
+    *,
+    require_seed: bool = True,
 ) -> list[tuple[str, float]]:
     seeds: dict[str, float] = {}
     for _, row in facilities.iterrows():
@@ -146,7 +150,7 @@ def facility_seeds(
                 best_distance = distance
         if best_node is not None:
             seeds[best_node] = min(seeds.get(best_node, float("inf")), best_distance)
-    if not seeds:
+    if not seeds and require_seed:
         raise ValueError("No healthcare facilities could be snapped to the road graph.")
     return sorted(seeds.items())
 
@@ -576,7 +580,16 @@ def main() -> None:
         ].copy()
         if group_facilities.empty:
             continue
-        group_seeds = facility_seeds(group_facilities, graph, facility_access_point)
+        group_seeds = facility_seeds(
+            group_facilities, graph, facility_access_point, require_seed=False
+        )
+        if not group_seeds:
+            service_type_access_metrics[group_name] = {
+                "status": "no_snappable_features",
+                "feature_count": int(len(group_facilities)),
+                "unique_network_seed_node_count": 0,
+            }
+            continue
         group_baseline_distances = multi_source_distances(
             baseline_graph, group_seeds, reverse=True
         )
