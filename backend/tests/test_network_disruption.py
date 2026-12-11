@@ -120,9 +120,30 @@ def test_real_bhayli_scenario_uses_validated_buffered_network():
 def test_build_graph_reports_disconnected_components_and_duplicate_geometry():
     frame = gpd.GeoDataFrame(
         [
-            {"u": "a", "v": "b", "id": 1, "oneway": "yes", "highway": "residential", "geometry": LineString([(0, 0), (10, 0)])},
-            {"u": "a", "v": "b", "id": 2, "oneway": "yes", "highway": "service", "geometry": LineString([(0, 0), (10, 0)])},
-            {"u": "x", "v": "y", "id": 3, "oneway": "yes", "highway": "track", "geometry": LineString([(100, 0), (110, 0)])},
+            {
+                "u": "a",
+                "v": "b",
+                "id": 1,
+                "oneway": "yes",
+                "highway": "residential",
+                "geometry": LineString([(0, 0), (10, 0)]),
+            },
+            {
+                "u": "a",
+                "v": "b",
+                "id": 2,
+                "oneway": "yes",
+                "highway": "service",
+                "geometry": LineString([(0, 0), (10, 0)]),
+            },
+            {
+                "u": "x",
+                "v": "y",
+                "id": 3,
+                "oneway": "yes",
+                "highway": "track",
+                "geometry": LineString([(100, 0), (110, 0)]),
+            },
         ],
         crs="EPSG:32646",
     )
