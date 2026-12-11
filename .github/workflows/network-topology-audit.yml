@@ -7,7 +7,6 @@ on:
       - "scripts/audit_network_topology.py"
       - "scripts/tests/test_network_topology_audit.py"
       - "backend/app/network/disruption.py"
-      - ".github/workflows/network-topology-audit.yml"
       - "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
       - "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
       - "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json"
@@ -15,6 +14,7 @@ on:
       - "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson"
       - "data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json"
       - "data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json"
+      - "data/processed/savar/engineering/population_weighted_access_v2/population_access_metrics.json"
       - "data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json"
       - "data/processed/transport_network/savar_roads_enriched.geojson"
   pull_request:
@@ -28,6 +28,7 @@ on:
       - "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson"
       - "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
       - "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson"
+      - "data/processed/savar/engineering/population_weighted_access_v2/population_access_metrics.json"
   workflow_dispatch:
 
 permissions:
