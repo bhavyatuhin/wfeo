@@ -366,12 +366,12 @@ def pareto_priority(scenarios: list[dict[str, Any]]) -> None:
     while remaining:
         current = []
         for candidate in remaining:
-            a = [max(0.0, as_float(candidate["benefits"].get(key))) for key in dimensions]
+            a = [as_float(candidate["benefits"].get(key)) for key in dimensions]
             dominated = False
             for other in remaining:
                 if other is candidate:
                     continue
-                b = [max(0.0, as_float(other["benefits"].get(key))) for key in dimensions]
+                b = [as_float(other["benefits"].get(key)) for key in dimensions]
                 if all(y >= x for x, y in zip(a, b, strict=True)) and any(
                     y > x for x, y in zip(a, b, strict=True)
                 ):
