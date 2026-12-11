@@ -28,6 +28,7 @@ from analyze_population_weighted_road_criticality import (
     aggregate_demand,
     build_graph,
     build_road_capacity_graph,
+    chosen_path_edges,
     edge_disjoint_route_analysis,
     evaluate_link,
     routes_to_healthcare,
@@ -281,7 +282,6 @@ def origin_benefits(
         after = after_distances.get(node)
         newly = before is None and after is not None
         change = (before - after) if before is not None and after is not None else None
-        benefited = newly or (change is not None and change > 1e-9)
         before_status = base_status.get(node, "no_directed_route")
         after_route_status = after_status.get(node, "no_directed_route")
         before_rank = {
@@ -301,6 +301,7 @@ def origin_benefits(
             "co_located_with_healthcare_node": 4,
         }.get(after_route_status, 0)
         route_improved = after_rank > before_rank
+        benefited = newly or route_improved or (change is not None and change > 1e-9)
         if benefited:
             benefited_population += population
         if change is not None and change > 1e-9:
@@ -392,9 +393,40 @@ def feature_collection(features: list[dict[str, Any]], name: str) -> dict[str, A
     return {"type": "FeatureCollection", "name": name, "features": features}
 
 
+def path_geometry_wgs84(
+    graph: nx.MultiDiGraph, roads_wgs84: gpd.GeoDataFrame, nodes: list[str],
+    metric_crs: str,
+) -> LineString:
+    transformer = Transformer.from_crs(metric_crs, "EPSG:4326", always_xy=True)
+    coordinates: list[tuple[float, float]] = []
+    for u, v in zip(nodes[:-1], nodes[1:], strict=True):
+        options = graph.get_edge_data(u, v, default={})
+        if not options:
+            raise ValueError(f"Missing directed path edge {u}->{v} in intervention graph.")
+        edge = min(options.values(), key=lambda item: (item["time_min"], item["segment_key"]))
+        if "feature_index" in edge:
+            geometry = roads_wgs84.loc[int(edge["feature_index"])].geometry
+            part = list(geometry.coords)
+            if str(edge["u"]) != u or str(edge["v"]) != v:
+                part.reverse()
+        else:
+            part = [
+                transformer.transform(graph.nodes[u]["x"], graph.nodes[u]["y"]),
+                transformer.transform(graph.nodes[v]["x"], graph.nodes[v]["y"]),
+            ]
+        if coordinates and part and coordinates[-1] == tuple(part[0]):
+            coordinates.extend(tuple(point) for point in part[1:])
+        else:
+            coordinates.extend(tuple(point) for point in part)
+    if len(coordinates) < 2:
+        raise ValueError("Alternative route geometry contains fewer than two coordinates.")
+    return LineString(coordinates)
+
+
 def run_study(study_id: str, cfg: dict[str, str]) -> dict[str, Any]:
     source = {key: ROOT / value for key, value in cfg.items() if key != "crs"}
     roads = gpd.read_file(source["roads"])
+    roads_wgs84 = roads.to_crs("EPSG:4326")
     facilities = gpd.read_file(source["facilities"])
     cells = json.loads(source["cells"].read_text(encoding="utf-8"))["cells"]
     criticality = json.loads((CRITICALITY_OUTPUT / f"{study_id}_criticality_summary.json").read_text(encoding="utf-8"))
@@ -563,15 +595,11 @@ def run_study(study_id: str, cfg: dict[str, str]) -> dict[str, Any]:
                 if node not in alt_paths:
                     continue
                 route_nodes = list(reversed(alt_paths[node]))
-                transformer = Transformer.from_crs(cfg["crs"], "EPSG:4326", always_xy=True)
-                coords = [
-                    transformer.transform(alt_graph.nodes[n]["x"], alt_graph.nodes[n]["y"])
-                    for n in route_nodes
-                ]
-                if len(coords) < 2:
-                    continue
+                route_geometry = path_geometry_wgs84(
+                    alt_graph, roads_wgs84, route_nodes, cfg["crs"]
+                )
                 alternative_route_features.append({
-                    "type": "Feature", "geometry": mapping(LineString(coords)),
+                    "type": "Feature", "geometry": mapping(route_geometry),
                     "properties": {
                         "scenario_id": scenario_id, "origin_node": node,
                         "population_weight": origin["population_weight"],
@@ -581,9 +609,13 @@ def run_study(study_id: str, cfg: dict[str, str]) -> dict[str, Any]:
                     },
                 })
         elif existing_link:
-            row = next(item for item in criticality["critical_links"] if item["segment_key"] == existing_link["segment_key"])
+            feature_index = next(
+                data["feature_index"]
+                for _u, _v, _key, data in graph.edges(keys=True, data=True)
+                if data.get("segment_key") == existing_link["segment_key"]
+            )
             priority_features.append({
-                "type": "Feature", "geometry": mapping(roads.loc[int(row["feature_index"])].geometry),
+                "type": "Feature", "geometry": mapping(roads_wgs84.loc[int(feature_index)].geometry),
                 "properties": {
                     "scenario_id": scenario_id, "intervention_type": intervention_type,
                     "hypothetical": True, "segment_key": existing_link["segment_key"],
