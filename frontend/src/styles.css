@@ -2379,3 +2379,39 @@ input.select {
 .network-depth-controls p, .network-depth-controls small, .network-depth-result > small { margin: 0; color: var(--text-dim); font-size: 11px; line-height: 1.55; }
 .network-depth-result { display: grid; gap: 8px; margin: 12px 0; padding: 11px; border-left: 3px solid #a779d4; background: var(--bg-1); }
 .network-depth-result .network-route-stats { margin: 0; }
+
+
+/* Population-weighted road criticality decision panel */
+.criticality-panel { margin: 1.25rem 0; }
+.criticality-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.criticality-kpis > div { min-width: 0; }
+.criticality-map-wrap { margin: 1rem 0; }
+.criticality-map { width: 100%; height: 310px; border: 1px solid var(--line, #39434d); border-radius: 10px; overflow: hidden; background: #e8edf0; z-index: 0; }
+.criticality-map-legend { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0 0 .5rem; color: var(--muted, #9ca3af); font-size: .75rem; }
+.criticality-map-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.criticality-map-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 3px; }
+.criticality-rank-1 { background: #c2413b; }
+.criticality-rank-2 { background: #d68a32; }
+.criticality-rank-3 { background: #d3b34a; }
+.criticality-ranking { display: grid; gap: .75rem; }
+.criticality-row { padding: .8rem 0; border-top: 1px solid var(--line, #39434d); }
+.criticality-row-main { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.criticality-row-main b { min-width: 0; }
+.criticality-row-main b small { display: block; margin-top: .2rem; color: var(--muted, #9ca3af); font-weight: 400; }
+.criticality-row-main > span { flex: 0 0 auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.criticality-bar { height: 7px; margin: .55rem 0; border-radius: 5px; background: var(--panel-2, #27313a); overflow: hidden; }
+.criticality-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #d3b34a, #c2413b); }
+.criticality-row-stats { display: flex; flex-wrap: wrap; gap: .35rem 1rem; color: var(--muted, #9ca3af); font-size: .72rem; }
+.criticality-row p { margin: .4rem 0; font-size: .82rem; color: var(--muted, #9ca3af); }
+.criticality-row button { border: 1px solid var(--line, #59636d); border-radius: 6px; padding: .35rem .65rem; color: inherit; background: transparent; cursor: pointer; font-size: .78rem; }
+.criticality-row button:hover { background: var(--panel-2, #27313a); }
+@media (max-width: 760px) {
+  .criticality-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .criticality-row-main { flex-direction: column; gap: .25rem; }
+  .criticality-map { height: 260px; }
+}
+
+.criticality-downloads { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin: .75rem 0; font-size: .8rem; }
+.criticality-downloads a { color: var(--accent, #d7aa52); text-decoration: underline; text-underline-offset: 3px; }
+
+.criticality-origin { width: 10px !important; height: 10px !important; border-radius: 50%; background: #b42318; }

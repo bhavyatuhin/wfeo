@@ -13,20 +13,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from analyze_population_weighted_road_criticality import (  # noqa: E402
     baseline_metrics,
     build_graph,
+    demand_with_snap_threshold,
     direction_for,
     evaluate_link,
+    make_redundancy_geojson,
     parse_maxspeed_kmh,
     routes_to_healthcare,
 )
 
 
-def road(u, v, coords, *, oneway=None, junction=None, maxspeed=None, highway="residential", way_id=1):
+def road(
+    u, v, coords, *, oneway=None, junction=None, maxspeed=None,
+    highway="residential", way_id=1, access=None, motor_vehicle=None,
+    oneway_conditional=None,
+):
     return {
         "id": way_id,
         "u": u,
         "v": v,
         "oneway": oneway,
+        "oneway:conditional": oneway_conditional,
         "junction": junction,
+        "access": access,
+        "motor_vehicle": motor_vehicle,
         "maxspeed": maxspeed,
         "highway": highway,
         "name": "",
@@ -52,6 +61,9 @@ def test_direction_parser_respects_roundabouts_reverse_and_unknown_tags():
     assert direction_for("reversible", None) == "unknown"
     assert direction_for("alternating", None) == "unknown"
     assert direction_for(None, None) == "both"
+    assert direction_for(None, None, "motorway") == "forward"
+    assert direction_for(None, "circular", "residential") == "forward"
+    assert direction_for(None, None, "residential", "yes @ (Mo-Fr)") == "unknown"
 
 
 def test_graph_respects_oneway_roundabout_reverse_and_skips_unknown_direction():
@@ -66,6 +78,7 @@ def test_graph_respects_oneway_roundabout_reverse_and_skips_unknown_direction():
     )
     graph, metadata, _ = build_graph(roads, "EPSG:32646")
     assert graph.has_edge("a", "b")
+    assert graph["a"]["b"]["1:a:b:0"]["frontend_edge_key"] == "way:1:a:b:0"
     assert not graph.has_edge("b", "a")
     assert graph.has_edge("b", "c")
     assert not graph.has_edge("c", "b")
@@ -108,6 +121,8 @@ def test_weighted_baseline_access_uses_population_weights_and_directed_paths():
     distances, paths = routes_to_healthcare(graph)
     result = baseline_metrics(demand, distances, paths, graph, 400.0)
     assert result["population_weighted_mean_travel_time_min_reachable_only"] == pytest.approx(12.5)
+    assert result["population_within_5_min"] == pytest.approx(100.0)
+    assert result["population_within_10_min"] == pytest.approx(100.0)
     assert result["population_within_15_min"] == pytest.approx(400.0)
     assert result["reachable_population_share_pct"] == pytest.approx(100.0)
 
@@ -115,12 +130,84 @@ def test_weighted_baseline_access_uses_population_weights_and_directed_paths():
 def test_single_link_removal_keeps_parallel_alternative_and_scores_detour():
     graph = nx.MultiDiGraph()
     graph.add_edge("a", "f", key="primary", segment_key="primary", time_min=5.0, length_m=100.0)
-    graph.add_edge("a", "f", key="alternative", segment_key="alternative", time_min=8.0, length_m=160.0)
+    graph.add_edge(
+        "a", "f", key="alternative", segment_key="alternative",
+        time_min=8.0, length_m=160.0,
+    )
     graph.add_node("f", healthcare_source=True)
     demand = {"a": 250.0}
-    baseline, _ = routes_to_healthcare(graph)
-    impact, nodes = evaluate_link(graph, "primary", demand, baseline)
+    baseline, baseline_paths = routes_to_healthcare(graph)
+    impact, nodes = evaluate_link(graph, "primary", demand, baseline, baseline_paths)
     assert impact["population_newly_unreachable"] == 0
     assert impact["population_weighted_mean_travel_time_min_reachable_only"] == pytest.approx(8.0)
     assert impact["population_with_added_time_over_1_min"] == pytest.approx(250.0)
+    assert impact["population_within_5_min"] == pytest.approx(0.0)
+    assert impact["population_within_10_min"] == pytest.approx(250.0)
+    assert impact[
+        "population_weighted_mean_added_fastest_route_distance_m_reachable_comparable"
+    ] == pytest.approx(60.0)
     assert nodes["a"]["newly_unreachable"] is False
+
+
+def test_motor_vehicle_access_tags_override_general_access_restrictions():
+    roads = gpd.GeoDataFrame(
+        [
+            road("a", "b", [(0, 0), (10, 0)], access="private", way_id=1),
+            road("b", "c", [(10, 0), (20, 0)], access="no", motor_vehicle="yes", way_id=2),
+            road("c", "d", [(20, 0), (30, 0)], access="yes", motor_vehicle="no", way_id=3),
+        ],
+        crs="EPSG:32646",
+    )
+    graph, metadata, _ = build_graph(roads, "EPSG:32646")
+    assert not graph.has_edge("a", "b")
+    assert graph.has_edge("b", "c")
+    assert not graph.has_edge("c", "d")
+    assert metadata["access_restricted_features_excluded"] == 2
+
+
+def test_population_snap_sensitivity_filters_cells_not_whole_nodes():
+    graph = nx.MultiDiGraph()
+    graph.add_node("n")
+    cells = [
+        {"node_id": "n", "population": 40.0, "snap_distance_m": 25.0},
+        {"node_id": "n", "population": 60.0, "snap_distance_m": 150.0},
+    ]
+    assert demand_with_snap_threshold(cells, graph, 50.0) == {"n": 40.0}
+    assert demand_with_snap_threshold(cells, graph, 200.0) == {"n": 100.0}
+
+
+def test_missing_osm_name_and_road_class_do_not_become_nan_strings():
+    feature = road("a", "b", [(0, 0), (100, 0)], way_id=9)
+    feature["name"] = float("nan")
+    feature["highway"] = float("nan")
+    roads = gpd.GeoDataFrame([feature], crs="EPSG:32646")
+    graph, _, _ = build_graph(roads, "EPSG:32646")
+    edge = next(iter(graph["a"]["b"].values()))
+    assert edge["name"] == ""
+    assert edge["highway"] == "unclassified"
+    assert edge["speed_kmh"] == 25.0
+
+
+def test_redundancy_geojson_contains_only_origins_with_reduced_tolerance():
+    graph = nx.MultiDiGraph()
+    graph.add_node("n1", x=500000.0, y=2600000.0)
+    graph.add_node("n2", x=500100.0, y=2600100.0)
+    rows = [
+        {
+            "node_id": "n1",
+            "population_weight": 120.0,
+            "tested_failure_tolerance_share_pct": 25.0,
+        },
+        {
+            "node_id": "n2",
+            "population_weight": 240.0,
+            "tested_failure_tolerance_share_pct": 100.0,
+        },
+    ]
+    result = make_redundancy_geojson(graph, rows, "EPSG:32646")
+    assert len(result["features"]) == 1
+    feature = result["features"][0]
+    assert feature["geometry"]["type"] == "Point"
+    assert feature["properties"]["node_id"] == "n1"
+    assert feature["properties"]["tested_failure_tolerance_share_pct"] == 25.0
+    assert len(feature["geometry"]["coordinates"]) == 2
