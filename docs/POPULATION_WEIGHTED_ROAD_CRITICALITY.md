@@ -4,7 +4,7 @@
 
 This analysis identifies road links whose hypothetical loss most increases modelled population-weighted travel time to the nearest mapped healthcare feature. Savar and Bhayli are analysed independently. The ranking is consequence-only: no probability of link failure, hazard likelihood or combined risk score is estimated. It is a network-access screening model, not a flood forecast, observed road-closure analysis, emergency-response time model, healthcare-capacity model or proof of community isolation.
 
-The reproducible implementation is scripts/analyze_population_weighted_road_criticality.py. Its outputs are generated under data/processed/population_weighted_road_criticality_v1/.
+The reproducible implementation is scripts/analyze_population_weighted_road_criticality.py. Its outputs are generated under data/processed/population_weighted_road_criticality_v2/.
 
 ## Inputs and provenance
 
