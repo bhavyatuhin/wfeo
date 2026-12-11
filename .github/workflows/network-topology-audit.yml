@@ -43,6 +43,9 @@ jobs:
       - name: Install research dependencies
         run: uv sync --project backend --locked
 
+      - name: Lint topology audit script and tests
+        run: uv run --project backend ruff check scripts/audit_network_topology.py scripts/tests/test_network_topology_audit.py
+
       - name: Run topology audit regression tests
         run: uv run --project backend pytest scripts/tests/test_network_topology_audit.py -q
 
