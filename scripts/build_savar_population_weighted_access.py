@@ -201,7 +201,11 @@ def facility_snap_status(distance_m: float | None) -> str:
 
 
 def facility_seeds(
-    facilities: gpd.GeoDataFrame, graph: nx.MultiDiGraph, facility_access_point: Any
+    facilities: gpd.GeoDataFrame,
+    graph: nx.MultiDiGraph,
+    facility_access_point: Any,
+    *,
+    require_seed: bool = True,
 ) -> tuple[list[tuple[str, float]], list[dict[str, Any]]]:
     seeds: dict[str, float] = {}
     diagnostics = []
@@ -250,7 +254,7 @@ def facility_seeds(
             diagnostic["snap_status"] = facility_snap_status(best_distance)
         diagnostics.append(diagnostic)
 
-    if not seeds:
+    if not seeds and require_seed:
         raise ValueError("No healthcare-related OSM features could be snapped to the road graph.")
     return sorted(seeds.items()), diagnostics
 
@@ -692,8 +696,18 @@ def main() -> None:
         if group_facilities.empty:
             continue
         group_seeds, group_snap_diagnostics = facility_seeds(
-            group_facilities, graph, facility_access_point
+            group_facilities, graph, facility_access_point, require_seed=False
         )
+        if not group_seeds:
+            service_type_access_metrics[group_name] = {
+                "status": "no_snappable_features",
+                "feature_count": int(len(group_facilities)),
+                "unique_network_seed_node_count": 0,
+                "snap_status_counts": dict(
+                    Counter(item["snap_status"] for item in group_snap_diagnostics)
+                ),
+            }
+            continue
         group_baseline_distances = multi_source_distances(
             baseline_graph, group_seeds, reverse=True
         )
