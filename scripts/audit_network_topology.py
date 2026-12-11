@@ -7,7 +7,6 @@ review candidates only; the script never creates or connects road edges.
 from __future__ import annotations
 
 import json
-import math
 import sys
 from collections import defaultdict
 from datetime import UTC, datetime
@@ -161,7 +160,9 @@ def facility_snap_audit(facilities: gpd.GeoDataFrame, graph: nx.MultiDiGraph) ->
     series = pd.Series(distances, dtype=float)
     summary = {
         "mapped_feature_count": int(len(facilities)),
-        "snapped_feature_count": len(details),
+        "features_with_nearest_graph_node": len(details),
+        "features_within_250m": sum(value <= 250 for value in distances),
+        "features_over_250m": sum(value > 250 for value in distances),
         "features_without_usable_geometry": missing_geometry,
         "median_snap_distance_m": float(series.median()) if len(series) else None,
         "p90_snap_distance_m": float(series.quantile(0.9)) if len(series) else None,
@@ -386,12 +387,12 @@ def markdown_report(report: dict[str, Any]) -> str:
         "| Metric | Savar | Bhayli |",
         "|---|---:|---:|",
         f"| Mapped features | {savar['facility_snapping']['summary']['mapped_feature_count']:,} | {bhayli['facility_snapping']['summary']['mapped_feature_count']:,} |",
-        f"| Snapped features | {savar['facility_snapping']['summary']['snapped_feature_count']:,} | {bhayli['facility_snapping']['summary']['snapped_feature_count']:,} |",
+        f"| Features with nearest graph node | {savar['facility_snapping']['summary']['features_with_nearest_graph_node']:,} | {bhayli['facility_snapping']['summary']['features_with_nearest_graph_node']:,} |",
         f"| Median snap (m) | {savar['facility_snapping']['summary']['median_snap_distance_m']:.2f} | {bhayli['facility_snapping']['summary']['median_snap_distance_m']:.2f} |",
         f"| P90 snap (m) | {savar['facility_snapping']['summary']['p90_snap_distance_m']:.2f} | {bhayli['facility_snapping']['summary']['p90_snap_distance_m']:.2f} |",
         f"| Maximum snap (m) | {savar['facility_snapping']['summary']['maximum_snap_distance_m']:.2f} | {bhayli['facility_snapping']['summary']['maximum_snap_distance_m']:.2f} |",
         f"| Features snapped over 50 m | {savar['facility_snapping']['summary']['features_over_50m']:,} | {bhayli['facility_snapping']['summary']['features_over_50m']:,} |",
-        f"| Features snapped over 100 m | {savar['facility_snapping']['summary']['features_over_100m']:,} | {bhayli['facility_snapping']['summary']['features_over_100m']:,} |",
+        f"| Features over 250 m from graph | {savar['facility_snapping']['summary']['features_over_250m']:,} | {bhayli['facility_snapping']['summary']['features_over_250m']:,} |",
         "",
         "## Population-cell snapping context",
         "",
