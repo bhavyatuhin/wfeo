@@ -796,12 +796,19 @@ def main() -> None:
         with (OUTPUT / f"{study_id}_intervention_scenarios.csv").open("w", encoding="utf-8", newline="") as stream:
             fields = [
                 "cost_independent_priority_rank", "pareto_priority_tier", "scenario_id",
-                "intervention_type", "population_weight_benefiting_with_new_route_or_faster_access",
-                "population_weight_newly_reachable", "population_weight_upgraded_from_one_to_two_or_more_routes",
+                "intervention_type", "benefit_status",
+                "population_weight_benefiting_with_new_route_or_faster_access",
+                "population_weight_newly_reachable", "population_weight_with_improved_route_availability",
+                "population_weight_upgraded_from_one_to_two_or_more_routes",
                 "population_weighted_time_saved_person_minutes_comparable_reachable_origins",
                 "change_in_population_weighted_mean_travel_time_min",
+                "baseline_population_weighted_mean_travel_time_min",
                 "reduction_in_top_link_disruption_access_loss_person_minutes",
                 "reduction_in_top_link_disruption_newly_unreachable_population",
+                "baseline_single_route_population_weight", "intervention_single_route_population_weight",
+                "baseline_exactly_two_route_population_weight", "intervention_exactly_two_route_population_weight",
+                "baseline_three_or_more_route_population_weight", "intervention_three_or_more_route_population_weight",
+                "baseline_no_directed_route_population_weight", "intervention_no_directed_route_population_weight",
                 "population_weighted_mean_travel_time_min_reachable_only",
             ]
             writer = csv.DictWriter(stream, fieldnames=fields)
@@ -812,7 +819,17 @@ def main() -> None:
                     "pareto_priority_tier": scenario["pareto_priority_tier"],
                     "scenario_id": scenario["scenario_id"],
                     "intervention_type": scenario["intervention_type"],
+                    "benefit_status": scenario["benefit_status"],
                     **scenario["benefits"],
+                    "baseline_population_weighted_mean_travel_time_min": scenario["baseline_access"]["population_weighted_mean_travel_time_min_reachable_only"],
+                    "baseline_single_route_population_weight": scenario["baseline_route_distribution"]["single_route_population_weight"],
+                    "intervention_single_route_population_weight": scenario["intervention_route_distribution"]["single_route_population_weight"],
+                    "baseline_exactly_two_route_population_weight": scenario["baseline_route_distribution"]["exactly_two_route_population_weight"],
+                    "intervention_exactly_two_route_population_weight": scenario["intervention_route_distribution"]["exactly_two_route_population_weight"],
+                    "baseline_three_or_more_route_population_weight": scenario["baseline_route_distribution"]["three_or_more_route_population_weight"],
+                    "intervention_three_or_more_route_population_weight": scenario["intervention_route_distribution"]["three_or_more_route_population_weight"],
+                    "baseline_no_directed_route_population_weight": scenario["baseline_route_distribution"]["no_directed_route_population_weight"],
+                    "intervention_no_directed_route_population_weight": scenario["intervention_route_distribution"]["no_directed_route_population_weight"],
                     "population_weighted_mean_travel_time_min_reachable_only": scenario["intervention_access"]["population_weighted_mean_travel_time_min_reachable_only"],
                 }
                 writer.writerow({key: row.get(key) for key in fields})
