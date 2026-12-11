@@ -112,7 +112,7 @@ def _osm_record(feature: dict[str, Any]) -> dict[str, Any]:
     feature_id = feature.get("id", properties.get("id"))
     names = name_variants(
         properties,
-        ("name", "name:en", "name:bn", "official_name", "alt_name", "operator"),
+        ("name", "name:en", "name:bn", "official_name", "alt_name"),
     )
     codes = {
         normalize_text(properties.get(field))
@@ -125,12 +125,16 @@ def _osm_record(feature: dict[str, Any]) -> dict[str, Any]:
         properties.get("emergency"),
     )
     admin_values = {
-        normalize_text(properties.get(field))
-        for field in (
-            "addr:district", "addr:subdistrict", "addr:upazila",
-            "is_in:district", "is_in:subdistrict",
-        )
-        if normalize_text(properties.get(field))
+        "district": {
+            normalize_text(properties.get(field))
+            for field in ("addr:district", "is_in:district")
+            if normalize_text(properties.get(field))
+        },
+        "upazila": {
+            normalize_text(properties.get(field))
+            for field in ("addr:subdistrict", "addr:upazila", "is_in:subdistrict")
+            if normalize_text(properties.get(field))
+        },
     }
     return {
         "feature_id": str(feature_id) if feature_id is not None else "",
@@ -209,16 +213,19 @@ def generate_match_candidates(
             if osm["category"] not in compatible_categories:
                 continue
             props = osm["properties"]
-            osm_admin_match = (
-                "not_tagged"
-                if not osm["admin_values"]
-                else (
-                    "match"
-                    if target_district in osm["admin_values"]
-                    or target_upazila in osm["admin_values"]
-                    else "mismatch"
-                )
-            )
+            district_tags = osm["admin_values"]["district"]
+            upazila_tags = osm["admin_values"]["upazila"]
+            if not district_tags and not upazila_tags:
+                osm_admin_match = "not_tagged"
+            elif (
+                (district_tags and target_district not in district_tags)
+                or (upazila_tags and target_upazila not in upazila_tags)
+            ):
+                osm_admin_match = "mismatch"
+            elif district_tags and upazila_tags:
+                osm_admin_match = "match"
+            else:
+                osm_admin_match = "partial_match"
             if osm_admin_match == "mismatch":
                 continue
 
