@@ -17,6 +17,8 @@ import rasterio
 from pyproj import Transformer
 from shapely.geometry import box
 
+from facility_taxonomy import SERVICE_GROUPS, classify_osm_healthcare_tags
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "data/manifests/savar_population_access_config_v2.json"
 ANALYSIS_CONFIG = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
@@ -179,24 +181,11 @@ def clean_tag(value: Any) -> str | None:
 
 
 def healthcare_feature_category(row: Any) -> str:
-    amenity = (clean_tag(row.get("amenity")) or "").lower()
-    healthcare = (clean_tag(row.get("healthcare")) or "").lower()
-    emergency = (clean_tag(row.get("emergency")) or "").lower()
-    if amenity == "hospital" or healthcare == "hospital":
-        return "hospital"
-    if amenity == "clinic" or healthcare in {"clinic", "community_clinic"}:
-        return "clinic"
-    if amenity == "pharmacy" or healthcare == "pharmacy":
-        return "pharmacy"
-    if amenity == "dentist" or healthcare == "dentist":
-        return "dentist"
-    if healthcare in {"lab", "laboratory"}:
-        return "laboratory"
-    if emergency == "yes":
-        return "emergency_tagged_unclassified"
-    if amenity or healthcare:
-        return "other_tagged_healthcare"
-    return "unclassified"
+    return classify_osm_healthcare_tags(
+        amenity=clean_tag(row.get("amenity")),
+        healthcare=clean_tag(row.get("healthcare")),
+        emergency=clean_tag(row.get("emergency")),
+    )
 
 
 def facility_snap_status(distance_m: float | None) -> str:
@@ -609,7 +598,7 @@ def weighted_access_metrics(
             "WorldPop is a modelled population estimate, not a census count or household register.",
             "Population cells are areal-weighted at the project boundary; within-cell residential location is unknown.",
             "Routes are network distances, not travel times; no traffic, vehicle restrictions or facility capacity is modelled.",
-            "Healthcare feature groups distinguish hospitals/clinics from pharmacies; neither OSM tags nor representative points verify public entrances, operating status, capacity or service availability.",
+            "Headline healthcare metrics include all mapped healthcare features, including pharmacies and diagnostic/ancillary services; use service_type_access_metrics for service-specific interpretation. OSM tags and representative points do not verify public entrances, operating status, capacity or service availability.",
             "The road graph extends 2 km beyond the project boundary; journeys beyond that buffer may be omitted.",
             "Population cells without a directed route may reflect incomplete OSM roads, disconnected graph components or one-way topology, not real-world inaccessibility.",
             "The Bangladesh OSM PBF is a current snapshot, not a reconstruction of the October 2023 road/facility network.",
@@ -696,11 +685,7 @@ def main() -> None:
         healthcare_feature_category, axis=1
     )
     service_type_access_metrics = {}
-    service_groups = {
-        "hospital_and_clinic": {"hospital", "clinic"},
-        "pharmacy": {"pharmacy"},
-    }
-    for group_name, categories in service_groups.items():
+    for group_name, categories in SERVICE_GROUPS.items():
         group_facilities = facilities_m[
             facilities_m["facility_category"].isin(categories)
         ].copy()
