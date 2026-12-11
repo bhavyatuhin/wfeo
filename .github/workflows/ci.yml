@@ -45,6 +45,8 @@ jobs:
                   assert pair["review_only"] and not pair["auto_connected"]
           assert report["studies"]["savar"]["graph"]["unknown_direction_features"] == 67
           assert report["studies"]["bhayli"]["graph"]["unknown_direction_features"] == 0
+          assert report["studies"]["savar"]["graph"]["access_restricted_features"] == 0
+          assert report["studies"]["bhayli"]["graph"]["access_restricted_features"] == 0
           assert report["legacy_savar_before_state"]["graph_quality"]["nodes_spread_over_1m"] >= 1
           assert "Savar clipped-to-buffered comparison" in markdown
           print("Comparable Savar/Bhayli topology audit generated and validated.")
