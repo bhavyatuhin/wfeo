@@ -1,0 +1,20 @@
+{
+  "analysis_id": "savar_population_weighted_access_v2",
+  "analysis_revision": 6,
+  "population_year": 2025,
+  "population_resolution": "100m",
+  "network_buffer_m": 2000,
+  "closure_way_id": "384957857",
+  "metric_crs": "EPSG:32646",
+  "revision_reason": "Revision 6 excludes OSM roads with reversible, alternating or otherwise unrecognized oneway direction from the routable graph; all valid endpoint samples remain in the node-identity audit. Prior revision 5 outputs are retained as historical before-state.",
+  "closure_from_node_id": "5619406354",
+  "closure_to_node_id": "2987573545",
+  "expected_closure_segment_length_m": 111.083,
+  "closure_segment_length_tolerance_m": 0.5,
+  "unknown_oneway_policy": "exclude_from_routing_and_snapping",
+  "excluded_oneway_tags": [
+    "reversible",
+    "alternating",
+    "unrecognized_nonempty"
+  ]
+}
