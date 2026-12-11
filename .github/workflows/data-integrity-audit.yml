@@ -45,7 +45,7 @@ jobs:
 
       - name: Verify the DGHS aggregate CSV is not an LFS payload
         run: |
-          test "$(git check-attr filter -- data/validation/dghs_savar_facility_type_counts_20261211.csv | awk '{print $3}')" = "unspecified"
+          test "$(git check-attr filter -- data/validation/dghs_savar_facility_type_counts_20261211.csv | awk '{print $3}')" = "unset"
 
       - name: Hydrate all Git LFS objects
         id: lfs
