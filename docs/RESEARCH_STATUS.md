@@ -484,3 +484,8 @@ The committed buffered OSM inventories contain 98 Savar features and 88 Bhayli f
 ### Service-specific healthcare access outputs regenerated
 
 The Savar and Bhayli population-access workflows have now regenerated and committed the shared-taxonomy outputs. Savar's mean nearest-service network distance is 1,176 m for hospital/clinic/primary-care, 1,710 m for dental/rehabilitation, 849 m for pharmacies and 3,093 m for the diagnostic/ancillary group. Bhayli's corresponding means are 923 m for hospital/clinic/primary-care and 3,348 m for dental/rehabilitation. All are population-weighted network distances, not travel times. Full counts, unique snapped seed counts and limitations are recorded in `docs/HEALTHCARE_SERVICE_TAXONOMY.md`. The all-mapped-feature baseline remains broader than hospital access; no facility capacity, operational status, public eligibility or emergency capability is independently verified.
+
+
+### DGHS facility reconciliation tooling
+
+A conservative DGHS-to-OSM candidate matcher is now available at `scripts/reconcile_dghs_osm_facilities.py`, with a blank export template, synthetic regression tests and a documented review protocol. It filters to exact district/upazila values, checks service-type compatibility, prefers exact registry codes, and keeps every candidate unverified for manual review. The detailed Savar DGHS Organization List export has not yet been archived, so the tool has not been run against real registry records and no individual DGHS-to-OSM match is claimed.
