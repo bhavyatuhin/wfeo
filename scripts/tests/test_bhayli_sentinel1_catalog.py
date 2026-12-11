@@ -17,6 +17,8 @@ def test_bhayli_boundary_is_valid_for_asf_catalogue_query():
     assert wkt.startswith("POLYGON((")
     assert metadata["source_geometry_type"] == "Polygon"
     assert metadata["query_vertex_count"] <= 400
+    assert len(metadata["source_boundary_sha256"]) == 64
+    assert len(metadata["query_geometry_sha256"]) == 64
 
 
 def test_bhayli_search_windows_do_not_relabel_report_dates_as_events():
