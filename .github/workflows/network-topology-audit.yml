@@ -90,6 +90,8 @@ jobs:
                   assert pair["review_only"] is True
                   assert pair["auto_connected"] is False
           legacy = report["legacy_savar_before_state"]["graph_quality"]
+          assert report["studies"]["savar"]["graph"]["unknown_direction_features"] == 67
+          assert report["studies"]["bhayli"]["graph"]["unknown_direction_features"] == 0
           assert legacy["nodes_spread_over_1m"] >= 1
           assert "Savar clipped-to-buffered comparison" in markdown
           assert "No nearby endpoints were automatically connected" in markdown
