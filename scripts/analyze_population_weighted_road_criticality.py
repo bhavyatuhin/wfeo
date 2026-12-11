@@ -19,6 +19,7 @@ import geopandas as gpd
 import networkx as nx
 import numpy as np
 import pandas as pd
+from pyproj import Transformer
 from scipy.spatial import cKDTree
 from shapely.geometry import mapping
 
@@ -417,6 +418,44 @@ def evaluate_link(graph, key, demand, baseline_distances, baseline_paths, penalt
     return result, node_results
 
 
+def make_redundancy_geojson(
+    graph: nx.MultiDiGraph,
+    rows: list[dict[str, Any]],
+    metric_crs: str,
+    limit: int = 200,
+) -> dict[str, Any]:
+    transformer = Transformer.from_crs(metric_crs, "EPSG:4326", always_xy=True)
+    for row in rows:
+        node = graph.nodes[row["node_id"]]
+        longitude, latitude = transformer.transform(node["x"], node["y"])
+        row["longitude"] = longitude
+        row["latitude"] = latitude
+    vulnerable = [
+        row for row in rows
+        if row["tested_failure_tolerance_share_pct"] < 100.0
+    ]
+    vulnerable.sort(
+        key=lambda row: (
+            row["tested_failure_tolerance_share_pct"],
+            -row["population_weight"],
+            row["node_id"],
+        )
+    )
+    features = [
+        {
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [row["longitude"], row["latitude"]]},
+            "properties": row,
+        }
+        for row in vulnerable[:limit]
+    ]
+    return {
+        "type": "FeatureCollection",
+        "name": "population_nodes_with_low_tested_failure_tolerance",
+        "features": features,
+    }
+
+
 def run_study(study_id: str, cfg: dict[str, str]):
     files = {k: ROOT / v for k, v in cfg.items() if k != "crs"}
     roads = gpd.read_file(files["roads"])
@@ -501,6 +540,7 @@ def run_study(study_id: str, cfg: dict[str, str]):
             "interpretation": "Share of tested high-demand link failures that did not disconnect demand or add over five minutes; not a complete edge-disjoint-path count.",
         })
     redundancy.sort(key=lambda r: (-r["population_weight"], r["node_id"]))
+    redundancy_geojson = make_redundancy_geojson(graph, redundancy, cfg["crs"])
     penalty_top10 = {
         str(int(p)): [r["segment_key"] for r in sorted(rows, key=lambda x: (-x[f"access_loss_population_minutes_penalty_{int(p)}"], x["segment_key"]))[:10]]
         for p in PENALTIES_MIN
@@ -629,17 +669,25 @@ def run_study(study_id: str, cfg: dict[str, str]):
             "The network includes a 2 km context buffer; population weights are clipped to the study boundary.",
         ],
     }
-    return summary, rows, redundancy, cell_rows, {"type": "FeatureCollection", "name": f"{study_id}_critical_links", "features": features}
+    return (
+        summary,
+        rows,
+        redundancy,
+        cell_rows,
+        {"type": "FeatureCollection", "name": f"{study_id}_critical_links", "features": features},
+        redundancy_geojson,
+    )
 
 
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     summaries = {}
     for study_id, cfg in STUDIES.items():
-        summary, rows, redundancy, cells, geojson = run_study(study_id, cfg)
+        summary, rows, redundancy, cells, geojson, redundancy_geojson = run_study(study_id, cfg)
         summaries[study_id] = summary
         (OUTPUT / f"{study_id}_criticality_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
         (OUTPUT / f"{study_id}_critical_links.geojson").write_text(json.dumps(geojson, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
+        (OUTPUT / f"{study_id}_population_redundancy.geojson").write_text(json.dumps(redundancy_geojson, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
         pd.DataFrame(rows).to_csv(OUTPUT / f"{study_id}_road_link_criticality.csv", index=False)
         pd.DataFrame(redundancy).to_csv(OUTPUT / f"{study_id}_population_redundancy.csv", index=False)
         pd.DataFrame(cells).to_csv(OUTPUT / f"{study_id}_population_access_baseline.csv", index=False)
