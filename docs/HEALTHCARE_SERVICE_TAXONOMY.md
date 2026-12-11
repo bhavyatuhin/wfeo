@@ -26,6 +26,23 @@ The same disjoint groups are used in both studies:
 
 Unclassified and other tagged features remain in the broad all-mapped-healthcare baseline for backwards comparability but are not silently added to a service-specific group.
 
+## Regenerated service-specific results
+
+The Savar and Bhayli population-access workflows have regenerated the metrics using the shared taxonomy. Values below are population-weighted **network distances in metres**, not travel times.
+
+| Study | Service group | OSM features | Unique snapped network seeds | Mean nearest-service distance | Modelled population with route |
+|---|---|---:|---:|---:|---:|
+| Savar | Hospital and clinic / primary care | 21 | 21 | 1,176.45 m | 362,598.39 |
+| Savar | Dental and rehabilitation | 3 | 3 | 1,709.71 m | 362,598.39 |
+| Savar | Pharmacy | 72 | 49 | 849.05 m | 362,598.39 |
+| Savar | Diagnostic and ancillary | 1 | 1 | 3,092.91 m | 362,598.39 |
+| Bhayli | Hospital and clinic / primary care | 86 | 81 | 922.77 m | 72,843.40 |
+| Bhayli | Dental and rehabilitation | 2 | 2 | 3,348.22 m | 72,843.40 |
+
+The modelled population weights within the two project boundaries are approximately 362,679.87 (Savar) and 73,123.52 (Bhayli). In both studies, 81.48 and 280.12 population weight respectively has no directed route in the broad mapped-healthcare baseline. These are model outputs, not census counts.
+
+The hypothetical closure scenario creates no newly unreachable population in the listed service groups in this run. This does not validate real flood passability or prove that any facility is open, staffed, eligible to serve the public, or capable of the required care.
+
 ## Interpretation
 
 - The existing headline population-weighted metric still measures access to **all mapped OSM healthcare features**, including pharmacies and ancillary services. It must not be described as hospital-only or emergency-care access.
