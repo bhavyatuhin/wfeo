@@ -66,7 +66,7 @@ def validate_source_registry(registry: dict[str, Any]) -> list[str]:
 
 
 def validate_project_source_register(registry: dict[str, Any]) -> list[str]:
-    errors = validate_project_source_register(registry)
+    errors = validate_source_registry(registry)
     by_id = {
         source.get("source_id"): source
         for source in registry.get("sources", [])
@@ -297,7 +297,7 @@ def build_audit(root: Path = ROOT) -> tuple[dict[str, Any], list[dict[str, Any]]
     catalogue_path = root / SAVAR_CATALOGUE.relative_to(ROOT)
     pairs_path = root / SAVAR_PAIRS.relative_to(ROOT)
     registry = read_json(registry_path)
-    errors = validate_source_registry(registry)
+    errors = validate_project_source_register(registry)
     if errors:
         raise ValueError("; ".join(errors))
     savar = validate_savar_evidence(
