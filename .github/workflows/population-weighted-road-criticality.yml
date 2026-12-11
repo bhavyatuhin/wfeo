@@ -109,6 +109,11 @@ jobs:
               share = edge_redundancy["population_weight_single_route_share_pct_of_tested"]
               assert share is None or 0 <= share <= 100
               assert edge_redundancy["origins_with_exact_one_or_two_edge_minimum_cut_witness"] >= 0
+              assert (
+                  edge_redundancy["exactly_two_edge_disjoint_route_origins"]
+                  + edge_redundancy["at_least_three_edge_disjoint_route_origins"]
+                  == edge_redundancy["two_or_more_edge_disjoint_route_origins"]
+              )
               edge_geo = json.loads((root / f"{study_id}_population_edge_redundancy.geojson").read_text(encoding="utf-8"))
               assert edge_geo["type"] == "FeatureCollection"
               assert len(edge_geo["features"]) == edge_redundancy["single_edge_disjoint_route_origins"]
