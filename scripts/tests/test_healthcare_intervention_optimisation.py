@@ -203,6 +203,8 @@ def test_origin_benefits_separate_new_access_from_comparable_time_savings():
         summary["population_weighted_mean_time_reduction_min_among_comparable_improved_origins"]
         == pytest.approx(2.0)
     )
+    assert summary["population_weighted_p50_time_reduction_min"] == pytest.approx(2.0)
+    assert summary["population_weighted_p90_time_reduction_min"] == pytest.approx(2.0)
     assert next(row for row in rows if row["node_id"] == "new")["travel_time_reduction_min"] is None
 
 
