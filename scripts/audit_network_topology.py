@@ -16,6 +16,7 @@ from typing import Any
 
 import geopandas as gpd
 import networkx as nx
+from pyproj import Transformer
 import pandas as pd
 from shapely.geometry import Point
 from shapely.strtree import STRtree
@@ -184,6 +185,10 @@ def endpoint_incident_tags(roads: gpd.GeoDataFrame) -> dict[str, list[dict[str, 
             "bridge": clean_value(row.get("bridge")),
             "tunnel": clean_value(row.get("tunnel")),
             "layer": clean_value(row.get("layer")),
+            "name": clean_value(row.get("name")),
+            "ref": clean_value(row.get("ref")),
+            "junction": clean_value(row.get("junction")),
+            "access": clean_value(row.get("access")),
         }
         for raw_node in (row.get("u"), row.get("v")):
             node_id = normalize_id(raw_node)
@@ -197,6 +202,7 @@ def near_miss_endpoint_audit(
     roads: gpd.GeoDataFrame,
     *,
     threshold_m: float = NEAR_MISS_THRESHOLD_M,
+    coordinate_transformer: Transformer | None = None,
 ) -> dict[str, Any]:
     """Find close endpoint pairs in different weak components without connecting them."""
     node_ids = list(graph.nodes)
@@ -227,6 +233,22 @@ def near_miss_endpoint_audit(
             first_incidents = incidents.get(first_id, [])
             second_incidents = incidents.get(second_id, [])
             all_incidents = first_incidents + second_incidents
+            first_x = float(graph.nodes[first_id]["x"])
+            first_y = float(graph.nodes[first_id]["y"])
+            second_x = float(graph.nodes[second_id]["x"])
+            second_y = float(graph.nodes[second_id]["y"])
+            first_lonlat = (
+                coordinate_transformer.transform(first_x, first_y)
+                if coordinate_transformer
+                else None
+            )
+            second_lonlat = (
+                coordinate_transformer.transform(second_x, second_y)
+                if coordinate_transformer
+                else None
+            )
+            first_way_ids = {str(item["way_id"]) for item in first_incidents if item["way_id"]}
+            second_way_ids = {str(item["way_id"]) for item in second_incidents if item["way_id"]}
             candidates.append(
                 {
                     "node_id_a": first_id,
@@ -234,12 +256,28 @@ def near_miss_endpoint_audit(
                     "component_id_a": first_component,
                     "component_id_b": second_component,
                     "distance_m": distance_m,
-                    "way_ids_a": sorted(
-                        {str(item["way_id"]) for item in first_incidents if item["way_id"]}
-                    )[:10],
-                    "way_ids_b": sorted(
-                        {str(item["way_id"]) for item in second_incidents if item["way_id"]}
-                    )[:10],
+                    "coordinates_metric": {
+                        "a": [first_x, first_y],
+                        "b": [second_x, second_y],
+                    },
+                    "coordinates_wgs84": {
+                        "a": {"longitude": first_lonlat[0], "latitude": first_lonlat[1]}
+                        if first_lonlat
+                        else None,
+                        "b": {"longitude": second_lonlat[0], "latitude": second_lonlat[1]}
+                        if second_lonlat
+                        else None,
+                    },
+                    "way_ids_a": sorted(first_way_ids)[:10],
+                    "way_ids_b": sorted(second_way_ids)[:10],
+                    "shared_way_ids": sorted(first_way_ids & second_way_ids),
+                    "same_way_id_on_both_endpoints": bool(first_way_ids & second_way_ids),
+                    "road_names": sorted(
+                        {item["name"] for item in all_incidents if item["name"]}
+                    ),
+                    "road_refs": sorted(
+                        {item["ref"] for item in all_incidents if item["ref"]}
+                    ),
                     "road_classes": sorted(
                         {item["highway"] for item in all_incidents if item["highway"]}
                     ),
@@ -340,7 +378,13 @@ def audit_study(study_id: str, config: dict[str, str]) -> dict[str, Any]:
         },
         "facility_snapping": facility_snap_audit(facilities_m, graph),
         "population_access_context": population_context(population_metrics),
-        "near_miss_endpoint_candidates": near_miss_endpoint_audit(graph, roads_m),
+        "near_miss_endpoint_candidates": near_miss_endpoint_audit(
+            graph,
+            roads_m,
+            coordinate_transformer=Transformer.from_crs(
+                metric_crs, "EPSG:4326", always_xy=True
+            ),
+        ),
     }
 
 
