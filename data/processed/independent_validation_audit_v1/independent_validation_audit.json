@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "analysis_version": "independent-event-validation-audit-v1",
+  "generated_utc": "2026-12-11T12:38:09.095769+00:00",
+  "audit_status": "limited_independent_evidence; no local satellite flood classification",
+  "studies": {
+    "savar": {
+      "study_id": "savar",
+      "evidence_id": "SAV-FLOOD-2023-001",
+      "evidence_class": "media_reported_event",
+      "report_published_date": "2023-10-06",
+      "event_date": "2023-10-06",
+      "event_date_precision": "reported_calendar_date; event time not specified",
+      "reported_location": "In front of the Mushroom Development Institute near Savar bus stand, Dhaka-Aricha Highway",
+      "location_role": "media-landmark proxy; not surveyed event GPS",
+      "road_reference": "N5",
+      "road_reference_offset_m": 57.17,
+      "reported_condition": "Vehicular movement disrupted by waterlogging; report does not state water depth at this exact location",
+      "water_depth_mm": null,
+      "observed_flood_polygon_available": false,
+      "satellite_imagery_downloaded": false,
+      "satellite_classification_available": false,
+      "sentinel1_scene_count_intersecting_landmark": 11,
+      "sentinel1_event_date_acquisition_count": 0,
+      "same_geometry_pre_post_pair_candidates": 2,
+      "interpretation": "Media-reported road disruption near a mapped landmark. The road centreline is a location reference, not an observed flood footprint. No satellite classification or measured depth is available."
+    },
+    "bhayli": {
+      "study_id": "bhayli",
+      "evidence_id": "BHY-FLOOD-2019-001",
+      "evidence_class": "media_reported_area_level",
+      "report_published_date": "2019-07-01",
+      "event_date": null,
+      "event_date_precision": "not reported; recurring early-monsoon waterlogging described",
+      "reported_area": "Vasna-Bhayli TP-3 and TP-4",
+      "representative_location_anchors": 2,
+      "nearby_road_candidates": 5,
+      "confirmed_flooded_road_candidates": 0,
+      "water_depth_mm": null,
+      "observed_flood_polygon_available": false,
+      "satellite_imagery_downloaded": false,
+      "satellite_classification_available": false,
+      "sentinel1_scene_count_intersecting_project_boundary": 5,
+      "sentinel1_early_monsoon_report_window_scene_count": 2,
+      "sentinel1_regional_rain_window_scene_count": 3,
+      "sentinel1_regional_rain_date_acquisition_count": 0,
+      "sentinel1_after_regional_rain_date_scene_count": 2,
+      "sentinel1_first_after_regional_rain_date_days": 31,
+      "sentinel1_geometry_group_count": 1,
+      "interpretation": "The 1 July 2019 publication date is not an event date. The two point geometries are representative RERA parcel anchors, not event GPS. Nearby OSM roads are screening candidates only; none is confirmed flooded."
+    }
+  },
+  "source_counts": {
+    "total": 23,
+    "independent_source_leads": 21,
+    "acquired_model_inputs": 2,
+    "official_portal_or_catalogue_verified_not_acquired": 15
+  },
+  "validation_checks": {
+    "savar_reported_event_date_is_not_satellite_acquisition_date": true,
+    "savar_satellite_classification_not_claimed": true,
+    "bhayli_publication_date_not_event_date": true,
+    "bhayli_candidate_roads_not_promoted_to_observed_flood": true,
+    "bhayli_catalogue_not_classified": true,
+    "study_areas_kept_separate": true
+  },
+  "provenance": {
+    "data/validation/independent_validation_sources.json": {
+      "sha256": "839cd4188cad8bfb1a7193fa586e321446d365ecff26e7ac91f0f04e44e990f5",
+      "bytes": 28028
+    },
+    "data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson": {
+      "sha256": "88c56f9f8e7ecffd2772e5f0d92abc0c410923fe75f4e04457a081b14499d422",
+      "bytes": 4511
+    },
+    "data/processed/bhayli/observed_flood_evidence/bhayli_tp3_tp4_waterlogging_context_2019.geojson": {
+      "sha256": "2bf9b9b3561251cb593d3e70e9841f1ce48fa7c691f7df46881bb28d46a10394",
+      "bytes": 8359
+    },
+    "data/raw/savar/sentinel1_catalog_2023-10.json": {
+      "sha256": "f47a8c3b6fe5a8d8ecc756b0a77d56944223989a65733da367cc1b01198b485c",
+      "bytes": 57254
+    },
+    "data/processed/savar/sentinel1_scene_pair_candidates_2023-10.json": {
+      "sha256": "739587a4c28ca470312d1eb94907065e06cf0bd15fb5d5a431dbec4ea03d8489",
+      "bytes": 10885
+    },
+    "data/raw/bhayli/sentinel1_catalog_2019_context.json": {
+      "sha256": "85213c2eb36cf56bb8ff60200c9a97008ba45ffb786ed27ab3bcb29547d18596",
+      "bytes": 8503
+    }
+  },
+  "limitations": [
+    "No independent official road, facility, or boundary geometry was downloaded and spatially matched in this audit.",
+    "The DGHS and Vadodara district directories are potential facility cross-checks, not verified complete inventories or capacity data.",
+    "BBS 2022 and Census India 2011 are administrative population benchmarks; no compatible administrative crosswalk to the project-defined circles has been built.",
+    "Savar has no Sentinel-1 acquisition on the 6 October 2023 reported date; the two catalogue pairs are candidates only and no imagery has been classified.",
+    "Bhayli TP-3/TP-4 evidence is recurring area-level media context with no discrete event date, exact flooded road, depth, duration, or surveyed extent.",
+    "The 31 July 2019 heavy-rain date is mentioned in a separate Vadodara report; its explicit road-cutoff example is Undera and must not be transferred to Bhayli.",
+    "NRSC cumulative flood maps and regional hazard layers are not event-specific proof of local road inundation.",
+    "WorldPop and OSM remain model inputs, not independent validation datasets."
+  ]
+}

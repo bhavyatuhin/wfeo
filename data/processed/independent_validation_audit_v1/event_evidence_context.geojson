@@ -1,0 +1,86 @@
+{
+  "type": "FeatureCollection",
+  "name": "media_reported_event_location_proxies_only",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          90.25786,
+          23.85056
+        ]
+      },
+      "properties": {
+        "study_id": "savar",
+        "evidence_id": "SAV-FLOOD-2023-001",
+        "evidence_class": "media_reported_event",
+        "feature_role": "reported_event_landmark_reference",
+        "event_date": "2023-10-06",
+        "report_published_date": "2023-10-06",
+        "interpretation": "Media landmark proxy; not event GPS or a flood boundary.",
+        "source_url": "https://www.dhakatribune.com/bangladesh/327241/waterlogging"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          90.25839340871674,
+          23.850398343359664
+        ]
+      },
+      "properties": {
+        "study_id": "savar",
+        "evidence_id": "SAV-FLOOD-2023-001",
+        "evidence_class": null,
+        "feature_role": "nearest_mapped_road_reference",
+        "event_date": "2023-10-06",
+        "report_published_date": "2023-10-06",
+        "interpretation": "Nearest mapped OSM N5 road point to the media landmark; not surveyed event GPS, a flood boundary or a confirmed closure.",
+        "source_url": "https://www.dhakatribune.com/bangladesh/327241/waterlogging"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.1355,
+          22.2866
+        ]
+      },
+      "properties": {
+        "study_id": "bhayli",
+        "evidence_id": "BHY-FLOOD-2019-001",
+        "evidence_class": "media_reported_area_level",
+        "feature_role": "area_report_anchor",
+        "event_date": null,
+        "report_published_date": "2019-07-01",
+        "interpretation": "Representative parcel anchor; not event GPS or a flooded location.",
+        "source_url": "https://timesofindia.indiatimes.com/city/vadodara/after-downpours-deluge-of-woes-in-developing-areas/articleshow/70015980.cms"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.1269,
+          22.2817
+        ]
+      },
+      "properties": {
+        "study_id": "bhayli",
+        "evidence_id": "BHY-FLOOD-2019-001",
+        "evidence_class": "media_reported_area_level",
+        "feature_role": "area_report_anchor",
+        "event_date": null,
+        "report_published_date": "2019-07-01",
+        "interpretation": "Representative parcel anchor; not event GPS or a flooded location.",
+        "source_url": "https://timesofindia.indiatimes.com/city/vadodara/after-downpours-deluge-of-woes-in-developing-areas/articleshow/70015980.cms"
+      }
+    }
+  ]
+}
