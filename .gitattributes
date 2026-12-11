@@ -31,3 +31,6 @@ docs/reference/SAVAR_BWDB_STATION_AVAILABILITY.csv -filter -diff -merge text
 
 # Population-weighted criticality v2 exports are small, directly downloadable review data.
 data/processed/population_weighted_road_criticality_v2/*.csv -filter -diff -merge text
+
+# Intervention optimisation CSV outputs are small, directly downloadable review data.
+data/processed/healthcare_intervention_optimisation_v1/*.csv -filter -diff -merge text
