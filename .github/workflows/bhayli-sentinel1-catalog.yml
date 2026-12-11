@@ -68,7 +68,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw/bhayli/sentinel1_catalog_2019_context.json
+          git add -f data/raw/bhayli/sentinel1_catalog_2019_context.json
           if git diff --cached --quiet; then
             echo "Catalogue metadata is already current."
           else
