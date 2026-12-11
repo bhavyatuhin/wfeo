@@ -392,6 +392,7 @@ def pareto_priority(scenarios: list[dict[str, Any]]) -> None:
         -as_float(item["benefits"].get("population_weight_newly_reachable")),
         -as_float(item["benefits"].get("population_weight_upgraded_from_one_to_two_or_more_routes")),
         -as_float(item["benefits"].get("reduction_in_top_link_disruption_access_loss_person_minutes")),
+        -as_float(item["benefits"].get("reduction_in_top_link_disruption_newly_unreachable_population")),
         -as_float(item["benefits"].get("population_weighted_time_saved_person_minutes_comparable_reachable_origins")),
         item["scenario_id"],
     ))
