@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ROADS_PATH = ROOT / "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
 FACILITIES_PATH = ROOT / "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
 EVENT_PATH = ROOT / "data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson"
-OUT = ROOT / "data/processed/savar/network_resilience/n5_event_accessibility_v3"
+OUT = ROOT / "data/processed/savar/network_resilience/n5_event_accessibility_v4"
 
 TARGET_CRS = "EPSG:32646"
 TARGET_WAY_ID = "384957857"
@@ -43,7 +43,7 @@ def normalize_id(value: Any) -> str | None:
 
 
 def oneway_direction(value: Any) -> str:
-    """Return forward, reverse or both for the OSM oneway tag."""
+    """Return forward, reverse, both or unknown for the OSM oneway tag."""
     if value is None or pd.isna(value):
         return "both"
     normalized = str(value).strip().lower()
@@ -51,9 +51,9 @@ def oneway_direction(value: Any) -> str:
         return "forward"
     if normalized == "-1":
         return "reverse"
-    if normalized in {"no", "false", "0"}:
+    if normalized in {"no", "false", "0", ""}:
         return "both"
-    return "both"
+    return "unknown"
 
 
 def format_date_only(value: Any) -> str:
@@ -73,10 +73,15 @@ def sha256_file(path: Path) -> str:
 
 def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any]]:
     graph = nx.MultiDiGraph()
-    node_samples: dict[str, list[tuple[float, float]]] = {}
+    all_node_samples: dict[str, list[tuple[float, float]]] = {}
+    routable_node_samples: dict[str, list[tuple[float, float]]] = {}
     skipped = 0
     invalid_geometry_features = 0
     zero_length_features = 0
+    unknown_direction_features = 0
+    routable_road_features = 0
+    oneway_counts = {"forward": 0, "reverse": 0, "both": 0, "unknown": 0}
+    road_class_counts: dict[str, int] = {}
 
     for segment_id, row in roads.iterrows():
         geom = row.geometry
@@ -100,13 +105,24 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
             zero_length_features += 1
             skipped += 1
             continue
-        node_samples.setdefault(u, []).append(start)
-        node_samples.setdefault(v, []).append(end)
+        all_node_samples.setdefault(u, []).append(start)
+        all_node_samples.setdefault(v, []).append(end)
 
-        way_id = normalize_id(row.get("id"))
+        direction = oneway_direction(row.get("oneway"))
+        oneway_counts[direction] += 1
+        if direction == "unknown":
+            unknown_direction_features += 1
+            continue
+
+        routable_road_features += 1
+        routable_node_samples.setdefault(u, []).append(start)
+        routable_node_samples.setdefault(v, []).append(end)
         highway_value = row.get("highway")
         highway = "" if highway_value is None or pd.isna(highway_value) else str(highway_value)
-        direction = oneway_direction(row.get("oneway"))
+        road_class_counts[highway or "unspecified"] = (
+            road_class_counts.get(highway or "unspecified", 0) + 1
+        )
+        way_id = normalize_id(row.get("id"))
         edge = {
             "length_m": length_m,
             "osm_way_id": way_id,
@@ -118,13 +134,8 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
         if direction in {"reverse", "both"}:
             graph.add_edge(v, u, **edge)
 
-    spreads = []
-    for node_id, samples in node_samples.items():
-        xs = [point[0] for point in samples]
-        ys = [point[1] for point in samples]
-        x = float(pd.Series(xs).median())
-        y = float(pd.Series(ys).median())
-        graph.add_node(node_id, x=x, y=y)
+    spreads: dict[str, float] = {}
+    for node_id, samples in all_node_samples.items():
         spread = max(
             (
                 math.hypot(first[0] - second[0], first[1] - second[1])
@@ -133,40 +144,63 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
             ),
             default=0.0,
         )
-        graph.nodes[node_id]["coordinate_spread_m"] = spread
-        graph.nodes[node_id]["coordinate_sample_count"] = len(samples)
-        spreads.append(spread)
+        spreads[node_id] = float(spread)
+        routable_samples = routable_node_samples.get(node_id, [])
+        if not routable_samples:
+            continue
+        xs = [point[0] for point in routable_samples]
+        ys = [point[1] for point in routable_samples]
+        graph.add_node(
+            node_id,
+            x=float(pd.Series(xs).median()),
+            y=float(pd.Series(ys).median()),
+            coordinate_spread_m=float(spread),
+            coordinate_sample_count=len(samples),
+            routable_coordinate_sample_count=len(routable_samples),
+        )
 
     weak_component_sizes = sorted(
         (len(component) for component in nx.weakly_connected_components(graph)),
         reverse=True,
     )
+    strong_component_sizes = sorted(
+        (len(component) for component in nx.strongly_connected_components(graph)),
+        reverse=True,
+    )
+    outliers = [
+        {"node_id": node_id, "spread_m": spread, "sample_count": len(all_node_samples[node_id])}
+        for node_id, spread in spreads.items()
+        if spread > 1.0
+    ]
     spread_summary = {
         "road_features": int(len(roads)),
-        "nodes": len(node_samples),
+        "routable_road_features": routable_road_features,
+        "unknown_direction_features": unknown_direction_features,
+        "unique_osm_node_ids": len(all_node_samples),
+        "nodes": graph.number_of_nodes(),
         "directed_edges": graph.number_of_edges(),
         "weakly_connected_components": len(weak_component_sizes),
         "largest_weak_component_nodes": weak_component_sizes[0] if weak_component_sizes else 0,
+        "strongly_connected_components": len(strong_component_sizes),
+        "largest_strong_component_nodes": (
+            strong_component_sizes[0] if strong_component_sizes else 0
+        ),
         "isolated_nodes": len(list(nx.isolates(graph))),
+        "oneway_segment_counts": oneway_counts,
+        "road_class_counts": dict(sorted(road_class_counts.items())),
         "invalid_geometry_features": invalid_geometry_features,
         "zero_length_features": zero_length_features,
-        "nodes_spread_over_1m": sum(value > 1 for value in spreads),
-        "nodes_spread_over_5m": sum(value > 5 for value in spreads),
-        "nodes_spread_over_10m": sum(value > 10 for value in spreads),
-        "nodes_spread_over_30m": sum(value > 30 for value in spreads),
-        "maximum_node_coordinate_spread_m": max(spreads, default=0.0),
+        "nodes_spread_over_1m": len(outliers),
+        "nodes_spread_over_5m": sum(value > 5 for value in spreads.values()),
+        "nodes_spread_over_10m": sum(value > 10 for value in spreads.values()),
+        "nodes_spread_over_30m": sum(value > 30 for value in spreads.values()),
+        "maximum_node_coordinate_spread_m": max(spreads.values(), default=0.0),
         "skipped_road_features": skipped,
-        "nodes_with_spread_over_1m": [
-            {"node_id": node_id, "spread_m": graph.nodes[node_id]["coordinate_spread_m"],
-             "sample_count": graph.nodes[node_id]["coordinate_sample_count"]}
-            for node_id in graph.nodes
-            if graph.nodes[node_id]["coordinate_spread_m"] > 1.0
-        ],
+        "nodes_with_spread_over_1m": outliers,
     }
     if graph.number_of_nodes() == 0 or graph.number_of_edges() == 0:
         raise RuntimeError("The Savar road dataset did not produce a routable graph.")
     return graph, spread_summary
-
 
 def validate_node_coordinate_consistency(summary: dict[str, Any]) -> None:
     """Fail closed rather than routing through conflicting reused OSM node IDs."""
