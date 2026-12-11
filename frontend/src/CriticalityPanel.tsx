@@ -6,6 +6,9 @@ type Link = {
   criticality_rank: number; segment_key: string; frontend_edge_key: string; osm_way_id: string; name: string;
   highway: string; direction: string; length_m: number; baseline_path_load_population: number;
   population_newly_unreachable: number; population_with_added_time_over_5_min: number;
+  population_within_10_min: number;
+  population_weighted_mean_added_time_min_reachable_comparable: number | null;
+  population_weighted_mean_added_fastest_route_distance_m_reachable_comparable: number | null;
   access_loss_population_minutes_penalty_60: number; rank_penalty_30: number;
   rank_penalty_120: number; recommendation: string;
 };
