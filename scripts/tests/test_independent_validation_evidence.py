@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import sys
 from pathlib import Path
 
@@ -198,3 +199,18 @@ def test_project_source_registry_rejects_missing_required_source():
         "missing required independent source: census_india_vadodara_2011" in error
         for error in errors
     )
+
+
+
+def test_dghs_savar_aggregate_snapshot_is_complete_and_scoped():
+    path = (
+        Path(__file__).resolve().parents[2]
+        / "data/validation/dghs_savar_facility_type_counts_20261211.csv"
+    )
+    with path.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 13
+    assert {row["upazila"] for row in rows} == {"Savar"}
+    assert {row["district"] for row in rows} == {"Dhaka"}
+    assert sum(int(row["registry_count"]) for row in rows) == 259
+    assert all(int(row["registry_count"]) >= 0 for row in rows)
