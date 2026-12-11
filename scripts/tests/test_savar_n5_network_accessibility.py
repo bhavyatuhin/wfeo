@@ -146,7 +146,7 @@ def test_event_date_is_not_rendered_as_midnight_timestamp():
     assert format_date_only("2023-10-06T00:00:00Z") == "2023-10-06"
 
 
-def test_runner_uses_buffered_savar_inputs_and_versioned_v3_output():
+def test_runner_uses_buffered_savar_inputs_and_versioned_v4_output():
     assert ROADS_PATH.as_posix().endswith(
         "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
     )
@@ -154,7 +154,7 @@ def test_runner_uses_buffered_savar_inputs_and_versioned_v3_output():
         "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
     )
     assert OUT.as_posix().endswith(
-        "data/processed/savar/network_resilience/n5_event_accessibility_v3"
+        "data/processed/savar/network_resilience/n5_event_accessibility_v4"
     )
 
 
