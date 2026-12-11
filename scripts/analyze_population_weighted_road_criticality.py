@@ -1002,7 +1002,7 @@ def run_study(study_id: str, cfg: dict[str, str]):
         "population_allocation_method": cell_data.get("method"),
     }
     summary = {
-        "schema_version": 1, "analysis_version": "population-weighted-road-criticality-v1",
+        "schema_version": 2, "analysis_version": "population-weighted-road-criticality-v2",
         "study_id": study_id, "study_area": old_metrics.get("study_area"),
         "generated_utc": datetime.now(UTC).isoformat(),
         "scenario_type": "hypothetical_single_physical_road_link_disruption",
@@ -1110,7 +1110,7 @@ def main():
         )
         pd.DataFrame(cells).to_csv(OUTPUT / f"{study_id}_population_access_baseline.csv", index=False)
     cross = {
-        "schema_version": 1, "analysis_version": "population-weighted-road-criticality-v1",
+        "schema_version": 2, "analysis_version": "population-weighted-road-criticality-v2",
         "generated_utc": datetime.now(UTC).isoformat(), "studies": summaries,
         "comparison_note": "Savar and Bhayli are separate case studies; compare rates and methods, not raw population totals.",
     }
