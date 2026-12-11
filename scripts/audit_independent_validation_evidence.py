@@ -65,6 +65,35 @@ def validate_source_registry(registry: dict[str, Any]) -> list[str]:
     return errors
 
 
+def validate_project_source_register(registry: dict[str, Any]) -> list[str]:
+    errors = validate_project_source_register(registry)
+    by_id = {
+        source.get("source_id"): source
+        for source in registry.get("sources", [])
+        if isinstance(source, dict)
+    }
+    required = {
+        "dghs_facility_registry_bangladesh": "excel_export_verified",
+        "census_india_vadodara_2011": "24 486 03898 802596 0026",
+        "bbs_census_2022_u01_dhaka_mirror": "not a direct benchmark",
+        "asf_sentinel1_bhayli_2019": "catalogue_acquired_imagery_not_downloaded",
+    }
+    for source_id, expected in required.items():
+        source = by_id.get(source_id)
+        if source is None:
+            errors.append(f"missing required independent source: {source_id}")
+            continue
+        searchable = " ".join(
+            str(source.get(key, ""))
+            for key in ("status", "spatial_detail", "validation_use", "limitations")
+        )
+        if expected not in searchable:
+            errors.append(
+                f"{source_id}: source register does not preserve required validation detail"
+            )
+    return errors
+
+
 def validate_savar_evidence(
     event_data: dict[str, Any],
     catalogue: dict[str, Any],
