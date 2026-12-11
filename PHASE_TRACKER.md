@@ -187,3 +187,18 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 - Added explicit current data-source notes: BWDB SW69 is river-stage context only, not road depth. No local road depth/velocity/speed observations have been inserted.
 - Fixed the Leaflet map teardown race by disabling animated zoom for the analytical map and stopping map motion before removing panes. The main-branch browser CI had exposed a late zoom-transition callback after map teardown.
 - PR checks passed, but the post-merge main browser workflow reproduced a Leaflet `_leaflet_pos` teardown error in the operations map. The follow-up branch disables map transition animations and stops/removes map event handlers before teardown.
+
+
+## 2026-12-11 — Independent validation evidence audit
+
+- [x] Reviewed Savar 6 October 2023 N5 media evidence and corrected the interpretation of the point/road references: landmark proxy and OSM centerline only, not surveyed event GPS or flood extent.
+- [x] Reconciled the Savar ASF catalogue with local event time: 11 scenes intersect the landmark proxy, zero acquisitions on 6 October local date, two same-geometry pre/post catalogue candidates; no imagery downloaded or classified.
+- [x] Corrected Bhayli TP-3/TP-4 chronology: 1 July 2019 is the article publication date, not a discrete flood-event date. Two representative parcel anchors and nearby road candidates are not event GPS or confirmed flooded roads.
+- [x] Separated the 31 July 2019 Vadodara regional heavy-rain context from the TP-3/TP-4 report; the explicit road cutoff in the 5 August article is at Undera and is not attributed to Bhayli.
+- [x] Added a source-availability register for BBS 2022, DGHS Facility Registry, LGED/RHD road sources, Survey of India boundaries, Bharat Maps/Gram Manchitra, Census India 2011, NIN-to-HFI, Vadodara district facilities and NRSC flood products.
+- [x] Added a reproducible evidence audit that generates JSON, CSV and point-proxy GeoJSON outputs with input hashes and fail-closed regression checks.
+- [ ] Acquire and spatially reconcile official independent road, facility, administrative-boundary and population data for both studies.
+- [ ] Query the ASF Sentinel-1 archive for Bhayli's two media-report contexts; catalogue metadata must not be described as a classified flood observation.
+- [ ] Obtain event-specific satellite-derived inundation products or field/agency road observations before hazard-conditioned road-failure calibration.
+
+**Current scientific status:** independent source discovery and evidence-precision audit complete; independent spatial validation and local event-scale flood classification remain open. The two study areas remain separate. No observed road closure or event-specific inundation extent has been added.
