@@ -1,0 +1,135 @@
+name: Savar population access recompute (existing inputs)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/app/network/disruption.py"
+      - "scripts/build_savar_population_weighted_access.py"
+      - "data/manifests/savar_population_access_config_v2.json"
+      - "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
+      - "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
+      - "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json"
+      - "data/raw/population/worldpop/savar_2025_100m.tif"
+      - ".github/workflows/savar-population-access-recompute.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "backend/app/network/disruption.py"
+      - "scripts/build_savar_population_weighted_access.py"
+      - "data/manifests/savar_population_access_config_v2.json"
+      - "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
+      - "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
+      - "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json"
+      - "data/raw/population/worldpop/savar_2025_100m.tif"
+      - ".github/workflows/savar-population-access-recompute.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wfeo-savar-population-access-v2
+  cancel-in-progress: false
+
+jobs:
+  recompute:
+    name: Recompute Savar access on the existing buffered graph and WorldPop raster
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout committed inputs without hydrating the full LFS archive
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+
+      - name: Set up uv and install locked dependencies
+        uses: astral-sh/setup-uv@v5
+      - run: uv sync --project backend --locked
+
+      - name: Verify existing inputs are present
+        run: |
+          test -s data/boundaries/savar_study_area.geojson
+          test -s data/processed/savar/transport_network/savar_roads_buffer_2km.geojson
+          test -s data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json
+          test -s data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson
+          test -s data/raw/population/worldpop/savar_2025_100m.tif
+          test -s data/processed/savar/engineering/population_weighted_access_v1/worldpop_manifest.json
+
+      - name: Run directionality-corrected Savar population access revision 6
+        run: |
+          rm -rf data/processed/savar/engineering/population_weighted_access_v2
+          rm -f data/manifests/worldpop_savar_2025_100m_population_access_v2.json
+          uv run --project backend python scripts/build_savar_population_weighted_access.py
+
+      - name: Validate revision 6 outputs and graph policy
+        run: |
+          uv run --project backend python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("data/processed/savar/engineering/population_weighted_access_v2")
+          metrics = json.loads((root / "population_access_metrics.json").read_text(encoding="utf-8"))
+          cells = json.loads((root / "population_cells.json").read_text(encoding="utf-8"))
+          manifest = json.loads((root / "worldpop_manifest.json").read_text(encoding="utf-8"))
+          inventory = json.loads(Path("data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json").read_text(encoding="utf-8"))
+          graph = metrics["road_graph"]
+          assert metrics["analysis_revision"] == 6
+          assert manifest["analysis_revision"] == 6
+          assert graph["unique_osm_node_ids"] == inventory["graph_endpoint_node_count"]
+          assert graph["nodes_spread_over_1m"] == 0
+          assert graph["oneway_segment_counts"]["unknown"] == graph["unknown_direction_features"]
+          assert graph["routable_road_features"] + graph["unknown_direction_features"] + graph["skipped_road_features"] == graph["road_features"]
+          assert graph["unknown_direction_features"] > 0
+          assert cells["schema_version"] == 1 and cells["study_area_id"] == "savar"
+          assert len(cells["cells"]) == metrics["population_cell_count"]
+          assert abs(sum(cell["population"] for cell in cells["cells"]) - metrics["population_estimate_exact_boundary"]) < 0.01
+          assert all(cell["node_id"] and cell["snap_distance_m"] >= 0 for cell in cells["cells"])
+          assert manifest["closure_scenario"]["observed_flood_closure"] is False
+          raster = Path("data/raw/population/worldpop/savar_2025_100m.tif")
+          digest = hashlib.sha256(raster.read_bytes()).hexdigest()
+          assert manifest["population_raster_sha256"] == digest
+          print(json.dumps({
+              "analysis_revision": metrics["analysis_revision"],
+              "road_graph": graph,
+              "population_cell_count": metrics["population_cell_count"],
+              "population_estimate": metrics["population_estimate_exact_boundary"],
+              "output": str(root)
+          }, indent=2))
+          PY
+
+      - name: Upload revision 6 analysis package
+        uses: actions/upload-artifact@v4
+        with:
+          name: savar-population-weighted-access-v2
+          path: |
+            data/processed/savar/engineering/population_weighted_access_v2/
+            data/manifests/worldpop_savar_2025_100m_population_access_v2.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Commit reproducible revision 6 outputs
+        if: success() && github.event_name == 'push'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/processed/savar/engineering/population_weighted_access_v2
+          git add -f data/manifests/worldpop_savar_2025_100m_population_access_v2.json
+          if git diff --cached --quiet; then
+            echo "No revision 6 output changes."
+            exit 0
+          fi
+          git commit -m "data: add Savar population access revision 6"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with another main update; retrying ($attempt/5)."
+          done
+          echo "Could not publish after five rebases."
+          exit 1
