@@ -40,21 +40,27 @@ function escapeHtml(value: unknown) {
 export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: 'savar' | 'bhayli'; onSelectLink: (key: string) => void }) {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [geojson, setGeojson] = useState<GeoJson | null>(null);
+  const [redundancyGeojson, setRedundancyGeojson] = useState<GeoJson | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const mapHost = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true); setError(''); setSummary(null); setGeojson(null);
+    setLoading(true); setError(''); setSummary(null); setGeojson(null); setRedundancyGeojson(null);
     const base = 'data/processed/population_weighted_road_criticality_v1/';
     Promise.all([
       fetch(RAW + base + studyId + '_criticality_summary.json'),
       fetch(RAW + base + studyId + '_critical_links.geojson'),
-    ]).then(async ([summaryResponse, mapResponse]) => {
-      if (!summaryResponse.ok || !mapResponse.ok) throw new Error('Reproducible criticality outputs are not available for this study yet.');
-      const [summaryData, mapData] = await Promise.all([summaryResponse.json(), mapResponse.json()]);
-      if (!cancelled) { setSummary(summaryData as Summary); setGeojson(mapData as GeoJson); }
+      fetch(RAW + base + studyId + '_population_redundancy.geojson'),
+    ]).then(async ([summaryResponse, mapResponse, redundancyResponse]) => {
+      if (!summaryResponse.ok || !mapResponse.ok || !redundancyResponse.ok) throw new Error('Reproducible criticality outputs are not available for this study yet.');
+      const [summaryData, mapData, redundancyData] = await Promise.all([summaryResponse.json(), mapResponse.json(), redundancyResponse.json()]);
+      if (!cancelled) {
+        setSummary(summaryData as Summary);
+        setGeojson(mapData as GeoJson);
+        setRedundancyGeojson(redundancyData as GeoJson);
+      }
     }).catch((reason: unknown) => {
       if (!cancelled) setError(reason instanceof Error ? reason.message : 'Unable to load criticality outputs.');
     }).finally(() => { if (!cancelled) setLoading(false); });
@@ -62,7 +68,7 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
   }, [studyId]);
 
   useEffect(() => {
-    if (!geojson || !mapHost.current) return;
+    if (!geojson || !redundancyGeojson || !mapHost.current) return;
     const map = L.map(mapHost.current, { scrollWheelZoom: false, zoomControl: true });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '&copy; OpenStreetMap contributors',
@@ -83,10 +89,33 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
         );
       },
     }).addTo(map);
-    if (links.getLayers().length) map.fitBounds(links.getBounds().pad(0.12));
+    const vulnerableOrigins = L.geoJSON(redundancyGeojson as never, {
+      pointToLayer: (feature, latlng) => {
+        const tolerance = Number(feature?.properties?.tested_failure_tolerance_share_pct ?? 100);
+        const population = Number(feature?.properties?.population_weight ?? 0);
+        const color = tolerance <= 50 ? '#b42318' : tolerance <= 80 ? '#d97706' : '#b59a27';
+        return L.circleMarker(latlng, {
+          radius: Math.max(3, Math.min(8, 3 + Math.sqrt(Math.max(0, population)) / 30)),
+          color, fillColor: color, fillOpacity: 0.72, weight: 1,
+        });
+      },
+      onEachFeature: (feature, layer) => {
+        const p = feature.properties ?? {};
+        layer.bindPopup(
+          '<strong>Population origin with low tested-failure tolerance</strong>' +
+          '<br>Modelled population weight: ' + escapeHtml(fmt(Number(p.population_weight), 0)) +
+          '<br>Tested link failures: ' + escapeHtml(p.tested_candidate_disruptions) +
+          '<br>Failures causing disconnection: ' + escapeHtml(p.candidate_failures_causing_unreachable) +
+          '<br>Failures adding over 5 min: ' + escapeHtml(p.candidate_failures_causing_over_5min_detour) +
+          '<br>Tolerance share: ' + escapeHtml(fmt(Number(p.tested_failure_tolerance_share_pct))) + '%',
+        );
+      },
+    }).addTo(map);
+    const bounds = L.featureGroup([links, vulnerableOrigins]).getBounds();
+    if (bounds.isValid()) map.fitBounds(bounds.pad(0.12));
     else map.setView(studyId === 'savar' ? [23.84713, 90.25718] : [22.29052, 73.12697], 13);
     return () => { map.remove(); };
-  }, [geojson, studyId]);
+  }, [geojson, redundancyGeojson, studyId]);
 
   const topLinks = useMemo(() => summary?.critical_links.slice(0, 10) ?? [], [summary]);
   const maxScore = Math.max(1, ...topLinks.map((link) => link.access_loss_population_minutes_penalty_60));
@@ -111,12 +140,13 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
         <div className="criticality-downloads">
           <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_road_link_criticality.csv'} target="_blank" rel="noreferrer">Download ranked road-link CSV</a>
           <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_redundancy.csv'} target="_blank" rel="noreferrer">Download population redundancy CSV</a>
+          <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_redundancy.geojson'} target="_blank" rel="noreferrer">Download redundancy hotspot GeoJSON</a>
           <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_access_baseline.csv'} target="_blank" rel="noreferrer">Download population access baseline CSV</a>
         </div>
         <div className="criticality-map-wrap">
-          <div className="criticality-map-legend"><span><i className="criticality-rank-1" /> Rank 1–10</span><span><i className="criticality-rank-2" /> Rank 11–30</span><span><i className="criticality-rank-3" /> Rank 31–100</span></div>
+          <div className="criticality-map-legend"><span><i className="criticality-rank-1" /> Rank 1–10 links</span><span><i className="criticality-rank-2" /> Rank 11–30 links</span><span><i className="criticality-rank-3" /> Rank 31–100 links</span><span><i className="criticality-origin" /> Demand origins with reduced tested-failure tolerance</span></div>
           <div ref={mapHost} className="criticality-map" aria-label="Map of population-weighted critical road links" />
-          <small className="network-muted">Top 100 screened links. Click a line for its OSM identity and modelled access impact.</small>
+          <small className="network-muted">Top 100 screened links and up to 200 demand origins affected by at least one tested high-demand link failure. Click a line or point for details.</small>
         </div>
         <div className="criticality-ranking">
           <div className="network-card-title"><div><span>INTERVENTION SCREENING</span><h3>Top ten single-link disruption results</h3></div><small>Ranked by access-loss person-minutes</small></div>
