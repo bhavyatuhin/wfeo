@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "audit_version": "road-network-topology-v2",
-  "generated_utc": "2026-12-11T13:10:35.994489+00:00",
+  "generated_utc": "2026-12-11T13:35:49.492655+00:00",
   "near_miss_threshold_m": 15.0,
   "studies": {
     "savar": {
@@ -917,38 +917,38 @@
         ]
       },
       "population_access_context": {
-        "source_analysis_revision": 5,
-        "generated_utc": "2026-12-08T20:55:04.867416+00:00",
+        "source_analysis_revision": 6,
+        "generated_utc": "2026-12-11T13:35:19.089979+00:00",
         "population_year": 2025,
         "population_source": "WorldPop Global2 R2025A constrained population, 100 m",
         "population_cell_count": 1737,
-        "modelled_population_without_healthcare_in_weak_component": 81.47861077785069,
-        "weakly_connected_component_count": 7,
+        "modelled_population_without_healthcare_in_weak_component": 81.47861077785065,
+        "weakly_connected_component_count": 11,
         "weakly_connected_components_containing_healthcare": 1,
         "population_weighted_median_road_snap_m": 27.014922064104784,
         "population_weighted_p90_road_snap_m": 65.87652929931832,
         "maximum_population_cell_snap_m": 252.20451314314198,
-        "modelled_population_with_road_snap_over_50m": 71602.54152791793,
-        "modelled_population_with_road_snap_over_100m": 7706.8613879195955,
-        "modelled_population_with_road_snap_over_250m": 0.08036586764024306,
+        "modelled_population_with_road_snap_over_50m": 71602.54152791791,
+        "modelled_population_with_road_snap_over_100m": 7706.861387919593,
+        "modelled_population_with_road_snap_over_250m": 0.08036586764024303,
         "disconnected_population_components": [
           {
             "component_id": 1,
-            "population_weight": 81.47861077785069,
+            "population_weight": 81.47861077785065,
             "population_cell_count": 4,
             "road_graph_node_count": 33,
             "road_graph_directed_edge_count": 64,
             "nearest_healthcare_component_straight_line_distance_m": 483.8854977352049,
-            "population_weighted_mean_cell_to_road_snap_m": 109.86453488175174,
+            "population_weighted_mean_cell_to_road_snap_m": 109.86453488175175,
             "maximum_cell_to_road_snap_m": 126.61071386795342
           }
         ],
         "interpretation": "Context copied from the committed population-access analysis; not recalculated by this topology audit. Population weights are modelled estimates, not household counts."
       },
-      "population_access_source": "data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json",
-      "population_access_source_status": "fallback_previous_revision",
-      "population_access_analysis_revision": 5,
-      "population_access_metrics_sha256": "27c1ff08c8cf2df4a5025d59fcffb7bb6f127217cc3b374e965f31cd0d87050d",
+      "population_access_source": "data/processed/savar/engineering/population_weighted_access_v2/population_access_metrics.json",
+      "population_access_source_status": "configured",
+      "population_access_analysis_revision": 6,
+      "population_access_metrics_sha256": "68c65d523ea1508b63e87c5e655369477103afc655640c47991e8f5e55d310ef",
       "near_miss_endpoint_candidates": {
         "threshold_m": 15.0,
         "candidate_pair_count": 2,

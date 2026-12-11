@@ -1,6 +1,6 @@
 # R-ACCESS road-network topology audit v2
 
-Generated UTC: 2026-12-11T13:10:35.994489+00:00
+Generated UTC: 2026-12-11T13:35:49.492655+00:00
 
 ## Comparable buffered graph inventory
 
@@ -42,11 +42,11 @@ Generated UTC: 2026-12-11T13:10:35.994489+00:00
 
 ## Population-cell snapping context
 
-The following values are copied from the committed population-access runs, not recalculated by this audit. Savar source: `data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json` (revision 5); Bhayli source: `data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json` (revision 4).
+The following values are copied from the committed population-access runs, not recalculated by this audit. Savar source: `data/processed/savar/engineering/population_weighted_access_v2/population_access_metrics.json` (revision 6); Bhayli source: `data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json` (revision 4).
 
 | Metric | Savar | Bhayli |
 |---|---:|---:|
-| Weak components in population analysis | 7 | 40 |
+| Weak components in population analysis | 11 | 40 |
 | Modelled population without healthcare in its weak component | 81.48 | 280.12 |
 | Weighted median road snap (m) | 27.01 | 25.69 |
 | Weighted P90 road snap (m) | 65.88 | 67.86 |
