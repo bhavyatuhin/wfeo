@@ -2,7 +2,7 @@
   "scenario_id": "bhayli_ford",
   "scenario_name": "Bhayli mapped-ford closure stress test",
   "study_id": "bhayli",
-  "generated_utc": "2026-12-11T08:00:46.879307+00:00",
+  "generated_utc": "2026-12-11T08:23:35.591019+00:00",
   "scenario_assumption": "Hypothetical removal of all directed edges carrying OSM way ID 929704234, tagged as a ford in the mapped road network. The mapped tag does not prove a flooded or hydraulically significant crossing.",
   "origin": {
     "node_id": "3750038385",
@@ -24,7 +24,11 @@
     "directed_edges": 41828,
     "weakly_connected_components": 40,
     "largest_weak_component_nodes": 20502,
+    "strongly_connected_components": 372,
+    "largest_strong_component_nodes": 20148,
     "isolated_nodes": 0,
+    "zero_in_degree_nodes": 27,
+    "zero_out_degree_nodes": 28,
     "oneway_segment_counts": {
       "forward": 4776,
       "reverse": 0,
@@ -53,9 +57,22 @@
     "directed_edges_after_closure": 41826,
     "weakly_connected_components_after_closure": 40,
     "largest_weak_component_nodes_after_closure": 20502,
-    "isolated_nodes_after_closure": 0
+    "strongly_connected_components_after_closure": 372,
+    "largest_strong_component_nodes_after_closure": 20148,
+    "isolated_nodes_after_closure": 0,
+    "zero_in_degree_nodes_after_closure": 27,
+    "zero_out_degree_nodes_after_closure": 28
   },
   "facility_count": 88,
+  "facility_snap_summary": {
+    "count": 88,
+    "median_m": 24.16494195080356,
+    "p90_m": 42.022305685194716,
+    "maximum_m": 124.68625486719867,
+    "over_50m": 5,
+    "over_100m": 1,
+    "over_250m": 0
+  },
   "directions": {
     "origin_to_facility": {
       "baseline_reachable": 87,
