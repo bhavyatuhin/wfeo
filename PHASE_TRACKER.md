@@ -199,7 +199,7 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 - [x] Add cost-independent Pareto-front priorities without additive weights or invented costs/feasibility scores.
 - [x] Add connector speed, direction, length-threshold, existing-link speed-uplift and uniform population-weight sensitivity diagnostics.
 - [x] Add per-origin CSV, scenario/disruption CSVs, JSON summaries, intervention-priority/alternative-route/benefit-origin GeoJSON and reproducible validation script.
-- [x] Add regression tests for disconnected networks, directed one-way links, bottlenecks, alternative routes, route-count CSV interpretation, intervention benefit accounting and Pareto ranking.
+- [x] Add regression tests for disconnected networks, directed one-way links, bottlenecks, alternative routes, numeric/boolean route-count CSV validation and origin coverage, intervention benefit accounting (including P50/P90), Pareto trade-offs and source-road geometry orientation.
 - [ ] Run the expanded workflow on the latest main baseline; resolve all lint/test/analysis/validator failures.
 - [ ] Inspect both study artifacts and verify candidate counts, route-class totals, origin-benefit distributions, disruption comparisons and geometry.
 - [ ] Complete frontend decision-support integration and browser E2E coverage.
