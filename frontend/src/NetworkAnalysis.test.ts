@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSnappedGraph, calculatePopulationScenario, filterCandidateLinks, filterFacilityImpactRows, nearestFacilityDistances, normalizeOsmRoadDirection, parseRoadFeatures, parseFacilityFeatures, resolveRankedCandidateEdge, routeGeometry, selectFloodConditionCandidateKeys, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
+import { buildSnappedGraph, calculatePopulationScenario, filterCandidateLinks, filterFacilityImpactRows, nearestFacilityDistances, normalizeOsmRoadDirection, parseMaxspeedKmh, parseRoadFeatures, parseFacilityFeatures, resolveRankedCandidateEdge, routeGeometry, selectFloodConditionCandidateKeys, shortestDistances, shortestPath, type Edge } from './NetworkAnalysis';
 
 function edge(u: string, v: string, length: number, key: string): Edge {
   return { id: key, u, v, length, key, endpointKey: [u, v].sort().join('|'), wayId: key, osmType: 'way', onewayTag: '', coords: [], highway: 'residential', name: key, speed: 20, oneway: false };
@@ -361,5 +361,87 @@ describe('facility impact matrix filters', () => {
 
   it('combines text search and impact state filters', () => {
     expect(filterFacilityImpactRows(rows, 'clinic', 'disconnected').map((row) => row.facility.id)).toEqual(['way:2']);
+  });
+});
+
+
+describe('OSM maxspeed units and directionality', () => {
+  it('converts mph and knots to km/h and preserves km/h values', () => {
+    expect(parseMaxspeedKmh('30 mph')).toBeCloseTo(48.28032, 5);
+    expect(parseMaxspeedKmh('50 km/h')).toBe(50);
+    expect(parseMaxspeedKmh('20 knots')).toBeCloseTo(37.04, 5);
+  });
+
+  it('uses the lowest unconditional limit and ignores conditional or symbolic values', () => {
+    expect(parseMaxspeedKmh('30 mph; 50 km/h')).toBeCloseTo(48.28032, 5);
+    expect(parseMaxspeedKmh(['60', '40'])).toBe(40);
+    expect(parseMaxspeedKmh('30 mph @ (wet)')).toBeNull();
+    expect(parseMaxspeedKmh('GB:urban')).toBeNull();
+    expect(parseMaxspeedKmh('signals')).toBeNull();
+  });
+
+  it('treats implicit roundabouts as one-way unless explicitly tagged otherwise', () => {
+    const base = edge('A', 'B', 100, 'roundabout');
+    expect(normalizeOsmRoadDirection(base, undefined, 'roundabout').oneway).toBe(true);
+    expect(normalizeOsmRoadDirection(base, 'no', 'roundabout').oneway).toBe(false);
+  });
+
+  it('marks reversible and unrecognized direction tags as non-routable', () => {
+    const base = edge('A', 'B', 100, 'dynamic');
+    expect(normalizeOsmRoadDirection(base, 'reversible').directionalityUnknown).toBe(true);
+    expect(normalizeOsmRoadDirection(base, 'alternating').directionalityUnknown).toBe(true);
+    expect(normalizeOsmRoadDirection(base, 'unexpected-value').directionalityUnknown).toBe(true);
+    expect(normalizeOsmRoadDirection(base, 'yes').directionalityUnknown).toBe(false);
+  });
+
+  it('excludes unresolved-direction roads from snapping and graph construction', () => {
+    const dynamic = {
+      ...normalizeOsmRoadDirection(
+        { ...edge('A', 'B', 100, 'dynamic'), coords: [[0, 0], [0.01, 0]] },
+        'reversible',
+      ),
+    };
+    const graph = buildSnappedGraph([dynamic], [{ id: 'origin', point: [0.005, 0] }]);
+    expect(graph.adjacency.size).toBe(0);
+    expect(graph.snapped.size).toBe(0);
+  });
+});
+
+describe('road geometry length validation', () => {
+  it('uses the full polyline length when the declared length is missing or invalid', () => {
+    const roads = parseRoadFeatures([
+      {
+        type: 'Feature',
+        properties: { id: 900, u: 'A', v: 'B', highway: 'residential', length: -10 },
+        geometry: {
+          type: 'LineString',
+          coordinates: [[0, 0], [0.01, 0], [0.01, 0.01]],
+        },
+      },
+    ]);
+    expect(roads).toHaveLength(1);
+    expect(roads[0].length).toBeGreaterThan(2000);
+  });
+
+  it('drops zero-length geometry even if its declared length is positive', () => {
+    const roads = parseRoadFeatures([
+      {
+        type: 'Feature',
+        properties: { id: 901, u: 'A', v: 'B', highway: 'residential', length: 100 },
+        geometry: { type: 'LineString', coordinates: [[0, 0], [0, 0]] },
+      },
+    ]);
+    expect(roads).toHaveLength(0);
+  });
+
+  it('converts an mph maxspeed to km/h when parsing a road feature', () => {
+    const roads = parseRoadFeatures([
+      {
+        type: 'Feature',
+        properties: { id: 902, u: 'A', v: 'B', highway: 'residential', maxspeed: '30 mph', length: 100 },
+        geometry: { type: 'LineString', coordinates: [[0, 0], [0.01, 0]] },
+      },
+    ]);
+    expect(roads[0].speed).toBeCloseTo(48.28032, 5);
   });
 });
