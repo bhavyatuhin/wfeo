@@ -52,6 +52,8 @@ Distances are network lengths in metres, not travel times. Traffic, capacity, em
 
 ## Routing topology gate and graph diagnostics
 
+The browser-side route engine also converts explicit OSM speed-limit units to km/h, sums the full road polyline when a declared length is invalid, and excludes roads with dynamic or unrecognized one-way direction tags instead of assuming they are bidirectional. An untagged roundabout is treated as one-way unless explicitly tagged `oneway=no`. Travel-time routing rejects non-positive or non-finite edge lengths and speeds. These safeguards do not change the assumed road-class speed defaults or establish local traffic calibration.
+
 The backend graph response reports both weakly and strongly connected component counts and largest-component sizes, isolated nodes, zero-in/zero-out-degree nodes, one-way direction counts, road-class counts, exact duplicate geometries, invalid geometries, zero-length features, skipped road features and endpoint-coordinate spread. The same component/degree diagnostics are recalculated after the hypothetical closure.
 
 Routing is blocked when the maximum pairwise endpoint disagreement for any reused OSM node ID exceeds 1 m. This prevents a shared but spatially inconsistent OSM identifier from silently joining unrelated road geometry. Route geometry endpoints are aligned to the graph node coordinate only when the adjustment is at most 1 m; a larger endpoint mismatch or a discontinuous route geometry raises an error rather than returning a misleading line.
