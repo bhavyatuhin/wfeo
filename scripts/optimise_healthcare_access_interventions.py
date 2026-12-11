@@ -85,6 +85,9 @@ def route_distribution_from_csv(
     for row in rows:
         node = str(row["node_id"])
         status = row["route_redundancy_status"]
+        if status == "two_or_more_edge_disjoint_routes":
+            exact = str(row.get("minimum_cut_witness_is_exact", "")).strip().lower() == "true"
+            status = "exactly_two_edge_disjoint_routes" if exact else "at_least_three_edge_disjoint_routes"
         statuses[node] = status
         weights[status] += as_float(row.get("population_weight"))
         counts[status] += 1
@@ -96,8 +99,7 @@ def route_distribution_from_csv(
         "population_weight_by_route_class": dict(weights),
         "single_route_population_weight": weights.get("single_edge_disjoint_route", 0.0),
         "two_or_more_route_population_weight": (
-            weights.get("two_or_more_edge_disjoint_routes", 0.0)
-            + weights.get("exactly_two_edge_disjoint_routes", 0.0)
+            weights.get("exactly_two_edge_disjoint_routes", 0.0)
             + weights.get("at_least_three_edge_disjoint_routes", 0.0)
         ),
         "exactly_two_route_population_weight": weights.get("exactly_two_edge_disjoint_routes", 0.0),
@@ -301,7 +303,8 @@ def origin_benefits(
         route_improved = after_rank > before_rank
         if benefited:
             benefited_population += population
-            improved_values.append(0.0 if newly else float(change))
+        if change is not None and change > 1e-9:
+            improved_values.append(float(change))
             improved_weights.append(population)
         if newly:
             newly_reachable += population
@@ -325,11 +328,18 @@ def origin_benefits(
         "population_weight_with_improved_route_availability": route_upgraded,
         "population_weight_upgraded_from_one_to_two_or_more_routes": single_to_multi,
         "population_weighted_time_saved_person_minutes_comparable_reachable_origins": weighted_time_saved,
-        "population_weighted_mean_time_reduction_min_among_benefiting_origins": (
+        "population_weighted_mean_time_reduction_min_among_comparable_improved_origins": (
             sum(v * w for v, w in zip(improved_values, improved_weights, strict=True))
             / sum(improved_weights) if improved_weights else 0.0
         ),
-        "benefiting_origin_node_count": len(improved_values),
+        "population_weighted_p50_time_reduction_min_among_comparable_improved_origins": wquantile(
+            improved_values, improved_weights, 0.5
+        ),
+        "population_weighted_p90_time_reduction_min_among_comparable_improved_origins": wquantile(
+            improved_values, improved_weights, 0.9
+        ),
+        "benefiting_origin_node_count": sum(1 for row in rows if row["benefited"]),
+        "comparable_improved_origin_node_count": len(improved_values),
     }
     return rows, summary
 
@@ -421,18 +431,17 @@ def run_study(study_id: str, cfg: dict[str, str]) -> dict[str, Any]:
 
     def evaluate_scenario(
         scenario_id: str, intervention_type: str, assumptions: dict[str, Any],
-        scenario_graph: nx.MultiDiGraph, after_status: dict[str, str] | None,
+        scenario_graph: nx.MultiDiGraph,
+        after_route_data: tuple[dict[str, Any], dict[str, str]] | None,
         connector: dict[str, Any] | None = None, existing_link: dict[str, Any] | None = None,
     ) -> None:
         after_distances, after_paths = routes_to_healthcare(scenario_graph)
         after_access = access_metrics(demand, after_distances)
-        if after_status is None:
+        if after_route_data is None:
             after_routes = baseline_routes
             after_status_map = baseline_status
         else:
-            after_routes, after_status_map = route_distribution_after(
-                scenario_graph, facility_nodes, demand, after_distances
-            )
+            after_routes, after_status_map = after_route_data
         per_origin, benefit = origin_benefits(
             demand, base_distances, after_distances, baseline_status, after_status_map
         )
@@ -586,8 +595,9 @@ def run_study(study_id: str, cfg: dict[str, str]) -> dict[str, Any]:
     for candidate in connector_candidates:
         scenario_id = candidate["candidate_id"]
         scenario_graph = add_connector(graph, candidate, CONNECTOR_BASE_SPEED_KMH, True)
-        post_routes, _ = route_distribution_after(
-            scenario_graph, facility_nodes, demand, routes_to_healthcare(scenario_graph)[0]
+        post_distances, _ = routes_to_healthcare(scenario_graph)
+        post_routes, post_status = route_distribution_after(
+            scenario_graph, facility_nodes, demand, post_distances
         )
         evaluate_scenario(
             scenario_id, "hypothetical_bidirectional_connector",
@@ -601,10 +611,8 @@ def run_study(study_id: str, cfg: dict[str, str]) -> dict[str, Any]:
                 "origin_baseline_route_status": candidate["origin_baseline_status"],
                 "anchor_baseline_route_status": candidate["anchor_baseline_status"],
             },
-            scenario_graph, None, connector=candidate,
+            scenario_graph, (post_routes, post_status), connector=candidate,
         )
-        # Replace generic scenario route output with computed post-intervention classes.
-        scenarios[-1]["intervention_route_distribution"] = post_routes
 
     # Existing-link improvements are limited to untagged road-class speed assumptions.
     eligible = [
@@ -641,18 +649,21 @@ def run_study(study_id: str, cfg: dict[str, str]) -> dict[str, Any]:
                 "population_weighted_mean_travel_time_min": metrics["population_weighted_mean_travel_time_min_reachable_only"],
                 "population_with_directed_healthcare_route": metrics["population_with_directed_healthcare_route"],
             })
-        one_way_graph = add_connector(graph, candidate, CONNECTOR_BASE_SPEED_KMH, False)
-        one_way_distances, _ = routes_to_healthcare(one_way_graph)
-        one_way_routes, _ = route_distribution_after(
-            one_way_graph, facility_nodes, demand, one_way_distances
-        )
+        one_way_result = None
+        if candidate is connector_candidates[0]:
+            one_way_graph = add_connector(graph, candidate, CONNECTOR_BASE_SPEED_KMH, False)
+            one_way_distances, _ = routes_to_healthcare(one_way_graph)
+            one_way_routes, _ = route_distribution_after(
+                one_way_graph, facility_nodes, demand, one_way_distances
+            )
+            one_way_result = {
+                "population_weighted_mean_travel_time_min": access_metrics(demand, one_way_distances)["population_weighted_mean_travel_time_min_reachable_only"],
+                "route_distribution": one_way_routes,
+            }
         connector_sensitivity.append({
             "candidate_id": candidate["candidate_id"],
             "speed_assumptions": entries,
-            "one_way_origin_to_anchor_scenario": {
-                "population_weighted_mean_travel_time_min": access_metrics(demand, one_way_distances)["population_weighted_mean_travel_time_min_reachable_only"],
-                "route_distribution": one_way_routes,
-            },
+            "one_way_origin_to_anchor_scenario": one_way_result,
             "candidate_length_thresholds_m": {
                 str(threshold): candidate["length_m"] <= threshold
                 for threshold in (100, 150, 200)
