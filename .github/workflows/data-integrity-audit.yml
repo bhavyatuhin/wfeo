@@ -8,6 +8,12 @@ on:
       - "scripts/tests/test_audit_data_inventory.py"
       - ".gitattributes"
       - "data/**"
+  pull_request:
+    paths:
+      - ".gitattributes"
+      - "scripts/audit_data_inventory.py"
+      - "scripts/tests/test_audit_data_inventory.py"
+      - "data/validation/dghs_savar_facility_type_counts_20261211.csv"
   workflow_dispatch:
 
 permissions:
@@ -37,6 +43,10 @@ jobs:
       - name: Test inventory verifier
         run: python -m unittest discover -s scripts/tests -p 'test_audit_data_inventory.py' -v
 
+      - name: Verify the DGHS aggregate CSV is not an LFS payload
+        run: |
+          test "$(git check-attr filter -- data/validation/dghs_savar_facility_type_counts_20261211.csv | awk '{print $3}')" = "unset"
+
       - name: Hydrate all Git LFS objects
         id: lfs
         continue-on-error: true
@@ -60,24 +70,29 @@ jobs:
         run: python scripts/audit_data_inventory.py --strict --output-dir reports/data_audit
 
       - name: Commit verified inventory report
-        if: success()
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f reports/data_audit/
-          if git diff --cached --quiet; then
-            echo "Inventory report unchanged."
-            exit 0
-          fi
-          git commit -m "data: refresh verified inventory report"
-          git reset --hard HEAD
+          output_dir="reports/data_audit"
+          temp_dir="$(mktemp -d)"
+          cp -a "$output_dir" "$temp_dir/output"
           for attempt in 1 2 3 4 5; do
             git fetch origin main
-            git rebase origin/main
+            git reset --hard origin/main
+            rm -rf "$output_dir"
+            cp -a "$temp_dir/output" "$output_dir"
+            git add -f "$output_dir"
+            if git diff --cached --quiet; then
+              echo "Inventory report unchanged on latest main."
+              exit 0
+            fi
+            git commit -m "data: refresh verified inventory report"
             if git push origin HEAD:main; then
               exit 0
             fi
-            echo "Push raced with another main update; retrying ($attempt/5)."
+            echo "Push raced with another main update; rebuilding commit on latest main ($attempt/5)."
           done
-          echo "Could not publish after five rebases."
+          echo "Could not publish after five clean-main retries."
           exit 1
