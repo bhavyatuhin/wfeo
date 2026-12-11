@@ -611,6 +611,9 @@ def calculate_edge_disjoint_redundancy(
             "has_two_edge_disjoint_routes": path_count >= 2 if path_count is not None else None,
             "route_redundancy_status": status,
             "minimum_cut_witness_segment_keys": list(cut_witness_keys) if cut_witness_keys else None,
+            "minimum_cut_witness_segment_keys_json": (
+                json.dumps(list(cut_witness_keys)) if cut_witness_keys else ""
+            ),
             "minimum_cut_witness_size": len(cut_witness_keys) if cut_witness_keys else None,
             "minimum_cut_witness_is_exact": cut_witness_exact,
             "longitude": longitude,
