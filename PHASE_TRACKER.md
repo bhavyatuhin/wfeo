@@ -202,3 +202,7 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 - [ ] Obtain event-specific satellite-derived inundation products or field/agency road observations before hazard-conditioned road-failure calibration.
 
 **Current scientific status:** independent source discovery and evidence-precision audit complete; independent spatial validation and local event-scale flood classification remain open. The two study areas remain separate. No observed road closure or event-specific inundation extent has been added.
+
+
+- [x] Identified BBS 2022 Savar union geocode/population table as an aggregate benchmark lead; no polygon join claimed.
+- [x] Identified Bhayli (OG) Ward 26 in Census India 2011 PCA TV (location code 24 486 03898 802596 0026); no population value or ward polygon claimed.
