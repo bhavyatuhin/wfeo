@@ -449,7 +449,7 @@ describe('road geometry length validation', () => {
 
 
 it('does not add invalid or zero-length edges to the snapped graph', () => {
-  const invalid = { ...edge('A', 'B', 0, 'zero'), coords: [[0, 0], [0, 0]] };
+  const invalid = { ...edge('A', 'B', 0, 'zero'), coords: [[0, 0], [0, 0]] as [number, number][] };
   const network = buildSnappedGraph([invalid], []);
   expect(network.adjacency.size).toBe(0);
   expect(network.snapped.size).toBe(0);
