@@ -18,10 +18,10 @@ import networkx as nx
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-ROADS_PATH = ROOT / "data/processed/transport_network/savar_roads_enriched.geojson"
-FACILITIES_PATH = ROOT / "data/processed/essential_facilities/savar_healthcare_facilities_enriched.geojson"
+ROADS_PATH = ROOT / "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
+FACILITIES_PATH = ROOT / "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
 EVENT_PATH = ROOT / "data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson"
-OUT = ROOT / "data/processed/savar/network_resilience/n5_event_accessibility_v2"
+OUT = ROOT / "data/processed/savar/network_resilience/n5_event_accessibility_v3"
 
 TARGET_CRS = "EPSG:32646"
 TARGET_WAY_ID = "384957857"
@@ -75,10 +75,16 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
     graph = nx.MultiDiGraph()
     node_samples: dict[str, list[tuple[float, float]]] = {}
     skipped = 0
+    invalid_geometry_features = 0
+    zero_length_features = 0
 
     for segment_id, row in roads.iterrows():
         geom = row.geometry
         if geom is None or geom.is_empty or geom.geom_type != "LineString":
+            skipped += 1
+            continue
+        if not geom.is_valid:
+            invalid_geometry_features += 1
             skipped += 1
             continue
         u = normalize_id(row.get("u"))
@@ -89,12 +95,13 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
             continue
         start = (float(coords[0][0]), float(coords[0][1]))
         end = (float(coords[-1][0]), float(coords[-1][1]))
-        node_samples.setdefault(u, []).append(start)
-        node_samples.setdefault(v, []).append(end)
         length_m = float(geom.length)
         if not math.isfinite(length_m) or length_m <= 0:
+            zero_length_features += 1
             skipped += 1
             continue
+        node_samples.setdefault(u, []).append(start)
+        node_samples.setdefault(v, []).append(end)
 
         way_id = normalize_id(row.get("id"))
         highway_value = row.get("highway")
@@ -118,13 +125,31 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
         x = float(pd.Series(xs).median())
         y = float(pd.Series(ys).median())
         graph.add_node(node_id, x=x, y=y)
-        spread = max(math.hypot(px - x, py - y) for px, py in samples)
+        spread = max(
+            (
+                math.hypot(first[0] - second[0], first[1] - second[1])
+                for index, first in enumerate(samples)
+                for second in samples[index + 1 :]
+            ),
+            default=0.0,
+        )
         graph.nodes[node_id]["coordinate_spread_m"] = spread
         graph.nodes[node_id]["coordinate_sample_count"] = len(samples)
         spreads.append(spread)
 
+    weak_component_sizes = sorted(
+        (len(component) for component in nx.weakly_connected_components(graph)),
+        reverse=True,
+    )
     spread_summary = {
+        "road_features": int(len(roads)),
         "nodes": len(node_samples),
+        "directed_edges": graph.number_of_edges(),
+        "weakly_connected_components": len(weak_component_sizes),
+        "largest_weak_component_nodes": weak_component_sizes[0] if weak_component_sizes else 0,
+        "isolated_nodes": len(list(nx.isolates(graph))),
+        "invalid_geometry_features": invalid_geometry_features,
+        "zero_length_features": zero_length_features,
         "nodes_spread_over_1m": sum(value > 1 for value in spreads),
         "nodes_spread_over_5m": sum(value > 5 for value in spreads),
         "nodes_spread_over_10m": sum(value > 10 for value in spreads),
@@ -141,6 +166,17 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
     if graph.number_of_nodes() == 0 or graph.number_of_edges() == 0:
         raise RuntimeError("The Savar road dataset did not produce a routable graph.")
     return graph, spread_summary
+
+
+def validate_node_coordinate_consistency(summary: dict[str, Any]) -> None:
+    """Fail closed rather than routing through conflicting reused OSM node IDs."""
+    count = int(summary.get("nodes_spread_over_1m", 0))
+    if count:
+        maximum = float(summary.get("maximum_node_coordinate_spread_m", 0.0))
+        raise RuntimeError(
+            f"Refusing to route: {count} OSM node IDs have endpoint spread over 1 m "
+            f"(maximum {maximum:.3f} m). Review the topology before recomputing routes."
+        )
 
 
 def facility_access_point(geometry: Any) -> Any:
@@ -277,6 +313,7 @@ def main() -> int:
     target_length_m = float(target_row.geometry.length)
 
     graph, node_spread = build_graph(roads_m)
+    validate_node_coordinate_consistency(node_spread)
     target_coords = list(target_row.geometry.coords)
     target_start_point = gpd.points_from_xy(
         [target_coords[0][0]], [target_coords[0][1]], crs=TARGET_CRS
@@ -426,6 +463,9 @@ def main() -> int:
         ),
         "graph_nodes": graph.number_of_nodes(),
         "graph_directed_edges_before_closure": graph.number_of_edges(),
+        "graph_weakly_connected_components": node_spread["weakly_connected_components"],
+        "graph_largest_weak_component_nodes": node_spread["largest_weak_component_nodes"],
+        "graph_isolated_nodes": node_spread["isolated_nodes"],
         "directed_edges_removed": len(removed_edges),
         "healthcare_facility_count": len(df),
         "facility_snap_quality": {
@@ -453,7 +493,7 @@ def main() -> int:
             "The full edge removal is hypothetical; no source confirms that the road was fully closed.",
             "OSM roads, one-way tags, facility points and network connectivity are not field verified.",
             "Routes are network distances, not travel times; traffic, capacity and emergency-vehicle rules are not modelled.",
-            "The network is clipped to the project-defined study area; routes beyond the boundary are not represented.",
+            "The network retains complete OSM segments intersecting a 2 km metric buffer; roads beyond the buffer may be omitted.",
             "Nearest-node snapping introduces positional error; per-facility snap distances are reported.",
             "Polygon facility features use representative points, not verified public entrances or driveway access points.",
             "The analysis does not establish water depth, hydraulic cause, flood extent or drain connectivity.",
@@ -466,6 +506,8 @@ def main() -> int:
     metadata = {
         "generated_utc": datetime.now(UTC).isoformat(),
         "target_crs": TARGET_CRS,
+        "network_buffer_m": 2000,
+        "network_geometry_policy": "Complete OSM road geometries intersecting the 2 km metric buffer; no line clipping.",
         "road_source": str(ROADS_PATH.relative_to(ROOT)),
         "facility_source": str(FACILITIES_PATH.relative_to(ROOT)),
         "event_source": str(EVENT_PATH.relative_to(ROOT)),
