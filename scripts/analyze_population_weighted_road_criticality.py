@@ -24,7 +24,7 @@ from scipy.spatial import cKDTree
 from shapely.geometry import mapping
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "data/processed/population_weighted_road_criticality_v1"
+OUTPUT = ROOT / "data/processed/population_weighted_road_criticality_v2"
 MAX_CANDIDATES = 120
 SENSITIVITY_CANDIDATES = 20
 PENALTIES_MIN = (30.0, 60.0, 120.0)
