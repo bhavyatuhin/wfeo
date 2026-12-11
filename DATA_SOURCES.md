@@ -277,3 +277,7 @@ Do not promote catalogue metadata, media landmarks, representative parcel anchor
 
 - BBS 2022 U01 table: the structured Dhaka Division table lists 12 Savar union geocodes and population totals. The official BBS portal lists the Union Statistics and Community Series releases. No union polygons have been matched to the project circle, and Savar Paurashava/ward totals need separate handling.
 - Census India 2011 PCA TV: Bhayli is explicitly listed as Bhayli (OG) Ward No. 0026 under Vadodara Municipal Corporation, location code 24 486 03898 802596 0026 (MDDS 519925). This is a whole-ward reference, not a TP-3/TP-4 or project-circle boundary. The downloadable PCA workbook and ward polygon remain to be acquired.
+
+
+### Bhayli Sentinel-1 catalogue result (2026-12-11)
+ASF returned five unique Sentinel-1A IW GRD scenes intersecting the Bhayli project boundary across two report-context windows: 2 July and 14 July (early-monsoon publication context), then 26 July, 31 August and 12 September 2019 (regional 31 July rainfall context). All share descending path 34/frame 518/VV+VH. There are zero acquisitions on 31 July, and the first later scene is 31 days afterwards. No imagery was downloaded or classified; the TP-3/TP-4 article still has no discrete event date.
