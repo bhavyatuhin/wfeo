@@ -25,7 +25,7 @@ BACKEND = ROOT / "backend"
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
-from app.network.disruption import (  # noqa: E402
+from app.network.disruption import (
     build_graph,
     facility_access_point,
     nearest_node,
@@ -160,7 +160,7 @@ def facility_snap_audit(facilities: gpd.GeoDataFrame, graph: nx.MultiDiGraph) ->
     distances = [float(row["snap_distance_m"]) for row in details]
     series = pd.Series(distances, dtype=float)
     summary = {
-        "mapped_feature_count": int(len(facilities)),
+        "mapped_feature_count": len(facilities),
         "features_with_nearest_graph_node": len(details),
         "features_within_250m": sum(value <= 250 for value in distances),
         "features_over_250m": sum(value > 250 for value in distances),
@@ -170,7 +170,6 @@ def facility_snap_audit(facilities: gpd.GeoDataFrame, graph: nx.MultiDiGraph) ->
         "maximum_snap_distance_m": max(distances) if distances else None,
         "features_over_50m": sum(value > 50 for value in distances),
         "features_over_100m": sum(value > 100 for value in distances),
-        "features_over_250m": sum(value > 250 for value in distances),
     }
     return {"summary": summary, "features": details}
 
@@ -356,7 +355,7 @@ def audit_legacy_savar() -> dict[str, Any]:
     _, quality = build_graph(roads_m)
     return {
         "source_file": LEGACY_SAVAR_ROADS,
-        "road_segment_count": int(len(roads)),
+        "road_segment_count": len(roads),
         "unique_osm_way_count": int(roads["id"].map(normalize_id).nunique()),
         "graph_quality": quality,
         "interpretation": (
