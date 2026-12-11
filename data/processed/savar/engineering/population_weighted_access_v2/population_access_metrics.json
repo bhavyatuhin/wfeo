@@ -1,0 +1,416 @@
+{
+  "population_cell_count": 1737,
+  "population_within_boundary_raster_fraction_sum": 362679.86999999953,
+  "population_with_baseline_route": 362598.39138922165,
+  "population_with_closure_route": 362598.39138922165,
+  "population_newly_unreachable_under_hypothetical_closure": 0.0,
+  "population_with_longer_nearest_healthcare_route": 0.0,
+  "population_with_detour_over_100m": 0.0,
+  "population_with_detour_over_500m": 0.0,
+  "population_with_detour_over_1000m": 0.0,
+  "baseline_unreachable_population": 81.47861077785065,
+  "closure_unreachable_population": 81.47861077785065,
+  "population_without_facility_in_weak_component": 81.47861077785065,
+  "population_with_facility_component_but_no_directed_path": 0.0,
+  "weakly_connected_component_count": 11,
+  "weakly_connected_components_containing_healthcare": 1,
+  "population_component_diagnostics": [
+    {
+      "component_id": 0,
+      "population_weight": 362598.39138922165,
+      "population_cell_count": 1733,
+      "road_graph_node_count": 12997,
+      "road_graph_directed_edge_count": 27222,
+      "road_graph_node_ids": [],
+      "road_graph_node_coordinates_m": [],
+      "road_graph_osm_way_ids": [],
+      "contains_mapped_healthcare_node": true,
+      "nearest_component_node_id_to_healthcare_component": null,
+      "nearest_healthcare_component_node_id": null,
+      "nearest_healthcare_component_straight_line_distance_m": 0.0,
+      "population_weighted_mean_cell_to_road_snap_m": 33.57393796647827,
+      "maximum_cell_to_road_snap_m": 252.20451314314198
+    },
+    {
+      "component_id": 1,
+      "population_weight": 81.47861077785065,
+      "population_cell_count": 4,
+      "road_graph_node_count": 33,
+      "road_graph_directed_edge_count": 64,
+      "road_graph_node_ids": [
+        "3632503977",
+        "3632503978",
+        "3632503979",
+        "3632503980",
+        "3632503981",
+        "3632503982",
+        "3632503983",
+        "3632503984",
+        "3632503985",
+        "3632503986",
+        "3632503987",
+        "3632503988",
+        "3632503989",
+        "3632503990",
+        "3632503991",
+        "3632503992",
+        "3632507293",
+        "3632507294",
+        "3632507295",
+        "3632507296",
+        "3632507297",
+        "3632507298",
+        "3632507299",
+        "3632507300",
+        "3632507301",
+        "3632507302",
+        "3632507303",
+        "3632507304",
+        "3632507305",
+        "3632507306",
+        "3632507307",
+        "3632507308",
+        "3632507309"
+      ],
+      "road_graph_node_coordinates_m": [
+        {
+          "node_id": "3632503977",
+          "x_m": 221418.10943248932,
+          "y_m": 2642291.9546152954
+        },
+        {
+          "node_id": "3632503978",
+          "x_m": 221418.2898657152,
+          "y_m": 2642287.0520473532
+        },
+        {
+          "node_id": "3632503979",
+          "x_m": 221401.02454279142,
+          "y_m": 2642270.804345641
+        },
+        {
+          "node_id": "3632503980",
+          "x_m": 221383.38937962666,
+          "y_m": 2642249.664730422
+        },
+        {
+          "node_id": "3632503981",
+          "x_m": 221376.96607976645,
+          "y_m": 2642242.7284867438
+        },
+        {
+          "node_id": "3632503982",
+          "x_m": 221376.8767449243,
+          "y_m": 2642238.1082304516
+        },
+        {
+          "node_id": "3632503983",
+          "x_m": 221378.44889327214,
+          "y_m": 2642234.5420703404
+        },
+        {
+          "node_id": "3632503984",
+          "x_m": 221382.74613046012,
+          "y_m": 2642230.1030126084
+        },
+        {
+          "node_id": "3632503985",
+          "x_m": 221384.80583306786,
+          "y_m": 2642223.8118729726
+        },
+        {
+          "node_id": "3632503986",
+          "x_m": 221387.30544007523,
+          "y_m": 2642211.8040240156
+        },
+        {
+          "node_id": "3632503987",
+          "x_m": 221394.48259785085,
+          "y_m": 2642200.791961372
+        },
+        {
+          "node_id": "3632503988",
+          "x_m": 221392.55312873836,
+          "y_m": 2642185.877096132
+        },
+        {
+          "node_id": "3632503989",
+          "x_m": 221392.405963074,
+          "y_m": 2642178.2653080923
+        },
+        {
+          "node_id": "3632503990",
+          "x_m": 221392.48687776737,
+          "y_m": 2642168.7426811713
+        },
+        {
+          "node_id": "3632503991",
+          "x_m": 221400.5685430527,
+          "y_m": 2642162.3351199534
+        },
+        {
+          "node_id": "3632503992",
+          "x_m": 221412.487099162,
+          "y_m": 2642156.6735954634
+        },
+        {
+          "node_id": "3632507293",
+          "x_m": 221419.4836515849,
+          "y_m": 2642150.5530378213
+        },
+        {
+          "node_id": "3632507294",
+          "x_m": 221424.99100501585,
+          "y_m": 2642124.3440163797
+        },
+        {
+          "node_id": "3632507295",
+          "x_m": 221432.03394152113,
+          "y_m": 2642092.6742123147
+        },
+        {
+          "node_id": "3632507296",
+          "x_m": 221440.0023734129,
+          "y_m": 2642066.6947280625
+        },
+        {
+          "node_id": "3632507297",
+          "x_m": 221439.25737216842,
+          "y_m": 2642056.1018504985
+        },
+        {
+          "node_id": "3632507298",
+          "x_m": 221448.34009638807,
+          "y_m": 2642045.0529971034
+        },
+        {
+          "node_id": "3632507299",
+          "x_m": 221465.80615441146,
+          "y_m": 2642029.4861531393
+        },
+        {
+          "node_id": "3632507300",
+          "x_m": 221486.7917756762,
+          "y_m": 2642011.9559720308
+        },
+        {
+          "node_id": "3632507301",
+          "x_m": 221515.52098665095,
+          "y_m": 2641984.7551392107
+        },
+        {
+          "node_id": "3632507302",
+          "x_m": 221564.96100751433,
+          "y_m": 2641940.029644619
+        },
+        {
+          "node_id": "3632507303",
+          "x_m": 221570.4064743027,
+          "y_m": 2641938.561123181
+        },
+        {
+          "node_id": "3632507304",
+          "x_m": 221628.723338612,
+          "y_m": 2641985.5607326212
+        },
+        {
+          "node_id": "3632507305",
+          "x_m": 221714.0289769675,
+          "y_m": 2641900.4517727736
+        },
+        {
+          "node_id": "3632507306",
+          "x_m": 221731.43557207327,
+          "y_m": 2641896.0368147097
+        },
+        {
+          "node_id": "3632507307",
+          "x_m": 221768.4134252047,
+          "y_m": 2641913.2676492226
+        },
+        {
+          "node_id": "3632507308",
+          "x_m": 221774.39142837224,
+          "y_m": 2641925.6548271277
+        },
+        {
+          "node_id": "3632507309",
+          "x_m": 221789.9990899437,
+          "y_m": 2642011.8075705296
+        }
+      ],
+      "road_graph_osm_way_ids": [
+        "358311566",
+        "358311567"
+      ],
+      "contains_mapped_healthcare_node": false,
+      "nearest_component_node_id_to_healthcare_component": "3632507302",
+      "nearest_healthcare_component_node_id": "3631845455",
+      "nearest_healthcare_component_straight_line_distance_m": 483.8854977352049,
+      "population_weighted_mean_cell_to_road_snap_m": 109.86453488175175,
+      "maximum_cell_to_road_snap_m": 126.61071386795342
+    }
+  ],
+  "population_weighted_mean_nearest_healthcare_distance_baseline_m": 768.1525434511815,
+  "population_weighted_mean_nearest_healthcare_distance_closure_m": 768.1525434511815,
+  "population_weighted_mean_nearest_healthcare_distance_baseline_both_reachable_m": 768.1525434511815,
+  "population_weighted_mean_nearest_healthcare_distance_closure_both_reachable_m": 768.1525434511815,
+  "population_weighted_mean_detour_m": 0.0,
+  "population_weighted_median_detour_m": 0.0,
+  "population_weighted_p90_detour_m": 0.0,
+  "population_with_route_comparison": 362598.3913892222,
+  "population_with_nearest_road_snap_over_50m": 71602.54152791791,
+  "population_with_nearest_road_snap_over_100m": 7706.861387919593,
+  "population_with_nearest_road_snap_over_250m": 0.08036586764024303,
+  "population_weighted_median_nearest_road_snap_m": 27.014922064104784,
+  "population_weighted_p90_nearest_road_snap_m": 65.87652929931832,
+  "maximum_population_cell_snap_distance_m": 252.20451314314198,
+  "limitations": [
+    "WorldPop is a modelled population estimate, not a census count or household register.",
+    "Population cells are areal-weighted at the project boundary; within-cell residential location is unknown.",
+    "Routes are network distances, not travel times; no traffic, vehicle restrictions or facility capacity is modelled.",
+    "Healthcare feature groups distinguish hospitals/clinics from pharmacies; neither OSM tags nor representative points verify public entrances, operating status, capacity or service availability.",
+    "The road graph extends 2 km beyond the project boundary; journeys beyond that buffer may be omitted.",
+    "Population cells without a directed route may reflect incomplete OSM roads, disconnected graph components or one-way topology, not real-world inaccessibility.",
+    "The Bangladesh OSM PBF is a current snapshot, not a reconstruction of the October 2023 road/facility network.",
+    "OSM element edit timestamps are not construction dates or proof of historical facility operation.",
+    "The N5 segment closure is a hypothetical stress test on the current mapped graph, not an observed flood closure or a reconstruction of the 2023 event.",
+    "A route becoming longer does not prove that a resident loses access to healthcare."
+  ],
+  "study_area": "Savar, Dhaka, Bangladesh",
+  "study_area_id": "savar",
+  "population_year": 2025,
+  "population_source": "WorldPop Global2 R2025A constrained population, 100 m",
+  "population_estimate_exact_boundary": 362679.87,
+  "population_raster_sum_before_scaling": 361028.752670978,
+  "population_raster_to_api_scale_factor": 1.0045733679570024,
+  "study_area_km2_api": 13.9839,
+  "healthcare_related_osm_feature_count": 98,
+  "service_type_access_metrics": {
+    "hospital_and_clinic": {
+      "feature_count": 21,
+      "unique_network_seed_node_count": 21,
+      "snap_status_counts": {
+        "50_to_100m": 4,
+        "within_50m": 17
+      },
+      "population_with_baseline_route": 362598.39138922165,
+      "population_with_closure_route": 362598.39138922165,
+      "baseline_unreachable_population": 81.47861077785065,
+      "closure_unreachable_population": 81.47861077785065,
+      "population_newly_unreachable_under_hypothetical_closure": 0.0,
+      "population_with_longer_nearest_service_route": 0.0,
+      "population_weighted_mean_nearest_service_distance_baseline_m": 1176.448329459647,
+      "population_weighted_mean_nearest_service_distance_closure_m": 1176.448329459647,
+      "population_weighted_mean_detour_m": 0.0,
+      "population_weighted_p90_detour_m": 0.0
+    },
+    "pharmacy": {
+      "feature_count": 72,
+      "unique_network_seed_node_count": 49,
+      "snap_status_counts": {
+        "within_50m": 69,
+        "50_to_100m": 2,
+        "100_to_250m": 1
+      },
+      "population_with_baseline_route": 362598.39138922165,
+      "population_with_closure_route": 362598.39138922165,
+      "baseline_unreachable_population": 81.47861077785065,
+      "closure_unreachable_population": 81.47861077785065,
+      "population_newly_unreachable_under_hypothetical_closure": 0.0,
+      "population_with_longer_nearest_service_route": 518.5042223674523,
+      "population_weighted_mean_nearest_service_distance_baseline_m": 849.0532918380851,
+      "population_weighted_mean_nearest_service_distance_closure_m": 849.3268342001982,
+      "population_weighted_mean_detour_m": 0.27354236211315275,
+      "population_weighted_p90_detour_m": 0.0
+    }
+  },
+  "healthcare_feature_type_counts": {
+    "hospital": 18,
+    "pharmacy": 72,
+    "clinic": 3,
+    "emergency_tagged_unclassified": 1,
+    "laboratory": 1,
+    "dentist": 3
+  },
+  "healthcare_feature_snap_status_counts": {
+    "50_to_100m": 6,
+    "within_50m": 91,
+    "100_to_250m": 1
+  },
+  "healthcare_features_with_access_point": 98,
+  "healthcare_features_within_250m_of_road_network": 98,
+  "unique_healthcare_network_seed_node_count": 71,
+  "road_graph": {
+    "road_features": 13993,
+    "routable_road_features": 13926,
+    "unknown_direction_features": 67,
+    "access_restricted_features": 0,
+    "unique_osm_node_ids": 13137,
+    "nodes": 13075,
+    "directed_edges": 27358,
+    "weakly_connected_components": 11,
+    "largest_weak_component_nodes": 12997,
+    "strongly_connected_components": 62,
+    "largest_strong_component_nodes": 12470,
+    "isolated_nodes": 0,
+    "zero_in_degree_nodes": 3,
+    "zero_out_degree_nodes": 2,
+    "oneway_segment_counts": {
+      "forward": 494,
+      "reverse": 0,
+      "both": 13432,
+      "unknown": 67
+    },
+    "road_class_counts": {
+      "living_street": 200,
+      "residential": 10682,
+      "secondary": 21,
+      "tertiary": 758,
+      "trunk": 285,
+      "trunk_link": 172,
+      "unclassified": 1808
+    },
+    "duplicate_geometry_features": 0,
+    "invalid_geometry_features": 0,
+    "zero_length_features": 0,
+    "skipped_road_features": 0,
+    "nodes_spread_over_1m": 0,
+    "maximum_node_coordinate_spread_m": 0.0,
+    "node_coordinate_outliers": []
+  },
+  "analysis_revision": 6,
+  "analysis_config": "data/manifests/savar_population_access_config_v2.json",
+  "road_network_buffer_m": 2000,
+  "road_network_segment_count": 13993,
+  "road_network_unique_osm_ways": 1523,
+  "mapped_waterway_feature_count": 29,
+  "mapped_waterbody_feature_count": 308,
+  "road_network_node_coordinate_max_spread_m": 0.0,
+  "healthcare_facility_buffer_m": 2000,
+  "directed_edges_removed_for_hypothetical_n5_segment_closure": 1,
+  "closure_physical_segment_count": 1,
+  "closure_segment_length_m": 111.083,
+  "closure_way_id": "384957857",
+  "closure_from_node_id": "5619406354",
+  "closure_to_node_id": "2987573545",
+  "coordinate_reference_system_for_network": "EPSG:32646",
+  "population_raster": "data/raw/population/worldpop/savar_2025_100m.tif",
+  "network_inventory": "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json",
+  "network_inventory_sha256": "2f485930d57cc9cbdc0cfa3e139930b3e27e152a357ddcb6e35abc031b516f9c",
+  "population_raster_metadata": {
+    "crs": "EPSG:4326",
+    "resolution_degrees": [
+      0.0008333333299999986,
+      0.0008333333299999999
+    ],
+    "width": 51,
+    "height": 47,
+    "nodata": -99999.0,
+    "raster_population_sum_before_boundary_fraction": 362679.8657748252
+  },
+  "generated_utc": "2026-12-11T13:10:24.412299+00:00",
+  "method": "For each non-zero WorldPop 100 m cell intersecting the project boundary, allocate population by the cell's areal intersection fraction, proportionally normalize the raster weights to WorldPop's exact boundary total, snap the cell centre to the nearest directed OSM road node, and compare shortest network distance to the nearest mapped healthcare-related OSM feature before/after the hypothetical removal of only the 111.083 m N5 segment between OSM nodes 5619406354 and 2987573545 on way 384957857.",
+  "interpretation": "Population-weighted network-distance stress test only. It is not travel time, healthcare capacity, flood exposure, observed closure impact or a validated estimate of residents who lose access.",
+  "healthcare_feature_snap_diagnostics_file": "data/processed/savar/engineering/population_weighted_access_v2/healthcare_feature_snap_diagnostics.csv"
+}
