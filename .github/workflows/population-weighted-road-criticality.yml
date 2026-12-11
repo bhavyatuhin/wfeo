@@ -1,0 +1,128 @@
+name: Population-weighted road criticality and healthcare access
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/analyze_population_weighted_road_criticality.py"
+      - "scripts/tests/test_population_weighted_road_criticality.py"
+      - "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
+      - "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson"
+      - "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
+      - "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson"
+      - "data/processed/savar/engineering/population_weighted_access_v1/population_cells.json"
+      - "data/processed/bhayli/engineering/population_weighted_access_v1/population_cells.json"
+      - ".github/workflows/population-weighted-road-criticality.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/analyze_population_weighted_road_criticality.py"
+      - "scripts/tests/test_population_weighted_road_criticality.py"
+      - "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
+      - "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson"
+      - "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
+      - "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson"
+      - "data/processed/savar/engineering/population_weighted_access_v1/population_cells.json"
+      - "data/processed/bhayli/engineering/population_weighted_access_v1/population_cells.json"
+      - ".github/workflows/population-weighted-road-criticality.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: population-weighted-road-criticality
+  cancel-in-progress: false
+
+jobs:
+  analysis:
+    name: Recompute Savar and Bhayli population-weighted link criticality
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout committed data without hydrating full LFS archive
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+      - name: Install locked research dependencies
+        run: uv sync --project backend --locked
+      - name: Lint analysis and regression tests
+        working-directory: backend
+        run: uv run ruff check ../scripts/analyze_population_weighted_road_criticality.py ../scripts/tests/test_population_weighted_road_criticality.py
+      - name: Run regression tests
+        working-directory: backend
+        run: uv run pytest ../scripts/tests/test_population_weighted_road_criticality.py -q
+      - name: Generate reproducible population-weighted analysis
+        working-directory: backend
+        run: |
+          rm -rf ../data/processed/population_weighted_road_criticality_v1
+          uv run python ../scripts/analyze_population_weighted_road_criticality.py
+      - name: Validate JSON, CSV and GeoJSON outputs
+        working-directory: backend
+        run: |
+          uv run python - <<'PY'
+          import csv
+          import json
+          import math
+          from pathlib import Path
+
+          root = Path("../data/processed/population_weighted_road_criticality_v1")
+          cross = json.loads((root / "criticality_summary.json").read_text(encoding="utf-8"))
+          assert set(cross["studies"]) == {"savar", "bhayli"}
+          for study_id, study in cross["studies"].items():
+              assert study["study_id"] == study_id
+              assert study["baseline_access"]["population_with_nearest_healthcare_route"] > 0
+              assert study["single_link_disruption_method"]["evaluated_candidate_count"] > 0
+              assert study["network"]["maximum_osm_node_endpoint_spread_m"] <= 1.0
+              assert study["healthcare"]["mapped_osm_healthcare_features"] > 0
+              assert study["critical_links"] == sorted(
+                  study["critical_links"],
+                  key=lambda row: (
+                      -row["access_loss_population_minutes_penalty_60"],
+                      -row["population_newly_unreachable"],
+                      -row["population_with_added_time_over_5_min"],
+                      -row["baseline_path_load_population"],
+                      row["segment_key"],
+                  ),
+              )
+              for row in study["critical_links"]:
+                  assert math.isfinite(row["access_loss_population_minutes_penalty_60"])
+                  assert row["access_loss_population_minutes_penalty_60"] >= 0
+                  assert row["criticality_rank"] >= 1
+              geo = json.loads((root / f"{study_id}_critical_links.geojson").read_text(encoding="utf-8"))
+              assert geo["type"] == "FeatureCollection"
+              assert len(geo["features"]) == min(100, len(study["critical_links"]))
+              with (root / f"{study_id}_road_link_criticality.csv").open(encoding="utf-8") as stream:
+                  assert len(list(csv.DictReader(stream))) == len(study["critical_links"])
+              for suffix in ("population_redundancy.csv", "population_access_baseline.csv"):
+                  assert (root / f"{study_id}_{suffix}").stat().st_size > 50
+          assert (root / "criticality_report.md").stat().st_size > 100
+          print("Both case studies passed population-weighted criticality output validation.")
+          PY
+      - name: Upload reproducible analysis package
+        uses: actions/upload-artifact@v4
+        with:
+          name: population-weighted-road-criticality-v1
+          path: data/processed/population_weighted_road_criticality_v1/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Commit generated outputs on main only
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/processed/population_weighted_road_criticality_v1
+          git commit -m "data: add population-weighted road criticality results"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push raced with main; retrying ($attempt/5)."
+          done
+          exit 1
