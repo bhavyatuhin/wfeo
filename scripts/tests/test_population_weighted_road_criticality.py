@@ -130,5 +130,7 @@ def test_single_link_removal_keeps_parallel_alternative_and_scores_detour():
     assert impact["population_newly_unreachable"] == 0
     assert impact["population_weighted_mean_travel_time_min_reachable_only"] == pytest.approx(8.0)
     assert impact["population_with_added_time_over_1_min"] == pytest.approx(250.0)
-    assert impact["population_weighted_mean_added_fastest_route_distance_m_reachable_comparable"] == pytest.approx(60.0)
+    assert impact[
+        "population_weighted_mean_added_fastest_route_distance_m_reachable_comparable"
+    ] == pytest.approx(60.0)
     assert nodes["a"]["newly_unreachable"] is False
