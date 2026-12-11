@@ -464,6 +464,141 @@ def make_redundancy_geojson(
     }
 
 
+def build_road_capacity_graph(
+    graph: nx.MultiDiGraph, facility_nodes: dict[str, str]
+) -> tuple[nx.DiGraph, str]:
+    """Collapse parallel directed physical segments into integer edge capacities."""
+    segments_by_direction: dict[tuple[str, str], set[str]] = defaultdict(set)
+    for u, v, _key, data in graph.edges(keys=True, data=True):
+        segments_by_direction[(str(u), str(v))].add(str(data["segment_key"]))
+    capacity_graph = nx.DiGraph()
+    for (u, v), segment_keys in segments_by_direction.items():
+        capacity_graph.add_edge(u, v, capacity=len(segment_keys))
+    sink = "__raccess_healthcare_super_sink__"
+    if sink in capacity_graph:
+        raise ValueError("Reserved healthcare super-sink ID collides with a road node.")
+    for node in set(facility_nodes.values()):
+        capacity_graph.add_edge(node, sink, capacity=2)
+    return capacity_graph, sink
+
+
+def edge_disjoint_route_count(
+    capacity_graph: nx.DiGraph, origin: str, sink: str, cutoff: int = 2
+) -> int:
+    """Count directed physical-edge-disjoint paths, capped at the requested cutoff."""
+    if origin not in capacity_graph or sink not in capacity_graph:
+        return 0
+    residual = nx.algorithms.flow.edmonds_karp(
+        capacity_graph,
+        origin,
+        sink,
+        capacity="capacity",
+        cutoff=cutoff,
+    )
+    return min(cutoff, int(round(residual.graph.get("flow_value", 0.0))))
+
+
+def calculate_edge_disjoint_redundancy(
+    graph: nx.MultiDiGraph,
+    facility_nodes: dict[str, str],
+    demand: dict[str, float],
+    baseline_distances: dict[str, float],
+    scenario_redundancy_rows: list[dict[str, Any]],
+    metric_crs: str,
+    sample_limit: int = 100,
+) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
+    """Exact two-route screening for top-demand and scenario-vulnerable origins."""
+    capacity_graph, sink = build_road_capacity_graph(graph, facility_nodes)
+    healthcare_nodes = set(facility_nodes.values())
+    top_demand_nodes = sorted(
+        (node for node in demand if node in baseline_distances),
+        key=lambda node: (-demand[node], node),
+    )[:sample_limit]
+    scenario_vulnerable_nodes = [
+        row["node_id"]
+        for row in scenario_redundancy_rows
+        if row["tested_failure_tolerance_share_pct"] < 100.0
+    ]
+    selected_nodes = set(top_demand_nodes) | set(scenario_vulnerable_nodes)
+    transformer = Transformer.from_crs(metric_crs, "EPSG:4326", always_xy=True)
+    rows = []
+    for node in sorted(selected_nodes, key=lambda item: (-demand.get(item, 0.0), item)):
+        if node not in demand or node not in baseline_distances:
+            continue
+        if node in healthcare_nodes:
+            path_count = None
+            status = "co_located_with_healthcare_node"
+        else:
+            path_count = edge_disjoint_route_count(capacity_graph, node, sink, cutoff=2)
+            if path_count < 1:
+                raise ValueError(
+                    f"Baseline-reachable demand node {node} has no edge-disjoint route to healthcare."
+                )
+            status = (
+                "two_or_more_edge_disjoint_routes"
+                if path_count >= 2
+                else "single_edge_disjoint_route"
+            )
+        node_data = graph.nodes[node]
+        longitude, latitude = transformer.transform(node_data["x"], node_data["y"])
+        rows.append({
+            "node_id": node,
+            "population_weight": demand[node],
+            "nearest_healthcare_travel_time_min": baseline_distances[node],
+            "edge_disjoint_paths_capped_at_2": path_count,
+            "has_two_edge_disjoint_routes": path_count >= 2 if path_count is not None else None,
+            "route_redundancy_status": status,
+            "longitude": longitude,
+            "latitude": latitude,
+        })
+    single_route_rows = [
+        row for row in rows if row["route_redundancy_status"] == "single_edge_disjoint_route"
+    ]
+    geojson = {
+        "type": "FeatureCollection",
+        "name": "population_origins_with_only_one_edge_disjoint_healthcare_route",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": [row["longitude"], row["latitude"]],
+                },
+                "properties": row,
+            }
+            for row in single_route_rows
+        ],
+    }
+    tested_population = sum(row["population_weight"] for row in rows)
+    single_route_population = sum(row["population_weight"] for row in single_route_rows)
+    summary = {
+        "method": (
+            "Directed maximum-flow calculation with unit capacity per physical road segment "
+            "and a super-sink connected to every mapped healthcare node. Flow is capped at two. "
+            "Tests the top population-weighted 100 baseline-reachable demand nodes plus all "
+            "origins flagged by the independent single-link disruption screen."
+        ),
+        "population_origins_tested": len(rows),
+        "single_edge_disjoint_route_origins": len(single_route_rows),
+        "two_or_more_edge_disjoint_route_origins": sum(
+            row["route_redundancy_status"] == "two_or_more_edge_disjoint_routes"
+            for row in rows
+        ),
+        "co_located_with_healthcare_origins": sum(
+            row["route_redundancy_status"] == "co_located_with_healthcare_node"
+            for row in rows
+        ),
+        "population_weight_tested": tested_population,
+        "population_weight_with_only_one_edge_disjoint_route": single_route_population,
+        "interpretation": (
+            "This is an exact edge-disjoint path count capped at two for the sampled origins, "
+            "within the directed OSM graph. It does not prove road passability, facility capacity, "
+            "or independence from shared junctions, bridges, hazards or other common-mode failures."
+        ),
+    }
+    return summary, rows, geojson
+
+
 def run_study(study_id: str, cfg: dict[str, str]):
     files = {k: ROOT / v for k, v in cfg.items() if k != "crs"}
     roads = gpd.read_file(files["roads"])
