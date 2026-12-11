@@ -54,7 +54,7 @@ single-edge criticality computed and tested; facility screening table produced.
 - [ ] P1-T2 Validate and approve the two working study-area boundaries (human review)
 - [~] P1-T3 Regional OSM extracts committed; build and validate study-area-specific road/facility graphs with provenance
 - [x] P1-T4 Buffered road/facility networks, initial accessibility analyses and comparable Savar/Bhayli component, geometry and facility-snapping audit generated; near-miss candidates remain review-only
-- [x] P1-T5 Complete comparable topological and functional criticality analyses for both case studies; population-weighted link disruption, all-origin directed edge redundancy, exact one-/two-edge cut witnesses, one-route path exposure and redundancy-aware priority scores are generated independently for Savar and Bhayli in criticality v2.
+- [~] P1-T5 Comparable topological and functional criticality implementation and regression tests pass; final Savar/Bhayli criticality-v2 artifact generation and consistency validation are running in PR #56.
 
 ## Phase 2 - Terrain, rainfall and flood-observation data
 Verify provider docs; DEM tiles; IMERG for chosen dates; query real Sentinel-1 catalogue; choose events (D-015); manifests.
@@ -63,9 +63,9 @@ Verify provider docs; DEM tiles; IMERG for chosen dates; query real Sentinel-1 c
 SAR-detected inundation per acquisition (`observed_flood`); DEM susceptibility index (`environmental_susceptibility`); comparison with caveats.
 
 ## Phase 4 - Disruption simulation and criticality
-- [x] Population-weighted single-link disruption consequence analysis with explicit speed assumptions and 30/60/120-minute unreachable-penalty sensitivity.
-- [x] Directed Edmonds-Karp road-edge redundancy for every baseline-reachable population-origin graph node; one / exactly two / at-least-three route classification and exact minimum-cut witnesses when proven.
-- [x] Redundancy-aware criticality priority score using five empirical percentile components without additive weights; component ranks and top-ten overlap sensitivity retained.
+- [~] Population-weighted single-link disruption consequence analysis with explicit speed assumptions and 30/60/120-minute unreachable-penalty sensitivity; criticality-v2 outputs pending final workflow validation.
+- [~] Directed Edmonds-Karp road-edge redundancy for every baseline-reachable population-origin graph node; one / exactly two / at-least-three route classification and exact minimum-cut witnesses when proven.
+- [~] Redundancy-aware criticality priority score using five empirical percentile components without additive weights; component ranks and top-ten overlap sensitivity retained.
 - [ ] Hazard-conditioned failure likelihood, observed passability calibration and event-specific road closure validation remain open; current link failures are hypothetical network stress tests.
 
 ## Phase 5 - Accessibility and population impact
