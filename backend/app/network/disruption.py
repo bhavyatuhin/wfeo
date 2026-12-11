@@ -66,10 +66,9 @@ def oneway_direction(
     if tag in {"no", "false", "0"}:
         return "both"
     if not tag:
-        implicit_oneway = (
-            tag_text(junction_value) in {"roundabout", "circular"}
-            or tag_text(highway_value) in {"motorway", "motorway_link"}
-        )
+        implicit_oneway = tag_text(junction_value) in {"roundabout", "circular"} or tag_text(
+            highway_value
+        ) in {"motorway", "motorway_link"}
         return "forward" if implicit_oneway else "both"
     return "unknown"
 
