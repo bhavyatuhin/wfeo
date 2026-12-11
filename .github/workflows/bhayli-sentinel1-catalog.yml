@@ -1,0 +1,77 @@
+name: Bhayli Sentinel-1 archive inventory
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/query_bhayli_sentinel1_catalog.py"
+      - "scripts/tests/test_bhayli_sentinel1_catalog.py"
+      - "data/boundaries/bhayli_study_area.geojson"
+      - ".github/workflows/bhayli-sentinel1-catalog.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/query_bhayli_sentinel1_catalog.py"
+      - "data/boundaries/bhayli_study_area.geojson"
+      - ".github/workflows/bhayli-sentinel1-catalog.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install geospatial query dependency
+        run: python -m pip install "shapely>=2.0"
+      - name: Lint and test catalogue query
+        working-directory: backend
+        run: |
+          uv sync --locked
+          uv run ruff check ../scripts/query_bhayli_sentinel1_catalog.py ../scripts/tests/test_bhayli_sentinel1_catalog.py
+          uv run pytest ../scripts/tests/test_bhayli_sentinel1_catalog.py -q
+      - name: Query ASF Sentinel-1 catalogue metadata
+        working-directory: backend
+        run: uv run python ../scripts/query_bhayli_sentinel1_catalog.py
+      - name: Validate catalogue output
+        working-directory: backend
+        run: |
+          uv run python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("../data/raw/bhayli/sentinel1_catalog_2019_context.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          assert data["study_id"] == "bhayli"
+          assert data["status"] == "catalogue_inventory_only_no_imagery_downloaded_or_classified"
+          assert data["report_contexts"]["tp3_tp4_early_monsoon"]["event_date"] is None
+          assert data["report_contexts"]["vadodara_regional_rainfall"]["local_TP3_TP4_event_date"] is None
+          assert data["scene_count_intersecting_project_boundary"] == data["total_unique_scene_count"]
+          assert data["total_unique_scene_count"] == sum(
+              window["feature_count"] for window in data["search_windows"].values()
+          )
+          print("Bhayli ASF catalogue metadata validated; no flood extent inferred.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bhayli-sentinel1-catalogue-2019
+          path: data/raw/bhayli/sentinel1_catalog_2019_context.json
+          if-no-files-found: error
+      - name: Commit catalogue metadata on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw/bhayli/sentinel1_catalog_2019_context.json
+          if git diff --cached --quiet; then
+            echo "Catalogue metadata is already current."
+          else
+            git commit -m "Add Bhayli Sentinel-1 2019 catalogue metadata"
+            git push
+          fi
