@@ -65,6 +65,7 @@ def test_build_graph_respects_oneway_and_reverse_only():
     assert quality["strongly_connected_components"] == 3
     assert quality["largest_strong_component_nodes"] == 1
 
+
 def test_build_graph_excludes_unknown_direction_but_audits_all_endpoint_ids():
     frame = gpd.GeoDataFrame(
         [
