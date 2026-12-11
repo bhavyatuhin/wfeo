@@ -1,6 +1,6 @@
 # Research status and evidence register
 
-Last updated: 2026-12-10  
+Last updated: 2026-12-11  
 Research-results revision audited: f51d39f (WP01 documentation corrections are recorded separately).
 
 ## 1. Scope and geography
@@ -172,7 +172,7 @@ The reproducible buffered-network run `data/processed/savar/network_resilience/n
 
 All 98 mapped healthcare features remain reachable from the event-side origin and in the reverse direction. In the event-to-facility direction, 33 routes become longer; median detour among affected routes is 322.772 m (maximum 322.772 m). In the facility-to-event direction, no routes become longer. No mapped facility becomes newly unreachable. Facility snap distance is median 18.540 m and maximum 102.944 m; 7 features snap over 50 m and 1 over 100 m. These are network-distance outputs, not travel times or estimates of real residents affected. The event location remains a media-reported landmark proxy, not event GPS; the full-segment closure remains hypothetical, not an observed closure. Do not combine v2 and v3 metrics.
 
-The event-landmark terrain cross-check places the proxy 278.5 m from a sensitive 10 ha terrain-derived road corridor, 925.0 m from a sensitive 100 ha corridor, 1,830.1 m from the stable 10 ha/100 ha corridors, and 1,163.2 m from the nearest mapped OSM waterway. These are screening distances, not proof of inundation or hydraulic connectivity; see `data/processed/savar/observed_flood_evidence/n5_event_terrain_context.csv`. The event-landmark terrain cross-check places the proxy 278.5 m from a sensitive 10 ha terrain-derived road corridor, 925.0 m from a sensitive 100 ha corridor, 1,830.1 m from the stable 10 ha/100 ha corridors, and 1,163.2 m from the nearest mapped OSM waterway. These are screening distances, not proof of inundation or hydraulic connectivity; see `data/processed/savar/observed_flood_evidence/n5_event_terrain_context.csv`.
+The event-landmark terrain cross-check places the proxy 278.5 m from a sensitive 10 ha terrain-derived road corridor, 925.0 m from a sensitive 100 ha corridor, 1,830.1 m from the stable 10 ha/100 ha corridors, and 1,163.2 m from the nearest mapped OSM waterway. These are screening distances, not proof of inundation or hydraulic connectivity; see `data/processed/savar/observed_flood_evidence/n5_event_terrain_context.csv`.
 
 ### 4.2 Drainage evidence — generated and committed
 
@@ -264,6 +264,33 @@ A safe field protocol is committed at `docs/SAVAR_A1_FIELD_VALIDATION_PROTOCOL.m
 
 The Savar A1 work has therefore closed the remote data-engineering and reproducibility tasks that can be done from public sources. It has not closed physical validation or authoritative infrastructure-data acquisition. Keep those as explicit external dependencies rather than filling them with assumptions.
 
+### 4.9 Comparable Savar/Bhayli road-network topology audit (2026-12-11)
+
+The reproducible audit is committed at `data/processed/network_topology_audit_v1/` (`network_topology_audit.json` and `network_topology_audit.md`). It rebuilds both buffered directed graphs from the committed road extracts and records source hashes, CRS, OSM timestamp ranges, road classes, directionality, graph components, geometry QA, facility snaps, inherited population-cell snap context and near-miss endpoint candidates.
+
+| Metric | Savar | Bhayli |
+|---|---:|---:|
+| Road segments / unique OSM ways | 13,993 / 1,523 | 23,302 / 5,150 |
+| Graph endpoint nodes / directed edges | 13,137 / 27,492 | 20,749 / 41,828 |
+| Weak / strong components | 7 / 58 | 40 / 372 |
+| Isolated nodes | 0 | 0 |
+| Invalid / zero-length / duplicate geometries | 0 / 0 / 0 | 0 / 0 / 0 |
+| Skipped road features | 0 | 0 |
+| Maximum pairwise endpoint spread | 0.000 m | 0.000 m |
+| Facility snap median / P90 / maximum | 18.54 / 39.43 / 102.94 m | 24.16 / 42.02 / 124.69 m |
+| Facility features over 50 m from graph | 7 | 5 |
+| Near-miss endpoint pairs within 15 m | 2 | 14 |
+
+Savar's legacy clipped graph had 5,930 segments, 722 OSM ways, 5,537 nodes and 11,583 directed edges. One reused node ID had 47.992 m maximum pairwise endpoint spread. The corrected buffered graph has 13,993 segments, 1,523 ways, 13,137 endpoint nodes and zero endpoint disagreement. The old graph is retained as a before-state and is not used by the active reference scenario.
+
+Directionality inventory: Savar has 494 forward-only and 13,499 bidirectional segments; Bhayli has 4,776 forward-only and 18,526 bidirectional segments. The JSON report also records road-class counts, strong/weak component size distributions, zero-in/zero-out-degree nodes and the full facility snap table.
+
+The population-cell snap figures are inherited from the committed WorldPop access analyses, not recalculated by this audit: weighted median road snap is 27.01 m (Savar) and 25.69 m (Bhayli), with maximum cell snaps of 252.20 m and 404.13 m. Those analyses assign 81.48 and 280.12 modelled population-weighted residents, respectively, to weak components without a mapped healthcare node. These are network-model indicators, not evidence that residents are physically isolated or that OSM contains every facility.
+
+The 2 Savar and 14 Bhayli near-miss counts are endpoint-pair counts, not independent confirmed gaps; several pairs share nodes. All are review-only. The audit includes WGS84 coordinates, OSM way IDs and bridge/tunnel/layer tags where available. No edges were added. In Bhayli, one 7.461 m candidate pair shares OSM way ID `923998883`; it merits source/imagery review, not automatic connection. Missing grade-separation tags do not prove an at-grade crossing.
+
+These graphs cover the 2 km analytical buffers and are not field-verified citywide road surveys. Facility snapping uses mapped points or polygon representative points, not verified entrances. OSM absence is not evidence of physical absence. A disconnected component remains a candidate network-completeness issue.
+
 ## 5. What is not established
 
 - No verified Sentinel-1/GFM event-specific flood extent is currently registered as an observed-flood layer.
@@ -273,9 +300,9 @@ The Savar A1 work has therefore closed the remote data-engineering and reproduci
 - Mapped OSM roads, facilities, waterways and fords are context data and may be incomplete or mis-tagged.
 - The candidate circular boundaries are not official administrative boundaries.
 
-## 6. CI verification (updated 2026-12-08)
+## 6. CI verification (updated 2026-12-11)
 
-Baseline GitHub Actions validation for the research-results revision: [47854419075](https://github.com/bhavyatuhin/wfeo/actions/runs/47854419075) — **success** on commit `f51d39f`. The Savar population-access revision-5 code and workflow-validation CI run [48033351329](https://github.com/bhavyatuhin/wfeo/actions/runs/48033351329) — **success**; the revision-5 population data workflow [48033351365](https://github.com/bhavyatuhin/wfeo/actions/runs/48033351365) — **success** through all 11 steps, including regenerated outputs and validation. The latest completed backend/frontend CI run checked after those changes is [48034188893](https://github.com/bhavyatuhin/wfeo/actions/runs/48034188893) — **success**. Subsequent documentation-only CI runs are being checked separately. Drainage extraction, Sentinel-1 catalogue and rainfall-context workflows also completed successfully. CI does not validate physical infrastructure or the scientific truth of a proxy.
+The Savar buffered-network v3 analysis workflow [48741489483](https://github.com/bhavyatuhin/wfeo/actions/runs/48741489483) — **success**, including regenerated event-origin accessibility outputs and provenance. The PR CI run [48743952773](https://github.com/bhavyatuhin/wfeo/actions/runs/48743952773) — **success**, including backend Ruff/pytest, script tests, execution and validation of the comparable Savar/Bhayli topology audit, API smoke tests, frontend typecheck/tests/build and browser E2E. The separate cross-study topology workflow [48744312556](https://github.com/bhavyatuhin/wfeo/actions/runs/48744312556) — **success**, generating and committing the machine-readable JSON and human-readable Markdown audit. The older revision-5 population-access and drainage/Sentinel-1/rainfall workflows remain as previously recorded. CI validates software execution and data-processing consistency, not physical infrastructure, field conditions or the scientific truth of a proxy.
 
 Code CI and the separate data-integrity workflow serve different purposes. The code workflow runs backend lint/tests and frontend typecheck/tests/build. The data-integrity workflow performs a full LFS pull, hashes all tracked data files, compares LFS payload bytes with committed pointer metadata, and uploads/commits the resulting inventory report. Successful LFS verification does not validate the scientific suitability of a dataset or its processing assumptions.
 
