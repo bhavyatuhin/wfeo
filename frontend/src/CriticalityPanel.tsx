@@ -15,7 +15,8 @@ type Summary = {
   healthcare: { mapped_osm_healthcare_features: number; unique_snapped_healthcare_nodes: number; facility_snap_median_m: number; facility_snap_p90_m: number; facility_snap_over_100m: number };
   baseline_access: {
     population_weighted_mean_travel_time_min_reachable_only: number | null;
-    reachable_population_share_pct: number | null; population_within_15_min: number;
+    reachable_population_share_pct: number | null; population_within_5_min: number;
+    population_within_10_min: number; population_within_15_min: number;
     population_within_30_min: number; population_within_60_min: number;
     population_with_nearest_healthcare_route: number;
   };
@@ -133,7 +134,7 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
         <div className="network-kpis criticality-kpis">
           <div><span>MEAN NEAREST-CARE TRAVEL TIME</span><strong>{fmt(summary.baseline_access.population_weighted_mean_travel_time_min_reachable_only)} min</strong><small>Reachable population only</small></div>
           <div><span>POPULATION WITH A DIRECTED ROUTE</span><strong>{fmt(summary.baseline_access.reachable_population_share_pct)}%</strong><small>{fmt(summary.baseline_access.population_with_nearest_healthcare_route, 0)} modelled people</small></div>
-          <div><span>WITHIN 30 MINUTES</span><strong>{fmt(summary.baseline_access.population_within_30_min, 0)}</strong><small>Indicative free-flow assumptions</small></div>
+          <div><span>WITHIN 10 MINUTES</span><strong>{fmt(summary.baseline_access.population_within_10_min, 0)}</strong><small>Indicative free-flow assumptions</small></div>
           <div><span>HEALTHCARE FEATURES</span><strong>{summary.healthcare.mapped_osm_healthcare_features}</strong><small>{summary.healthcare.unique_snapped_healthcare_nodes} unique snapped nodes</small></div>
         </div>
         <p className="network-muted">Coverage percentages use the population weight assigned to graph nodes as their denominator ({fmt(summary.demand.population_weight_on_routable_nodes, 0)}). Population weight without a matching graph node ({fmt(summary.demand.population_weight_not_on_graph_nodes, 0)}) is reported separately and is not treated as safely served. The 15/30/60-minute bands are screening thresholds, not official service standards.</p>
