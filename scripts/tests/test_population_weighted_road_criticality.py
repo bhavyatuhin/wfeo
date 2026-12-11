@@ -1,0 +1,126 @@
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import geopandas as gpd
+import networkx as nx
+import pytest
+from shapely.geometry import LineString
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from analyze_population_weighted_road_criticality import (  # noqa: E402
+    baseline_metrics,
+    build_graph,
+    direction_for,
+    evaluate_link,
+    parse_maxspeed_kmh,
+    routes_to_healthcare,
+)
+
+
+def road(u, v, coords, *, oneway=None, junction=None, maxspeed=None, highway="residential", way_id=1):
+    return {
+        "id": way_id,
+        "u": u,
+        "v": v,
+        "oneway": oneway,
+        "junction": junction,
+        "maxspeed": maxspeed,
+        "highway": highway,
+        "name": "",
+        "geometry": LineString(coords),
+    }
+
+
+def test_parse_osm_speed_units_and_reject_conditional_or_symbolic_values():
+    assert parse_maxspeed_kmh("30 mph") == pytest.approx(48.28032)
+    assert parse_maxspeed_kmh("20 knots") == pytest.approx(37.04)
+    assert parse_maxspeed_kmh("50 km/h") == 50
+    assert parse_maxspeed_kmh("30 mph; 40 km/h") == pytest.approx(40)
+    assert parse_maxspeed_kmh("30 mph @ (wet)") is None
+    assert parse_maxspeed_kmh("GB:urban") is None
+    assert parse_maxspeed_kmh("signals") is None
+
+
+def test_direction_parser_respects_roundabouts_reverse_and_unknown_tags():
+    assert direction_for(None, "roundabout") == "forward"
+    assert direction_for("no", "roundabout") == "both"
+    assert direction_for("-1", None) == "reverse"
+    assert direction_for("yes", None) == "forward"
+    assert direction_for("reversible", None) == "unknown"
+    assert direction_for("alternating", None) == "unknown"
+    assert direction_for(None, None) == "both"
+
+
+def test_graph_respects_oneway_roundabout_reverse_and_skips_unknown_direction():
+    roads = gpd.GeoDataFrame(
+        [
+            road("a", "b", [(0, 0), (10, 0)], oneway="yes", way_id=1),
+            road("b", "c", [(10, 0), (20, 0)], junction="roundabout", way_id=2),
+            road("c", "d", [(20, 0), (30, 0)], oneway="-1", way_id=3),
+            road("d", "e", [(30, 0), (40, 0)], oneway="reversible", way_id=4),
+        ],
+        crs="EPSG:32646",
+    )
+    graph, metadata, _ = build_graph(roads, "EPSG:32646")
+    assert graph.has_edge("a", "b")
+    assert not graph.has_edge("b", "a")
+    assert graph.has_edge("b", "c")
+    assert not graph.has_edge("c", "b")
+    assert graph.has_edge("d", "c")
+    assert not graph.has_edge("c", "d")
+    assert not graph.has_edge("d", "e")
+    assert metadata["direction_counts_physical_segments"]["unknown_excluded"] == 1
+
+
+def test_node_endpoint_disagreement_over_one_metre_fails_closed():
+    roads = gpd.GeoDataFrame(
+        [
+            road("a", "shared", [(0, 0), (10, 0)], way_id=1),
+            road("shared", "b", [(12, 0), (20, 0)], way_id=2),
+        ],
+        crs="EPSG:32646",
+    )
+    with pytest.raises(ValueError, match="refusing to connect"):
+        build_graph(roads, "EPSG:32646")
+
+
+def test_one_way_graph_does_not_create_reverse_healthcare_access():
+    roads = gpd.GeoDataFrame(
+        [road("a", "b", [(0, 0), (100, 0)], oneway="yes", maxspeed="36 km/h")],
+        crs="EPSG:32646",
+    )
+    graph, _, _ = build_graph(roads, "EPSG:32646")
+    graph.nodes["a"]["healthcare_source"] = True
+    distances, _ = routes_to_healthcare(graph)
+    assert "a" in distances
+    assert "b" not in distances
+
+
+def test_weighted_baseline_access_uses_population_weights_and_directed_paths():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("a", "f", key="a-f", segment_key="a-f", time_min=5.0, length_m=100.0)
+    graph.add_edge("b", "f", key="b-f", segment_key="b-f", time_min=15.0, length_m=300.0)
+    graph.add_node("f", healthcare_source=True)
+    demand = {"a": 100.0, "b": 300.0}
+    distances, paths = routes_to_healthcare(graph)
+    result = baseline_metrics(demand, distances, paths, graph, 400.0)
+    assert result["population_weighted_mean_travel_time_min_reachable_only"] == pytest.approx(12.5)
+    assert result["population_within_15_min"] == pytest.approx(400.0)
+    assert result["reachable_population_share_pct"] == pytest.approx(100.0)
+
+
+def test_single_link_removal_keeps_parallel_alternative_and_scores_detour():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("a", "f", key="primary", segment_key="primary", time_min=5.0, length_m=100.0)
+    graph.add_edge("a", "f", key="alternative", segment_key="alternative", time_min=8.0, length_m=160.0)
+    graph.add_node("f", healthcare_source=True)
+    demand = {"a": 250.0}
+    baseline, _ = routes_to_healthcare(graph)
+    impact, nodes = evaluate_link(graph, "primary", demand, baseline)
+    assert impact["population_newly_unreachable"] == 0
+    assert impact["population_weighted_mean_travel_time_min_reachable_only"] == pytest.approx(8.0)
+    assert impact["population_with_added_time_over_1_min"] == pytest.approx(250.0)
+    assert nodes["a"]["newly_unreachable"] is False
