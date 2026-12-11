@@ -100,7 +100,7 @@ These tests do not remove all uncertainty. OSM data can be incomplete or stale; 
 
 The ranked link list is an intervention-screening aid, not a cost-benefit ranking. High access-loss links warrant field verification of the mapped road, junction, access points and alternate route. Where a link failure disconnects demand, assess whether a genuinely independent access connection is feasible. Where it creates large detours, assess maintenance, junction reliability and whether the mapped detour is suitable for the relevant users. No construction cost, engineering feasibility, drainage capacity or realised benefit is inferred.
 
-The app presents a ranked list, critical-link map, baseline accessibility measures and one-click hypothetical link testing. CSV exports provide the ranked link impacts, population-origin redundancy diagnostics and per-cell baseline access. Machine-readable JSON and GeoJSON retain the complete provenance and source identities.
+The app presents a ranked list, critical-link map, map points for population origins with reduced tolerance to tested failures, baseline accessibility measures and one-click hypothetical link testing. CSV exports provide the ranked link impacts, population-origin redundancy diagnostics (including coordinates) and per-cell baseline access. GeoJSON exports provide the top critical links and up to 200 vulnerable demand origins. Machine-readable JSON retains provenance and source identities.
 
 ## Explicit limitations
 
