@@ -2,12 +2,12 @@
   "source": "R-ACCESS network disruption engine",
   "script": "scripts/export_bhayli_ford_scenario_v2.py",
   "scenario_config": "backend/app/network/scenarios.py",
-  "processed_utc": "2026-12-08T10:47:17.186506+00:00",
+  "processed_utc": "2026-12-11T08:00:46.879307+00:00",
   "input_sha256": {
     "roads": "48fce5db05c45948f0b5ef6c2846e0ddc094b804cbf81244ee5ca851b0439bcd",
     "facilities": "c9560fc43fde279ed10c6dd305b820fdc261241609bdb27bb1cd57a7e405967d",
     "origin": "9a255dd73777a12264b621554b0e348b255c72a0ee9d7c8d7a471c356b935211",
-    "network_inventory": "4b3904919ef588e3946c602dbb4739443d5a00f4281b3a5d533a8c0839aa918b"
+    "network_inventory": "dae6b2deefd1b15dd5234d8cd606cba012ee8fbc2a3855e46e4f8e4d853f4edc"
   },
   "network_buffer_m": 2000,
   "road_geometry_policy": "Full OSM road segments retained; no clipping at the project boundary.",
