@@ -218,6 +218,7 @@ def route_result(
         distance = float(nx.shortest_path_length(graph, source, target, weight="length_m"))
         uses_closed = False
         path_coordinates: list[tuple[float, float]] = []
+        maximum_endpoint_adjustment_m = 0.0
         for u, v in zip(path[:-1], path[1:], strict=False):
             options = graph.get_edge_data(u, v, default={})
             if not options:
@@ -236,7 +237,32 @@ def route_result(
                     ]
                 else:
                     segment_coordinates = []
+            if segment_coordinates and len(segment_coordinates) >= 2:
+                segment_coordinates = list(segment_coordinates)
+                source_node = graph.nodes[u]
+                target_node = graph.nodes[v]
+                if all(key in source_node and key in target_node for key in ("x", "y")):
+                    snapped_start = (float(source_node["x"]), float(source_node["y"]))
+                    snapped_end = (float(target_node["x"]), float(target_node["y"]))
+                    maximum_endpoint_adjustment_m = max(
+                        maximum_endpoint_adjustment_m,
+                        math.dist(segment_coordinates[0], snapped_start),
+                        math.dist(segment_coordinates[-1], snapped_end),
+                    )
+                    if maximum_endpoint_adjustment_m > MAX_NODE_ENDPOINT_SPREAD_M:
+                        raise ValueError(
+                            "Route geometry endpoint differs from its OSM graph node by "
+                            f"more than {MAX_NODE_ENDPOINT_SPREAD_M:.1f} m."
+                        )
+                    segment_coordinates[0] = snapped_start
+                    segment_coordinates[-1] = snapped_end
             if path_coordinates and segment_coordinates:
+                junction_gap = math.dist(path_coordinates[-1], segment_coordinates[0])
+                if junction_gap > 1e-6:
+                    raise ValueError(
+                        f"Route geometry is discontinuous at graph node {u}: "
+                        f"{junction_gap:.6f} m gap after endpoint snapping."
+                    )
                 path_coordinates.extend(segment_coordinates[1:])
             else:
                 path_coordinates.extend(segment_coordinates)
@@ -246,6 +272,7 @@ def route_result(
             "edge_count": max(0, len(path) - 1),
             "uses_closure_segment": uses_closed,
             "path_coordinates": path_coordinates,
+            "geometry_endpoint_adjustment_max_m": maximum_endpoint_adjustment_m,
         }
     except (nx.NetworkXNoPath, nx.NodeNotFound):
         return {
@@ -254,6 +281,7 @@ def route_result(
             "edge_count": None,
             "uses_closure_segment": None,
             "path_coordinates": [],
+            "geometry_endpoint_adjustment_max_m": None,
         }
 
 
@@ -335,6 +363,7 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
     graph, graph_quality = build_graph(
         roads_m, coordinate_method=config.get("node_coordinate_method", "median")
     )
+    validate_graph_topology(graph_quality)
 
     if config.get("origin_node_id"):
         origin_node = str(config["origin_node_id"])
