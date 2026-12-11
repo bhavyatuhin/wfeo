@@ -2109,9 +2109,9 @@
   "waterbodies_sha256": "c0acd1276be96f05a73bd6f8fd9dadfdadf24331217e3f3371b5f3c65890c4fc",
   "osm_pbf_sha256": "b77e291ff8491f1d6f067c49d1c91f9cba2d333ab0a832ec39f10379e539b2ff",
   "population_raster": "data/raw/population/worldpop/savar_2025_100m.tif",
-  "population_raster_sha256": "6d9e807ee8f4b44d395dc40fbe5efe4c7a0a7fb5e8849ae9de058b9272d4f3b3",
+  "population_raster_sha256": "88c3dd50aa23de3f2aa74eb31675d55a16ad7fd019d17019048573ed7eea4715",
   "population_raster_bytes": 14312,
-  "generated_utc": "2026-12-11T13:10:24.429065+00:00",
+  "generated_utc": "2026-12-11T13:35:19.111070+00:00",
   "attribution": "WorldPop Global2 R2025A, University of Southampton, DOI: 10.5258/SOTON/WP00839, CC BY 4.0.",
   "limitations": [
     "Modelled estimates, not census enumeration.",

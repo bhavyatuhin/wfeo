@@ -269,7 +269,7 @@
     "WorldPop is a modelled population estimate, not a census count or household register.",
     "Population cells are areal-weighted at the project boundary; within-cell residential location is unknown.",
     "Routes are network distances, not travel times; no traffic, vehicle restrictions or facility capacity is modelled.",
-    "Healthcare feature groups distinguish hospitals/clinics from pharmacies; neither OSM tags nor representative points verify public entrances, operating status, capacity or service availability.",
+    "Headline healthcare metrics include all mapped healthcare features, including pharmacies and diagnostic/ancillary services; use service_type_access_metrics for service-specific interpretation. OSM tags and representative points do not verify public entrances, operating status, capacity or service availability.",
     "The road graph extends 2 km beyond the project boundary; journeys beyond that buffer may be omitted.",
     "Population cells without a directed route may reflect incomplete OSM roads, disconnected graph components or one-way topology, not real-world inaccessibility.",
     "The Bangladesh OSM PBF is a current snapshot, not a reconstruction of the October 2023 road/facility network.",
@@ -305,6 +305,23 @@
       "population_weighted_mean_detour_m": 0.0,
       "population_weighted_p90_detour_m": 0.0
     },
+    "dental_and_rehabilitation": {
+      "feature_count": 3,
+      "unique_network_seed_node_count": 3,
+      "snap_status_counts": {
+        "within_50m": 3
+      },
+      "population_with_baseline_route": 362598.39138922165,
+      "population_with_closure_route": 362598.39138922165,
+      "baseline_unreachable_population": 81.47861077785065,
+      "closure_unreachable_population": 81.47861077785065,
+      "population_newly_unreachable_under_hypothetical_closure": 0.0,
+      "population_with_longer_nearest_service_route": 0.0,
+      "population_weighted_mean_nearest_service_distance_baseline_m": 1709.7083506537713,
+      "population_weighted_mean_nearest_service_distance_closure_m": 1709.7083506537713,
+      "population_weighted_mean_detour_m": 0.0,
+      "population_weighted_p90_detour_m": 0.0
+    },
     "pharmacy": {
       "feature_count": 72,
       "unique_network_seed_node_count": 49,
@@ -322,6 +339,23 @@
       "population_weighted_mean_nearest_service_distance_baseline_m": 849.0532918380851,
       "population_weighted_mean_nearest_service_distance_closure_m": 849.3268342001982,
       "population_weighted_mean_detour_m": 0.27354236211315275,
+      "population_weighted_p90_detour_m": 0.0
+    },
+    "diagnostic_and_ancillary": {
+      "feature_count": 1,
+      "unique_network_seed_node_count": 1,
+      "snap_status_counts": {
+        "within_50m": 1
+      },
+      "population_with_baseline_route": 362598.39138922165,
+      "population_with_closure_route": 362598.39138922165,
+      "baseline_unreachable_population": 81.47861077785065,
+      "closure_unreachable_population": 81.47861077785065,
+      "population_newly_unreachable_under_hypothetical_closure": 0.0,
+      "population_with_longer_nearest_service_route": 0.0,
+      "population_weighted_mean_nearest_service_distance_baseline_m": 3092.905608701435,
+      "population_weighted_mean_nearest_service_distance_closure_m": 3092.905608701435,
+      "population_weighted_mean_detour_m": 0.0,
       "population_weighted_p90_detour_m": 0.0
     }
   },
@@ -409,7 +443,7 @@
     "nodata": -99999.0,
     "raster_population_sum_before_boundary_fraction": 362679.8657748252
   },
-  "generated_utc": "2026-12-11T13:10:24.412299+00:00",
+  "generated_utc": "2026-12-11T13:35:19.089979+00:00",
   "method": "For each non-zero WorldPop 100 m cell intersecting the project boundary, allocate population by the cell's areal intersection fraction, proportionally normalize the raster weights to WorldPop's exact boundary total, snap the cell centre to the nearest directed OSM road node, and compare shortest network distance to the nearest mapped healthcare-related OSM feature before/after the hypothetical removal of only the 111.083 m N5 segment between OSM nodes 5619406354 and 2987573545 on way 384957857.",
   "interpretation": "Population-weighted network-distance stress test only. It is not travel time, healthcare capacity, flood exposure, observed closure impact or a validated estimate of residents who lose access.",
   "healthcare_feature_snap_diagnostics_file": "data/processed/savar/engineering/population_weighted_access_v2/healthcare_feature_snap_diagnostics.csv"
