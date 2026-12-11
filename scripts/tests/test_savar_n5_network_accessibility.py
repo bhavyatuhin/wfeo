@@ -12,6 +12,10 @@ from run_savar_n5_network_accessibility import (
     route_result,
     facility_access_point,
     format_date_only,
+    validate_node_coordinate_consistency,
+    ROADS_PATH,
+    FACILITIES_PATH,
+    OUT,
 )
 
 
@@ -65,3 +69,29 @@ import pandas as pd
 def test_event_date_is_not_rendered_as_midnight_timestamp():
     assert format_date_only(pd.Timestamp("2023-10-06 00:00:00")) == "2023-10-06"
     assert format_date_only("2023-10-06T00:00:00Z") == "2023-10-06"
+
+
+def test_runner_uses_buffered_savar_inputs_and_versioned_v3_output():
+    assert ROADS_PATH.as_posix().endswith(
+        "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
+    )
+    assert FACILITIES_PATH.as_posix().endswith(
+        "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
+    )
+    assert OUT.as_posix().endswith(
+        "data/processed/savar/network_resilience/n5_event_accessibility_v3"
+    )
+
+
+def test_runner_refuses_ambiguous_endpoint_topology():
+    validate_node_coordinate_consistency(
+        {"nodes_spread_over_1m": 0, "maximum_node_coordinate_spread_m": 0.0}
+    )
+    try:
+        validate_node_coordinate_consistency(
+            {"nodes_spread_over_1m": 1, "maximum_node_coordinate_spread_m": 48.0}
+        )
+    except RuntimeError as error:
+        assert "Refusing to route" in str(error)
+    else:
+        raise AssertionError("Expected ambiguous node identity to block routing")
