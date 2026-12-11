@@ -76,6 +76,11 @@ def validate_savar_evidence(
         if (feature.get("properties") or {}).get("feature_role")
         == "reported_event_landmark_reference"
     ]
+    road_references = [
+        feature for feature in features
+        if (feature.get("properties") or {}).get("feature_role")
+        == "nearest_mapped_road_reference"
+    ]
     roads = [
         feature for feature in features
         if (feature.get("properties") or {}).get("feature_role")
@@ -83,8 +88,8 @@ def validate_savar_evidence(
     ]
     if len(landmarks) != 1:
         raise ValueError("Savar evidence must contain exactly one reported-event landmark proxy.")
-    if len(roads) != 1:
-        raise ValueError("Savar evidence must contain exactly one nearest OSM road reference.")
+    if len(road_references) != 1 or len(roads) != 1:
+        raise ValueError("Savar evidence must contain one mapped road point and one road edge reference.")
     landmark = landmarks[0]
     properties = landmark.get("properties") or {}
     if properties.get("evidence_class") != "media_reported_event":
@@ -115,9 +120,12 @@ def validate_savar_evidence(
         "event_date_precision": "reported_calendar_date; event time not specified",
         "reported_location": properties.get("reported_location"),
         "location_role": "media-landmark proxy; not surveyed event GPS",
-        "road_reference": "N5 / Dhaka-Aricha Highway",
+        "road_reference": (
+            (road_references[0].get("properties") or {}).get("road_ref")
+            or (road_references[0].get("properties") or {}).get("road_name")
+        ),
         "road_reference_offset_m": (
-            (roads[0].get("properties") or {}).get("distance_from_landmark_m")
+            (road_references[0].get("properties") or {}).get("distance_from_landmark_m")
         ),
         "reported_condition": properties.get("reported_condition"),
         "water_depth_mm": None,
@@ -372,13 +380,14 @@ def build_audit(root: Path = ROOT) -> tuple[dict[str, Any], list[dict[str, Any]]
     features = []
     for study_id, path in (("savar", savar_event_path), ("bhayli", bhayli_event_path)):
         data = read_json(path)
-        allowed_role = (
-            "reported_event_landmark_reference"
-            if study_id == "savar" else "area_report_anchor"
+        allowed_roles = (
+            {"reported_event_landmark_reference", "nearest_mapped_road_reference"}
+            if study_id == "savar" else {"area_report_anchor"}
         )
         for feature in data.get("features", []):
             props = feature.get("properties") or {}
-            if props.get("feature_role") != allowed_role:
+            feature_role = props.get("feature_role")
+            if feature_role not in allowed_roles:
                 continue
             features.append({
                 "type": "Feature",
@@ -387,14 +396,19 @@ def build_audit(root: Path = ROOT) -> tuple[dict[str, Any], list[dict[str, Any]]
                     "study_id": study_id,
                     "evidence_id": props.get("evidence_id"),
                     "evidence_class": props.get("evidence_class"),
-                    "feature_role": allowed_role,
+                    "feature_role": feature_role,
                     "event_date": props.get("event_date"),
                     "report_published_date": props.get(
                         "report_published_date", props.get("event_date")
                     ),
                     "interpretation": (
                         "Media landmark proxy; not event GPS or a flood boundary."
-                        if study_id == "savar"
+                        if feature_role == "reported_event_landmark_reference"
+                        else (
+                            "Nearest mapped OSM N5 road point to the media landmark; "
+                            "not surveyed event GPS, a flood boundary or a confirmed closure."
+                        )
+                        if feature_role == "nearest_mapped_road_reference"
                         else "Representative parcel anchor; not event GPS or a flooded location."
                     ),
                     "source_url": props.get("source_url"),
