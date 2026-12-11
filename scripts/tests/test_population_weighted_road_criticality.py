@@ -14,6 +14,7 @@ from analyze_population_weighted_road_criticality import (  # noqa: E402
     baseline_metrics,
     build_graph,
     direction_for,
+    demand_with_snap_threshold,
     evaluate_link,
     parse_maxspeed_kmh,
     routes_to_healthcare,
@@ -157,3 +158,14 @@ def test_motor_vehicle_access_tags_override_general_access_restrictions():
     assert graph.has_edge("b", "c")
     assert not graph.has_edge("c", "d")
     assert metadata["access_restricted_features_excluded"] == 2
+
+
+def test_population_snap_sensitivity_filters_cells_not_whole_nodes():
+    graph = nx.MultiDiGraph()
+    graph.add_node("n")
+    cells = [
+        {"node_id": "n", "population": 40.0, "snap_distance_m": 25.0},
+        {"node_id": "n", "population": 60.0, "snap_distance_m": 150.0},
+    ]
+    assert demand_with_snap_threshold(cells, graph, 50.0) == {"n": 40.0}
+    assert demand_with_snap_threshold(cells, graph, 200.0) == {"n": 100.0}
