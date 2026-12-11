@@ -313,3 +313,25 @@ def test_route_count_csv_mismatch_fails_closed():
     }]
     with pytest.raises(ValueError, match="capped route count must be 2"):
         route_distribution_from_csv(rows, {"bad": 10.0}, {"bad": 1.0})
+
+
+def test_unknown_exact_min_cut_csv_flag_fails_closed():
+    rows = [{
+        "node_id": "ambiguous", "population_weight": "10",
+        "route_redundancy_status": "two_or_more_edge_disjoint_routes",
+        "edge_disjoint_paths_capped_at_2": "2",
+        "minimum_cut_witness_is_exact": "maybe",
+    }]
+    with pytest.raises(ValueError, match="exact-min-cut flag is invalid"):
+        route_distribution_from_csv(rows, {"ambiguous": 10.0}, {"ambiguous": 1.0})
+
+
+def test_unknown_route_redundancy_class_fails_closed():
+    rows = [{
+        "node_id": "ambiguous", "population_weight": "10",
+        "route_redundancy_status": "unknown",
+        "edge_disjoint_paths_capped_at_2": "1",
+        "minimum_cut_witness_is_exact": "True",
+    }]
+    with pytest.raises(ValueError, match="Unknown baseline route redundancy status"):
+        route_distribution_from_csv(rows, {"ambiguous": 10.0}, {"ambiguous": 1.0})
