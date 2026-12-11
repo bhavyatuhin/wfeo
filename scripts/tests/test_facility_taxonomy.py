@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -38,6 +40,50 @@ def test_service_groups_are_disjoint_and_cover_classified_services():
     categories = [category for group in SERVICE_GROUPS.values() for category in group]
     assert len(categories) == len(set(categories))
     assert set(categories) == {
-        "hospital", "clinic", "primary_care_centre", "doctor",
-        "dentist", "physiotherapist", "pharmacy", "laboratory", "blood_bank",
+        "hospital",
+        "clinic",
+        "primary_care_centre",
+        "doctor",
+        "dentist",
+        "physiotherapist",
+        "pharmacy",
+        "laboratory",
+        "blood_bank",
     }
+
+
+def test_committed_savar_and_bhayli_feature_counts_use_shared_taxonomy():
+    root = Path(__file__).resolve().parents[2]
+    expected = {
+        "savar": {
+            "hospital": 18,
+            "clinic": 3,
+            "pharmacy": 72,
+            "laboratory": 1,
+            "dentist": 3,
+            "emergency_tagged_unclassified": 1,
+        },
+        "bhayli": {
+            "hospital": 64,
+            "clinic": 18,
+            "primary_care_centre": 4,
+            "physiotherapist": 1,
+            "dentist": 1,
+        },
+    }
+    for study_id in ("savar", "bhayli"):
+        path = (
+            root
+            / f"data/processed/{study_id}/essential_facilities/"
+            f"{study_id}_healthcare_facilities_buffer_2km.geojson"
+        )
+        features = json.loads(path.read_text(encoding="utf-8"))["features"]
+        observed = Counter(
+            classify_osm_healthcare_tags(
+                amenity=feature["properties"].get("amenity"),
+                healthcare=feature["properties"].get("healthcare"),
+                emergency=feature["properties"].get("emergency"),
+            )
+            for feature in features
+        )
+        assert dict(observed) == expected[study_id]
