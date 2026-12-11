@@ -250,7 +250,7 @@ def test_speed_improvement_changes_only_assumption_based_link_and_holds_osm_limi
         improve_existing_link(graph, "explicit", 1.5)
 
 
-def test_unreachable_population_origin_is_prioritised_for_candidate_connection():
+def test_candidate_screen_does_not_arbitrarily_prioritise_unreachable_status_over_population():
     graph = nx.MultiDiGraph()
     for node, x in {"isolated": 0.0, "single": 40.0, "anchor": 100.0}.items():
         graph.add_node(node, x=x, y=0.0)
@@ -264,8 +264,10 @@ def test_unreachable_population_origin_is_prioritised_for_candidate_connection()
         {"single": 1.0},
         statuses,
     )
-    assert candidates[0]["origin_node"] == "isolated"
-    assert candidates[0]["origin_baseline_status"] == "no_directed_route"
+    assert candidates[0]["origin_node"] == "single"
+    assert candidates[0]["origin_population_weight"] == pytest.approx(500.0)
+    assert candidates[1]["origin_node"] == "isolated"
+    assert candidates[1]["origin_baseline_status"] == "no_directed_route"
 
 
 def test_zero_benefit_scenario_is_not_promoted_to_a_pareto_tier():
