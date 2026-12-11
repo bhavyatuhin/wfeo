@@ -325,6 +325,17 @@ def audit_study(study_id: str, config: dict[str, str]) -> dict[str, Any]:
             raise FileNotFoundError(f"Missing {study_id} {key} input: {path}")
     inventory = json.loads(paths["inventory"].read_text(encoding="utf-8"))
     population_metrics_path = paths["population_metrics"]
+    population_metrics_source = "configured"
+    if not population_metrics_path.is_file() and study_id == "savar":
+        # PR validation may run before the revision-6 population workflow has produced v2.
+        # Use the committed revision-5 baseline only as explicitly identified context.
+        population_metrics_path = ROOT / (
+            "data/processed/savar/engineering/population_weighted_access_v1/"
+            "population_access_metrics.json"
+        )
+        population_metrics_source = "fallback_previous_revision"
+    if not population_metrics_path.is_file():
+        raise FileNotFoundError(f"Missing population metrics for {study_id}: {population_metrics_path}")
     population_metrics = json.loads(population_metrics_path.read_text(encoding="utf-8"))
     roads = gpd.read_file(paths["roads"])
     facilities = gpd.read_file(paths["facilities"])
@@ -381,6 +392,7 @@ def audit_study(study_id: str, config: dict[str, str]) -> dict[str, Any]:
         "facility_snapping": facility_snap_audit(facilities_m, graph),
         "population_access_context": population_context(population_metrics),
         "population_access_source": str(population_metrics_path.relative_to(ROOT)),
+        "population_access_source_status": population_metrics_source,
         "population_access_analysis_revision": population_metrics.get("analysis_revision"),
         "population_access_metrics_sha256": sha256_file(population_metrics_path),
         "near_miss_endpoint_candidates": near_miss_endpoint_audit(
