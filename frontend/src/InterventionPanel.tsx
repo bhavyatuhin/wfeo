@@ -16,7 +16,8 @@ type Intervention = {
   scenario_id: string;
   intervention_type: string;
   cost_independent_priority_rank: number;
-  pareto_priority_tier: number;
+  pareto_priority_tier: number | null;
+  benefit_status?: string;
   assumptions: Record<string, unknown>;
   benefits: {
     population_weight_benefiting_with_new_route_or_faster_access: number;
@@ -236,7 +237,7 @@ export default function InterventionPanel({ studyId }: { studyId: 'savar' | 'bha
               <article className="intervention-row" key={item.scenario_id}>
                 <div className="intervention-row-heading">
                   <b>#{item.cost_independent_priority_rank} · {displayType(item.intervention_type)}</b>
-                  <span>Pareto tier {item.pareto_priority_tier}</span>
+                  <span>{item.pareto_priority_tier === null ? 'No measurable benefit' : 'Pareto tier ' + item.pareto_priority_tier}</span>
                 </div>
                 <small className="intervention-scenario-id">{item.scenario_id}</small>
                 <div className="intervention-stats">
