@@ -1,0 +1,204 @@
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import networkx as nx
+import pytest
+from shapely.geometry import LineString
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from optimise_healthcare_access_interventions import (  # noqa: E402
+    add_connector,
+    candidate_connectors,
+    origin_benefits,
+    pareto_priority,
+    route_distribution_after,
+    route_distribution_from_csv,
+)
+
+
+def add_road(graph, u, v, segment, *, speed_source="road_class_assumption"):
+    graph.add_edge(
+        u, v, key=segment, segment_key=segment, frontend_edge_key=segment,
+        u=u, v=v, length_m=100.0, speed_kmh=20.0,
+        time_min=0.3, speed_source=speed_source,
+    )
+
+
+def fixture_graph():
+    graph = nx.MultiDiGraph()
+    for node, x in {
+        "O": (0.0, 0.0), "A": (100.0, 0.0), "B": (0.0, 100.0),
+        "M": (100.0, 100.0), "H": (200.0, 0.0), "X": (400.0, 0.0),
+    }.items():
+        graph.add_node(node, x=x, y=0.0)
+    # O has two directed edge-disjoint routes to H.
+    add_road(graph, "O", "A", "oa")
+    add_road(graph, "A", "H", "ah")
+    add_road(graph, "O", "B", "ob")
+    add_road(graph, "B", "H", "bh")
+    # M has one route through a bottleneck.
+    add_road(graph, "M", "H", "mh")
+    # H is a healthcare destination; X is disconnected.
+    graph.nodes["H"]["healthcare_source"] = True
+    return graph
+
+
+def test_directed_route_classes_include_one_two_three_plus_and_disconnected():
+    graph = fixture_graph()
+    # Add a third independent route from O.
+    graph.add_node("C", x=50.0, y=200.0)
+    add_road(graph, "O", "C", "oc")
+    add_road(graph, "C", "H", "ch")
+    distances, _ = __import__(
+        "analyze_population_weighted_road_criticality"
+    ).routes_to_healthcare(graph)
+    distribution, statuses = route_distribution_after(
+        graph, {"facility": "H"},
+        {"O": 10.0, "A": 5.0, "M": 20.0, "H": 2.0, "X": 7.0},
+        distances,
+    )
+    assert statuses["O"] == "at_least_three_edge_disjoint_routes"
+    assert statuses["A"] == "single_edge_disjoint_route"
+    assert statuses["M"] == "single_edge_disjoint_route"
+    assert statuses["X"] == "no_directed_route"
+    assert statuses["H"] == "co_located_with_healthcare_node"
+    weights = distribution["population_weight_by_route_class"]
+    assert weights["at_least_three_edge_disjoint_routes"] == pytest.approx(10.0)
+    assert weights["single_edge_disjoint_route"] == pytest.approx(25.0)
+    assert weights["no_directed_route"] == pytest.approx(7.0)
+
+
+def test_shared_downstream_bottleneck_prevents_false_redundancy():
+    graph = nx.MultiDiGraph()
+    for node in ("O", "A", "B", "M", "H"):
+        graph.add_node(node, x=0.0, y=0.0)
+    add_road(graph, "O", "A", "oa")
+    add_road(graph, "A", "M", "am")
+    add_road(graph, "O", "B", "ob")
+    add_road(graph, "B", "M", "bm")
+    add_road(graph, "M", "H", "mh")
+    graph.nodes["H"]["healthcare_source"] = True
+    distances, _ = __import__(
+        "analyze_population_weighted_road_criticality"
+    ).routes_to_healthcare(graph)
+    _, statuses = route_distribution_after(
+        graph, {"facility": "H"}, {"O": 11.0}, distances
+    )
+    assert statuses["O"] == "single_edge_disjoint_route"
+
+
+def test_one_way_connector_respects_direction_and_does_not_add_reverse_arc():
+    graph = fixture_graph()
+    candidate = {
+        "origin_node": "X", "anchor_node": "H", "length_m": 100.0,
+        "candidate_id": "connector:X:H",
+    }
+    directed = add_connector(graph, candidate, 20.0, bidirectional=False)
+    assert directed.has_edge("X", "H")
+    assert not directed.has_edge("H", "X")
+    assert not graph.has_edge("X", "H")
+
+
+def test_candidate_screen_does_not_auto_join_nearby_or_already_connected_nodes():
+    graph = nx.MultiDiGraph()
+    for node, x in {"O": 0.0, "A": 100.0, "B": 50.0}.items():
+        graph.add_node(node, x=x, y=0.0)
+    add_road(graph, "A", "B", "existing")
+    statuses = {
+        "A": "two_or_more_edge_disjoint_routes",
+        "B": "two_or_more_edge_disjoint_routes",
+        "O": "single_edge_disjoint_route",
+    }
+    candidates = candidate_connectors(
+        graph, {"O": 12.0}, {"O": 1.0}, statuses
+    )
+    assert len(candidates) == 1
+    assert candidates[0]["origin_node"] == "O"
+    assert candidates[0]["anchor_node"] in {"A", "B"}
+    assert candidates[0]["length_m"] >= 15.0
+    assert isinstance(candidates[0]["geometry_metric"], LineString)
+
+
+def test_baseline_csv_route_count_coercion_distinguishes_exact_two_and_three_plus():
+    rows = [
+        {
+            "node_id": "a", "population_weight": "10",
+            "route_redundancy_status": "two_or_more_edge_disjoint_routes",
+            "minimum_cut_witness_is_exact": "True",
+        },
+        {
+            "node_id": "b", "population_weight": "20",
+            "route_redundancy_status": "two_or_more_edge_disjoint_routes",
+            "minimum_cut_witness_is_exact": "False",
+        },
+        {
+            "node_id": "c", "population_weight": "30",
+            "route_redundancy_status": "single_edge_disjoint_route",
+            "minimum_cut_witness_is_exact": "True",
+        },
+    ]
+    distribution, status = route_distribution_from_csv(
+        rows, {"a": 10, "b": 20, "c": 30, "d": 5}, {"a": 1, "b": 1, "c": 1}
+    )
+    assert status == {
+        "a": "exactly_two_edge_disjoint_routes",
+        "b": "at_least_three_edge_disjoint_routes",
+        "c": "single_edge_disjoint_route",
+    }
+    weights = distribution["population_weight_by_route_class"]
+    assert weights["exactly_two_edge_disjoint_routes"] == pytest.approx(10)
+    assert weights["at_least_three_edge_disjoint_routes"] == pytest.approx(20)
+    assert weights["no_directed_route"] == pytest.approx(5)
+
+
+def test_origin_benefits_separate_new_access_from_comparable_time_savings():
+    rows, summary = origin_benefits(
+        {"new": 10.0, "fast": 20.0, "same": 5.0},
+        {"fast": 10.0, "same": 2.0},
+        {"new": 5.0, "fast": 8.0, "same": 2.0},
+        {"fast": "single_edge_disjoint_route", "same": "single_edge_disjoint_route"},
+        {
+            "new": "single_edge_disjoint_route",
+            "fast": "exactly_two_edge_disjoint_routes",
+            "same": "single_edge_disjoint_route",
+        },
+    )
+    assert summary["population_weight_newly_reachable"] == pytest.approx(10.0)
+    assert summary["population_weight_upgraded_from_one_to_two_or_more_routes"] == pytest.approx(20.0)
+    assert summary["population_weighted_time_saved_person_minutes_comparable_reachable_origins"] == pytest.approx(40.0)
+    assert summary["population_weighted_mean_time_reduction_min_among_comparable_improved_origins"] == pytest.approx(2.0)
+    assert next(row for row in rows if row["node_id"] == "new")["travel_time_reduction_min"] is None
+
+
+def test_pareto_priority_does_not_apply_additive_weights():
+    scenarios = [
+        {"scenario_id": "access", "benefits": {
+            "population_weight_newly_reachable": 10,
+            "population_weight_upgraded_from_one_to_two_or_more_routes": 0,
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins": 50,
+            "reduction_in_top_link_disruption_access_loss_person_minutes": 0,
+            "reduction_in_top_link_disruption_newly_unreachable_population": 0,
+        }},
+        {"scenario_id": "redundancy", "benefits": {
+            "population_weight_newly_reachable": 0,
+            "population_weight_upgraded_from_one_to_two_or_more_routes": 100,
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins": 0,
+            "reduction_in_top_link_disruption_access_loss_person_minutes": 25,
+            "reduction_in_top_link_disruption_newly_unreachable_population": 5,
+        }},
+        {"scenario_id": "dominated", "benefits": {
+            "population_weight_newly_reachable": 0,
+            "population_weight_upgraded_from_one_to_two_or_more_routes": 50,
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins": 0,
+            "reduction_in_top_link_disruption_access_loss_person_minutes": 10,
+            "reduction_in_top_link_disruption_newly_unreachable_population": 1,
+        }},
+    ]
+    pareto_priority(scenarios)
+    tiers = {row["scenario_id"]: row["pareto_priority_tier"] for row in scenarios}
+    assert tiers["access"] == 1
+    assert tiers["redundancy"] == 1
+    assert tiers["dominated"] == 2
