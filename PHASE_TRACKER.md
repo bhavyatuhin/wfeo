@@ -28,7 +28,7 @@ Do not mark a work package complete until the corresponding output is committed 
 
 Two independent working candidate study areas are now in the repository: Savar, Bangladesh and Bhayli, Vadodara, India (approximately 14 km² each). Both boundaries are project-defined circles and remain pending visual/geographic validation.
 
-Raw source data and processed engineering outputs are committed, with large files stored in Git LFS. Bhayli currently has the more extensive engineering investigation: terrain-conditioning sensitivity, candidate road-investigation zones, candidate-site prioritisation, mapped-ford review and a hypothetical healthcare-route closure comparison. Savar now has a complete-segment 2 km buffered OSM extract with 13,993 road features, 1,523 ways, 13,137 graph endpoint IDs and 98 mapped healthcare features; the earlier 5,930-segment clipped network is retained as a before-state. The backend reference scenario uses the buffered inputs. Event-origin v3 route results and the comparable two-area topology audit remain in progress. The N5 closure remains hypothetical.
+Raw source data and processed engineering outputs are committed, with large files stored in Git LFS. Bhayli currently has the more extensive engineering investigation: terrain-conditioning sensitivity, candidate road-investigation zones, candidate-site prioritisation, mapped-ford review and a hypothetical healthcare-route closure comparison. Savar now has a complete-segment 2 km buffered OSM extract with 13,993 road features, 1,523 ways, 13,137 graph endpoint IDs and 98 mapped healthcare features; the earlier 5,930-segment clipped network is retained as a before-state. The backend reference scenario uses the buffered inputs. The Savar event-origin v3 route matrix is now reproducibly generated and committed; the comparable two-area topology audit remains in progress. The N5 closure remains hypothetical.
 
 See [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) for the evidence register, current numerical results and limitations.
 
@@ -53,7 +53,7 @@ single-edge criticality computed and tested; facility screening table produced.
 - [~] Candidate boundaries and regional source datasets acquired; boundary review and source manifests still required
 - [ ] P1-T2 Validate and approve the two working study-area boundaries (human review)
 - [~] P1-T3 Regional OSM extracts committed; build and validate study-area-specific road/facility graphs with provenance
-- [~] P1-T4 Buffered road/facility networks and initial accessibility analyses exist for both studies; comparable component, snapping and topology audit plus Savar event-origin v3 reproducibility remain required
+- [~] P1-T4 Buffered road/facility networks and initial accessibility analyses exist for both studies; Savar event-origin v3 is generated, while comparable component, snapping and topology audit remains required
 - [ ] P1-T5 Complete comparable topological and functional criticality analyses for both case studies
 
 ## Phase 2 - Terrain, rainfall and flood-observation data
@@ -81,7 +81,7 @@ UI for layers/scenarios/results with evidence labels; validation and sensitivity
 3. Verify whether C694 and C370 are two road sites on one drainage corridor; their basins are 99.6–100% overlapping in the 1 m, 2 m and unlimited scenarios, but separate under 0.5 m fill.
 4. Corroborate the snapped road/flow locations using high-resolution imagery, authoritative drainage records or field observations before assigning engineering significance.
 5. After catchment/outlet review, conduct bounded IDF-based runoff sensitivity with explicit assumptions; no design discharge claims without validation and local standards.
-6. Complete comparable topology audits for the buffered Savar and Bhayli graphs; regenerate the Savar event-origin route matrix from the buffered graph while preserving the clipped-network v2 result as a legacy before-state.
+6. Complete comparable topology audits for the buffered Savar and Bhayli graphs, including weak/strong components, facility and population snapping, suspicious near-miss endpoints, and disconnected-component review.
 7. Integrate the defensible catchment and road layers into the map with scenario comparison, evidence labels and provenance.
 
 These tasks replace the original single-Savar Phase 1 acquisition plan. The two study areas remain separate analytical case studies.
