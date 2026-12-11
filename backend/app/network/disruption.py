@@ -57,10 +57,20 @@ def build_graph(
     graph = nx.MultiDiGraph()
     samples: dict[str, list[tuple[float, float]]] = defaultdict(list)
     skipped = 0
+    invalid_geometry_features = 0
+    zero_length_features = 0
+    duplicate_geometry_features = 0
+    seen_geometries: set[tuple[tuple[float, float], ...]] = set()
+    oneway_counts = {"forward": 0, "reverse": 0, "both": 0}
+    road_class_counts: dict[str, int] = defaultdict(int)
 
     for index, row in roads.iterrows():
         geom = row.geometry
         if geom is None or geom.is_empty or geom.geom_type != "LineString":
+            skipped += 1
+            continue
+        if not geom.is_valid:
+            invalid_geometry_features += 1
             skipped += 1
             continue
         u = normalize_id(row.get("u"))
@@ -71,18 +81,28 @@ def build_graph(
             continue
         start = (float(coords[0][0]), float(coords[0][1]))
         end = (float(coords[-1][0]), float(coords[-1][1]))
-        samples[u].append(start)
-        samples[v].append(end)
         length_m = float(geom.length)
         if not math.isfinite(length_m) or length_m <= 0:
+            zero_length_features += 1
             skipped += 1
             continue
+        samples[u].append(start)
+        samples[v].append(end)
+
+        geometry_key = tuple((float(x), float(y)) for x, y in coords)
+        canonical_geometry = min(geometry_key, tuple(reversed(geometry_key)))
+        if canonical_geometry in seen_geometries:
+            duplicate_geometry_features += 1
+        else:
+            seen_geometries.add(canonical_geometry)
 
         way_id = normalize_id(row.get("id"))
         direction = oneway_direction(row.get("oneway"))
+        oneway_counts[direction] += 1
         segment_key = f"{way_id}:{u}:{v}:{index}"
         highway_value = row.get("highway")
         highway = "" if highway_value is None or pd.isna(highway_value) else str(highway_value)
+        road_class_counts[highway or "unspecified"] += 1
         edge = {
             "length_m": length_m,
             "way_id": way_id,
@@ -124,9 +144,22 @@ def build_graph(
 
     if graph.number_of_nodes() == 0 or graph.number_of_edges() == 0:
         raise ValueError("Road GeoJSON did not produce a routable graph.")
+    weak_component_sizes = sorted(
+        (len(component) for component in nx.weakly_connected_components(graph)),
+        reverse=True,
+    )
     return graph, {
+        "road_features": int(len(roads)),
         "nodes": graph.number_of_nodes(),
         "directed_edges": graph.number_of_edges(),
+        "weakly_connected_components": len(weak_component_sizes),
+        "largest_weak_component_nodes": weak_component_sizes[0] if weak_component_sizes else 0,
+        "isolated_nodes": len(list(nx.isolates(graph))),
+        "oneway_segment_counts": oneway_counts,
+        "road_class_counts": dict(sorted(road_class_counts.items())),
+        "duplicate_geometry_features": duplicate_geometry_features,
+        "invalid_geometry_features": invalid_geometry_features,
+        "zero_length_features": zero_length_features,
         "skipped_road_features": skipped,
         "nodes_spread_over_1m": len(outliers),
         "maximum_node_coordinate_spread_m": max(spreads, default=0.0),
