@@ -242,10 +242,9 @@ def candidate_connectors(
             "length_m": length,
             "candidate_id": f"connector:{origin}:{anchor}",
             "geometry_metric": LineString([point, anchor_xy[anchors.index(anchor)]]),
-            "priority_group": 0 if status == "no_directed_route" else 1,
         })
     candidates.sort(key=lambda row: (
-        row["priority_group"], -row["origin_population_weight"], row["length_m"],
+        -row["origin_population_weight"], row["length_m"],
         row["origin_node"], row["anchor_node"],
     ))
     return candidates[:MAX_CONNECTOR_CANDIDATES]
