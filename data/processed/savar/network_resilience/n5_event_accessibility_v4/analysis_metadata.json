@@ -1,0 +1,20 @@
+{
+  "generated_utc": "2026-12-11T13:04:20.199584+00:00",
+  "target_crs": "EPSG:32646",
+  "network_buffer_m": 2000,
+  "network_geometry_policy": "Complete OSM road geometries intersecting the 2 km metric buffer; no line clipping.",
+  "road_source": "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson",
+  "facility_source": "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson",
+  "event_source": "data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson",
+  "road_source_sha256": "5e32a4996d1309937063ebc591fa5044dd7ac0ce8df6154b23d10a3bfe557742",
+  "facility_source_sha256": "6c6dcde183c9ccdd5a6fc736b3a09bf5ca18eeece62025d511db7d30601ea735",
+  "event_source_sha256": "88c56f9f8e7ecffd2772e5f0d92abc0c410923fe75f4e04457a081b14499d422",
+  "network_method": "OSM u/v endpoint-node MultiDiGraph; motor-vehicle access tags respected; conditional/unknown direction excluded; untagged roundabouts and motorway classes one-way",
+  "distance_method": "Projected LineString geometry length in metres",
+  "closure_method": "Remove only the matched road feature segment, not every segment in the parent OSM way",
+  "target_segment_match": "Minimum Hausdorff distance to the event evidence road-edge geometry; must be <= 1 m",
+  "route_directions": [
+    "reported event location to healthcare facility",
+    "healthcare facility to reported event location"
+  ]
+}
