@@ -490,7 +490,7 @@
       ],
       "status": "catalogue_acquired_imagery_not_downloaded",
       "independent_of_current_model": true,
-      "spatial_detail": "Five unique Sentinel-1A IW GRD scenes intersect the project boundary in two report-context windows: 2 and 14 July 2019 (early-monsoon publication context), then 26 July, 31 August and 12 September (regional 31 July rainfall context). All five share descending path 34/frame 518/VV+VH; zero acquisitions on 31 July. The first later acquisition is 31 days after the regional rainfall date.",
+      "spatial_detail": "Five unique Sentinel-1A IW GRD scenes intersect the project boundary in two report-context windows: 2 and 14 July 2019 (early-monsoon publication context), then 26 July, 31 August and 12 September (regional 31 July rainfall context). All five share descending path 34/frame 518/VV+VH; zero acquisitions on 31 July. The first later acquisition is 31 days after the regional rainfall date. Compact catalogue metadata snapshot is committed at data/raw/bhayli/sentinel1_catalog_2019_context.json.",
       "validation_use": "Archive availability screening only. The TP-3/TP-4 article has no discrete event date; the 31 July date is regional context, not a confirmed local road event. The first later scene is 31 days after that regional date, too late to assume transient waterlogging was present.",
       "limitations": [
         "No Sentinel-1 imagery was downloaded, calibrated, terrain-corrected or classified.",
