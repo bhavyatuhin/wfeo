@@ -99,9 +99,28 @@ def parse_maxspeed_kmh(value: Any) -> float | None:
     return min(valid) if valid else None
 
 
-def direction_for(oneway: Any, junction: Any) -> str:
+def tag_text(value: Any) -> str:
+    return "" if missing(value) else str(value).strip().lower()
+
+
+def access_is_routable(row: Any) -> bool:
+    # The travel-time proxy represents motor-vehicle access. More-specific OSM tags
+    # override broader access tags; unknown/restricted values are not assumed public.
+    for key in ("motorcar", "motor_vehicle", "vehicle", "access"):
+        value = tag_text(row.get(key))
+        if value:
+            return value in {"yes", "permissive", "destination", "designated", "official", "permit"}
+    return True
+
+
+def direction_for(
+    oneway: Any, junction: Any, highway: Any = None, conditional: Any = None
+) -> str:
+    if tag_text(conditional):
+        return "unknown"
     if missing(oneway) or not str(oneway).strip():
-        return "forward" if str(junction or "").strip().lower() == "roundabout" else "both"
+        implicit = tag_text(junction) in {"roundabout", "circular"} or tag_text(highway) in {"motorway", "motorway_link"}
+        return "forward" if implicit else "both"
     value = str(oneway).strip().lower()
     if value in {"yes", "true", "1"}:
         return "forward"
@@ -126,9 +145,13 @@ def build_graph(roads_wgs84: gpd.GeoDataFrame, crs: str, factor: float = 1.0):
     samples: dict[str, list[tuple[float, float]]] = defaultdict(list)
     row_by_key: dict[str, int] = {}
     counts = {"forward": 0, "reverse": 0, "both": 0, "unknown_excluded": 0}
+    access_restricted_excluded = 0
     speed_counts = {"osm_maxspeed": 0, "road_class_assumption": 0}
     skipped = 0
     for index, row in roads.iterrows():
+        if not access_is_routable(row):
+            access_restricted_excluded += 1
+            continue
         geom = row.geometry
         if geom is None or geom.is_empty or geom.geom_type != "LineString" or not geom.is_valid:
             skipped += 1
@@ -144,7 +167,10 @@ def build_graph(roads_wgs84: gpd.GeoDataFrame, crs: str, factor: float = 1.0):
             continue
         samples[u].append(coords[0])
         samples[v].append(coords[-1])
-        direction = direction_for(row.get("oneway"), row.get("junction"))
+        direction = direction_for(
+            row.get("oneway"), row.get("junction"), row.get("highway"),
+            row.get("oneway:conditional"),
+        )
         counts[direction if direction != "unknown" else "unknown_excluded"] += 1
         if direction == "unknown":
             continue
@@ -186,6 +212,8 @@ def build_graph(roads_wgs84: gpd.GeoDataFrame, crs: str, factor: float = 1.0):
         "strongly_connected_components": nx.number_strongly_connected_components(graph),
         "maximum_osm_node_endpoint_spread_m": max(spreads, default=0.0),
         "skipped_invalid_or_zero_length_features": skipped,
+        "access_restricted_features_excluded": access_restricted_excluded,
+        "access_mode_assumption": "motor_vehicle; more-specific motorcar/motor_vehicle/vehicle tags override access",
         "direction_counts_physical_segments": counts,
         "speed_source_counts_physical_segments": speed_counts,
         "default_speed_assumptions_kmh": DEFAULT_SPEEDS,
@@ -582,6 +610,7 @@ def run_study(study_id: str, cfg: dict[str, str]):
             "WorldPop 100 m cells are modelled population estimates, not household locations or census counts.",
             "Population and facility snaps are nearest graph nodes, not surveyed entrances.",
             "Only top demand-loaded baseline shortest-time path links are individually simulated; this is a screened subset, not exhaustive failure enumeration.",
+            "The graph is a motor-vehicle access proxy; explicit restricted/unknown access tags are excluded, but OSM access tagging may be incomplete.",
             "A route in the graph does not prove physical passability or emergency response feasibility.",
             "Disconnected components and demand outside the routable graph do not prove real communities are isolated.",
             "No flood observations, observed closures, or hydraulic conditions are inferred.",
