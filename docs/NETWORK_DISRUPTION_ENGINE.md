@@ -11,7 +11,7 @@ The FastAPI endpoints documented below rebuild the study-specific directed graph
 ## Endpoints
 
 - **GET /api/network/scenarios** — list the two versioned scenarios and check whether their input files are present.
-- **POST /api/network/scenarios/savar_n5_2023/run** — rebuild the Savar directed road graph, remove the configured N5 segment, and recompute routes to the 95 mapped healthcare features.
+- **POST /api/network/scenarios/savar_n5_2023/run** — rebuild the Savar directed road graph, remove the configured N5 segment, and recompute routes to the 98 mapped healthcare features in the active 2 km buffered extract.
 - **POST /api/network/scenarios/bhayli_ford/run** — rebuild the Bhayli directed road graph, remove the configured mapped-ford way, and recompute routes to the mapped healthcare/emergency features in the 2 km buffer (88 in the current extract).
 
 ## Browser integration
@@ -56,9 +56,9 @@ Distances are network lengths in metres, not travel times. Traffic, capacity, em
 
 - Origin: OSM node 5619406354, the endpoint nearest the media-reported 6 October 2023 landmark on the selected N5 segment.
 - Closure: OSM way 384957857, segment from node 5619406354 to 2987573545.
-- The matched segment is 111.08 m long and one-way.
+- The matched segment is approximately 111 m long and one-way in the active buffered extract; the runner selects it by OSM way and endpoint IDs.
 - The event landmark is 57.24 m from the selected segment and 59.88 m from its nearest endpoint.
-- Inputs: data/processed/transport_network/savar_roads_enriched.geojson and data/processed/essential_facilities/savar_healthcare_facilities_enriched.geojson.
+- Inputs: data/processed/savar/transport_network/savar_roads_buffer_2km.geojson and data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson.
 - Archived research output: data/processed/savar/network_resilience/n5_event_accessibility_v2/.
 
 ### Bhayli mapped-ford scenario
@@ -81,7 +81,7 @@ Distances are network lengths in metres, not travel times. Traffic, capacity, em
 - Population-weighted analysis uses WorldPop Global2 R2025A constrained 100 m estimates. About 280 modelled residents are assigned to two small disconnected OSM residential components with no mapped healthcare node; this is a mapping/connectivity gap, not proof of actual inaccessibility.
 - About 2,397 modelled residents are in 100 m cells more than 100 m from the nearest mapped driving-road node. Cell-to-road snapping is not a surveyed household access distance.
 - The active Bhayli graph is buffered 2 km beyond the project boundary, not a complete citywide network. Roads beyond that buffer may be omitted.
-- The Savar network remains a separate clipped input and has not yet undergone the equivalent node-coordinate/buffered-network remediation.
+- Savar now uses a separate complete-segment 2 km buffered extract. Its committed inventory records 13,993 segments, 1,523 unique OSM ways, 13,137 graph endpoint IDs, 98 mapped healthcare features and zero node IDs with endpoint spread over 1 m (maximum spread 0.00 m). The previous clipped input had 5,930 segments, 722 ways and one node ID with approximately 48 m endpoint disagreement; it is retained only as the before-state for comparison.
 - Both closures are hypothetical stress tests, not records of observed full road closures.
-- Study-area graph clipping can make some routes appear unreachable when a real route outside the clipped network exists.
+- The 2 km buffers are analytical context extents, not complete citywide networks; routes beyond the buffer may be omitted. The buffered network retains complete segments that intersect the buffer, so a small part of a retained segment can lie outside it.
 - No hydraulic or flood forecast is implied.
