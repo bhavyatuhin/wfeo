@@ -35,7 +35,7 @@ A candidate line can cross private land, buildings, waterways, protected areas o
 For each scenario, the script recomputes directed shortest travel times to the nearest mapped healthcare feature. It reports:
 
 - Population weight with and without a directed route, and the reachable share of population assigned to graph nodes.
-- Reachable-only population-weighted mean, median and P90 indicative free-flow travel time.
+- Reachable-only population-weighted mean, median and P90 indicative free-flow travel time. The reachable-only denominator may change when an intervention makes previously unreachable origins reachable; differences between these means are descriptive, not a same-population treatment effect.
 - Comparable person-minutes saved for origins with a route in both baseline and intervention.
 - Population weight newly reachable after an intervention, kept separate from comparable travel-time savings.
 - Population-origin distribution of travel-time changes and the number/weight of origins benefiting through a new route, faster access or improved route redundancy.
@@ -49,7 +49,7 @@ The baseline route count is imported from the validated v2 CSV. Numeric and bool
 
 Population cells snapped to graph nodes form the accessibility denominator. Population weights not assigned to graph nodes remain separately reported and are not treated as served. Baseline demand nodes with no directed route are also reported separately. A graph-disconnected node is not evidence that a real community is isolated.
 
-Newly reachable demand has no finite baseline travel time. It is therefore reported as newly reachable population and is not assigned an invented baseline time or included in comparable person-minute savings. Travel-time savings are calculated only for demand origins reachable in both states.
+Newly reachable demand has no finite baseline travel time. It is therefore reported as newly reachable population and is not assigned an invented baseline time or included in comparable person-minute savings. Travel-time savings are calculated only for demand origins reachable in both states. Comparable person-minute savings are the same-origin comparison; this is the preferred measure of travel-time improvement when the reachable population changes.
 
 ## Disruption resilience comparison
 
