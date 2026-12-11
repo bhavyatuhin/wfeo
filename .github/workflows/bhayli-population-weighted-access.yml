@@ -138,23 +138,44 @@ jobs:
           git lfs install
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f data/raw/population/worldpop/bhayli_2025_100m.tif
-          git add -f data/processed/bhayli/engineering/population_weighted_access_v1
-          git add -f data/manifests/worldpop_bhayli_2025_100m.json
-          git add -f data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson
-          git add -f data/processed/bhayli/transport_network/bhayli_road_nodes_buffer_2km.geojson
-          git add -f data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json
-          git add -f data/processed/bhayli/transport_network/bhayli_waterways_buffer_2km.geojson
-          git add -f data/processed/bhayli/transport_network/bhayli_waterbodies_buffer_2km.geojson
-          git add -f data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson
-          git commit -m "data: add Bhayli WorldPop population-weighted access analysis"
+          paths=(
+            "data/raw/population/worldpop/bhayli_2025_100m.tif"
+            "data/processed/bhayli/engineering/population_weighted_access_v1"
+            "data/manifests/worldpop_bhayli_2025_100m.json"
+            "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson"
+            "data/processed/bhayli/transport_network/bhayli_road_nodes_buffer_2km.geojson"
+            "data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json"
+            "data/processed/bhayli/transport_network/bhayli_waterways_buffer_2km.geojson"
+            "data/processed/bhayli/transport_network/bhayli_waterbodies_buffer_2km.geojson"
+            "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson"
+          )
+          temp_dir="$(mktemp -d)"
+          for path in "${paths[@]}"; do
+            if [ ! -e "$path" ]; then
+              echo "Expected generated output is missing: $path"
+              exit 1
+            fi
+            mkdir -p "$temp_dir/$(dirname "$path")"
+            cp -a "$path" "$temp_dir/$path"
+          done
           for attempt in 1 2 3 4 5; do
             git fetch origin main
-            git rebase origin/main
+            git reset --hard origin/main
+            for path in "${paths[@]}"; do
+              rm -rf "$path"
+              mkdir -p "$(dirname "$path")"
+              cp -a "$temp_dir/$path" "$path"
+            done
+            git add -f "${paths[@]}"
+            if git diff --cached --quiet; then
+              echo "Bhayli population outputs are already current on latest main."
+              exit 0
+            fi
+            git commit -m "data: add Bhayli WorldPop population-weighted access analysis"
             if git push origin HEAD:main; then
               exit 0
             fi
-            echo "Push raced with another main update; retrying ($attempt/5)."
+            echo "Push raced with another main update; rebuilding commit on latest main ($attempt/5)."
           done
-          echo "Could not publish after five rebases."
+          echo "Could not publish Bhayli outputs after five clean-main retries."
           exit 1
