@@ -1115,7 +1115,7 @@ def main():
         "comparison_note": "Savar and Bhayli are separate case studies; compare rates and methods, not raw population totals.",
     }
     (OUTPUT / "criticality_summary.json").write_text(json.dumps(cross, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
-    lines = ["# Population-weighted road criticality and healthcare-access resilience", "", "Modelled network screening. Each road-link disruption is hypothetical and evaluated independently. Rankings measure consequence, not failure probability or hazard risk.", ""]
+    lines = ["# Population-weighted road criticality and healthcare-access resilience v2", "", "Modelled network screening. Each road-link disruption is hypothetical and evaluated independently. Rankings measure consequence and topological dependence, not failure probability or hazard risk. Edge-disjoint route counts are capped at two and represent physical road-segment connectivity, not traffic capacity.", ""]
     for _sid, s in summaries.items():
         b = s["baseline_access"]
         lines += [
@@ -1125,7 +1125,10 @@ def main():
             f"- Weighted mean nearest-healthcare travel time among reachable demand: {b['population_weighted_mean_travel_time_min_reachable_only']:.2f} min.",
             f"- Directed-route population share: {b['reachable_population_share_pct']:.2f}%.",
             f"- Individually tested high-demand links: {len(s['critical_links'])}.",
-            f"- Top link: {s['critical_links'][0]['segment_key']}; access loss score {s['critical_links'][0]['access_loss_population_minutes_penalty_60']:,.1f} person-minutes (60 min penalty).", "",
+            f"- All baseline-reachable demand graph nodes tested for directed edge redundancy: {s['edge_disjoint_redundancy']['population_origins_tested']}.",
+            f"- One edge-disjoint healthcare route: {s['edge_disjoint_redundancy']['single_edge_disjoint_route_origins']} origins; {s['edge_disjoint_redundancy']['population_weight_single_route_share_pct_of_tested']:.2f}% of tested population weight.",
+            f"- Population weight whose single-link minimum cut is a specific road segment: {s['edge_disjoint_redundancy']['population_weight_assigned_to_single_segment_cuts']:,.1f}.",
+            f"- Top redundancy-aware link: {s['critical_links'][0]['segment_key']}; score {s['critical_links'][0]['criticality_score_0_100']:.1f}/100; access loss {s['critical_links'][0]['access_loss_population_minutes_penalty_60']:,.1f} person-minutes; single-cut dependent population {s['critical_links'][0]['population_weight_with_only_one_edge_disjoint_route_depending_on_segment']:,.1f}.", "",
         ]
     lines += ["## Limitations", "", "Road-class speeds are assumptions; healthcare features are OSM-mapped, not verified service inventories; population weights are WorldPop estimates; snaps are nearest-node proxies; candidate failures are independent and non-additive; no observed flood or closure is inferred.", ""]
     (OUTPUT / "criticality_report.md").write_text("\n".join(lines), encoding="utf-8")
