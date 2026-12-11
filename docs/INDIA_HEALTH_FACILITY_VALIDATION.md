@@ -26,9 +26,9 @@ The NIN source describes a 10-digit numeric identifier. HFR IDs, if supplied, be
 After a permitted official CSV extract has been obtained and mapped to the template:
 
 ```bash
-uv run --project backend python scripts/audit_india_health_facility_registry.py \\
-  --registry-csv data/raw/india/health_facility_registry_vadodara.csv \\
-  --district Vadodara --taluka Vadodara --state Gujarat --locality Bhayli \\
+uv run --project backend python scripts/audit_india_health_facility_registry.py \
+  --registry-csv data/raw/india/health_facility_registry_vadodara.csv \
+  --district Vadodara --taluka Vadodara --state Gujarat --locality Bhayli \
   --output data/processed/bhayli/healthcare/india_registry_intake_v1
 ```
 
