@@ -162,6 +162,7 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
                 <small>{fmt(link.baseline_path_load_population, 0)} population on baseline route</small>
                 <small>{fmt(link.population_newly_unreachable, 0)} newly unreachable</small>
                 <small>{fmt(link.population_with_added_time_over_5_min, 0)} with +5 min</small>
+                <small>{fmt(link.population_within_10_min, 0)} within 10 min after failure</small>
                 <small>Penalty ranks {link.rank_penalty_30}/{link.rank_penalty_120} (30/120 min)</small>
               </div>
               <p>{link.recommendation}</p>
