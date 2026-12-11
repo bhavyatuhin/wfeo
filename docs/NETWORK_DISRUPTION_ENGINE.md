@@ -87,7 +87,7 @@ hypothetical closure. Nearby endpoints are not automatically connected.
 - The matched segment is approximately 111 m long and one-way in the active buffered extract; the runner selects it by OSM way and endpoint IDs.
 - The event landmark is 57.24 m from the selected segment and 59.88 m from its nearest endpoint.
 - Inputs: data/processed/savar/transport_network/savar_roads_buffer_2km.geojson and data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson.
-- Legacy clipped-network output: data/processed/savar/network_resilience/n5_event_accessibility_v2/. Current buffered-network output: data/processed/savar/network_resilience/n5_event_accessibility_v3/.
+- Legacy clipped-network output: data/processed/savar/network_resilience/n5_event_accessibility_v2/. Current buffered-network output (regeneration pending): data/processed/savar/network_resilience/n5_event_accessibility_v3/.
 
 ### Bhayli mapped-ford scenario
 
