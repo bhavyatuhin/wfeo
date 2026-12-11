@@ -307,9 +307,10 @@ metadata = {
     "crossing_source": str(CROSSING_PATH),
     "closure_method": f"Removed all directed graph edges with OSM way ID {FORD_WAY_ID}",
     "distance_method": "Projected LineString geometry length in metres",
-    "oneway_handling": "OSM oneway tags respected",
+    "oneway_handling": "Known OSM oneway tags respected; unknown or dynamic direction tags excluded",
     "node_coordinate_max_spread_m": max(node_spread),
-    "skipped_road_features": skipped
+    "skipped_road_features": skipped,
+    "unknown_direction_features": unknown_direction_features
 }
 
 (OUT / "analysis_metadata.json").write_text(
