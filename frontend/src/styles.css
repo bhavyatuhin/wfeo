@@ -2413,3 +2413,5 @@ input.select {
 
 .criticality-downloads { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin: .75rem 0; font-size: .8rem; }
 .criticality-downloads a { color: var(--accent, #d7aa52); text-decoration: underline; text-underline-offset: 3px; }
+
+.criticality-origin { width: 10px !important; height: 10px !important; border-radius: 50%; background: #b42318; }
