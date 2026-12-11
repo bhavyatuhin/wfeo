@@ -488,15 +488,16 @@
       "data_type": [
         "satellite_catalogue_metadata"
       ],
-      "status": "catalogue_query_pending",
+      "status": "catalogue_acquired_imagery_not_downloaded",
       "independent_of_current_model": true,
-      "spatial_detail": "Planned IW GRD metadata inventory for 15 June–15 July 2019 early-monsoon report context and 24 July–14 August 2019 Vadodara regional rainfall context.",
-      "validation_use": "Catalogue availability screening only; the TP-3/TP-4 report has no discrete event date and the 31 July anchor is regional, not a confirmed local road event.",
+      "spatial_detail": "Five unique Sentinel-1A IW GRD scenes intersect the project boundary in two report-context windows: 2 and 14 July 2019 (early-monsoon publication context), then 26 July, 31 August and 12 September (regional 31 July rainfall context). All five share descending path 34/frame 518/VV+VH; zero acquisitions on 31 July. The first later acquisition is 31 days after the regional rainfall date.",
+      "validation_use": "Archive availability screening only. The TP-3/TP-4 article has no discrete event date; the 31 July date is regional context, not a confirmed local road event. The first later scene is 31 days after that regional date, too late to assume transient waterlogging was present.",
       "limitations": [
-        "No catalogue query result is yet committed.",
-        "The 1 July 2019 article date is a publication date, not an event date.",
+        "No Sentinel-1 imagery was downloaded, calibrated, terrain-corrected or classified.",
+        "The 1 July 2019 TP-3/TP-4 article date is a publication date, not an event date.",
         "The 31 July 2019 date is a regional rainfall date; the article's explicit road cutoff is at Undera, not TP-3/TP-4.",
-        "No imagery download or classification is implied by catalogue presence."
+        "No scene was acquired on 31 July; the first later acquisition in the search window is 31 August, 31 days later.",
+        "Catalogue footprint intersection does not prove local floodwater or road passability."
       ]
     },
     {
