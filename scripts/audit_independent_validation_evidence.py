@@ -361,7 +361,8 @@ def write_outputs(root: Path = ROOT) -> dict[str, Any]:
     ) as stream:
         fields = [
             "source_id", "name", "provider", "url", "geography", "data_type",
-            "status", "independent_of_current_model", "validation_use", "limitations",
+            "status", "independent_of_current_model", "spatial_detail",
+            "validation_use", "limitations",
         ]
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
