@@ -299,18 +299,20 @@ def test_bidirectional_physical_road_is_one_cut_capacity_not_two():
 
 def test_all_reachable_population_origins_are_counted_and_link_dependency_is_weighted():
     graph = nx.MultiDiGraph()
-    graph.add_node("o1", x=500000.0, y=2600000.0)
-    graph.add_node("o2", x=500100.0, y=2600000.0)
-    graph.add_node("clinic", x=500200.0, y=2600000.0)
-    graph.add_edge("o1", "clinic", key="c1", segment_key="cut-link")
-    graph.add_edge("o2", "clinic", key="c2", segment_key="cut-link-2")
-    # Both origins share the same final physical segment through a merge node.
-    graph.remove_edge("o1", "clinic", key="c1")
-    graph.remove_edge("o2", "clinic", key="c2")
-    graph.add_node("merge", x=500150.0, y=2600000.0)
-    graph.add_edge("o1", "merge", key="a", segment_key="a")
-    graph.add_edge("o2", "merge", key="b", segment_key="b")
-    graph.add_edge("merge", "clinic", key="cut", segment_key="cut-link")
+    for index, node in enumerate(("o1", "o2", "a", "b", "c", "d", "merge", "clinic")):
+        graph.add_node(node, x=500000.0 + index * 10, y=2600000.0)
+    for source, target, key in (
+        ("o1", "a", "o1-a"),
+        ("o1", "b", "o1-b"),
+        ("o2", "c", "o2-c"),
+        ("o2", "d", "o2-d"),
+        ("a", "merge", "a-merge"),
+        ("b", "merge", "b-merge"),
+        ("c", "merge", "c-merge"),
+        ("d", "merge", "d-merge"),
+        ("merge", "clinic", "cut-link"),
+    ):
+        graph.add_edge(source, target, key=key, segment_key=key)
     demand = {"o1": 10.0, "o2": 20.0, "clinic": 5.0}
     distances = {"o1": 2.0, "o2": 3.0, "clinic": 0.0}
     summary, rows, geojson, dependencies = calculate_edge_disjoint_redundancy(
@@ -324,7 +326,10 @@ def test_all_reachable_population_origins_are_counted_and_link_dependency_is_wei
     assert len(geojson["features"]) == 2
     assert dependencies[0]["segment_key"] == "cut-link"
     assert dependencies[0]["population_weight_with_single_edge_cut"] == pytest.approx(30.0)
-    assert {row["single_route_cut_segment_key"] for row in rows if row["node_id"] != "clinic"} == {"cut-link"}
+    assert {
+        row["single_route_cut_segment_key"]
+        for row in rows if row["node_id"] != "clinic"
+    } == {"cut-link"}
 
 
 def test_redundancy_aware_criticality_score_has_no_arbitrary_component_weights():
