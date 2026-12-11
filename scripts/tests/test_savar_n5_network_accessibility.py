@@ -39,6 +39,8 @@ def test_oneway_direction_normalization():
     assert oneway_direction("yes", None, None, "no @ (wet)") == "unknown"
     assert access_is_routable({"access": "private"}) is False
     assert access_is_routable({"access": "private", "motor_vehicle": "yes"}) is True
+    assert access_is_routable({"access": "yes", "access:conditional": "no @ (wet)"}) is False
+    assert access_is_routable({"motor_vehicle:conditional": "no @ (wet)"}) is False
 
 
 def test_savar_n5_graph_excludes_unknown_direction_roads():
