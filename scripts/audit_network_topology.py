@@ -326,11 +326,11 @@ def audit_study(study_id: str, config: dict[str, str]) -> dict[str, Any]:
     inventory = json.loads(paths["inventory"].read_text(encoding="utf-8"))
     population_metrics_path = paths["population_metrics"]
     population_metrics_source = "configured"
-    if not population_metrics_path.is_file() and study_id == "savar":
-        # PR validation may run before the revision-6 population workflow has produced v2.
-        # Use the committed revision-5 baseline only as explicitly identified context.
+    if not population_metrics_path.is_file():
+        # PR validation may run before the directionality-specific population workflow
+        # has generated v2 for both studies. Preserve provenance when using v1 context.
         population_metrics_path = ROOT / (
-            "data/processed/savar/engineering/population_weighted_access_v1/"
+            f"data/processed/{study_id}/engineering/population_weighted_access_v1/"
             "population_access_metrics.json"
         )
         population_metrics_source = "fallback_previous_revision"
