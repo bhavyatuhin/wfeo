@@ -15,6 +15,7 @@ from audit_independent_validation_evidence import (  # noqa: E402
     build_audit,
     read_json,
     validate_bhayli_evidence,
+    validate_project_source_register,
     validate_savar_evidence,
     validate_source_registry,
 )
@@ -168,3 +169,32 @@ def test_bhayli_catalogue_rejects_regional_date_as_local_event():
     }
     with pytest.raises(ValueError, match="Regional rainfall date cannot be promoted"):
         validate_bhayli_evidence(read_json(BHAYLI_EVENT), catalogue)
+
+
+
+def test_project_source_registry_validates_required_independent_sources():
+    registry = read_json(
+        Path(__file__).resolve().parents[2]
+        / "data/validation/independent_validation_sources.json"
+    )
+    assert validate_project_source_register(registry) == []
+
+
+def test_project_source_registry_rejects_missing_required_source():
+    registry = {
+        "sources": [
+            {
+                "source_id": "dghs_facility_registry_bangladesh",
+                "name": "DGHS",
+                "url": "https://example.org/dghs",
+                "status": "excel_export_verified",
+                "independent_of_current_model": True,
+                "validation_use": "Facility identity cross-check",
+            }
+        ]
+    }
+    errors = validate_project_source_register(registry)
+    assert any(
+        "missing required independent source: census_india_vadodara_2011" in error
+        for error in errors
+    )
