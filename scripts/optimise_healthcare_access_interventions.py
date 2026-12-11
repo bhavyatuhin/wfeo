@@ -94,8 +94,17 @@ def route_distribution_from_csv(
                 raise ValueError(
                     f"CSV capped route count must be 2 for origin {node}; got {route_count}."
                 )
-            exact = str(row.get("minimum_cut_witness_is_exact", "")).strip().lower() == "true"
-            status = "exactly_two_edge_disjoint_routes" if exact else "at_least_three_edge_disjoint_routes"
+            exact_value = str(row.get("minimum_cut_witness_is_exact", "")).strip().lower()
+            if exact_value not in {"true", "false"}:
+                raise ValueError(
+                    f"CSV exact-min-cut flag is invalid for origin {node}: {exact_value!r}"
+                )
+            status = (
+                "exactly_two_edge_disjoint_routes"
+                if exact_value == "true" else "at_least_three_edge_disjoint_routes"
+            )
+        elif status != "single_edge_disjoint_route" and status != "co_located_with_healthcare_node":
+            raise ValueError(f"Unknown baseline route redundancy status for origin {node}: {status}")
         statuses[node] = status
         weights[status] += as_float(row.get("population_weight"))
         counts[status] += 1
