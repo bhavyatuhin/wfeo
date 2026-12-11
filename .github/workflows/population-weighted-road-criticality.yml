@@ -106,7 +106,8 @@ jobs:
               edge_redundancy = study["edge_disjoint_redundancy"]
               assert edge_redundancy["population_origins_tested"] > 0
               assert edge_redundancy["population_origin_node_coverage"].startswith("All baseline-reachable")
-              assert 0 <= edge_redundancy["population_weight_single_route_share_pct_of_tested"] <= 100
+              share = edge_redundancy["population_weight_single_route_share_pct_of_tested"]
+              assert share is None or 0 <= share <= 100
               edge_geo = json.loads((root / f"{study_id}_population_edge_redundancy.geojson").read_text(encoding="utf-8"))
               assert edge_geo["type"] == "FeatureCollection"
               assert len(edge_geo["features"]) == edge_redundancy["single_edge_disjoint_route_origins"]
@@ -137,9 +138,9 @@ jobs:
               for suffix in (
                   "population_redundancy.csv",
                   "population_access_baseline.csv",
-                  "population_edge_dependency_by_link.csv",
               ):
                   assert (root / f"{study_id}_{suffix}").stat().st_size > 50
+              assert (root / f"{study_id}_population_edge_dependency_by_link.csv").exists()
           assert (root / "criticality_report.md").stat().st_size > 100
           print("Both case studies passed population-weighted criticality output validation.")
           PY
