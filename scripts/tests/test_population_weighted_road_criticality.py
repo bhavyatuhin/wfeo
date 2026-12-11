@@ -349,6 +349,7 @@ def test_redundancy_aware_criticality_score_has_no_arbitrary_component_weights()
             "access_loss_population_minutes_penalty_60": 100.0,
             "population_newly_unreachable": 0.0,
             "single_route_origin_baseline_path_load_population": 0.0,
+            "population_weighted_baseline_travel_time_min_on_link_path": 5.0,
             "baseline_path_load_population": 5.0,
         },
         {
@@ -357,6 +358,7 @@ def test_redundancy_aware_criticality_score_has_no_arbitrary_component_weights()
             "access_loss_population_minutes_penalty_60": 20.0,
             "population_newly_unreachable": 0.0,
             "single_route_origin_baseline_path_load_population": 90.0,
+            "population_weighted_baseline_travel_time_min_on_link_path": 10.0,
             "baseline_path_load_population": 1.0,
         },
     ]
