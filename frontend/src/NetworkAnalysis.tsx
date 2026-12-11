@@ -183,12 +183,36 @@ type SnapInput = { id: string; point: Point };
 type SnappedPoint = { node: string; distance: number };
 type SnappedGraph = { adjacency: Map<string, Edge[]>; snapped: Map<string, SnappedPoint> };
 
-export function normalizeOsmRoadDirection(edge: Edge, onewayValue: unknown): Edge {
+export function normalizeOsmRoadDirection(
+  edge: Edge,
+  onewayValue: unknown,
+  junctionValue?: unknown,
+): Edge {
   const tag = String(onewayValue ?? '').trim().toLowerCase();
+  const recognizedTags = ['', 'no', '0', 'false', 'yes', '1', 'true', '-1'];
+  const directionalityUnknown = !recognizedTags.includes(tag);
   if (tag === '-1') {
-    return { ...edge, u: edge.v, v: edge.u, coords: [...edge.coords].reverse(), oneway: true };
+    return {
+      ...edge,
+      u: edge.v,
+      v: edge.u,
+      coords: [...edge.coords].reverse(),
+      oneway: true,
+      onewayTag: tag,
+      directionalityUnknown: false,
+    };
   }
-  return { ...edge, oneway: ['yes', '1', 'true'].includes(tag) };
+  const implicitRoundabout = !tag && String(junctionValue ?? '').trim().toLowerCase() === 'roundabout';
+  const oneway = ['yes', '1', 'true'].includes(tag) || implicitRoundabout;
+  return { ...edge, oneway, onewayTag: tag, directionalityUnknown };
+}
+
+function polylineLengthMeters(coordinates: Point[]): number {
+  let length = 0;
+  for (let index = 1; index < coordinates.length; index += 1) {
+    length += haversine(coordinates[index - 1], coordinates[index]);
+  }
+  return length;
 }
 
 export function parseRoadFeatures(features: Feature[]): Edge[] {
@@ -200,6 +224,13 @@ export function parseRoadFeatures(features: Feature[]): Edge[] {
     if (!u || !v || !Array.isArray(coordinates) || coordinates.length < 2 ||
         !coordinates.every((point) => Array.isArray(point) && point.length >= 2 &&
           Number.isFinite(Number(point[0])) && Number.isFinite(Number(point[1])))) return;
+    const geometryLength = polylineLengthMeters(coordinates as Point[]);
+    if (!Number.isFinite(geometryLength) || geometryLength <= 0) return;
+    const declaredLength = Number(properties.length);
+    const length = Number.isFinite(declaredLength) && declaredLength > 0
+      ? declaredLength
+      : geometryLength;
+    if (!Number.isFinite(length) || length <= 0) return;
     const endpointKey = keyFor(u, v);
     const wayId = String(properties.id ?? index);
     const osmType = String(properties.osm_type ?? 'way');
@@ -208,13 +239,13 @@ export function parseRoadFeatures(features: Feature[]): Edge[] {
     const edge = normalizeOsmRoadDirection({
       id: key,
       key, endpointKey, wayId, osmType, onewayTag: String(properties.oneway ?? '').trim().toLowerCase(), u, v,
-      length: Number(properties.length) || haversine(coordinates[0] as Point, coordinates[coordinates.length - 1] as Point),
+      length,
       coords: coordinates as Point[],
       highway,
       name: String(properties.name ?? highway + ' road'),
       speed: speedFor(highway, properties.maxspeed),
       oneway: false,
-    }, properties.oneway);
+    }, properties.oneway, properties.junction);
     edges.push(edge);
   });
   return edges;
