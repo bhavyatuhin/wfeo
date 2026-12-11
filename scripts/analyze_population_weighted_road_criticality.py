@@ -689,7 +689,7 @@ def calculate_edge_disjoint_redundancy(
             "segment and a super-sink connected to each unique mapped healthcare node. Reciprocal "
             "arcs retain one physical segment identity; any directed cut counts that segment once. "
             "Super-sink arcs are non-binding. Flow is capped at two, so the output distinguishes "
-            "one, exactly two when the residual graph proves the cap is exact, and at least two "
+            "one, exactly two when the residual graph proves the cap is exact, and at least three "
             "when the cap is reached before exhaustion."
         ),
         "population_origins_tested": len(rows),
