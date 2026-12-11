@@ -63,6 +63,7 @@ The current web interface supports study-area discovery, mapped context layers (
 |---|---|
 | [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) | Current datasets, results, caveats and next research priorities |\n| [docs/ADMINISTRATIVE_POPULATION_BENCHMARK.md](docs/ADMINISTRATIVE_POPULATION_BENCHMARK.md) | Official BBS/Census India population benchmark protocol and reproducible WorldPop zonal comparison |
 | [docs/DGHS_SAVAR_FACILITY_AGGREGATE_AUDIT.md](docs/DGHS_SAVAR_FACILITY_AGGREGATE_AUDIT.md) | Dated official DGHS Savar facility-type aggregate and spatial-validation limits |
+| [docs/DGHS_OSM_FACILITY_RECONCILIATION.md](docs/DGHS_OSM_FACILITY_RECONCILIATION.md) | Conservative DGHS-to-OSM candidate matching; manual review only |
 | [docs/HEALTHCARE_SERVICE_TAXONOMY.md](docs/HEALTHCARE_SERVICE_TAXONOMY.md) | Shared OSM healthcare service categories and service-specific access metrics |
 | [docs/DATA_GAP_ASSESSMENT_20261207.md](docs/DATA_GAP_ASSESSMENT_20261207.md) | Challenge-aligned data gaps, authoritative source leads and engineering work packages |
 | [docs/FIELD_SURVEY_PROTOCOL.md](docs/FIELD_SURVEY_PROTOCOL.md) | Safe, repeatable drainage, road-crossing and flood-event field evidence collection |

@@ -1,0 +1,71 @@
+# DGHS-to-OSM facility reconciliation workflow
+
+## Purpose
+
+The DGHS Savar organization-summary report provides upazila-wide type counts but no individual coordinates or IDs. This workflow is designed for the detailed DGHS Organization List export once it is acquired. It generates conservative candidate pairs between DGHS records and the committed OSM facility extract.
+
+It does **not** automatically accept matches.
+
+## Required DGHS export fields
+
+The default CSV schema is:
+
+- `facility_id`: stable DGHS registry identifier.
+- `facility_name`, `facility_name_en`, `facility_name_bn`: official name variants where available.
+- `facility_type`: DGHS facility type.
+- `district`, `upazila`: administrative filters.
+- `active_status`: registry status field, preserved but not treated as proof of current operation.
+
+The detailed export may use different headers. The CLI supports field-name overrides. Keep the original downloaded workbook unchanged and record its source URL, filters, retrieval date, file size and SHA-256 before converting a working copy to CSV.
+
+A blank intake header is provided at `data/templates/dghs_facility_export_template.csv`.
+
+## Candidate generation
+
+`scripts/reconcile_dghs_osm_facilities.py`:
+
+1. Filters the DGHS CSV to the exact requested district and upazila.
+2. Classifies OSM features using the shared `facility_taxonomy.py` taxonomy.
+3. Uses exact registry-code tags first where available.
+4. Otherwise considers exact or high-similarity names only when DGHS and OSM service types are compatible.
+5. Excludes generic name-only matches such as a bare “Community Clinic”.
+6. Retains exact-code conflicts with service type or administrative tags for manual review.
+7. Flags multiple candidates and OSM features reused by multiple DGHS records.
+8. Writes a CSV candidate table and JSON audit with SHA-256 hashes of both inputs.
+
+Example after the Savar-filtered DGHS export has been archived:
+
+```bash
+uv run --project backend python scripts/reconcile_dghs_osm_facilities.py \
+  --dghs-csv data/raw/dghs/savar_organization_list.csv \
+  --osm-geojson data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson \
+  --district-value Dhaka \
+  --upazila-value Savar \
+  --output data/processed/savar/healthcare/dghs_osm_reconciliation_v1
+```
+
+For non-default CSV headers, pass `--id-field`, `--name-field`, `--name-en-field`, `--name-bn-field`, `--type-field`, `--district-field`, `--upazila-field` and `--active-field` with the exact export column names.
+
+## Review statuses
+
+- `manual_review_required`: name/type candidate; not verified.
+- `ambiguous_multiple_candidates`: more than one OSM candidate for a DGHS record.
+- `shared_osm_candidate_multiple_registry_records`: an OSM feature is suggested for more than one DGHS record.
+- `manual_type_review_required`: exact registry code exists but the service type is incompatible or unclassified.
+- `exact_code_admin_mismatch_review_required`: exact code candidate conflicts with explicit OSM administrative tags.
+- `unmatched_registry_record`: no candidate in the study-area OSM extract.
+- `excluded_non_care_or_unclassified_type`: no compatible care-service class; review the DGHS type before including it in an accessibility graph.
+
+No status means “verified”. A person must inspect the original DGHS record, OSM tags, locality/address, geometry and service role before promoting a candidate to a reviewed match.
+
+## Important scope limits
+
+- The OSM input is the committed 2 km study-area buffer extract, not a complete Savar Upazila inventory. An unmatched DGHS record may simply lie outside that buffer.
+- OSM administrative tags may be absent. Missing tags are recorded as `not_tagged`, not treated as proof of an administrative match.
+- The tool does not geocode DGHS addresses, verify facility entrances, check opening hours or capacity, or prove public eligibility.
+- DGHS “active” status is not proof that a facility is currently open or capable of emergency care.
+- Diagnostic centres, blood banks, training institutes and ambiguous “Other” records are not interchangeable with hospitals or primary-care facilities.
+
+## Current acquisition status
+
+As of 11 December 2026, the DGHS Savar aggregate summary has been archived, but the detailed Savar-filtered Organization List export has not. The reconciliation tool has synthetic regression tests and is not yet run against real DGHS facility records. No individual DGHS-to-OSM match is claimed.
