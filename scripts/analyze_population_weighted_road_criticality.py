@@ -757,6 +757,9 @@ def add_redundancy_aware_criticality_score(
         "single_route_origin_baseline_path_load_population": [
             row["single_route_origin_baseline_path_load_population"] for row in rows
         ],
+        "population_weighted_baseline_travel_time_min_on_link_path": [
+            row["population_weighted_baseline_travel_time_min_on_link_path"] for row in rows
+        ],
         "baseline_path_load_population": [
             row["baseline_path_load_population"] for row in rows
         ],
@@ -789,6 +792,13 @@ def add_redundancy_aware_criticality_score(
             rows,
             key=lambda row: (-row["population_newly_unreachable"], row["segment_key"]),
         ),
+        "baseline_accessibility_only": sorted(
+            rows,
+            key=lambda row: (
+                -row["population_weighted_baseline_travel_time_min_on_link_path"],
+                row["segment_key"],
+            ),
+        ),
         "baseline_path_load_only": sorted(
             rows,
             key=lambda row: (-row["baseline_path_load_population"], row["segment_key"]),
@@ -800,6 +810,7 @@ def add_redundancy_aware_criticality_score(
             -row["population_newly_unreachable"],
             -row["single_route_origin_baseline_path_load_population"],
             -row["access_loss_population_minutes_penalty_60"],
+            -row["population_weighted_baseline_travel_time_min_on_link_path"],
             -row["baseline_path_load_population"],
             row["segment_key"],
         )
@@ -833,6 +844,10 @@ def add_redundancy_aware_criticality_score(
             score_top10
             & {row["segment_key"] for row in component_orders["newly_unreachable_only"][:10]}
         ),
+        "top_10_overlap_with_baseline_accessibility_only": len(
+            score_top10
+            & {row["segment_key"] for row in component_orders["baseline_accessibility_only"][:10]}
+        ),
         "top_10_overlap_with_baseline_path_load_only": len(
             score_top10
             & {row["segment_key"] for row in component_orders["baseline_path_load_only"][:10]}
@@ -858,12 +873,15 @@ def run_study(study_id: str, cfg: dict[str, str]):
     base_dist, base_paths = routes_to_healthcare(graph)
     base = baseline_metrics(demand, base_dist, base_paths, graph, float(cell_data["population_total"]))
     loads: dict[str, float] = defaultdict(float)
+    baseline_time_loads: dict[str, float] = defaultdict(float)
     load_nodes: dict[str, set[str]] = defaultdict(set)
     for node, pop in demand.items():
         if node in base_paths:
             for edge in chosen_path_edges(graph, base_paths[node]):
-                loads[edge["segment_key"]] += pop
-                load_nodes[edge["segment_key"]].add(node)
+                key = edge["segment_key"]
+                loads[key] += pop
+                baseline_time_loads[key] += pop * base_dist[node]
+                load_nodes[key].add(node)
     candidate_keys = sorted(loads, key=lambda k: (-loads[k], k))[:MAX_CANDIDATES]
     rows = []
     vulnerability = {
@@ -888,6 +906,9 @@ def run_study(study_id: str, cfg: dict[str, str]):
             "speed_source": edge["speed_source"],
             "baseline_path_load_population": loads[key],
             "baseline_path_load_demand_nodes": len(load_nodes[key]),
+            "population_weighted_baseline_travel_time_min_on_link_path": (
+                baseline_time_loads[key] / loads[key] if loads[key] else None
+            ),
             **impact,
         }
         row["access_loss_population_minutes_penalty_30"] = impact["access_loss_population_minutes_penalty_60"] - 30*impact["population_newly_unreachable"]
