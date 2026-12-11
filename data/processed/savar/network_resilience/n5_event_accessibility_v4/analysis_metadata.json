@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-11T13:04:20.199584+00:00",
+  "generated_utc": "2026-12-11T13:10:25.894312+00:00",
   "target_crs": "EPSG:32646",
   "network_buffer_m": 2000,
   "network_geometry_policy": "Complete OSM road geometries intersecting the 2 km metric buffer; no line clipping.",
