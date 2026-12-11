@@ -82,7 +82,7 @@ jobs:
           assert graph["nodes_spread_over_1m"] == 0
           assert graph["oneway_segment_counts"]["unknown"] == graph["unknown_direction_features"]
           assert graph["routable_road_features"] + graph["unknown_direction_features"] + graph["skipped_road_features"] == graph["road_features"]
-          assert graph["unknown_direction_features"] > 0
+          assert graph["unknown_direction_features"] == 67
           assert cells["schema_version"] == 1 and cells["study_area_id"] == "savar"
           assert len(cells["cells"]) == metrics["population_cell_count"]
           assert abs(sum(cell["population"] for cell in cells["cells"]) - metrics["population_estimate_exact_boundary"]) < 0.01
