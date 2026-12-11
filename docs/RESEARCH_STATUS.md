@@ -465,6 +465,8 @@ The new audit script generates data/processed/independent_validation_audit_v1/ J
 ### Administrative population crosswalk update
 BBS 2022 U01 provides union geocodes/population totals for 12 Savar unions, but no project-circle crosswalk or union polygon join is complete. Census India 2011 PCA TV lists Bhayli (OG) Ward 26 under Vadodara Municipal Corporation (location code 24 486 03898 802596 0026, MDDS 519925); the workbook and compatible ward polygon have not been acquired. These are independent aggregate benchmark leads, not a validated comparison with the WorldPop 100 m grid.
 
+A reproducible intake protocol is now documented in `docs/ADMINISTRATIVE_POPULATION_BENCHMARK.md`, with `scripts/compare_admin_population_to_worldpop.py` and synthetic regression tests. The comparison is defined at matching administrative-unit boundaries and reports pixel-centre versus all-touched WorldPop sums, temporal mismatch and input hashes. It deliberately does not allocate administrative totals directly to the project circles. The official BBS tables, Census India workbook and matching boundary geometries remain unacquired; no benchmark result is claimed.
+
 
 ### Bhayli Sentinel-1 catalogue update
 The ASF archive query returned five Sentinel-1A IW GRD scenes intersecting the project boundary (2 July, 14 July, 26 July, 31 August, 12 September 2019), all on the same descending path/frame/polarisation. No acquisition occurred on 31 July, and the first later scene was 31 days afterwards. This is not a usable event-specific pre/post pair for the TP-3/TP-4 report, whose publication date is not an event date. No imagery has been classified.
