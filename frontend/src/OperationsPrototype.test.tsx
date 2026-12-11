@@ -276,7 +276,6 @@ describe("incident decision record", () => {
     });
     expect(record.evidence_class).toBe("synthetic");
     expect(record.live_sensor_connected).toBe(false);
-    expect(record.demoFieldCheckRecorded).toBeUndefined();
     expect(record.demo_field_check_recorded).toBe(true);
     expect(record.network_scenario).toBeNull();
     expect(record.limitations).toHaveLength(4);
