@@ -28,3 +28,6 @@ data/processed/bhayli/engineering/ford_network_accessibility_v2/*.csv -filter -d
 
 # Small agency catalogue reference table; keep reviewable in Git, not Git LFS.
 docs/reference/SAVAR_BWDB_STATION_AVAILABILITY.csv -filter -diff -merge text
+
+# Population-weighted criticality v2 exports are small, directly downloadable review data.
+data/processed/population_weighted_road_criticality_v2/*.csv -filter -diff -merge text
