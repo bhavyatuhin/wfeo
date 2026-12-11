@@ -104,6 +104,27 @@ def test_build_graph_excludes_unknown_direction_but_audits_all_endpoint_ids():
     assert quality["road_class_counts"] == {"residential": 1}
 
 
+def test_build_graph_treats_untagged_roundabout_as_one_way():
+    frame = gpd.GeoDataFrame(
+        [
+            {
+                "u": "a",
+                "v": "b",
+                "id": 3,
+                "oneway": None,
+                "junction": "roundabout",
+                "highway": "residential",
+                "geometry": LineString([(0, 0), (10, 0)]),
+            }
+        ],
+        crs="EPSG:32646",
+    )
+    graph, quality = build_graph(frame)
+    assert graph.has_edge("a", "b")
+    assert not graph.has_edge("b", "a")
+    assert quality["oneway_segment_counts"]["forward"] == 1
+
+
 def test_unknown_direction_endpoint_still_participates_in_node_identity_audit():
     frame = gpd.GeoDataFrame(
         [
