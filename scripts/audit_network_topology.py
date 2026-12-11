@@ -48,7 +48,7 @@ STUDIES = {
         "roads": "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson",
         "facilities": "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson",
         "inventory": "data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json",
-        "population_metrics": "data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json",
+        "population_metrics": "data/processed/bhayli/engineering/population_weighted_access_v2/population_access_metrics.json",
     },
 }
 LEGACY_SAVAR_ROADS = "data/processed/transport_network/savar_roads_enriched.geojson"
@@ -379,6 +379,9 @@ def audit_study(study_id: str, config: dict[str, str]) -> dict[str, Any]:
         },
         "facility_snapping": facility_snap_audit(facilities_m, graph),
         "population_access_context": population_context(population_metrics),
+        "population_access_source": str(population_metrics_path.relative_to(ROOT)),
+        "population_access_analysis_revision": population_metrics.get("analysis_revision"),
+        "population_access_metrics_sha256": sha256_file(population_metrics_path),
         "near_miss_endpoint_candidates": near_miss_endpoint_audit(
             graph,
             roads_m,
@@ -458,7 +461,7 @@ def markdown_report(report: dict[str, Any]) -> str:
         "",
         "## Population-cell snapping context",
         "",
-        "The following values are copied from the committed population-access runs, not recalculated by this audit.",
+        f"The following values are copied from the committed population-access runs, not recalculated by this audit. Savar source: `{savar['population_access_source']}` (revision {savar['population_access_analysis_revision']}); Bhayli source: `{bhayli['population_access_source']}` (revision {bhayli['population_access_analysis_revision']}).",
         "",
         "| Metric | Savar | Bhayli |",
         "|---|---:|---:|",
