@@ -52,6 +52,28 @@ DIAGNOSTIC_TYPES = {
 BLOOD_BANK_TYPES = {"blood bank"}
 NON_CARE_TYPES = {"training institute", "other"}
 
+OUTPUT_FIELDS = (
+    "dghs_facility_id",
+    "dghs_name",
+    "dghs_type",
+    "dghs_district",
+    "dghs_upazila",
+    "dghs_active_status",
+    "osm_feature_id",
+    "osm_name",
+    "osm_category",
+    "osm_amenity",
+    "osm_healthcare",
+    "osm_code_match",
+    "service_type_compatible",
+    "match_method",
+    "name_similarity",
+    "candidate_rank",
+    "candidate_count_for_registry_record",
+    "osm_admin_match",
+    "review_status",
+)
+
 
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -373,14 +395,12 @@ def write_outputs(
     (output_dir / "dghs_osm_facility_match_audit.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
     )
-    fields = list(rows[0]) if rows else []
     with (output_dir / "dghs_osm_facility_match_candidates.csv").open(
         "w", newline="", encoding="utf-8"
     ) as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields)
-        if fields:
-            writer.writeheader()
-            writer.writerows(rows)
+        writer = csv.DictWriter(stream, fieldnames=OUTPUT_FIELDS)
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def main() -> None:
