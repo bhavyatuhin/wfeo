@@ -81,7 +81,7 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
   useEffect(() => {
     let cancelled = false;
     setLoading(true); setError(''); setSummary(null); setGeojson(null); setRedundancyGeojson(null); setEdgeRedundancyGeojson(null);
-    const base = 'data/processed/population_weighted_road_criticality_v1/';
+    const base = 'data/processed/population_weighted_road_criticality_v2/';
     Promise.all([
       fetch(RAW + base + studyId + '_criticality_summary.json'),
       fetch(RAW + base + studyId + '_critical_links.geojson'),
@@ -194,13 +194,13 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
         </div>
         <p className="network-muted">Coverage percentages use the population weight assigned to graph nodes as their denominator ({fmt(summary.demand.population_weight_on_routable_nodes, 0)}). Population weight without a matching graph node ({fmt(summary.demand.population_weight_not_on_graph_nodes, 0)}) is reported separately and is not treated as safely served. The 15/30/60-minute bands are screening thresholds, not official service standards.</p>
         <div className="criticality-downloads">
-          <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_road_link_criticality.csv'} target="_blank" rel="noreferrer">Download ranked road-link CSV</a>
-          <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_redundancy.csv'} target="_blank" rel="noreferrer">Download population redundancy CSV</a>
-          <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_redundancy.geojson'} target="_blank" rel="noreferrer">Download scenario redundancy GeoJSON</a>
-          <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_edge_redundancy.csv'} target="_blank" rel="noreferrer">Download edge-disjoint route CSV</a>
-          <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_edge_redundancy.geojson'} target="_blank" rel="noreferrer">Download single-route origin GeoJSON</a>
-          <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_edge_dependency_by_link.csv'} target="_blank" rel="noreferrer">Download population-to-cut-link CSV</a>
-          <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_access_baseline.csv'} target="_blank" rel="noreferrer">Download population access baseline CSV</a>
+          <a href={RAW + 'data/processed/population_weighted_road_criticality_v2/' + studyId + '_road_link_criticality.csv'} target="_blank" rel="noreferrer">Download ranked road-link CSV</a>
+          <a href={RAW + 'data/processed/population_weighted_road_criticality_v2/' + studyId + '_population_redundancy.csv'} target="_blank" rel="noreferrer">Download population redundancy CSV</a>
+          <a href={RAW + 'data/processed/population_weighted_road_criticality_v2/' + studyId + '_population_redundancy.geojson'} target="_blank" rel="noreferrer">Download scenario redundancy GeoJSON</a>
+          <a href={RAW + 'data/processed/population_weighted_road_criticality_v2/' + studyId + '_population_edge_redundancy.csv'} target="_blank" rel="noreferrer">Download edge-disjoint route CSV</a>
+          <a href={RAW + 'data/processed/population_weighted_road_criticality_v2/' + studyId + '_population_edge_redundancy.geojson'} target="_blank" rel="noreferrer">Download single-route origin GeoJSON</a>
+          <a href={RAW + 'data/processed/population_weighted_road_criticality_v2/' + studyId + '_population_edge_dependency_by_link.csv'} target="_blank" rel="noreferrer">Download population-to-cut-link CSV</a>
+          <a href={RAW + 'data/processed/population_weighted_road_criticality_v2/' + studyId + '_population_access_baseline.csv'} target="_blank" rel="noreferrer">Download population access baseline CSV</a>
         </div>
         <div className="criticality-map-wrap">
           <div className="criticality-map-legend"><span><i className="criticality-rank-1" /> Rank 1–10 links</span><span><i className="criticality-rank-2" /> Rank 11–30 links</span><span><i className="criticality-rank-3" /> Rank 31–100 links</span><span><i className="criticality-origin" /> Scenario-vulnerable origins</span><span><i className="criticality-single-route" /> Only one edge-disjoint healthcare route</span></div>
