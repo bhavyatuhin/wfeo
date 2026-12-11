@@ -154,19 +154,28 @@ def test_baseline_csv_route_count_coercion_distinguishes_exact_two_and_three_plu
             "edge_disjoint_paths_capped_at_2": "1",
             "minimum_cut_witness_is_exact": "True",
         },
+        {
+            "node_id": "e", "population_weight": "4",
+            "route_redundancy_status": "co_located_with_healthcare_node",
+            "edge_disjoint_paths_capped_at_2": "",
+            "minimum_cut_witness_is_exact": "False",
+        },
     ]
     distribution, status = route_distribution_from_csv(
-        rows, {"a": 10, "b": 20, "c": 30, "d": 5}, {"a": 1, "b": 1, "c": 1}
+        rows, {"a": 10, "b": 20, "c": 30, "d": 5, "e": 4},
+        {"a": 1, "b": 1, "c": 1, "e": 0},
     )
     assert status == {
         "a": "exactly_two_edge_disjoint_routes",
         "b": "at_least_three_edge_disjoint_routes",
         "c": "single_edge_disjoint_route",
+        "e": "co_located_with_healthcare_node",
     }
     weights = distribution["population_weight_by_route_class"]
     assert weights["exactly_two_edge_disjoint_routes"] == pytest.approx(10)
     assert weights["at_least_three_edge_disjoint_routes"] == pytest.approx(20)
     assert weights["no_directed_route"] == pytest.approx(5)
+    assert weights["co_located_with_healthcare_node"] == pytest.approx(4)
 
 
 def test_origin_benefits_separate_new_access_from_comparable_time_savings():
