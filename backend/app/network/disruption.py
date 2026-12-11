@@ -548,6 +548,11 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
         (len(component) for component in nx.weakly_connected_components(graph_closed)),
         reverse=True,
     )
+    closed_strong_component_sizes = sorted(
+        (len(component) for component in nx.strongly_connected_components(graph_closed)),
+        reverse=True,
+    )
+    facility_snap_distances = [float(row["facility_snap_distance_m"]) for row in results]
     return {
         "scenario_id": scenario_id,
         "scenario_name": config["name"],
@@ -573,9 +578,32 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
             "largest_weak_component_nodes_after_closure": (
                 closed_weak_component_sizes[0] if closed_weak_component_sizes else 0
             ),
+            "strongly_connected_components_after_closure": len(closed_strong_component_sizes),
+            "largest_strong_component_nodes_after_closure": (
+                closed_strong_component_sizes[0] if closed_strong_component_sizes else 0
+            ),
             "isolated_nodes_after_closure": len(list(nx.isolates(graph_closed))),
+            "zero_in_degree_nodes_after_closure": sum(
+                graph_closed.in_degree(node) == 0 for node in graph_closed
+            ),
+            "zero_out_degree_nodes_after_closure": sum(
+                graph_closed.out_degree(node) == 0 for node in graph_closed
+            ),
         },
         "facility_count": len(results),
+        "facility_snap_summary": {
+            "count": len(facility_snap_distances),
+            "median_m": float(pd.Series(facility_snap_distances).median())
+            if facility_snap_distances
+            else None,
+            "p90_m": float(pd.Series(facility_snap_distances).quantile(0.9))
+            if facility_snap_distances
+            else None,
+            "maximum_m": max(facility_snap_distances) if facility_snap_distances else None,
+            "over_50m": sum(distance > 50 for distance in facility_snap_distances),
+            "over_100m": sum(distance > 100 for distance in facility_snap_distances),
+            "over_250m": sum(distance > 250 for distance in facility_snap_distances),
+        },
         "directions": {
             "origin_to_facility": _direction_summary(results, "origin_to_facility"),
             "facility_to_origin": _direction_summary(results, "facility_to_origin"),
