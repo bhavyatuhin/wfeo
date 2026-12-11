@@ -379,11 +379,17 @@ def run_study(study_id: str, cfg: dict[str, str]):
                 load_nodes[edge["segment_key"]].add(node)
     candidate_keys = sorted(loads, key=lambda k: (-loads[k], k))[:MAX_CANDIDATES]
     rows = []
-    vulnerability = {node: {"tested": 0, "unreachable": 0, "detour": 0} for node in demand}
+    vulnerability = {
+        node: {"tested": 0, "unreachable": 0, "detour": 0}
+        for node in demand
+        if node in base_dist
+    }
     for key in candidate_keys:
         edge = next(data for _, _, _, data in graph.edges(keys=True, data=True) if data["segment_key"] == key)
         impact, node_impacts = evaluate_link(graph, key, demand, base_dist)
         for node, item in node_impacts.items():
+            if node not in vulnerability:
+                continue
             vulnerability[node]["tested"] += 1
             vulnerability[node]["unreachable"] += int(item["newly_unreachable"])
             vulnerability[node]["detour"] += int(not item["newly_unreachable"] and item["added_time_min"] > 5)
