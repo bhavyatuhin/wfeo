@@ -366,9 +366,10 @@ def test_motor_vehicle_access_tags_use_most_specific_value():
     assert access_is_routable({"access": "private", "motor_vehicle": "yes"}) is True
     assert access_is_routable({"access": "yes", "motorcar": "no"}) is False
     assert access_is_routable({"access": "permissive"}) is True
-    assert access_is_routable(
-        {"access": "yes", "access:conditional": "no @ (Mo-Fr 08:00-18:00)"}
-    ) is False
+    assert (
+        access_is_routable({"access": "yes", "access:conditional": "no @ (Mo-Fr 08:00-18:00)"})
+        is False
+    )
     assert access_is_routable({"motor_vehicle:conditional": "no @ (wet)"}) is False
     assert access_is_routable({"motorcar:conditional": "yes @ (destination)"}) is False
     assert access_is_routable({}) is True
@@ -378,15 +379,25 @@ def test_build_graph_excludes_conditional_access_roads_but_audits_endpoints():
     frame = gpd.GeoDataFrame(
         [
             {
-                "u": "a", "v": "b", "id": 20, "oneway": "no", "access": "yes",
-                "access:conditional": "no @ (Mo-Fr 08:00-18:00)", "highway": "service",
+                "u": "a",
+                "v": "b",
+                "id": 20,
+                "oneway": "no",
+                "access": "yes",
+                "access:conditional": "no @ (Mo-Fr 08:00-18:00)",
+                "highway": "service",
                 "geometry": LineString([(0, 0), (10, 0)]),
             },
             {
-                "u": "b", "v": "c", "id": 21, "oneway": "yes", "highway": "residential",
+                "u": "b",
+                "v": "c",
+                "id": 21,
+                "oneway": "yes",
+                "highway": "residential",
                 "geometry": LineString([(10, 0), (20, 0)]),
             },
-        ], crs="EPSG:32646",
+        ],
+        crs="EPSG:32646",
     )
     graph, quality = build_graph(frame)
     assert not graph.has_edge("a", "b")
