@@ -13,6 +13,7 @@ from collections import defaultdict
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -187,7 +188,7 @@ def main() -> None:
             timestamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
             # India local date; the acquisition date is compared to a regional
             # rainfall date only, not to a TP-3/TP-4 event date.
-            local_date = timestamp.astimezone(__import__("zoneinfo").ZoneInfo("Asia/Kolkata")).date()
+            local_date = timestamp.astimezone(ZoneInfo("Asia/Kolkata")).date()
             if local_date == regional_date:
                 event_day_count += 1
     output = {
@@ -204,7 +205,10 @@ def main() -> None:
                 "source_url": "https://timesofindia.indiatimes.com/city/vadodara/after-downpours-deluge-of-woes-in-developing-areas/articleshow/70015980.cms",
                 "report_published_date": "2019-07-01",
                 "event_date": None,
-                "interpretation": "Recurring early-monsoon waterlogging in TP-3/TP-4; no discrete event date.",
+                "interpretation": (
+                    "Recurring early-monsoon waterlogging in TP-3/TP-4; "
+                    "no discrete event date."
+                ),
             },
             "vadodara_regional_rainfall": {
                 "source_url": "https://timesofindia.indiatimes.com/city/vadodara/fast-growing-areas-sink-faster-thanks-to-poor-infra/articleshow/70527443.cms",
