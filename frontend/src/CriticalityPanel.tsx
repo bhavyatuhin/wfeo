@@ -24,6 +24,7 @@ type Summary = {
     road_class_default_speed_factors: Array<{ default_speed_factor: number; top_10_overlap_with_base: number }>;
     unreachable_penalty_top_10_segment_keys: Record<string, string[]>;
   };
+  critical_links: Link[];
   limitations: string[];
   provenance: { source_files: Record<string, { path: string; sha256: string }> };
 };
