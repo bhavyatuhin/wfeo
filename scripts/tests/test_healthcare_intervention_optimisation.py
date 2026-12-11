@@ -179,9 +179,18 @@ def test_origin_benefits_separate_new_access_from_comparable_time_savings():
         },
     )
     assert summary["population_weight_newly_reachable"] == pytest.approx(10.0)
-    assert summary["population_weight_upgraded_from_one_to_two_or_more_routes"] == pytest.approx(20.0)
-    assert summary["population_weighted_time_saved_person_minutes_comparable_reachable_origins"] == pytest.approx(40.0)
-    assert summary["population_weighted_mean_time_reduction_min_among_comparable_improved_origins"] == pytest.approx(2.0)
+    assert (
+        summary["population_weight_upgraded_from_one_to_two_or_more_routes"]
+        == pytest.approx(20.0)
+    )
+    assert (
+        summary["population_weighted_time_saved_person_minutes_comparable_reachable_origins"]
+        == pytest.approx(40.0)
+    )
+    assert (
+        summary["population_weighted_mean_time_reduction_min_among_comparable_improved_origins"]
+        == pytest.approx(2.0)
+    )
     assert next(row for row in rows if row["node_id"] == "new")["travel_time_reduction_min"] is None
 
 
