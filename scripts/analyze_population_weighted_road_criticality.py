@@ -325,6 +325,8 @@ def baseline_metrics(demand, distances, paths, graph, population_total):
         "population_weighted_mean_travel_time_min_reachable_only": sum(t*w for t, w in zip(times, weights, strict=True))/pop_reach if pop_reach else None,
         "population_weighted_median_travel_time_min": wquantile(times, weights, 0.5),
         "population_weighted_p90_travel_time_min": wquantile(times, weights, 0.9),
+        "population_within_5_min": sum(p for n, p in demand.items() if distances.get(n, math.inf) <= 5),
+        "population_within_10_min": sum(p for n, p in demand.items() if distances.get(n, math.inf) <= 10),
         "population_within_15_min": sum(p for n, p in demand.items() if distances.get(n, math.inf) <= 15),
         "population_within_30_min": sum(p for n, p in demand.items() if distances.get(n, math.inf) <= 30),
         "population_within_60_min": sum(p for n, p in demand.items() if distances.get(n, math.inf) <= 60),
@@ -347,7 +349,7 @@ def evaluate_link(graph, key, demand, baseline_distances, baseline_paths, penalt
     weighted_added_distance = 0.0
     distance_over_100m = 0.0
     comparable_distance_population = 0.0
-    reachable_pop = within15 = within30 = within60 = 0.0
+    reachable_pop = within5 = within10 = within15 = within30 = within60 = 0.0
     node_results = {}
     for node, pop in demand.items():
         base, after = baseline_distances.get(node), distances.get(node)
@@ -363,6 +365,10 @@ def evaluate_link(graph, key, demand, baseline_distances, baseline_paths, penalt
                 comparable_distance_population += pop
                 if added_distance > 100:
                     distance_over_100m += pop
+            if after <= 5:
+                within5 += pop
+            if after <= 10:
+                within10 += pop
             if after <= 15:
                 within15 += pop
             if after <= 30:
@@ -408,6 +414,8 @@ def evaluate_link(graph, key, demand, baseline_distances, baseline_paths, penalt
         "population_with_fastest_route_distance_increase_over_100m": distance_over_100m,
         "population_weighted_added_fastest_route_distance_m": weighted_added_distance,
         "population_weighted_mean_travel_time_min_reachable_only": weighted_time/reachable_pop if reachable_pop else None,
+        "population_within_5_min": within5,
+        "population_within_10_min": within10,
         "population_within_15_min": within15,
         "population_within_30_min": within30,
         "population_within_60_min": within60,
@@ -589,7 +597,14 @@ def run_study(study_id: str, cfg: dict[str, str]):
             "nearest_healthcare_travel_time_min": t,
             "fastest_route_distance_m": fastest_route_length(graph, path) if path else None,
             "reachable": t is not None,
-            "access_band": "unreachable" if t is None else "0-15 min" if t <= 15 else "15-30 min" if t <= 30 else "30-60 min" if t <= 60 else "over 60 min",
+            "access_band": (
+                "unreachable" if t is None else
+                "0-5 min" if t <= 5 else
+                "5-10 min" if t <= 10 else
+                "10-15 min" if t <= 15 else
+                "15-30 min" if t <= 30 else
+                "30-60 min" if t <= 60 else "over 60 min"
+            ),
         })
     road_by_index = {int(i): row for i, row in roads.iterrows()}
     features = []
