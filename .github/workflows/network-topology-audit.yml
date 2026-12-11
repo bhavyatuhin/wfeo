@@ -67,7 +67,7 @@ jobs:
               assert study["graph"]["invalid_geometry_features"] == 0
               assert study["graph"]["zero_length_features"] == 0
               assert study["graph"]["skipped_road_features"] == 0
-              assert study["facility_snapping"]["summary"]["snapped_feature_count"] == study["inventory"]["healthcare_feature_count"]
+              assert study["facility_snapping"]["summary"]["features_with_nearest_graph_node"] == study["inventory"]["healthcare_feature_count"]
               for pair in study["near_miss_endpoint_candidates"]["candidate_pairs"]:
                   assert pair["review_only"] is True
                   assert pair["auto_connected"] is False
