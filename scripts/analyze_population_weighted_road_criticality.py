@@ -264,6 +264,19 @@ def aggregate_demand(cells: list[dict[str, Any]], graph: nx.MultiDiGraph):
     return dict(demand), excluded
 
 
+def demand_with_snap_threshold(
+    cells: list[dict[str, Any]], graph: nx.MultiDiGraph, threshold_m: float
+) -> dict[str, float]:
+    selected: dict[str, float] = defaultdict(float)
+    for cell in cells:
+        node = str(cell.get("node_id", ""))
+        population = float(cell.get("population", 0.0))
+        snap = float(cell.get("snap_distance_m", math.inf))
+        if node in graph and population > 0 and math.isfinite(population) and snap <= threshold_m:
+            selected[node] += population
+    return dict(selected)
+
+
 def routes_to_healthcare(graph: nx.MultiDiGraph, weight: str = "time_min"):
     sources = [node for node, attrs in graph.nodes(data=True) if attrs.get("healthcare_source")]
     if not sources:
@@ -491,11 +504,7 @@ def run_study(study_id: str, cfg: dict[str, str]):
     }
     snap_sensitivity = []
     for threshold in SNAP_THRESHOLDS_M:
-        included = {
-            str(c["node_id"]) for c in cell_data["cells"]
-            if float(c.get("snap_distance_m", math.inf)) <= threshold and str(c["node_id"]) in graph
-        }
-        subset = {n: p for n, p in demand.items() if n in included}
+        subset = demand_with_snap_threshold(cell_data["cells"], graph, threshold)
         total = sum(subset.values())
         reachable = sum(p for n, p in subset.items() if n in base_dist)
         snap_sensitivity.append({
