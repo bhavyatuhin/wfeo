@@ -48,6 +48,7 @@ def test_build_graph_respects_oneway_and_reverse_only():
     graph, quality = build_graph(frame)
     assert graph.has_edge("1", "2") and not graph.has_edge("2", "1")
     assert graph.has_edge("3", "2") and not graph.has_edge("2", "3")
+    assert route_result(graph, "2", "1")["status"] == "unreachable"
     assert quality["weakly_connected_components"] == 1
     assert quality["isolated_nodes"] == 0
     assert quality["oneway_segment_counts"] == {"forward": 1, "reverse": 1, "both": 0}
@@ -93,7 +94,10 @@ def test_real_savar_scenario_uses_corrected_buffered_network():
     assert result["graph"]["nodes_spread_over_1m"] == 0
     assert result["graph"]["weakly_connected_components"] >= 1
     assert result["graph"]["isolated_nodes"] == 0
-    assert result["graph"]["strongly_connected_components"] >= result["graph"]["weakly_connected_components"]
+    assert (
+        result["graph"]["strongly_connected_components"]
+        >= result["graph"]["weakly_connected_components"]
+    )
     assert result["facility_snap_summary"]["count"] == 98
     assert result["input_paths"]["roads"] == (
         "processed/savar/transport_network/savar_roads_buffer_2km.geojson"
@@ -234,3 +238,18 @@ def test_route_geometry_rejects_large_endpoint_mismatch():
         assert "more than 1.0 m" in str(error)
     else:
         raise AssertionError("Expected a large route geometry mismatch to fail")
+
+
+def test_route_selects_alternative_path_after_closure():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("a", "b", length_m=10.0, segment_key="closed")
+    graph.add_edge("b", "c", length_m=10.0, segment_key="second")
+    graph.add_edge("a", "d", length_m=15.0, segment_key="alt-one")
+    graph.add_edge("d", "c", length_m=15.0, segment_key="alt-two")
+    baseline = route_result(graph, "a", "c")
+    assert baseline["distance_m"] == 20.0
+    closed = graph.copy()
+    closed.remove_edge("a", "b", 0)
+    disrupted = route_result(closed, "a", "c")
+    assert disrupted["status"] == "reachable"
+    assert disrupted["distance_m"] == 30.0
