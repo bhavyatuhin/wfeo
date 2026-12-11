@@ -52,10 +52,10 @@ async function openOperations(studyId) {
   await workspace.waitFor({ state: 'visible' });
   await page.waitForFunction(() => {
     const status = document.querySelector('.network-status')?.textContent ?? '';
-    return /ROAD LINKS$/.test(status) || status === 'DATA ERROR';
+    return /^[0-9,]+ ROUTABLE LINKS(?: · [0-9,]+ DIRECTION-UNKNOWN EXCLUDED)?$/.test(status) || status === 'DATA ERROR';
   }, undefined, { timeout: 180_000 });
   const status = await workspace.locator('.network-status').textContent();
-  assert.match(status ?? '', /ROAD LINKS$/, `${studyId}: network data did not load: ${status}`);
+  assert.match(status ?? '', /^[0-9,]+ ROUTABLE LINKS(?: · [0-9,]+ DIRECTION-UNKNOWN EXCLUDED)?$/, `${studyId}: network data did not load: ${status}`);
   await workspace.locator('.network-population').waitFor({ state: 'visible' });
   await workspace.getByText(/Live recalculation from [1-9][0-9,]* boundary-weighted population cells/i).waitFor({ state: 'visible', timeout: 60_000 });
   await workspace.locator('.network-matrix tbody tr').first().waitFor({ state: 'visible' });
