@@ -120,7 +120,6 @@ def search_window(name: str, window: dict[str, str], wkt: str) -> dict[str, Any]
             "bytes": properties.get("bytes"),
             "md5sum": properties.get("md5sum"),
             "download_url": properties.get("url"),
-            "geometry": feature.get("geometry"),
         })
     return {
         "window_name": name,
