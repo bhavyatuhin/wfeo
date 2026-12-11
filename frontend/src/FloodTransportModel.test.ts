@@ -80,3 +80,19 @@ describe('depth-adjusted time-dependent routing', () => {
     expect(speedAtStandingWaterDepth(80, 30).flowVelocityStatus).toBe('not-modelled');
   });
 });
+
+
+describe("edgeTravelTimeMinutes input validation", () => {
+  it.each([
+    { length: 0, speed: 30 },
+    { length: -1, speed: 30 },
+    { length: Number.NaN, speed: 30 },
+    { length: 100, speed: 0 },
+    { length: 100, speed: -5 },
+    { length: 100, speed: Number.POSITIVE_INFINITY },
+  ])("rejects invalid edge length/speed: $length m at $speed km/h", ({ length, speed }) => {
+    expect(() =>
+      edgeTravelTimeMinutes({ key: "bad", length, speed }, new Map()),
+    ).toThrow(RangeError);
+  });
+});
