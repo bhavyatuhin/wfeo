@@ -10,7 +10,7 @@ import hashlib
 import json
 import math
 import re
-from collections import defaultdict
+from collections import defaultdict, deque
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -467,27 +467,58 @@ def make_redundancy_geojson(
 def build_road_capacity_graph(
     graph: nx.MultiDiGraph, facility_nodes: dict[str, str]
 ) -> tuple[nx.DiGraph, str]:
-    """Collapse parallel directed physical segments into integer edge capacities."""
+    """Build a directed physical-segment capacity graph for edge-disjoint routes.
+
+    Each distinct physical segment contributes one unit to a directed cut. A
+    bidirectional segment is represented by reciprocal arcs with the same
+    segment identity; any s-t cut crosses it in only one direction. Parallel
+    OSM segments remain separate capacity units. Capacities are topological
+    unit capacities, not measured vehicle or road throughput.
+    """
     segments_by_direction: dict[tuple[str, str], set[str]] = defaultdict(set)
     for u, v, _key, data in graph.edges(keys=True, data=True):
-        segments_by_direction[(str(u), str(v))].add(str(data["segment_key"]))
+        segment_key = str(data.get("segment_key", "")).strip()
+        if not segment_key:
+            raise ValueError("Every routable physical road edge must have a segment_key.")
+        segments_by_direction[(str(u), str(v))].add(segment_key)
+
     capacity_graph = nx.DiGraph()
     for (u, v), segment_keys in segments_by_direction.items():
-        capacity_graph.add_edge(u, v, capacity=len(segment_keys))
+        # A cut counts only arcs leaving its source side. For a bidirectional
+        # physical segment, the reverse arc is the same road identity, not a
+        # second independent road; exactly one orientation crosses any cut.
+        capacity_graph.add_edge(
+            u, v,
+            capacity=len(segment_keys),
+            segment_keys=tuple(sorted(segment_keys)),
+            edge_type="physical_road_segments",
+        )
     sink = "__raccess_healthcare_super_sink__"
     if sink in capacity_graph:
         raise ValueError("Reserved healthcare super-sink ID collides with a road node.")
     for node in set(facility_nodes.values()):
-        capacity_graph.add_edge(node, sink, capacity=2)
+        # The analysis only asks whether at least two independent road routes
+        # exist. A capacity of two avoids inventing facility service capacity.
+        capacity_graph.add_edge(
+            str(node), sink, capacity=2, edge_type="healthcare_destination"
+        )
     return capacity_graph, sink
 
 
-def edge_disjoint_route_count(
+def edge_disjoint_route_analysis(
     capacity_graph: nx.DiGraph, origin: str, sink: str, cutoff: int = 2
-) -> int:
-    """Count directed physical-edge-disjoint paths, capped at the requested cutoff."""
+) -> tuple[int, str | None]:
+    """Return directed physical-edge connectivity capped at cutoff and its 1-edge cut.
+
+    Edmonds-Karp is used as the explicit augmenting-path max-flow algorithm.
+    When the capped flow is exactly one, the residual reachable set exposes
+    the unique unit-capacity physical-segment cut separating origin from all
+    mapped healthcare destinations.
+    """
+    if cutoff < 1:
+        raise ValueError("The edge-disjoint route cutoff must be at least one.")
     if origin not in capacity_graph or sink not in capacity_graph:
-        return 0
+        return 0, None
     residual = nx.algorithms.flow.edmonds_karp(
         capacity_graph,
         origin,
@@ -495,7 +526,44 @@ def edge_disjoint_route_count(
         capacity="capacity",
         cutoff=cutoff,
     )
-    return min(cutoff, int(round(residual.graph.get("flow_value", 0.0))))
+    flow_value = min(cutoff, int(round(residual.graph.get("flow_value", 0.0))))
+    if flow_value != 1:
+        return flow_value, None
+
+    reachable = {origin}
+    queue = deque([origin])
+    while queue:
+        node = queue.popleft()
+        for neighbour, data in residual[node].items():
+            residual_capacity = float(data.get("capacity", 0.0)) - float(data.get("flow", 0.0))
+            if residual_capacity > 1e-12 and neighbour not in reachable:
+                reachable.add(neighbour)
+                queue.append(neighbour)
+
+    cut_segment_keys = []
+    for u, v, data in capacity_graph.edges(data=True):
+        if (
+            u in reachable
+            and v not in reachable
+            and data.get("edge_type") == "physical_road_segments"
+            and int(data.get("capacity", 0)) == 1
+        ):
+            keys = tuple(data.get("segment_keys", ()))
+            if len(keys) != 1:
+                raise ValueError("A unit physical-road cut must identify exactly one segment.")
+            cut_segment_keys.append(keys[0])
+    if len(cut_segment_keys) != 1:
+        raise ValueError(
+            "A one-route origin did not yield exactly one physical-segment minimum cut."
+        )
+    return flow_value, cut_segment_keys[0]
+
+
+def edge_disjoint_route_count(
+    capacity_graph: nx.DiGraph, origin: str, sink: str, cutoff: int = 2
+) -> int:
+    """Count directed physical-edge-disjoint routes, capped at cutoff."""
+    return edge_disjoint_route_analysis(capacity_graph, origin, sink, cutoff)[0]
 
 
 def calculate_edge_disjoint_redundancy(
@@ -503,33 +571,26 @@ def calculate_edge_disjoint_redundancy(
     facility_nodes: dict[str, str],
     demand: dict[str, float],
     baseline_distances: dict[str, float],
-    scenario_redundancy_rows: list[dict[str, Any]],
     metric_crs: str,
-    sample_limit: int = 100,
-) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
-    """Exact two-route screening for top-demand and scenario-vulnerable origins."""
+) -> tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any], list[dict[str, Any]]]:
+    """Calculate exact 1-vs-2+ edge-disjoint route status for every reachable demand node."""
     capacity_graph, sink = build_road_capacity_graph(graph, facility_nodes)
     healthcare_nodes = set(facility_nodes.values())
-    top_demand_nodes = sorted(
+    reachable_nodes = sorted(
         (node for node in demand if node in baseline_distances),
         key=lambda node: (-demand[node], node),
-    )[:sample_limit]
-    scenario_vulnerable_nodes = [
-        row["node_id"]
-        for row in scenario_redundancy_rows
-        if row["tested_failure_tolerance_share_pct"] < 100.0
-    ]
-    selected_nodes = set(top_demand_nodes) | set(scenario_vulnerable_nodes)
+    )
     transformer = Transformer.from_crs(metric_crs, "EPSG:4326", always_xy=True)
     rows = []
-    for node in sorted(selected_nodes, key=lambda item: (-demand.get(item, 0.0), item)):
-        if node not in demand or node not in baseline_distances:
-            continue
+    for node in reachable_nodes:
+        cut_segment_key = None
         if node in healthcare_nodes:
             path_count = None
             status = "co_located_with_healthcare_node"
         else:
-            path_count = edge_disjoint_route_count(capacity_graph, node, sink, cutoff=2)
+            path_count, cut_segment_key = edge_disjoint_route_analysis(
+                capacity_graph, node, sink, cutoff=2
+            )
             if path_count < 1:
                 raise ValueError(
                     f"Baseline-reachable demand node {node} has no edge-disjoint route to healthcare."
@@ -548,9 +609,11 @@ def calculate_edge_disjoint_redundancy(
             "edge_disjoint_paths_capped_at_2": path_count,
             "has_two_edge_disjoint_routes": path_count >= 2 if path_count is not None else None,
             "route_redundancy_status": status,
+            "single_route_cut_segment_key": cut_segment_key,
             "longitude": longitude,
             "latitude": latitude,
         })
+
     single_route_rows = [
         row for row in rows if row["route_redundancy_status"] == "single_edge_disjoint_route"
     ]
@@ -569,16 +632,63 @@ def calculate_edge_disjoint_redundancy(
             for row in single_route_rows
         ],
     }
+    dependencies: dict[str, dict[str, float]] = defaultdict(
+        lambda: {"population_weight": 0.0, "origin_node_count": 0.0, "weighted_baseline_time": 0.0}
+    )
+    for row in single_route_rows:
+        key = row["single_route_cut_segment_key"]
+        item = dependencies[key]
+        item["population_weight"] += row["population_weight"]
+        item["origin_node_count"] += 1
+        item["weighted_baseline_time"] += (
+            row["population_weight"] * row["nearest_healthcare_travel_time_min"]
+        )
+    link_dependency_rows = [
+        {
+            "segment_key": key,
+            "population_weight_with_single_edge_cut": values["population_weight"],
+            "origin_node_count_with_single_edge_cut": int(values["origin_node_count"]),
+            "population_weighted_mean_baseline_travel_time_min": (
+                values["weighted_baseline_time"] / values["population_weight"]
+                if values["population_weight"] else None
+            ),
+            "interpretation": (
+                "Population weight at origins whose minimum directed physical-road cut "
+                "to all mapped healthcare nodes is this single segment."
+            ),
+        }
+        for key, values in dependencies.items()
+    ]
+    link_dependency_rows.sort(
+        key=lambda row: (-row["population_weight_with_single_edge_cut"], row["segment_key"])
+    )
+
     tested_population = sum(row["population_weight"] for row in rows)
     single_route_population = sum(row["population_weight"] for row in single_route_rows)
+    two_route_population = sum(
+        row["population_weight"]
+        for row in rows
+        if row["route_redundancy_status"] == "two_or_more_edge_disjoint_routes"
+    )
+    colocated_population = sum(
+        row["population_weight"]
+        for row in rows
+        if row["route_redundancy_status"] == "co_located_with_healthcare_node"
+    )
+    baseline_unreachable_nodes = [node for node in demand if node not in baseline_distances]
+    baseline_unreachable_population = sum(demand[node] for node in baseline_unreachable_nodes)
     summary = {
         "method": (
-            "Directed maximum-flow calculation with unit capacity per physical road segment "
-            "and a super-sink connected to every mapped healthcare node. Flow is capped at two. "
-            "Tests the top population-weighted 100 baseline-reachable demand nodes plus all "
-            "origins flagged by the independent single-link disruption screen."
+            "Edmonds-Karp directed maximum flow with one unit per distinct physical OSM road "
+            "segment and a super-sink connected to each unique mapped healthcare node. Reciprocal "
+            "arcs retain one physical segment identity; any directed cut counts that segment once. "
+            "Flow is capped at two, so the output distinguishes one route from at least two, not "
+            "the exact count above two."
         ),
         "population_origins_tested": len(rows),
+        "population_origin_node_coverage": "All baseline-reachable demand graph nodes; WorldPop cells assigned to the same road node are aggregated.",
+        "baseline_unreachable_population_origin_nodes_excluded": len(baseline_unreachable_nodes),
+        "baseline_unreachable_population_weight_excluded": baseline_unreachable_population,
         "single_edge_disjoint_route_origins": len(single_route_rows),
         "two_or_more_edge_disjoint_route_origins": sum(
             row["route_redundancy_status"] == "two_or_more_edge_disjoint_routes"
@@ -590,14 +700,24 @@ def calculate_edge_disjoint_redundancy(
         ),
         "population_weight_tested": tested_population,
         "population_weight_with_only_one_edge_disjoint_route": single_route_population,
+        "population_weight_single_route_share_pct_of_tested": (
+            100 * single_route_population / tested_population if tested_population else None
+        ),
+        "population_weight_with_two_or_more_edge_disjoint_routes": two_route_population,
+        "population_weight_co_located_with_healthcare_node": colocated_population,
+        "single_route_cut_physical_segment_count": len(link_dependency_rows),
+        "population_weight_assigned_to_single_segment_cuts": sum(
+            row["population_weight_with_single_edge_cut"] for row in link_dependency_rows
+        ),
         "interpretation": (
-            "This is an exact edge-disjoint path count capped at two for the sampled origins, "
-            "within the directed OSM graph. It does not prove road passability, facility capacity, "
-            "or independence from shared junctions, bridges, hazards or other common-mode failures."
+            "All baseline-reachable population-origin graph nodes are tested. A one-route result "
+            "has an identified single physical-segment minimum cut; a two-or-more result is capped "
+            "at two. This is topological road-edge redundancy, not vertex-disjoint routing, road "
+            "throughput, passability, facility capacity, or independence from shared junctions, "
+            "bridges, hazards or other common-mode failures."
         ),
     }
-    return summary, rows, geojson
-
+    return summary, rows, geojson, link_dependency_rows
 
 def run_study(study_id: str, cfg: dict[str, str]):
     files = {k: ROOT / v for k, v in cfg.items() if k != "crs"}
