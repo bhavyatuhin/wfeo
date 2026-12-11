@@ -231,6 +231,7 @@ export default function InterventionPanel({ studyId }: { studyId: 'savar' | 'bha
         <div className="intervention-ranking">
           <div className="network-card-title"><div><span>COST-INDEPENDENT PRIORITY</span><h3>Intervention comparison</h3></div><small>Pareto front · no additive weights</small></div>
           {ranked.length === 0 && <p className="network-muted">No candidate intervention produced a measurable scenario under the current geographic screen. This does not establish that no feasible intervention exists.</p>}
+          <p className="network-muted">* Reachable-only means can have different population denominators before and after. Comparable person-minutes saved uses only origins reachable in both states.</p>
           {ranked.map((item) => {
             const b = item.benefits;
             const delta = b.change_in_population_weighted_mean_travel_time_min;
@@ -243,13 +244,14 @@ export default function InterventionPanel({ studyId }: { studyId: 'savar' | 'bha
                 </div>
                 <small className="intervention-scenario-id">{item.scenario_id}</small>
                 <div className="intervention-stats">
-                  <span>Mean travel-time change <b>{delta === null ? '—' : (delta <= 0 ? '−' : '+') + fmt(Math.abs(delta), 3) + ' min'}</b></span>
+                  <span>Reachable-only mean change* <b>{delta === null ? '—' : (delta <= 0 ? '−' : '+') + fmt(Math.abs(delta), 3) + ' min'}</b></span>
                   <span>Population benefiting <b>{fmt(b.population_weight_benefiting_with_new_route_or_faster_access, 0)}</b></span>
                 <span>Newly reachable <b>{fmt(b.population_weight_newly_reachable, 0)}</b></span>
                 <span>Change in reachable population <b>{fmt(b.change_in_reachable_population_weight, 0)}</b></span>
                 <span>After mean travel time <b>{fmt(item.intervention_access.population_weighted_mean_travel_time_min_reachable_only, 3)} min</b></span>
                   <span>One-route population upgraded <b>{fmt(b.population_weight_upgraded_from_one_to_two_or_more_routes, 0)}</b></span>
                   <span>Comparable person-minutes saved <b>{fmt(b.population_weighted_time_saved_person_minutes_comparable_reachable_origins, 0)}</b></span>
+                <span>Mean reduction among improved comparable origins <b>{fmt(b.population_weighted_mean_time_reduction_min_among_comparable_improved_origins, 3)} min</b></span>
                   <span>Stress-test access-loss reduction <b>{fmt(b.reduction_in_top_link_disruption_access_loss_person_minutes, 0)} person-min</b></span>
                   <span>Stress-test newly unreachable reduction <b>{fmt(b.reduction_in_top_link_disruption_newly_unreachable_population, 0)}</b></span>
                 </div>
