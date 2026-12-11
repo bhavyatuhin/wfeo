@@ -13,8 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from analyze_population_weighted_road_criticality import (  # noqa: E402
     baseline_metrics,
     build_graph,
-    direction_for,
     demand_with_snap_threshold,
+    direction_for,
     evaluate_link,
     make_redundancy_geojson,
     parse_maxspeed_kmh,
