@@ -1,0 +1,110 @@
+{
+  "type": "FeatureCollection",
+  "name": "bhayli_modelled_alternative_routes",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            73.1359783,
+            22.30586
+          ],
+          [
+            73.1372,
+            22.305485299999997
+          ],
+          [
+            73.1372,
+            22.3054853
+          ],
+          [
+            73.1372309,
+            22.3054927
+          ],
+          [
+            73.1372483,
+            22.3055138
+          ],
+          [
+            73.1372604,
+            22.3057471
+          ],
+          [
+            73.1372751,
+            22.3057669
+          ],
+          [
+            73.137302,
+            22.3057768
+          ],
+          [
+            73.1375267,
+            22.3057758
+          ],
+          [
+            73.1376251,
+            22.3057768
+          ],
+          [
+            73.1378907,
+            22.305779
+          ],
+          [
+            73.1381106,
+            22.3057814
+          ],
+          [
+            73.138245,
+            22.3057829
+          ],
+          [
+            73.1382163,
+            22.3059218
+          ],
+          [
+            73.1382889,
+            22.3059534
+          ],
+          [
+            73.1384395,
+            22.3053819
+          ]
+        ]
+      },
+      "properties": {
+        "scenario_id": "connector:8575676508:8523150193",
+        "origin_node": "8575676508",
+        "population_weight": 220.19361317621244,
+        "route_time_min": 0.8798483338046135,
+        "route_type": "Modelled alternative route avoiding baseline fastest-path road segments",
+        "not_observed": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            73.1352004,
+            22.2910496
+          ],
+          [
+            73.134554,
+            22.2911364
+          ]
+        ]
+      },
+      "properties": {
+        "scenario_id": "connector:8577336954:8527105015",
+        "origin_node": "8577336954",
+        "population_weight": 185.8939300030847,
+        "route_time_min": 0.20191573101494445,
+        "route_type": "Modelled alternative route avoiding baseline fastest-path road segments",
+        "not_observed": true
+      }
+    }
+  ]
+}

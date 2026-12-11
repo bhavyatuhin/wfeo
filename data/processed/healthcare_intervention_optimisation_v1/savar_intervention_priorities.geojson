@@ -1,0 +1,151 @@
+{
+  "type": "FeatureCollection",
+  "name": "savar_intervention_priorities",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            90.2706563,
+            23.8527837
+          ],
+          [
+            90.2704136,
+            23.853529499999993
+          ]
+        ]
+      },
+      "properties": {
+        "scenario_id": "connector:5623765646:5623709182",
+        "intervention_type": "hypothetical_bidirectional_connector",
+        "hypothetical": true,
+        "length_m": 86.2702512626439,
+        "origin_node": "5623765646",
+        "anchor_node": "5623709182",
+        "origin_population_weight": 957.088606118975,
+        "benefit_population_weight": 1502.0373762606596,
+        "route_upgraded_population_weight": 957.088606118975,
+        "travel_time_saved_person_minutes": 0.0,
+        "note": "Straight-line modelled candidate between existing OSM graph nodes; not an observed road alignment or engineered proposal."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            90.2558249,
+            23.85201839999999
+          ],
+          [
+            90.2547589,
+            23.8519521
+          ]
+        ]
+      },
+      "properties": {
+        "scenario_id": "connector:12033755460:5619406372",
+        "intervention_type": "hypothetical_bidirectional_connector",
+        "hypothetical": true,
+        "length_m": 108.90062914696296,
+        "origin_node": "12033755460",
+        "anchor_node": "5619406372",
+        "origin_population_weight": 808.1997534950963,
+        "benefit_population_weight": 1352.591421975327,
+        "route_upgraded_population_weight": 808.1997534950963,
+        "travel_time_saved_person_minutes": 0.0,
+        "note": "Straight-line modelled candidate between existing OSM graph nodes; not an observed road alignment or engineered proposal."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            90.2458508,
+            23.8450372
+          ],
+          [
+            90.2458452,
+            23.8451773
+          ]
+        ]
+      },
+      "properties": {
+        "scenario_id": "speed-upgrade:586781595:5606229562:5606229561:4668",
+        "intervention_type": "hypothetical_existing_link_speed_improvement",
+        "hypothetical": true,
+        "segment_key": "586781595:5606229562:5606229561:4668",
+        "length_m": 15.536282745391569,
+        "speed_improvement_factor": 1.25,
+        "benefit_population_weight": 15531.261802708836,
+        "route_upgraded_population_weight": 0.0,
+        "travel_time_saved_person_minutes": 115.82307588460272,
+        "reduction_in_disruption_access_loss_person_minutes": 0.0,
+        "note": "Assumed operating-speed improvement on an existing mapped road link; not a measured speed change."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            90.2458683,
+            23.8449315
+          ],
+          [
+            90.2458508,
+            23.8450372
+          ]
+        ]
+      },
+      "properties": {
+        "scenario_id": "speed-upgrade:586781595:5606229563:5606229562:4667",
+        "intervention_type": "hypothetical_existing_link_speed_improvement",
+        "hypothetical": true,
+        "segment_key": "586781595:5606229563:5606229562:4667",
+        "length_m": 11.848651080928034,
+        "speed_improvement_factor": 1.25,
+        "benefit_population_weight": 15531.261802708836,
+        "route_upgraded_population_weight": 0.0,
+        "travel_time_saved_person_minutes": 88.33176093448505,
+        "reduction_in_disruption_access_loss_person_minutes": 0.0,
+        "note": "Assumed operating-speed improvement on an existing mapped road link; not a measured speed change."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            90.2459521,
+            23.8447805
+          ],
+          [
+            90.2458683,
+            23.8449315
+          ]
+        ]
+      },
+      "properties": {
+        "scenario_id": "speed-upgrade:586781595:5606229564:5606229563:4666",
+        "intervention_type": "hypothetical_existing_link_speed_improvement",
+        "hypothetical": true,
+        "segment_key": "586781595:5606229564:5606229563:4666",
+        "length_m": 18.78779133506388,
+        "speed_improvement_factor": 1.25,
+        "benefit_population_weight": 15531.261802708836,
+        "route_upgraded_population_weight": 0.0,
+        "travel_time_saved_person_minutes": 140.0630908413796,
+        "reduction_in_disruption_access_loss_person_minutes": 0.0,
+        "note": "Assumed operating-speed improvement on an existing mapped road link; not a measured speed change."
+      }
+    }
+  ]
+}

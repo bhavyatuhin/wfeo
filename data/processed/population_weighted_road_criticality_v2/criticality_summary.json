@@ -1,14 +1,14 @@
 {
   "schema_version": 2,
   "analysis_version": "population-weighted-road-criticality-v2",
-  "generated_utc": "2026-12-11T09:48:55.211263+00:00",
+  "generated_utc": "2026-12-11T11:27:39.490997+00:00",
   "studies": {
     "savar": {
       "schema_version": 2,
       "analysis_version": "population-weighted-road-criticality-v2",
       "study_id": "savar",
       "study_area": "Savar, Dhaka, Bangladesh",
-      "generated_utc": "2026-12-11T09:44:23.207089+00:00",
+      "generated_utc": "2026-12-11T11:23:13.858765+00:00",
       "scenario_type": "hypothetical_single_physical_road_link_disruption",
       "network": {
         "physical_road_features": 13993,
@@ -8194,7 +8194,7 @@
       "analysis_version": "population-weighted-road-criticality-v2",
       "study_id": "bhayli",
       "study_area": "Bhayli, Vadodara, India",
-      "generated_utc": "2026-12-11T09:48:55.043668+00:00",
+      "generated_utc": "2026-12-11T11:27:39.323803+00:00",
       "scenario_type": "hypothetical_single_physical_road_link_disruption",
       "network": {
         "physical_road_features": 23302,

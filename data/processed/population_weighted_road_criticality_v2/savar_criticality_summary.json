@@ -3,7 +3,7 @@
   "analysis_version": "population-weighted-road-criticality-v2",
   "study_id": "savar",
   "study_area": "Savar, Dhaka, Bangladesh",
-  "generated_utc": "2026-12-11T09:44:23.207089+00:00",
+  "generated_utc": "2026-12-11T11:23:13.858765+00:00",
   "scenario_type": "hypothetical_single_physical_road_link_disruption",
   "network": {
     "physical_road_features": 13993,

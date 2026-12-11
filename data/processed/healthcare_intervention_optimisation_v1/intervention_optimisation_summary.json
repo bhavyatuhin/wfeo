@@ -1,0 +1,2256 @@
+{
+  "schema_version": 1,
+  "analysis_version": "healthcare-intervention-optimisation-v1",
+  "generated_utc": "2026-12-11T11:43:13.005610+00:00",
+  "studies": {
+    "savar": {
+      "schema_version": 1,
+      "analysis_version": "healthcare-intervention-optimisation-v1",
+      "study_id": "savar",
+      "study_area": "Savar, Dhaka, Bangladesh",
+      "generated_utc": "2026-12-11T11:33:48.568171+00:00",
+      "baseline_access": {
+        "population_weight_on_graph_nodes": 362679.87000000017,
+        "population_with_directed_healthcare_route": 362598.39138922235,
+        "population_without_directed_healthcare_route": 81.47861077782,
+        "reachable_share_pct_of_graph_node_population": 99.97753428918517,
+        "population_weighted_mean_travel_time_min_reachable_only": 1.4927783341870116,
+        "population_weighted_median_travel_time_min": 1.3368099196480492,
+        "population_weighted_p90_travel_time_min": 2.97260977932867,
+        "population_weighted_total_travel_time_person_min_reachable_only": 541279.0226768934
+      },
+      "baseline_route_distribution": {
+        "origin_node_counts": {
+          "co_located_with_healthcare_node": 29,
+          "single_edge_disjoint_route": 372,
+          "exactly_two_edge_disjoint_routes": 954,
+          "at_least_three_edge_disjoint_routes": 146,
+          "no_directed_route": 4
+        },
+        "population_weight_by_route_class": {
+          "co_located_with_healthcare_node": 9577.000138492764,
+          "single_edge_disjoint_route": 76875.38424931344,
+          "exactly_two_edge_disjoint_routes": 239980.0675870912,
+          "at_least_three_edge_disjoint_routes": 36165.939414325265,
+          "no_directed_route": 81.47861077785069
+        },
+        "single_route_population_weight": 76875.38424931344,
+        "two_or_more_route_population_weight": 276146.00700141647,
+        "exactly_two_route_population_weight": 239980.0675870912,
+        "three_or_more_route_population_weight": 36165.939414325265,
+        "co_located_healthcare_population_weight": 9577.000138492764,
+        "no_directed_route_population_weight": 81.47861077785069,
+        "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+      },
+      "baseline_modelled_population_weight_not_on_graph_nodes": 0,
+      "baseline_critical_link_disruption_stress_test": [
+        {
+          "segment_key": "23747531:5623758734:5627921336:8",
+          "baseline_access_loss_person_minutes": 51892.92905907944,
+          "baseline_newly_unreachable_population": 0.0
+        },
+        {
+          "segment_key": "23747531:5624248651:257203011:22",
+          "baseline_access_loss_person_minutes": 124560.49951336454,
+          "baseline_newly_unreachable_population": 0.0
+        },
+        {
+          "segment_key": "23747531:5627921336:5624248654:9",
+          "baseline_access_loss_person_minutes": 14428.534930059983,
+          "baseline_newly_unreachable_population": 0.0
+        },
+        {
+          "segment_key": "23747531:257203011:5623758730:23",
+          "baseline_access_loss_person_minutes": 121700.5434227188,
+          "baseline_newly_unreachable_population": 0.0
+        },
+        {
+          "segment_key": "23747531:5624248654:5624311241:10",
+          "baseline_access_loss_person_minutes": 13563.187091441094,
+          "baseline_newly_unreachable_population": 0.0
+        }
+      ],
+      "interventions": [
+        {
+          "scenario_id": "connector:5623765646:5623709182",
+          "intervention_type": "hypothetical_bidirectional_connector",
+          "assumptions": {
+            "origin_node": "5623765646",
+            "anchor_node": "5623709182",
+            "connector_length_m": 86.2702512626439,
+            "assumed_speed_kmh": 20.0,
+            "directionality": "bidirectional model assumption",
+            "candidate_endpoints_are_existing_osm_graph_nodes": true,
+            "straight_line_alignment_only": true,
+            "max_candidate_length_m": 200.0,
+            "origin_baseline_route_status": "single_edge_disjoint_route",
+            "anchor_baseline_route_status": "exactly_two_edge_disjoint_routes"
+          },
+          "baseline_access": {
+            "population_weight_on_graph_nodes": 362679.87000000017,
+            "population_with_directed_healthcare_route": 362598.39138922235,
+            "population_without_directed_healthcare_route": 81.47861077782,
+            "reachable_share_pct_of_graph_node_population": 99.97753428918517,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.4927783341870116,
+            "population_weighted_median_travel_time_min": 1.3368099196480492,
+            "population_weighted_p90_travel_time_min": 2.97260977932867,
+            "population_weighted_total_travel_time_person_min_reachable_only": 541279.0226768934
+          },
+          "intervention_access": {
+            "population_weight_on_graph_nodes": 362679.87000000017,
+            "population_with_directed_healthcare_route": 362598.39138922235,
+            "population_without_directed_healthcare_route": 81.47861077782,
+            "reachable_share_pct_of_graph_node_population": 99.97753428918517,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.4927783341870116,
+            "population_weighted_median_travel_time_min": 1.3368099196480492,
+            "population_weighted_p90_travel_time_min": 2.97260977932867,
+            "population_weighted_total_travel_time_person_min_reachable_only": 541279.0226768934
+          },
+          "baseline_route_distribution": {
+            "origin_node_counts": {
+              "co_located_with_healthcare_node": 29,
+              "single_edge_disjoint_route": 372,
+              "exactly_two_edge_disjoint_routes": 954,
+              "at_least_three_edge_disjoint_routes": 146,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "co_located_with_healthcare_node": 9577.000138492764,
+              "single_edge_disjoint_route": 76875.38424931344,
+              "exactly_two_edge_disjoint_routes": 239980.0675870912,
+              "at_least_three_edge_disjoint_routes": 36165.939414325265,
+              "no_directed_route": 81.47861077785069
+            },
+            "single_route_population_weight": 76875.38424931344,
+            "two_or_more_route_population_weight": 276146.00700141647,
+            "exactly_two_route_population_weight": 239980.0675870912,
+            "three_or_more_route_population_weight": 36165.939414325265,
+            "co_located_healthcare_population_weight": 9577.000138492764,
+            "no_directed_route_population_weight": 81.47861077785069,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "intervention_route_distribution": {
+            "origin_node_counts": {
+              "at_least_three_edge_disjoint_routes": 148,
+              "exactly_two_edge_disjoint_routes": 953,
+              "single_edge_disjoint_route": 371,
+              "co_located_with_healthcare_node": 29,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "at_least_three_edge_disjoint_routes": 36710.888184466945,
+              "exactly_two_edge_disjoint_routes": 240392.20742306835,
+              "single_edge_disjoint_route": 75918.2956431945,
+              "co_located_with_healthcare_node": 9577.00013849276,
+              "no_directed_route": 81.47861077785069
+            },
+            "single_route_population_weight": 75918.2956431945,
+            "two_or_more_route_population_weight": 277103.0956075353,
+            "exactly_two_route_population_weight": 240392.20742306835,
+            "three_or_more_route_population_weight": 36710.888184466945,
+            "co_located_healthcare_population_weight": 9577.00013849276,
+            "no_directed_route_population_weight": 81.47861077785069,
+            "interpretation": "Post-intervention directed physical-road-edge-disjoint routes to mapped healthcare; route counts capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "benefits": {
+            "population_weight_benefiting_with_new_route_or_faster_access": 1502.0373762606596,
+            "population_weight_newly_reachable": 0.0,
+            "population_weight_with_improved_route_availability": 1502.0373762606596,
+            "population_weight_upgraded_from_one_to_two_or_more_routes": 957.088606118975,
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins": 0.0,
+            "population_weighted_mean_time_reduction_min_among_comparable_improved_origins": 0.0,
+            "population_weighted_p50_time_reduction_min_among_comparable_improved_origins": null,
+            "population_weighted_p90_time_reduction_min_among_comparable_improved_origins": null,
+            "benefiting_origin_node_count": 3,
+            "comparable_improved_origin_node_count": 0,
+            "reduction_in_top_link_disruption_access_loss_person_minutes": 0.0,
+            "reduction_in_top_link_disruption_newly_unreachable_population": 0.0,
+            "baseline_population_weighted_mean_travel_time_min": 1.4927783341870116,
+            "intervention_population_weighted_mean_travel_time_min": 1.4927783341870116,
+            "change_in_population_weighted_mean_travel_time_min": 0.0,
+            "change_in_reachable_population_weight": 0.0
+          },
+          "top_link_disruption_stress_test": [
+            {
+              "scenario_id": "connector:5623765646:5623709182",
+              "segment_key": "23747531:5623758734:5627921336:8",
+              "baseline_access_loss_person_minutes": 51892.92905907944,
+              "intervention_access_loss_person_minutes": 51892.92905907944,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:5623765646:5623709182",
+              "segment_key": "23747531:5624248651:257203011:22",
+              "baseline_access_loss_person_minutes": 124560.49951336454,
+              "intervention_access_loss_person_minutes": 124560.49951336454,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:5623765646:5623709182",
+              "segment_key": "23747531:5627921336:5624248654:9",
+              "baseline_access_loss_person_minutes": 14428.534930059983,
+              "intervention_access_loss_person_minutes": 14428.534930059983,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:5623765646:5623709182",
+              "segment_key": "23747531:257203011:5623758730:23",
+              "baseline_access_loss_person_minutes": 121700.5434227188,
+              "intervention_access_loss_person_minutes": 121700.5434227188,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:5623765646:5623709182",
+              "segment_key": "23747531:5624248654:5624311241:10",
+              "baseline_access_loss_person_minutes": 13563.187091441094,
+              "intervention_access_loss_person_minutes": 13563.187091441094,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            }
+          ],
+          "screened_critical_links_tested": 5,
+          "hypothetical": true,
+          "feasibility_status": "Not assessed; requires field, land, traffic, drainage and engineering verification.",
+          "pareto_priority_tier": 1,
+          "pareto_benefit_dimensions": [
+            "population_weight_newly_reachable",
+            "population_weight_upgraded_from_one_to_two_or_more_routes",
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins",
+            "reduction_in_top_link_disruption_access_loss_person_minutes",
+            "reduction_in_top_link_disruption_newly_unreachable_population"
+          ],
+          "benefit_status": "measurable_benefit",
+          "cost_independent_priority_rank": 1
+        },
+        {
+          "scenario_id": "speed-upgrade:586781595:5606229564:5606229563:4666",
+          "intervention_type": "hypothetical_existing_link_speed_improvement",
+          "assumptions": {
+            "segment_key": "586781595:5606229564:5606229563:4666",
+            "speed_improvement_factor": 1.25,
+            "applies_only_to_road_class_assumed_speed": true,
+            "explicit_osm_maxspeed_held_fixed": true,
+            "route_topology_unchanged": true
+          },
+          "baseline_access": {
+            "population_weight_on_graph_nodes": 362679.87000000017,
+            "population_with_directed_healthcare_route": 362598.39138922235,
+            "population_without_directed_healthcare_route": 81.47861077782,
+            "reachable_share_pct_of_graph_node_population": 99.97753428918517,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.4927783341870116,
+            "population_weighted_median_travel_time_min": 1.3368099196480492,
+            "population_weighted_p90_travel_time_min": 2.97260977932867,
+            "population_weighted_total_travel_time_person_min_reachable_only": 541279.0226768934
+          },
+          "intervention_access": {
+            "population_weight_on_graph_nodes": 362679.87000000017,
+            "population_with_directed_healthcare_route": 362598.39138922235,
+            "population_without_directed_healthcare_route": 81.47861077782,
+            "reachable_share_pct_of_graph_node_population": 99.97753428918517,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.492392058091564,
+            "population_weighted_median_travel_time_min": 1.3351986520538655,
+            "population_weighted_p90_travel_time_min": 2.97260977932867,
+            "population_weighted_total_travel_time_person_min_reachable_only": 541138.959586052
+          },
+          "baseline_route_distribution": {
+            "origin_node_counts": {
+              "co_located_with_healthcare_node": 29,
+              "single_edge_disjoint_route": 372,
+              "exactly_two_edge_disjoint_routes": 954,
+              "at_least_three_edge_disjoint_routes": 146,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "co_located_with_healthcare_node": 9577.000138492764,
+              "single_edge_disjoint_route": 76875.38424931344,
+              "exactly_two_edge_disjoint_routes": 239980.0675870912,
+              "at_least_three_edge_disjoint_routes": 36165.939414325265,
+              "no_directed_route": 81.47861077785069
+            },
+            "single_route_population_weight": 76875.38424931344,
+            "two_or_more_route_population_weight": 276146.00700141647,
+            "exactly_two_route_population_weight": 239980.0675870912,
+            "three_or_more_route_population_weight": 36165.939414325265,
+            "co_located_healthcare_population_weight": 9577.000138492764,
+            "no_directed_route_population_weight": 81.47861077785069,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "intervention_route_distribution": {
+            "origin_node_counts": {
+              "co_located_with_healthcare_node": 29,
+              "single_edge_disjoint_route": 372,
+              "exactly_two_edge_disjoint_routes": 954,
+              "at_least_three_edge_disjoint_routes": 146,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "co_located_with_healthcare_node": 9577.000138492764,
+              "single_edge_disjoint_route": 76875.38424931344,
+              "exactly_two_edge_disjoint_routes": 239980.0675870912,
+              "at_least_three_edge_disjoint_routes": 36165.939414325265,
+              "no_directed_route": 81.47861077785069
+            },
+            "single_route_population_weight": 76875.38424931344,
+            "two_or_more_route_population_weight": 276146.00700141647,
+            "exactly_two_route_population_weight": 239980.0675870912,
+            "three_or_more_route_population_weight": 36165.939414325265,
+            "co_located_healthcare_population_weight": 9577.000138492764,
+            "no_directed_route_population_weight": 81.47861077785069,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "benefits": {
+            "population_weight_benefiting_with_new_route_or_faster_access": 15531.261802708836,
+            "population_weight_newly_reachable": 0.0,
+            "population_weight_with_improved_route_availability": 0.0,
+            "population_weight_upgraded_from_one_to_two_or_more_routes": 0.0,
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins": 140.0630908413796,
+            "population_weighted_mean_time_reduction_min_among_comparable_improved_origins": 0.009018139840830629,
+            "population_weighted_p50_time_reduction_min_among_comparable_improved_origins": 0.009018139840830663,
+            "population_weighted_p90_time_reduction_min_among_comparable_improved_origins": 0.009018139840830663,
+            "benefiting_origin_node_count": 116,
+            "comparable_improved_origin_node_count": 116,
+            "reduction_in_top_link_disruption_access_loss_person_minutes": 0.0,
+            "reduction_in_top_link_disruption_newly_unreachable_population": 0.0,
+            "baseline_population_weighted_mean_travel_time_min": 1.4927783341870116,
+            "intervention_population_weighted_mean_travel_time_min": 1.492392058091564,
+            "change_in_population_weighted_mean_travel_time_min": -0.000386276095447613,
+            "change_in_reachable_population_weight": 0.0
+          },
+          "top_link_disruption_stress_test": [
+            {
+              "scenario_id": "speed-upgrade:586781595:5606229564:5606229563:4666",
+              "segment_key": "23747531:5623758734:5627921336:8",
+              "baseline_access_loss_person_minutes": 51892.92905907944,
+              "intervention_access_loss_person_minutes": 51892.92905907944,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:586781595:5606229564:5606229563:4666",
+              "segment_key": "23747531:5624248651:257203011:22",
+              "baseline_access_loss_person_minutes": 124560.49951336454,
+              "intervention_access_loss_person_minutes": 124560.49951336454,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:586781595:5606229564:5606229563:4666",
+              "segment_key": "23747531:5627921336:5624248654:9",
+              "baseline_access_loss_person_minutes": 14428.534930059983,
+              "intervention_access_loss_person_minutes": 14428.534930059983,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:586781595:5606229564:5606229563:4666",
+              "segment_key": "23747531:257203011:5623758730:23",
+              "baseline_access_loss_person_minutes": 121700.5434227188,
+              "intervention_access_loss_person_minutes": 121700.5434227188,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:586781595:5606229564:5606229563:4666",
+              "segment_key": "23747531:5624248654:5624311241:10",
+              "baseline_access_loss_person_minutes": 13563.187091441094,
+              "intervention_access_loss_person_minutes": 13563.187091441094,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            }
+          ],
+          "screened_critical_links_tested": 5,
+          "hypothetical": true,
+          "feasibility_status": "Not assessed; requires field, land, traffic, drainage and engineering verification.",
+          "pareto_priority_tier": 1,
+          "pareto_benefit_dimensions": [
+            "population_weight_newly_reachable",
+            "population_weight_upgraded_from_one_to_two_or_more_routes",
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins",
+            "reduction_in_top_link_disruption_access_loss_person_minutes",
+            "reduction_in_top_link_disruption_newly_unreachable_population"
+          ],
+          "benefit_status": "measurable_benefit",
+          "cost_independent_priority_rank": 2
+        },
+        {
+          "scenario_id": "connector:12033755460:5619406372",
+          "intervention_type": "hypothetical_bidirectional_connector",
+          "assumptions": {
+            "origin_node": "12033755460",
+            "anchor_node": "5619406372",
+            "connector_length_m": 108.90062914696296,
+            "assumed_speed_kmh": 20.0,
+            "directionality": "bidirectional model assumption",
+            "candidate_endpoints_are_existing_osm_graph_nodes": true,
+            "straight_line_alignment_only": true,
+            "max_candidate_length_m": 200.0,
+            "origin_baseline_route_status": "single_edge_disjoint_route",
+            "anchor_baseline_route_status": "exactly_two_edge_disjoint_routes"
+          },
+          "baseline_access": {
+            "population_weight_on_graph_nodes": 362679.87000000017,
+            "population_with_directed_healthcare_route": 362598.39138922235,
+            "population_without_directed_healthcare_route": 81.47861077782,
+            "reachable_share_pct_of_graph_node_population": 99.97753428918517,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.4927783341870116,
+            "population_weighted_median_travel_time_min": 1.3368099196480492,
+            "population_weighted_p90_travel_time_min": 2.97260977932867,
+            "population_weighted_total_travel_time_person_min_reachable_only": 541279.0226768934
+          },
+          "intervention_access": {
+            "population_weight_on_graph_nodes": 362679.87000000017,
+            "population_with_directed_healthcare_route": 362598.39138922235,
+            "population_without_directed_healthcare_route": 81.47861077782,
+            "reachable_share_pct_of_graph_node_population": 99.97753428918517,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.4927783341870116,
+            "population_weighted_median_travel_time_min": 1.3368099196480492,
+            "population_weighted_p90_travel_time_min": 2.97260977932867,
+            "population_weighted_total_travel_time_person_min_reachable_only": 541279.0226768934
+          },
+          "baseline_route_distribution": {
+            "origin_node_counts": {
+              "co_located_with_healthcare_node": 29,
+              "single_edge_disjoint_route": 372,
+              "exactly_two_edge_disjoint_routes": 954,
+              "at_least_three_edge_disjoint_routes": 146,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "co_located_with_healthcare_node": 9577.000138492764,
+              "single_edge_disjoint_route": 76875.38424931344,
+              "exactly_two_edge_disjoint_routes": 239980.0675870912,
+              "at_least_three_edge_disjoint_routes": 36165.939414325265,
+              "no_directed_route": 81.47861077785069
+            },
+            "single_route_population_weight": 76875.38424931344,
+            "two_or_more_route_population_weight": 276146.00700141647,
+            "exactly_two_route_population_weight": 239980.0675870912,
+            "three_or_more_route_population_weight": 36165.939414325265,
+            "co_located_healthcare_population_weight": 9577.000138492764,
+            "no_directed_route_population_weight": 81.47861077785069,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "intervention_route_distribution": {
+            "origin_node_counts": {
+              "at_least_three_edge_disjoint_routes": 148,
+              "exactly_two_edge_disjoint_routes": 953,
+              "single_edge_disjoint_route": 371,
+              "co_located_with_healthcare_node": 29,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "at_least_three_edge_disjoint_routes": 36710.3310828055,
+              "exactly_two_edge_disjoint_routes": 240243.87567210593,
+              "single_edge_disjoint_route": 76067.1844958184,
+              "co_located_with_healthcare_node": 9577.00013849276,
+              "no_directed_route": 81.47861077785069
+            },
+            "single_route_population_weight": 76067.1844958184,
+            "two_or_more_route_population_weight": 276954.20675491146,
+            "exactly_two_route_population_weight": 240243.87567210593,
+            "three_or_more_route_population_weight": 36710.3310828055,
+            "co_located_healthcare_population_weight": 9577.00013849276,
+            "no_directed_route_population_weight": 81.47861077785069,
+            "interpretation": "Post-intervention directed physical-road-edge-disjoint routes to mapped healthcare; route counts capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "benefits": {
+            "population_weight_benefiting_with_new_route_or_faster_access": 1352.591421975327,
+            "population_weight_newly_reachable": 0.0,
+            "population_weight_with_improved_route_availability": 1352.591421975327,
+            "population_weight_upgraded_from_one_to_two_or_more_routes": 808.1997534950963,
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins": 0.0,
+            "population_weighted_mean_time_reduction_min_among_comparable_improved_origins": 0.0,
+            "population_weighted_p50_time_reduction_min_among_comparable_improved_origins": null,
+            "population_weighted_p90_time_reduction_min_among_comparable_improved_origins": null,
+            "benefiting_origin_node_count": 3,
+            "comparable_improved_origin_node_count": 0,
+            "reduction_in_top_link_disruption_access_loss_person_minutes": 0.0,
+            "reduction_in_top_link_disruption_newly_unreachable_population": 0.0,
+            "baseline_population_weighted_mean_travel_time_min": 1.4927783341870116,
+            "intervention_population_weighted_mean_travel_time_min": 1.4927783341870116,
+            "change_in_population_weighted_mean_travel_time_min": 0.0,
+            "change_in_reachable_population_weight": 0.0
+          },
+          "top_link_disruption_stress_test": [
+            {
+              "scenario_id": "connector:12033755460:5619406372",
+              "segment_key": "23747531:5623758734:5627921336:8",
+              "baseline_access_loss_person_minutes": 51892.92905907944,
+              "intervention_access_loss_person_minutes": 51892.92905907944,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:12033755460:5619406372",
+              "segment_key": "23747531:5624248651:257203011:22",
+              "baseline_access_loss_person_minutes": 124560.49951336454,
+              "intervention_access_loss_person_minutes": 124560.49951336454,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:12033755460:5619406372",
+              "segment_key": "23747531:5627921336:5624248654:9",
+              "baseline_access_loss_person_minutes": 14428.534930059983,
+              "intervention_access_loss_person_minutes": 14428.534930059983,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:12033755460:5619406372",
+              "segment_key": "23747531:257203011:5623758730:23",
+              "baseline_access_loss_person_minutes": 121700.5434227188,
+              "intervention_access_loss_person_minutes": 121700.5434227188,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:12033755460:5619406372",
+              "segment_key": "23747531:5624248654:5624311241:10",
+              "baseline_access_loss_person_minutes": 13563.187091441094,
+              "intervention_access_loss_person_minutes": 13563.187091441094,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            }
+          ],
+          "screened_critical_links_tested": 5,
+          "hypothetical": true,
+          "feasibility_status": "Not assessed; requires field, land, traffic, drainage and engineering verification.",
+          "pareto_priority_tier": 2,
+          "pareto_benefit_dimensions": [
+            "population_weight_newly_reachable",
+            "population_weight_upgraded_from_one_to_two_or_more_routes",
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins",
+            "reduction_in_top_link_disruption_access_loss_person_minutes",
+            "reduction_in_top_link_disruption_newly_unreachable_population"
+          ],
+          "benefit_status": "measurable_benefit",
+          "cost_independent_priority_rank": 3
+        },
+        {
+          "scenario_id": "speed-upgrade:586781595:5606229562:5606229561:4668",
+          "intervention_type": "hypothetical_existing_link_speed_improvement",
+          "assumptions": {
+            "segment_key": "586781595:5606229562:5606229561:4668",
+            "speed_improvement_factor": 1.25,
+            "applies_only_to_road_class_assumed_speed": true,
+            "explicit_osm_maxspeed_held_fixed": true,
+            "route_topology_unchanged": true
+          },
+          "baseline_access": {
+            "population_weight_on_graph_nodes": 362679.87000000017,
+            "population_with_directed_healthcare_route": 362598.39138922235,
+            "population_without_directed_healthcare_route": 81.47861077782,
+            "reachable_share_pct_of_graph_node_population": 99.97753428918517,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.4927783341870116,
+            "population_weighted_median_travel_time_min": 1.3368099196480492,
+            "population_weighted_p90_travel_time_min": 2.97260977932867,
+            "population_weighted_total_travel_time_person_min_reachable_only": 541279.0226768934
+          },
+          "intervention_access": {
+            "population_weight_on_graph_nodes": 362679.87000000017,
+            "population_with_directed_healthcare_route": 362598.39138922235,
+            "population_without_directed_healthcare_route": 81.47861077782,
+            "reachable_share_pct_of_graph_node_population": 99.97753428918517,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.4924589089533782,
+            "population_weighted_median_travel_time_min": 1.3351986520538655,
+            "population_weighted_p90_travel_time_min": 2.97260977932867,
+            "population_weighted_total_travel_time_person_min_reachable_only": 541163.1996010088
+          },
+          "baseline_route_distribution": {
+            "origin_node_counts": {
+              "co_located_with_healthcare_node": 29,
+              "single_edge_disjoint_route": 372,
+              "exactly_two_edge_disjoint_routes": 954,
+              "at_least_three_edge_disjoint_routes": 146,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "co_located_with_healthcare_node": 9577.000138492764,
+              "single_edge_disjoint_route": 76875.38424931344,
+              "exactly_two_edge_disjoint_routes": 239980.0675870912,
+              "at_least_three_edge_disjoint_routes": 36165.939414325265,
+              "no_directed_route": 81.47861077785069
+            },
+            "single_route_population_weight": 76875.38424931344,
+            "two_or_more_route_population_weight": 276146.00700141647,
+            "exactly_two_route_population_weight": 239980.0675870912,
+            "three_or_more_route_population_weight": 36165.939414325265,
+            "co_located_healthcare_population_weight": 9577.000138492764,
+            "no_directed_route_population_weight": 81.47861077785069,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "intervention_route_distribution": {
+            "origin_node_counts": {
+              "co_located_with_healthcare_node": 29,
+              "single_edge_disjoint_route": 372,
+              "exactly_two_edge_disjoint_routes": 954,
+              "at_least_three_edge_disjoint_routes": 146,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "co_located_with_healthcare_node": 9577.000138492764,
+              "single_edge_disjoint_route": 76875.38424931344,
+              "exactly_two_edge_disjoint_routes": 239980.0675870912,
+              "at_least_three_edge_disjoint_routes": 36165.939414325265,
+              "no_directed_route": 81.47861077785069
+            },
+            "single_route_population_weight": 76875.38424931344,
+            "two_or_more_route_population_weight": 276146.00700141647,
+            "exactly_two_route_population_weight": 239980.0675870912,
+            "three_or_more_route_population_weight": 36165.939414325265,
+            "co_located_healthcare_population_weight": 9577.000138492764,
+            "no_directed_route_population_weight": 81.47861077785069,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "benefits": {
+            "population_weight_benefiting_with_new_route_or_faster_access": 15531.261802708836,
+            "population_weight_newly_reachable": 0.0,
+            "population_weight_with_improved_route_availability": 0.0,
+            "population_weight_upgraded_from_one_to_two_or_more_routes": 0.0,
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins": 115.82307588460272,
+            "population_weighted_mean_time_reduction_min_among_comparable_improved_origins": 0.007457415717788086,
+            "population_weighted_p50_time_reduction_min_among_comparable_improved_origins": 0.0074574157177880185,
+            "population_weighted_p90_time_reduction_min_among_comparable_improved_origins": 0.0074574157177882405,
+            "benefiting_origin_node_count": 116,
+            "comparable_improved_origin_node_count": 116,
+            "reduction_in_top_link_disruption_access_loss_person_minutes": 0.0,
+            "reduction_in_top_link_disruption_newly_unreachable_population": 0.0,
+            "baseline_population_weighted_mean_travel_time_min": 1.4927783341870116,
+            "intervention_population_weighted_mean_travel_time_min": 1.4924589089533782,
+            "change_in_population_weighted_mean_travel_time_min": -0.0003194252336333747,
+            "change_in_reachable_population_weight": 0.0
+          },
+          "top_link_disruption_stress_test": [
+            {
+              "scenario_id": "speed-upgrade:586781595:5606229562:5606229561:4668",
+              "segment_key": "23747531:5623758734:5627921336:8",
+              "baseline_access_loss_person_minutes": 51892.92905907944,
+              "intervention_access_loss_person_minutes": 51892.92905907944,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:586781595:5606229562:5606229561:4668",
+              "segment_key": "23747531:5624248651:257203011:22",
+              "baseline_access_loss_person_minutes": 124560.49951336454,
+              "intervention_access_loss_person_minutes": 124560.49951336454,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:586781595:5606229562:5606229561:4668",
+              "segment_key": "23747531:5627921336:5624248654:9",
+              "baseline_access_loss_person_minutes": 14428.534930059983,
+              "intervention_access_loss_person_minutes": 14428.534930059983,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:586781595:5606229562:5606229561:4668",
+              "segment_key": "23747531:257203011:5623758730:23",
+              "baseline_access_loss_person_minutes": 121700.5434227188,
+              "intervention_access_loss_person_minutes": 121700.5434227188,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:586781595:5606229562:5606229561:4668",
+              "segment_key": "23747531:5624248654:5624311241:10",
+              "baseline_access_loss_person_minutes": 13563.187091441094,
+              "intervention_access_loss_person_minutes": 13563.187091441094,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            }
+          ],
+          "screened_critical_links_tested": 5,
+          "hypothetical": true,
+          "feasibility_status": "Not assessed; requires field, land, traffic, drainage and engineering verification.",
+          "pareto_priority_tier": 2,
+          "pareto_benefit_dimensions": [
+            "population_weight_newly_reachable",
+            "population_weight_upgraded_from_one_to_two_or_more_routes",
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins",
+            "reduction_in_top_link_disruption_access_loss_person_minutes",
+            "reduction_in_top_link_disruption_newly_unreachable_population"
+          ],
+          "benefit_status": "measurable_benefit",
+          "cost_independent_priority_rank": 4
+        },
+        {
+          "scenario_id": "speed-upgrade:586781595:5606229563:5606229562:4667",
+          "intervention_type": "hypothetical_existing_link_speed_improvement",
+          "assumptions": {
+            "segment_key": "586781595:5606229563:5606229562:4667",
+            "speed_improvement_factor": 1.25,
+            "applies_only_to_road_class_assumed_speed": true,
+            "explicit_osm_maxspeed_held_fixed": true,
+            "route_topology_unchanged": true
+          },
+          "baseline_access": {
+            "population_weight_on_graph_nodes": 362679.87000000017,
+            "population_with_directed_healthcare_route": 362598.39138922235,
+            "population_without_directed_healthcare_route": 81.47861077782,
+            "reachable_share_pct_of_graph_node_population": 99.97753428918517,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.4927783341870116,
+            "population_weighted_median_travel_time_min": 1.3368099196480492,
+            "population_weighted_p90_travel_time_min": 2.97260977932867,
+            "population_weighted_total_travel_time_person_min_reachable_only": 541279.0226768934
+          },
+          "intervention_access": {
+            "population_weight_on_graph_nodes": 362679.87000000017,
+            "population_with_directed_healthcare_route": 362598.39138922235,
+            "population_without_directed_healthcare_route": 81.47861077782,
+            "reachable_share_pct_of_graph_node_population": 99.97753428918517,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.492534726484848,
+            "population_weighted_median_travel_time_min": 1.3351986520538655,
+            "population_weighted_p90_travel_time_min": 2.97260977932867,
+            "population_weighted_total_travel_time_person_min_reachable_only": 541190.6909159588
+          },
+          "baseline_route_distribution": {
+            "origin_node_counts": {
+              "co_located_with_healthcare_node": 29,
+              "single_edge_disjoint_route": 372,
+              "exactly_two_edge_disjoint_routes": 954,
+              "at_least_three_edge_disjoint_routes": 146,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "co_located_with_healthcare_node": 9577.000138492764,
+              "single_edge_disjoint_route": 76875.38424931344,
+              "exactly_two_edge_disjoint_routes": 239980.0675870912,
+              "at_least_three_edge_disjoint_routes": 36165.939414325265,
+              "no_directed_route": 81.47861077785069
+            },
+            "single_route_population_weight": 76875.38424931344,
+            "two_or_more_route_population_weight": 276146.00700141647,
+            "exactly_two_route_population_weight": 239980.0675870912,
+            "three_or_more_route_population_weight": 36165.939414325265,
+            "co_located_healthcare_population_weight": 9577.000138492764,
+            "no_directed_route_population_weight": 81.47861077785069,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "intervention_route_distribution": {
+            "origin_node_counts": {
+              "co_located_with_healthcare_node": 29,
+              "single_edge_disjoint_route": 372,
+              "exactly_two_edge_disjoint_routes": 954,
+              "at_least_three_edge_disjoint_routes": 146,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "co_located_with_healthcare_node": 9577.000138492764,
+              "single_edge_disjoint_route": 76875.38424931344,
+              "exactly_two_edge_disjoint_routes": 239980.0675870912,
+              "at_least_three_edge_disjoint_routes": 36165.939414325265,
+              "no_directed_route": 81.47861077785069
+            },
+            "single_route_population_weight": 76875.38424931344,
+            "two_or_more_route_population_weight": 276146.00700141647,
+            "exactly_two_route_population_weight": 239980.0675870912,
+            "three_or_more_route_population_weight": 36165.939414325265,
+            "co_located_healthcare_population_weight": 9577.000138492764,
+            "no_directed_route_population_weight": 81.47861077785069,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "benefits": {
+            "population_weight_benefiting_with_new_route_or_faster_access": 15531.261802708836,
+            "population_weight_newly_reachable": 0.0,
+            "population_weight_with_improved_route_availability": 0.0,
+            "population_weight_upgraded_from_one_to_two_or_more_routes": 0.0,
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins": 88.33176093448505,
+            "population_weighted_mean_time_reduction_min_among_comparable_improved_origins": 0.005687352518845498,
+            "population_weighted_p50_time_reduction_min_among_comparable_improved_origins": 0.0056873525188454455,
+            "population_weighted_p90_time_reduction_min_among_comparable_improved_origins": 0.005687352518846112,
+            "benefiting_origin_node_count": 116,
+            "comparable_improved_origin_node_count": 116,
+            "reduction_in_top_link_disruption_access_loss_person_minutes": 0.0,
+            "reduction_in_top_link_disruption_newly_unreachable_population": 0.0,
+            "baseline_population_weighted_mean_travel_time_min": 1.4927783341870116,
+            "intervention_population_weighted_mean_travel_time_min": 1.492534726484848,
+            "change_in_population_weighted_mean_travel_time_min": -0.00024360770216347305,
+            "change_in_reachable_population_weight": 0.0
+          },
+          "top_link_disruption_stress_test": [
+            {
+              "scenario_id": "speed-upgrade:586781595:5606229563:5606229562:4667",
+              "segment_key": "23747531:5623758734:5627921336:8",
+              "baseline_access_loss_person_minutes": 51892.92905907944,
+              "intervention_access_loss_person_minutes": 51892.92905907944,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:586781595:5606229563:5606229562:4667",
+              "segment_key": "23747531:5624248651:257203011:22",
+              "baseline_access_loss_person_minutes": 124560.49951336454,
+              "intervention_access_loss_person_minutes": 124560.49951336454,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:586781595:5606229563:5606229562:4667",
+              "segment_key": "23747531:5627921336:5624248654:9",
+              "baseline_access_loss_person_minutes": 14428.534930059983,
+              "intervention_access_loss_person_minutes": 14428.534930059983,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:586781595:5606229563:5606229562:4667",
+              "segment_key": "23747531:257203011:5623758730:23",
+              "baseline_access_loss_person_minutes": 121700.5434227188,
+              "intervention_access_loss_person_minutes": 121700.5434227188,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:586781595:5606229563:5606229562:4667",
+              "segment_key": "23747531:5624248654:5624311241:10",
+              "baseline_access_loss_person_minutes": 13563.187091441094,
+              "intervention_access_loss_person_minutes": 13563.187091441094,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            }
+          ],
+          "screened_critical_links_tested": 5,
+          "hypothetical": true,
+          "feasibility_status": "Not assessed; requires field, land, traffic, drainage and engineering verification.",
+          "pareto_priority_tier": 3,
+          "pareto_benefit_dimensions": [
+            "population_weight_newly_reachable",
+            "population_weight_upgraded_from_one_to_two_or_more_routes",
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins",
+            "reduction_in_top_link_disruption_access_loss_person_minutes",
+            "reduction_in_top_link_disruption_newly_unreachable_population"
+          ],
+          "benefit_status": "measurable_benefit",
+          "cost_independent_priority_rank": 5
+        }
+      ],
+      "connector_sensitivity": [
+        {
+          "candidate_id": "connector:5623765646:5623709182",
+          "speed_assumptions": [
+            {
+              "assumed_connector_speed_kmh": 10.0,
+              "population_weighted_mean_travel_time_min": 1.4927783341870116,
+              "population_with_directed_healthcare_route": 362598.39138922235
+            },
+            {
+              "assumed_connector_speed_kmh": 20.0,
+              "population_weighted_mean_travel_time_min": 1.4927783341870116,
+              "population_with_directed_healthcare_route": 362598.39138922235
+            },
+            {
+              "assumed_connector_speed_kmh": 30.0,
+              "population_weighted_mean_travel_time_min": 1.49261415042939,
+              "population_with_directed_healthcare_route": 362598.39138922235
+            }
+          ],
+          "one_way_origin_to_anchor_scenario": {
+            "population_weighted_mean_travel_time_min": 1.4927783341870116,
+            "route_distribution": {
+              "origin_node_counts": {
+                "at_least_three_edge_disjoint_routes": 147,
+                "exactly_two_edge_disjoint_routes": 954,
+                "single_edge_disjoint_route": 371,
+                "co_located_with_healthcare_node": 29,
+                "no_directed_route": 4
+              },
+              "population_weight_by_route_class": {
+                "at_least_three_edge_disjoint_routes": 36446.122830060776,
+                "exactly_two_edge_disjoint_routes": 240656.9727774745,
+                "single_edge_disjoint_route": 75918.2956431945,
+                "co_located_with_healthcare_node": 9577.00013849276,
+                "no_directed_route": 81.47861077785069
+              },
+              "single_route_population_weight": 75918.2956431945,
+              "two_or_more_route_population_weight": 277103.0956075353,
+              "exactly_two_route_population_weight": 240656.9727774745,
+              "three_or_more_route_population_weight": 36446.122830060776,
+              "co_located_healthcare_population_weight": 9577.00013849276,
+              "no_directed_route_population_weight": 81.47861077785069,
+              "interpretation": "Post-intervention directed physical-road-edge-disjoint routes to mapped healthcare; route counts capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+            }
+          },
+          "candidate_length_thresholds_m": {
+            "100": true,
+            "150": true,
+            "200": true
+          }
+        },
+        {
+          "candidate_id": "connector:12033755460:5619406372",
+          "speed_assumptions": [
+            {
+              "assumed_connector_speed_kmh": 10.0,
+              "population_weighted_mean_travel_time_min": 1.4927783341870116,
+              "population_with_directed_healthcare_route": 362598.39138922235
+            },
+            {
+              "assumed_connector_speed_kmh": 20.0,
+              "population_weighted_mean_travel_time_min": 1.4927783341870116,
+              "population_with_directed_healthcare_route": 362598.39138922235
+            },
+            {
+              "assumed_connector_speed_kmh": 30.0,
+              "population_weighted_mean_travel_time_min": 1.492762173595652,
+              "population_with_directed_healthcare_route": 362598.39138922235
+            }
+          ],
+          "one_way_origin_to_anchor_scenario": null,
+          "candidate_length_thresholds_m": {
+            "100": false,
+            "150": true,
+            "200": true
+          }
+        }
+      ],
+      "existing_link_speed_sensitivity": [
+        {
+          "segment_key": "586781595:5606229562:5606229561:4668",
+          "assumed_speed_improvement": [
+            {
+              "speed_improvement_factor": 1.1,
+              "population_weighted_mean_travel_time_min": 1.4926331408989966
+            },
+            {
+              "speed_improvement_factor": 1.25,
+              "population_weighted_mean_travel_time_min": 1.4924589089533782
+            },
+            {
+              "speed_improvement_factor": 1.5,
+              "population_weighted_mean_travel_time_min": 1.4922459587976227
+            }
+          ]
+        },
+        {
+          "segment_key": "586781595:5606229563:5606229562:4667",
+          "assumed_speed_improvement": [
+            {
+              "speed_improvement_factor": 1.1,
+              "population_weighted_mean_travel_time_min": 1.492667603413301
+            },
+            {
+              "speed_improvement_factor": 1.25,
+              "population_weighted_mean_travel_time_min": 1.492534726484848
+            },
+            {
+              "speed_improvement_factor": 1.5,
+              "population_weighted_mean_travel_time_min": 1.4923723213500726
+            }
+          ]
+        },
+        {
+          "segment_key": "586781595:5606229564:5606229563:4666",
+          "assumed_speed_improvement": [
+            {
+              "speed_improvement_factor": 1.1,
+              "population_weighted_mean_travel_time_min": 1.4926027541436264
+            },
+            {
+              "speed_improvement_factor": 1.25,
+              "population_weighted_mean_travel_time_min": 1.492392058091564
+            },
+            {
+              "speed_improvement_factor": 1.5,
+              "population_weighted_mean_travel_time_min": 1.492134540694599
+            }
+          ]
+        }
+      ],
+      "population_weight_sensitivity": {
+        "uniform_weight_multipliers": [
+          0.9,
+          1.0,
+          1.1
+        ],
+        "normalized_weighted_means_and_population_shares_invariant": true,
+        "absolute_population_weighted_benefits_scale_linearly": true,
+        "note": "Uniform scaling is an arithmetic sensitivity, not a spatial uncertainty model for WorldPop allocation."
+      },
+      "ranking_method": {
+        "method": "Non-compensatory Pareto-front ranking over newly reachable population, population upgraded from one to two-or-more edge-disjoint routes, comparable reachable-origin person-minutes saved, and reduction in top-link disruption loss and newly unreachable population.",
+        "additive_weights": null,
+        "construction_costs": "Not available; no cost-effectiveness or benefit-cost claim is made.",
+        "engineering_feasibility": "Not assessed; all candidate alignments require field, land, traffic, drainage and engineering verification."
+      },
+      "limitations": [
+        "WorldPop values are modelled demand weights, not verified census counts or household locations.",
+        "OSM healthcare features are mapped locations, not a complete verified inventory and do not encode facility capacity or clinical suitability.",
+        "Free-flow travel times use road-class assumptions and OSM maxspeed tags, not observed journey or emergency-response times.",
+        "Proposed connectors are straight-line hypothetical links between existing OSM graph nodes. They are not observed roads, surveyed alignments, land-access permissions or engineering designs.",
+        "A geometric candidate may cross buildings, waterways, private land, protected areas or unsuitable terrain; no engineering, land, drainage or cost feasibility is inferred.",
+        "A connector does not merge endpoints or repair the underlying OSM topology; it adds a separately identified hypothetical physical link for scenario comparison only.",
+        "Road speed improvements apply only to links with assumed road-class speeds; explicit OSM maxspeed values are not uplifted.",
+        "Disruption comparisons cover only the five highest-ranked screened baseline links; these are individual hypothetical failures and are non-additive.",
+        "Edge-disjoint routes are topological physical-road-segment alternatives, not independent corridors against shared junction, bridge, hazard, congestion or facility failures.",
+        "Disconnected graph components or population snaps do not prove real communities are isolated.",
+        "Population weights outside the routable graph remain separate and are not assumed safe or reachable."
+      ],
+      "input_provenance": {
+        "source_files": {
+          "roads": {
+            "path": "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson",
+            "sha256": "5e32a4996d1309937063ebc591fa5044dd7ac0ce8df6154b23d10a3bfe557742",
+            "bytes": 7059915
+          },
+          "facilities": {
+            "path": "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson",
+            "sha256": "6c6dcde183c9ccdd5a6fc736b3a09bf5ca18eeece62025d511db7d30601ea735",
+            "bytes": 44471
+          },
+          "cells": {
+            "path": "data/processed/savar/engineering/population_weighted_access_v1/population_cells.json",
+            "sha256": "39a6787b3c0c6440eef0e1492fe44c333cba1a41d870edb3181eb1a384a8985f",
+            "bytes": 332177
+          },
+          "metrics": {
+            "path": "data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json",
+            "sha256": "27c1ff08c8cf2df4a5025d59fcffb7bb6f127217cc3b374e965f31cd0d87050d",
+            "bytes": 14598
+          },
+          "inventory": {
+            "path": "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json",
+            "sha256": "2f485930d57cc9cbdc0cfa3e139930b3e27e152a357ddcb6e35abc031b516f9c",
+            "bytes": 4323
+          }
+        },
+        "osm_extract": {
+          "source": "OpenStreetMap Bangladesh PBF extract",
+          "source_file": "data/raw/osm_extracts/bangladesh-latest.osm.pbf",
+          "source_file_sha256": "b77e291ff8491f1d6f067c49d1c91f9cba2d333ab0a832ec39f10379e539b2ff",
+          "processed_utc": "2026-12-08T20:54:57.353835+00:00"
+        },
+        "population_source": "WorldPop Global2 R2025A constrained population, 100 m",
+        "population_year": 2025,
+        "population_boundary_total": 362679.87,
+        "population_allocation_method": "Boundary-area-weighted WorldPop cell population, proportionally normalized to the WorldPop API boundary total; each cell centre is assigned to its nearest directed road-network node using the same metric CRS and graph as the published reference metrics."
+      },
+      "network": {
+        "physical_road_features": 13993,
+        "routable_physical_segments": 13926,
+        "graph_nodes": 13137,
+        "directed_arcs": 27358,
+        "weakly_connected_components": 73,
+        "strongly_connected_components": 124,
+        "maximum_osm_node_endpoint_spread_m": 0.0,
+        "skipped_invalid_or_zero_length_features": 0,
+        "access_restricted_features_excluded": 0,
+        "access_mode_assumption": "motor_vehicle; more-specific motorcar/motor_vehicle/vehicle tags override access",
+        "direction_counts_physical_segments": {
+          "forward": 494,
+          "reverse": 0,
+          "both": 13432,
+          "unknown_excluded": 67
+        },
+        "speed_source_counts_physical_segments": {
+          "osm_maxspeed": 651,
+          "road_class_assumption": 13275
+        },
+        "default_speed_assumptions_kmh": {
+          "motorway": 90.0,
+          "motorway_link": 60.0,
+          "trunk": 70.0,
+          "trunk_link": 50.0,
+          "primary": 50.0,
+          "primary_link": 40.0,
+          "secondary": 40.0,
+          "secondary_link": 30.0,
+          "tertiary": 35.0,
+          "tertiary_link": 25.0,
+          "residential": 25.0,
+          "living_street": 10.0,
+          "service": 15.0,
+          "unclassified": 25.0,
+          "track": 15.0,
+          "path": 5.0,
+          "footway": 5.0
+        },
+        "default_speed_factor": 1.0
+      },
+      "candidate_connector_count": 2,
+      "intervention_count": 5
+    },
+    "bhayli": {
+      "schema_version": 1,
+      "analysis_version": "healthcare-intervention-optimisation-v1",
+      "study_id": "bhayli",
+      "study_area": "Bhayli, Vadodara, India",
+      "generated_utc": "2026-12-11T11:43:12.881529+00:00",
+      "baseline_access": {
+        "population_weight_on_graph_nodes": 73123.51999999999,
+        "population_with_directed_healthcare_route": 72843.40123406608,
+        "population_without_directed_healthcare_route": 280.1187659339048,
+        "reachable_share_pct_of_graph_node_population": 99.6169238489423,
+        "population_weighted_mean_travel_time_min_reachable_only": 1.7768708879844037,
+        "population_weighted_median_travel_time_min": 1.5648320169576304,
+        "population_weighted_p90_travel_time_min": 3.2392194174006086,
+        "population_weighted_total_travel_time_person_min_reachable_only": 129433.31903457921
+      },
+      "baseline_route_distribution": {
+        "origin_node_counts": {
+          "single_edge_disjoint_route": 610,
+          "exactly_two_edge_disjoint_routes": 528,
+          "at_least_three_edge_disjoint_routes": 154,
+          "co_located_with_healthcare_node": 5,
+          "no_directed_route": 4
+        },
+        "population_weight_by_route_class": {
+          "single_edge_disjoint_route": 34673.820112946734,
+          "exactly_two_edge_disjoint_routes": 27576.016254872655,
+          "at_least_three_edge_disjoint_routes": 10279.198406397818,
+          "co_located_with_healthcare_node": 314.36645984884206,
+          "no_directed_route": 280.11876593390707
+        },
+        "single_route_population_weight": 34673.820112946734,
+        "two_or_more_route_population_weight": 37855.214661270475,
+        "exactly_two_route_population_weight": 27576.016254872655,
+        "three_or_more_route_population_weight": 10279.198406397818,
+        "co_located_healthcare_population_weight": 314.36645984884206,
+        "no_directed_route_population_weight": 280.11876593390707,
+        "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+      },
+      "baseline_modelled_population_weight_not_on_graph_nodes": 0,
+      "baseline_critical_link_disruption_stress_test": [
+        {
+          "segment_key": "918117101:8527105016:11841007739:13782",
+          "baseline_access_loss_person_minutes": 16754.260108097074,
+          "baseline_newly_unreachable_population": 227.43475403260118
+        },
+        {
+          "segment_key": "918117101:11841007739:8527105015:13783",
+          "baseline_access_loss_person_minutes": 5150.962073818355,
+          "baseline_newly_unreachable_population": 0.0
+        },
+        {
+          "segment_key": "743162721:6956293019:3748758984:9186",
+          "baseline_access_loss_person_minutes": 445.26768745690117,
+          "baseline_newly_unreachable_population": 0.0
+        },
+        {
+          "segment_key": "743162721:3748758984:8530816767:9187",
+          "baseline_access_loss_person_minutes": 273.1878161521085,
+          "baseline_newly_unreachable_population": 0.0
+        },
+        {
+          "segment_key": "371299906:12093286005:8577336975:6568",
+          "baseline_access_loss_person_minutes": 10986.802030381665,
+          "baseline_newly_unreachable_population": 168.80196556293888
+        }
+      ],
+      "interventions": [
+        {
+          "scenario_id": "connector:8575676508:8523150193",
+          "intervention_type": "hypothetical_bidirectional_connector",
+          "assumptions": {
+            "origin_node": "8575676508",
+            "anchor_node": "8523150193",
+            "connector_length_m": 132.5523605474492,
+            "assumed_speed_kmh": 20.0,
+            "directionality": "bidirectional model assumption",
+            "candidate_endpoints_are_existing_osm_graph_nodes": true,
+            "straight_line_alignment_only": true,
+            "max_candidate_length_m": 200.0,
+            "origin_baseline_route_status": "single_edge_disjoint_route",
+            "anchor_baseline_route_status": "exactly_two_edge_disjoint_routes"
+          },
+          "baseline_access": {
+            "population_weight_on_graph_nodes": 73123.51999999999,
+            "population_with_directed_healthcare_route": 72843.40123406608,
+            "population_without_directed_healthcare_route": 280.1187659339048,
+            "reachable_share_pct_of_graph_node_population": 99.6169238489423,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.7768708879844037,
+            "population_weighted_median_travel_time_min": 1.5648320169576304,
+            "population_weighted_p90_travel_time_min": 3.2392194174006086,
+            "population_weighted_total_travel_time_person_min_reachable_only": 129433.31903457921
+          },
+          "intervention_access": {
+            "population_weight_on_graph_nodes": 73123.51999999999,
+            "population_with_directed_healthcare_route": 72843.40123406608,
+            "population_without_directed_healthcare_route": 280.1187659339048,
+            "reachable_share_pct_of_graph_node_population": 99.6169238489423,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.7768708879844037,
+            "population_weighted_median_travel_time_min": 1.5648320169576304,
+            "population_weighted_p90_travel_time_min": 3.2392194174006086,
+            "population_weighted_total_travel_time_person_min_reachable_only": 129433.31903457921
+          },
+          "baseline_route_distribution": {
+            "origin_node_counts": {
+              "single_edge_disjoint_route": 610,
+              "exactly_two_edge_disjoint_routes": 528,
+              "at_least_three_edge_disjoint_routes": 154,
+              "co_located_with_healthcare_node": 5,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "single_edge_disjoint_route": 34673.820112946734,
+              "exactly_two_edge_disjoint_routes": 27576.016254872655,
+              "at_least_three_edge_disjoint_routes": 10279.198406397818,
+              "co_located_with_healthcare_node": 314.36645984884206,
+              "no_directed_route": 280.11876593390707
+            },
+            "single_route_population_weight": 34673.820112946734,
+            "two_or_more_route_population_weight": 37855.214661270475,
+            "exactly_two_route_population_weight": 27576.016254872655,
+            "three_or_more_route_population_weight": 10279.198406397818,
+            "co_located_healthcare_population_weight": 314.36645984884206,
+            "no_directed_route_population_weight": 280.11876593390707,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "intervention_route_distribution": {
+            "origin_node_counts": {
+              "single_edge_disjoint_route": 609,
+              "exactly_two_edge_disjoint_routes": 527,
+              "at_least_three_edge_disjoint_routes": 156,
+              "no_directed_route": 4,
+              "co_located_with_healthcare_node": 5
+            },
+            "population_weight_by_route_class": {
+              "single_edge_disjoint_route": 34453.62649977053,
+              "exactly_two_edge_disjoint_routes": 27611.721104418448,
+              "at_least_three_edge_disjoint_routes": 10463.68717002824,
+              "no_directed_route": 280.118765933907,
+              "co_located_with_healthcare_node": 314.36645984884206
+            },
+            "single_route_population_weight": 34453.62649977053,
+            "two_or_more_route_population_weight": 38075.40827444669,
+            "exactly_two_route_population_weight": 27611.721104418448,
+            "three_or_more_route_population_weight": 10463.68717002824,
+            "co_located_healthcare_population_weight": 314.36645984884206,
+            "no_directed_route_population_weight": 280.118765933907,
+            "interpretation": "Post-intervention directed physical-road-edge-disjoint routes to mapped healthcare; route counts capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "benefits": {
+            "population_weight_benefiting_with_new_route_or_faster_access": 404.68237680663606,
+            "population_weight_newly_reachable": 0.0,
+            "population_weight_with_improved_route_availability": 404.68237680663606,
+            "population_weight_upgraded_from_one_to_two_or_more_routes": 220.19361317621244,
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins": 0.0,
+            "population_weighted_mean_time_reduction_min_among_comparable_improved_origins": 0.0,
+            "population_weighted_p50_time_reduction_min_among_comparable_improved_origins": null,
+            "population_weighted_p90_time_reduction_min_among_comparable_improved_origins": null,
+            "benefiting_origin_node_count": 3,
+            "comparable_improved_origin_node_count": 0,
+            "reduction_in_top_link_disruption_access_loss_person_minutes": 0.0,
+            "reduction_in_top_link_disruption_newly_unreachable_population": 0.0,
+            "baseline_population_weighted_mean_travel_time_min": 1.7768708879844037,
+            "intervention_population_weighted_mean_travel_time_min": 1.7768708879844037,
+            "change_in_population_weighted_mean_travel_time_min": 0.0,
+            "change_in_reachable_population_weight": 0.0
+          },
+          "top_link_disruption_stress_test": [
+            {
+              "scenario_id": "connector:8575676508:8523150193",
+              "segment_key": "918117101:8527105016:11841007739:13782",
+              "baseline_access_loss_person_minutes": 16754.260108097074,
+              "intervention_access_loss_person_minutes": 16754.260108097074,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 227.43475403260118,
+              "intervention_newly_unreachable_population": 227.43475403260118,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:8575676508:8523150193",
+              "segment_key": "918117101:11841007739:8527105015:13783",
+              "baseline_access_loss_person_minutes": 5150.962073818355,
+              "intervention_access_loss_person_minutes": 5150.962073818355,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:8575676508:8523150193",
+              "segment_key": "743162721:6956293019:3748758984:9186",
+              "baseline_access_loss_person_minutes": 445.26768745690117,
+              "intervention_access_loss_person_minutes": 445.26768745690117,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:8575676508:8523150193",
+              "segment_key": "743162721:3748758984:8530816767:9187",
+              "baseline_access_loss_person_minutes": 273.1878161521085,
+              "intervention_access_loss_person_minutes": 273.1878161521085,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:8575676508:8523150193",
+              "segment_key": "371299906:12093286005:8577336975:6568",
+              "baseline_access_loss_person_minutes": 10986.802030381665,
+              "intervention_access_loss_person_minutes": 10986.802030381665,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 168.80196556293888,
+              "intervention_newly_unreachable_population": 168.80196556293888,
+              "reduction_in_newly_unreachable_population": 0.0
+            }
+          ],
+          "screened_critical_links_tested": 5,
+          "hypothetical": true,
+          "feasibility_status": "Not assessed; requires field, land, traffic, drainage and engineering verification.",
+          "pareto_priority_tier": 1,
+          "pareto_benefit_dimensions": [
+            "population_weight_newly_reachable",
+            "population_weight_upgraded_from_one_to_two_or_more_routes",
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins",
+            "reduction_in_top_link_disruption_access_loss_person_minutes",
+            "reduction_in_top_link_disruption_newly_unreachable_population"
+          ],
+          "benefit_status": "measurable_benefit",
+          "cost_independent_priority_rank": 1
+        },
+        {
+          "scenario_id": "connector:8577336954:8527105015",
+          "intervention_type": "hypothetical_bidirectional_connector",
+          "assumptions": {
+            "origin_node": "8577336954",
+            "anchor_node": "8527105015",
+            "connector_length_m": 67.30524367164814,
+            "assumed_speed_kmh": 20.0,
+            "directionality": "bidirectional model assumption",
+            "candidate_endpoints_are_existing_osm_graph_nodes": true,
+            "straight_line_alignment_only": true,
+            "max_candidate_length_m": 200.0,
+            "origin_baseline_route_status": "single_edge_disjoint_route",
+            "anchor_baseline_route_status": "co_located_with_healthcare_node"
+          },
+          "baseline_access": {
+            "population_weight_on_graph_nodes": 73123.51999999999,
+            "population_with_directed_healthcare_route": 72843.40123406608,
+            "population_without_directed_healthcare_route": 280.1187659339048,
+            "reachable_share_pct_of_graph_node_population": 99.6169238489423,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.7768708879844037,
+            "population_weighted_median_travel_time_min": 1.5648320169576304,
+            "population_weighted_p90_travel_time_min": 3.2392194174006086,
+            "population_weighted_total_travel_time_person_min_reachable_only": 129433.31903457921
+          },
+          "intervention_access": {
+            "population_weight_on_graph_nodes": 73123.51999999999,
+            "population_with_directed_healthcare_route": 72843.40123406608,
+            "population_without_directed_healthcare_route": 280.1187659339048,
+            "reachable_share_pct_of_graph_node_population": 99.6169238489423,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.7768638567422173,
+            "population_weighted_median_travel_time_min": 1.5648320169576304,
+            "population_weighted_p90_travel_time_min": 3.2392194174006086,
+            "population_weighted_total_travel_time_person_min_reachable_only": 129432.80685498346
+          },
+          "baseline_route_distribution": {
+            "origin_node_counts": {
+              "single_edge_disjoint_route": 610,
+              "exactly_two_edge_disjoint_routes": 528,
+              "at_least_three_edge_disjoint_routes": 154,
+              "co_located_with_healthcare_node": 5,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "single_edge_disjoint_route": 34673.820112946734,
+              "exactly_two_edge_disjoint_routes": 27576.016254872655,
+              "at_least_three_edge_disjoint_routes": 10279.198406397818,
+              "co_located_with_healthcare_node": 314.36645984884206,
+              "no_directed_route": 280.11876593390707
+            },
+            "single_route_population_weight": 34673.820112946734,
+            "two_or_more_route_population_weight": 37855.214661270475,
+            "exactly_two_route_population_weight": 27576.016254872655,
+            "three_or_more_route_population_weight": 10279.198406397818,
+            "co_located_healthcare_population_weight": 314.36645984884206,
+            "no_directed_route_population_weight": 280.11876593390707,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "intervention_route_distribution": {
+            "origin_node_counts": {
+              "single_edge_disjoint_route": 609,
+              "exactly_two_edge_disjoint_routes": 529,
+              "at_least_three_edge_disjoint_routes": 154,
+              "no_directed_route": 4,
+              "co_located_with_healthcare_node": 5
+            },
+            "population_weight_by_route_class": {
+              "single_edge_disjoint_route": 34487.92618294366,
+              "exactly_two_edge_disjoint_routes": 27761.910184875745,
+              "at_least_three_edge_disjoint_routes": 10279.198406397818,
+              "no_directed_route": 280.118765933907,
+              "co_located_with_healthcare_node": 314.36645984884206
+            },
+            "single_route_population_weight": 34487.92618294366,
+            "two_or_more_route_population_weight": 38041.108591273565,
+            "exactly_two_route_population_weight": 27761.910184875745,
+            "three_or_more_route_population_weight": 10279.198406397818,
+            "co_located_healthcare_population_weight": 314.36645984884206,
+            "no_directed_route_population_weight": 280.118765933907,
+            "interpretation": "Post-intervention directed physical-road-edge-disjoint routes to mapped healthcare; route counts capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "benefits": {
+            "population_weight_benefiting_with_new_route_or_faster_access": 185.8939300030847,
+            "population_weight_newly_reachable": 0.0,
+            "population_weight_with_improved_route_availability": 185.8939300030847,
+            "population_weight_upgraded_from_one_to_two_or_more_routes": 185.8939300030847,
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins": 0.5121795957519006,
+            "population_weighted_mean_time_reduction_min_among_comparable_improved_origins": 0.002755224959434671,
+            "population_weighted_p50_time_reduction_min_among_comparable_improved_origins": 0.002755224959434671,
+            "population_weighted_p90_time_reduction_min_among_comparable_improved_origins": 0.002755224959434671,
+            "benefiting_origin_node_count": 1,
+            "comparable_improved_origin_node_count": 1,
+            "reduction_in_top_link_disruption_access_loss_person_minutes": 3165.524458710086,
+            "reduction_in_top_link_disruption_newly_unreachable_population": 0.0,
+            "baseline_population_weighted_mean_travel_time_min": 1.7768708879844037,
+            "intervention_population_weighted_mean_travel_time_min": 1.7768638567422173,
+            "change_in_population_weighted_mean_travel_time_min": -7.031242186483766e-06,
+            "change_in_reachable_population_weight": 0.0
+          },
+          "top_link_disruption_stress_test": [
+            {
+              "scenario_id": "connector:8577336954:8527105015",
+              "segment_key": "918117101:8527105016:11841007739:13782",
+              "baseline_access_loss_person_minutes": 16754.260108097074,
+              "intervention_access_loss_person_minutes": 16754.260108097074,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 227.43475403260118,
+              "intervention_newly_unreachable_population": 227.43475403260118,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:8577336954:8527105015",
+              "segment_key": "918117101:11841007739:8527105015:13783",
+              "baseline_access_loss_person_minutes": 5150.962073818355,
+              "intervention_access_loss_person_minutes": 1985.4376151082697,
+              "reduction_in_access_loss_person_minutes": 3165.524458710085,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:8577336954:8527105015",
+              "segment_key": "743162721:6956293019:3748758984:9186",
+              "baseline_access_loss_person_minutes": 445.26768745690117,
+              "intervention_access_loss_person_minutes": 445.26768745690117,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:8577336954:8527105015",
+              "segment_key": "743162721:3748758984:8530816767:9187",
+              "baseline_access_loss_person_minutes": 273.1878161521085,
+              "intervention_access_loss_person_minutes": 273.1878161521085,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "connector:8577336954:8527105015",
+              "segment_key": "371299906:12093286005:8577336975:6568",
+              "baseline_access_loss_person_minutes": 10986.802030381665,
+              "intervention_access_loss_person_minutes": 10986.802030381665,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 168.80196556293888,
+              "intervention_newly_unreachable_population": 168.80196556293888,
+              "reduction_in_newly_unreachable_population": 0.0
+            }
+          ],
+          "screened_critical_links_tested": 5,
+          "hypothetical": true,
+          "feasibility_status": "Not assessed; requires field, land, traffic, drainage and engineering verification.",
+          "pareto_priority_tier": 1,
+          "pareto_benefit_dimensions": [
+            "population_weight_newly_reachable",
+            "population_weight_upgraded_from_one_to_two_or_more_routes",
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins",
+            "reduction_in_top_link_disruption_access_loss_person_minutes",
+            "reduction_in_top_link_disruption_newly_unreachable_population"
+          ],
+          "benefit_status": "measurable_benefit",
+          "cost_independent_priority_rank": 2
+        },
+        {
+          "scenario_id": "speed-upgrade:743162721:6956293019:3748758984:9186",
+          "intervention_type": "hypothetical_existing_link_speed_improvement",
+          "assumptions": {
+            "segment_key": "743162721:6956293019:3748758984:9186",
+            "speed_improvement_factor": 1.25,
+            "applies_only_to_road_class_assumed_speed": true,
+            "explicit_osm_maxspeed_held_fixed": true,
+            "route_topology_unchanged": true
+          },
+          "baseline_access": {
+            "population_weight_on_graph_nodes": 73123.51999999999,
+            "population_with_directed_healthcare_route": 72843.40123406608,
+            "population_without_directed_healthcare_route": 280.1187659339048,
+            "reachable_share_pct_of_graph_node_population": 99.6169238489423,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.7768708879844037,
+            "population_weighted_median_travel_time_min": 1.5648320169576304,
+            "population_weighted_p90_travel_time_min": 3.2392194174006086,
+            "population_weighted_total_travel_time_person_min_reachable_only": 129433.31903457921
+          },
+          "intervention_access": {
+            "population_weight_on_graph_nodes": 73123.51999999999,
+            "population_with_directed_healthcare_route": 72843.40123406608,
+            "population_without_directed_healthcare_route": 280.1187659339048,
+            "reachable_share_pct_of_graph_node_population": 99.6169238489423,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.776696594942063,
+            "population_weighted_median_travel_time_min": 1.5648320169576304,
+            "population_weighted_p90_travel_time_min": 3.2392194174006086,
+            "population_weighted_total_travel_time_person_min_reachable_only": 129420.62293656368
+          },
+          "baseline_route_distribution": {
+            "origin_node_counts": {
+              "single_edge_disjoint_route": 610,
+              "exactly_two_edge_disjoint_routes": 528,
+              "at_least_three_edge_disjoint_routes": 154,
+              "co_located_with_healthcare_node": 5,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "single_edge_disjoint_route": 34673.820112946734,
+              "exactly_two_edge_disjoint_routes": 27576.016254872655,
+              "at_least_three_edge_disjoint_routes": 10279.198406397818,
+              "co_located_with_healthcare_node": 314.36645984884206,
+              "no_directed_route": 280.11876593390707
+            },
+            "single_route_population_weight": 34673.820112946734,
+            "two_or_more_route_population_weight": 37855.214661270475,
+            "exactly_two_route_population_weight": 27576.016254872655,
+            "three_or_more_route_population_weight": 10279.198406397818,
+            "co_located_healthcare_population_weight": 314.36645984884206,
+            "no_directed_route_population_weight": 280.11876593390707,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "intervention_route_distribution": {
+            "origin_node_counts": {
+              "single_edge_disjoint_route": 610,
+              "exactly_two_edge_disjoint_routes": 528,
+              "at_least_three_edge_disjoint_routes": 154,
+              "co_located_with_healthcare_node": 5,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "single_edge_disjoint_route": 34673.820112946734,
+              "exactly_two_edge_disjoint_routes": 27576.016254872655,
+              "at_least_three_edge_disjoint_routes": 10279.198406397818,
+              "co_located_with_healthcare_node": 314.36645984884206,
+              "no_directed_route": 280.11876593390707
+            },
+            "single_route_population_weight": 34673.820112946734,
+            "two_or_more_route_population_weight": 37855.214661270475,
+            "exactly_two_route_population_weight": 27576.016254872655,
+            "three_or_more_route_population_weight": 10279.198406397818,
+            "co_located_healthcare_population_weight": 314.36645984884206,
+            "no_directed_route_population_weight": 280.11876593390707,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "benefits": {
+            "population_weight_benefiting_with_new_route_or_faster_access": 3638.2573276093945,
+            "population_weight_newly_reachable": 0.0,
+            "population_weight_with_improved_route_availability": 0.0,
+            "population_weight_upgraded_from_one_to_two_or_more_routes": 0.0,
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins": 12.696098015523285,
+            "population_weighted_mean_time_reduction_min_among_comparable_improved_origins": 0.003489609687356986,
+            "population_weighted_p50_time_reduction_min_among_comparable_improved_origins": 0.0034896096873571203,
+            "population_weighted_p90_time_reduction_min_among_comparable_improved_origins": 0.0034896096873571203,
+            "benefiting_origin_node_count": 99,
+            "comparable_improved_origin_node_count": 99,
+            "reduction_in_top_link_disruption_access_loss_person_minutes": -16.005228857473412,
+            "reduction_in_top_link_disruption_newly_unreachable_population": 0.0,
+            "baseline_population_weighted_mean_travel_time_min": 1.7768708879844037,
+            "intervention_population_weighted_mean_travel_time_min": 1.776696594942063,
+            "change_in_population_weighted_mean_travel_time_min": -0.00017429304234073406,
+            "change_in_reachable_population_weight": 0.0
+          },
+          "top_link_disruption_stress_test": [
+            {
+              "scenario_id": "speed-upgrade:743162721:6956293019:3748758984:9186",
+              "segment_key": "918117101:8527105016:11841007739:13782",
+              "baseline_access_loss_person_minutes": 16754.260108097074,
+              "intervention_access_loss_person_minutes": 16754.260108097074,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 227.43475403260118,
+              "intervention_newly_unreachable_population": 227.43475403260118,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:743162721:6956293019:3748758984:9186",
+              "segment_key": "918117101:11841007739:8527105015:13783",
+              "baseline_access_loss_person_minutes": 5150.962073818355,
+              "intervention_access_loss_person_minutes": 5150.962073818355,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:743162721:6956293019:3748758984:9186",
+              "segment_key": "743162721:6956293019:3748758984:9186",
+              "baseline_access_loss_person_minutes": 445.26768745690117,
+              "intervention_access_loss_person_minutes": 457.96378547242466,
+              "reduction_in_access_loss_person_minutes": -12.69609801552349,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:743162721:6956293019:3748758984:9186",
+              "segment_key": "743162721:3748758984:8530816767:9187",
+              "baseline_access_loss_person_minutes": 273.1878161521085,
+              "intervention_access_loss_person_minutes": 276.49694699405677,
+              "reduction_in_access_loss_person_minutes": -3.3091308419482743,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:743162721:6956293019:3748758984:9186",
+              "segment_key": "371299906:12093286005:8577336975:6568",
+              "baseline_access_loss_person_minutes": 10986.802030381665,
+              "intervention_access_loss_person_minutes": 10986.802030381665,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 168.80196556293888,
+              "intervention_newly_unreachable_population": 168.80196556293888,
+              "reduction_in_newly_unreachable_population": 0.0
+            }
+          ],
+          "screened_critical_links_tested": 5,
+          "hypothetical": true,
+          "feasibility_status": "Not assessed; requires field, land, traffic, drainage and engineering verification.",
+          "pareto_priority_tier": 1,
+          "pareto_benefit_dimensions": [
+            "population_weight_newly_reachable",
+            "population_weight_upgraded_from_one_to_two_or_more_routes",
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins",
+            "reduction_in_top_link_disruption_access_loss_person_minutes",
+            "reduction_in_top_link_disruption_newly_unreachable_population"
+          ],
+          "benefit_status": "measurable_benefit",
+          "cost_independent_priority_rank": 3
+        },
+        {
+          "scenario_id": "speed-upgrade:918117101:8527105016:11841007739:13782",
+          "intervention_type": "hypothetical_existing_link_speed_improvement",
+          "assumptions": {
+            "segment_key": "918117101:8527105016:11841007739:13782",
+            "speed_improvement_factor": 1.25,
+            "applies_only_to_road_class_assumed_speed": true,
+            "explicit_osm_maxspeed_held_fixed": true,
+            "route_topology_unchanged": true
+          },
+          "baseline_access": {
+            "population_weight_on_graph_nodes": 73123.51999999999,
+            "population_with_directed_healthcare_route": 72843.40123406608,
+            "population_without_directed_healthcare_route": 280.1187659339048,
+            "reachable_share_pct_of_graph_node_population": 99.6169238489423,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.7768708879844037,
+            "population_weighted_median_travel_time_min": 1.5648320169576304,
+            "population_weighted_p90_travel_time_min": 3.2392194174006086,
+            "population_weighted_total_travel_time_person_min_reachable_only": 129433.31903457921
+          },
+          "intervention_access": {
+            "population_weight_on_graph_nodes": 73123.51999999999,
+            "population_with_directed_healthcare_route": 72843.40123406608,
+            "population_without_directed_healthcare_route": 280.1187659339048,
+            "reachable_share_pct_of_graph_node_population": 99.6169238489423,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.7759802933885673,
+            "population_weighted_median_travel_time_min": 1.5574516928449007,
+            "population_weighted_p90_travel_time_min": 3.2392194174006086,
+            "population_weighted_total_travel_time_person_min_reachable_only": 129368.4450950978
+          },
+          "baseline_route_distribution": {
+            "origin_node_counts": {
+              "single_edge_disjoint_route": 610,
+              "exactly_two_edge_disjoint_routes": 528,
+              "at_least_three_edge_disjoint_routes": 154,
+              "co_located_with_healthcare_node": 5,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "single_edge_disjoint_route": 34673.820112946734,
+              "exactly_two_edge_disjoint_routes": 27576.016254872655,
+              "at_least_three_edge_disjoint_routes": 10279.198406397818,
+              "co_located_with_healthcare_node": 314.36645984884206,
+              "no_directed_route": 280.11876593390707
+            },
+            "single_route_population_weight": 34673.820112946734,
+            "two_or_more_route_population_weight": 37855.214661270475,
+            "exactly_two_route_population_weight": 27576.016254872655,
+            "three_or_more_route_population_weight": 10279.198406397818,
+            "co_located_healthcare_population_weight": 314.36645984884206,
+            "no_directed_route_population_weight": 280.11876593390707,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "intervention_route_distribution": {
+            "origin_node_counts": {
+              "single_edge_disjoint_route": 610,
+              "exactly_two_edge_disjoint_routes": 528,
+              "at_least_three_edge_disjoint_routes": 154,
+              "co_located_with_healthcare_node": 5,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "single_edge_disjoint_route": 34673.820112946734,
+              "exactly_two_edge_disjoint_routes": 27576.016254872655,
+              "at_least_three_edge_disjoint_routes": 10279.198406397818,
+              "co_located_with_healthcare_node": 314.36645984884206,
+              "no_directed_route": 280.11876593390707
+            },
+            "single_route_population_weight": 34673.820112946734,
+            "two_or_more_route_population_weight": 37855.214661270475,
+            "exactly_two_route_population_weight": 27576.016254872655,
+            "three_or_more_route_population_weight": 10279.198406397818,
+            "co_located_healthcare_population_weight": 314.36645984884206,
+            "no_directed_route_population_weight": 280.11876593390707,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "benefits": {
+            "population_weight_benefiting_with_new_route_or_faster_access": 4217.701644402712,
+            "population_weight_newly_reachable": 0.0,
+            "population_weight_with_improved_route_availability": 0.0,
+            "population_weight_upgraded_from_one_to_two_or_more_routes": 0.0,
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins": 64.87393948140861,
+            "population_weighted_mean_time_reduction_min_among_comparable_improved_origins": 0.015381348646958564,
+            "population_weighted_p50_time_reduction_min_among_comparable_improved_origins": 0.015381348646958504,
+            "population_weighted_p90_time_reduction_min_among_comparable_improved_origins": 0.015381348646958726,
+            "benefiting_origin_node_count": 65,
+            "comparable_improved_origin_node_count": 65,
+            "reduction_in_top_link_disruption_access_loss_person_minutes": -122.7513724703822,
+            "reduction_in_top_link_disruption_newly_unreachable_population": 0.0,
+            "baseline_population_weighted_mean_travel_time_min": 1.7768708879844037,
+            "intervention_population_weighted_mean_travel_time_min": 1.7759802933885673,
+            "change_in_population_weighted_mean_travel_time_min": -0.0008905945958364025,
+            "change_in_reachable_population_weight": 0.0
+          },
+          "top_link_disruption_stress_test": [
+            {
+              "scenario_id": "speed-upgrade:918117101:8527105016:11841007739:13782",
+              "segment_key": "918117101:8527105016:11841007739:13782",
+              "baseline_access_loss_person_minutes": 16754.260108097074,
+              "intervention_access_loss_person_minutes": 16815.63579433226,
+              "reduction_in_access_loss_person_minutes": -61.37568623518382,
+              "baseline_newly_unreachable_population": 227.43475403260118,
+              "intervention_newly_unreachable_population": 227.43475403260118,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:918117101:8527105016:11841007739:13782",
+              "segment_key": "918117101:11841007739:8527105015:13783",
+              "baseline_access_loss_person_minutes": 5150.962073818355,
+              "intervention_access_loss_person_minutes": 5212.337760053556,
+              "reduction_in_access_loss_person_minutes": -61.3756862352011,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:918117101:8527105016:11841007739:13782",
+              "segment_key": "743162721:6956293019:3748758984:9186",
+              "baseline_access_loss_person_minutes": 445.26768745690117,
+              "intervention_access_loss_person_minutes": 445.26768745690117,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:918117101:8527105016:11841007739:13782",
+              "segment_key": "743162721:3748758984:8530816767:9187",
+              "baseline_access_loss_person_minutes": 273.1878161521085,
+              "intervention_access_loss_person_minutes": 273.1878161521085,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:918117101:8527105016:11841007739:13782",
+              "segment_key": "371299906:12093286005:8577336975:6568",
+              "baseline_access_loss_person_minutes": 10986.802030381665,
+              "intervention_access_loss_person_minutes": 10986.802030381665,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 168.80196556293888,
+              "intervention_newly_unreachable_population": 168.80196556293888,
+              "reduction_in_newly_unreachable_population": 0.0
+            }
+          ],
+          "screened_critical_links_tested": 5,
+          "hypothetical": true,
+          "feasibility_status": "Not assessed; requires field, land, traffic, drainage and engineering verification.",
+          "pareto_priority_tier": 1,
+          "pareto_benefit_dimensions": [
+            "population_weight_newly_reachable",
+            "population_weight_upgraded_from_one_to_two_or_more_routes",
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins",
+            "reduction_in_top_link_disruption_access_loss_person_minutes",
+            "reduction_in_top_link_disruption_newly_unreachable_population"
+          ],
+          "benefit_status": "measurable_benefit",
+          "cost_independent_priority_rank": 4
+        },
+        {
+          "scenario_id": "speed-upgrade:918117101:11841007739:8527105015:13783",
+          "intervention_type": "hypothetical_existing_link_speed_improvement",
+          "assumptions": {
+            "segment_key": "918117101:11841007739:8527105015:13783",
+            "speed_improvement_factor": 1.25,
+            "applies_only_to_road_class_assumed_speed": true,
+            "explicit_osm_maxspeed_held_fixed": true,
+            "route_topology_unchanged": true
+          },
+          "baseline_access": {
+            "population_weight_on_graph_nodes": 73123.51999999999,
+            "population_with_directed_healthcare_route": 72843.40123406608,
+            "population_without_directed_healthcare_route": 280.1187659339048,
+            "reachable_share_pct_of_graph_node_population": 99.6169238489423,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.7768708879844037,
+            "population_weighted_median_travel_time_min": 1.5648320169576304,
+            "population_weighted_p90_travel_time_min": 3.2392194174006086,
+            "population_weighted_total_travel_time_person_min_reachable_only": 129433.31903457921
+          },
+          "intervention_access": {
+            "population_weight_on_graph_nodes": 73123.51999999999,
+            "population_with_directed_healthcare_route": 72843.40123406608,
+            "population_without_directed_healthcare_route": 280.1187659339048,
+            "reachable_share_pct_of_graph_node_population": 99.6169238489423,
+            "population_weighted_mean_travel_time_min_reachable_only": 1.775740155210071,
+            "population_weighted_median_travel_time_min": 1.5598886196922603,
+            "population_weighted_p90_travel_time_min": 3.2392194174006086,
+            "population_weighted_total_travel_time_person_min_reachable_only": 129350.95261340997
+          },
+          "baseline_route_distribution": {
+            "origin_node_counts": {
+              "single_edge_disjoint_route": 610,
+              "exactly_two_edge_disjoint_routes": 528,
+              "at_least_three_edge_disjoint_routes": 154,
+              "co_located_with_healthcare_node": 5,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "single_edge_disjoint_route": 34673.820112946734,
+              "exactly_two_edge_disjoint_routes": 27576.016254872655,
+              "at_least_three_edge_disjoint_routes": 10279.198406397818,
+              "co_located_with_healthcare_node": 314.36645984884206,
+              "no_directed_route": 280.11876593390707
+            },
+            "single_route_population_weight": 34673.820112946734,
+            "two_or_more_route_population_weight": 37855.214661270475,
+            "exactly_two_route_population_weight": 27576.016254872655,
+            "three_or_more_route_population_weight": 10279.198406397818,
+            "co_located_healthcare_population_weight": 314.36645984884206,
+            "no_directed_route_population_weight": 280.11876593390707,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "intervention_route_distribution": {
+            "origin_node_counts": {
+              "single_edge_disjoint_route": 610,
+              "exactly_two_edge_disjoint_routes": 528,
+              "at_least_three_edge_disjoint_routes": 154,
+              "co_located_with_healthcare_node": 5,
+              "no_directed_route": 4
+            },
+            "population_weight_by_route_class": {
+              "single_edge_disjoint_route": 34673.820112946734,
+              "exactly_two_edge_disjoint_routes": 27576.016254872655,
+              "at_least_three_edge_disjoint_routes": 10279.198406397818,
+              "co_located_with_healthcare_node": 314.36645984884206,
+              "no_directed_route": 280.11876593390707
+            },
+            "single_route_population_weight": 34673.820112946734,
+            "two_or_more_route_population_weight": 37855.214661270475,
+            "exactly_two_route_population_weight": 27576.016254872655,
+            "three_or_more_route_population_weight": 10279.198406397818,
+            "co_located_healthcare_population_weight": 314.36645984884206,
+            "no_directed_route_population_weight": 280.11876593390707,
+            "interpretation": "Counts are directed physical-road-edge-disjoint paths to mapped healthcare; route counts are capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+          },
+          "benefits": {
+            "population_weight_benefiting_with_new_route_or_faster_access": 8645.125044908127,
+            "population_weight_newly_reachable": 0.0,
+            "population_weight_with_improved_route_availability": 0.0,
+            "population_weight_upgraded_from_one_to_two_or_more_routes": 0.0,
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins": 82.36642116924433,
+            "population_weighted_mean_time_reduction_min_among_comparable_improved_origins": 0.009527499109773688,
+            "population_weighted_p50_time_reduction_min_among_comparable_improved_origins": 0.00952749910977363,
+            "population_weighted_p90_time_reduction_min_among_comparable_improved_origins": 0.00952749910977424,
+            "benefiting_origin_node_count": 122,
+            "comparable_improved_origin_node_count": 122,
+            "reduction_in_top_link_disruption_access_loss_person_minutes": -154.23550771292503,
+            "reduction_in_top_link_disruption_newly_unreachable_population": 0.0,
+            "baseline_population_weighted_mean_travel_time_min": 1.7768708879844037,
+            "intervention_population_weighted_mean_travel_time_min": 1.775740155210071,
+            "change_in_population_weighted_mean_travel_time_min": -0.0011307327743328432,
+            "change_in_reachable_population_weight": 0.0
+          },
+          "top_link_disruption_stress_test": [
+            {
+              "scenario_id": "speed-upgrade:918117101:11841007739:8527105015:13783",
+              "segment_key": "918117101:8527105016:11841007739:13782",
+              "baseline_access_loss_person_minutes": 16754.260108097074,
+              "intervention_access_loss_person_minutes": 16792.277372342833,
+              "reduction_in_access_loss_person_minutes": -38.01726424575827,
+              "baseline_newly_unreachable_population": 227.43475403260118,
+              "intervention_newly_unreachable_population": 227.43475403260118,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:918117101:11841007739:8527105015:13783",
+              "segment_key": "918117101:11841007739:8527105015:13783",
+              "baseline_access_loss_person_minutes": 5150.962073818355,
+              "intervention_access_loss_person_minutes": 5233.328494987601,
+              "reduction_in_access_loss_person_minutes": -82.36642116924577,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:918117101:11841007739:8527105015:13783",
+              "segment_key": "743162721:6956293019:3748758984:9186",
+              "baseline_access_loss_person_minutes": 445.26768745690117,
+              "intervention_access_loss_person_minutes": 445.26768745690117,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:918117101:11841007739:8527105015:13783",
+              "segment_key": "743162721:3748758984:8530816767:9187",
+              "baseline_access_loss_person_minutes": 273.1878161521085,
+              "intervention_access_loss_person_minutes": 273.1878161521085,
+              "reduction_in_access_loss_person_minutes": 0.0,
+              "baseline_newly_unreachable_population": 0.0,
+              "intervention_newly_unreachable_population": 0.0,
+              "reduction_in_newly_unreachable_population": 0.0
+            },
+            {
+              "scenario_id": "speed-upgrade:918117101:11841007739:8527105015:13783",
+              "segment_key": "371299906:12093286005:8577336975:6568",
+              "baseline_access_loss_person_minutes": 10986.802030381665,
+              "intervention_access_loss_person_minutes": 11020.653852679585,
+              "reduction_in_access_loss_person_minutes": -33.85182229792008,
+              "baseline_newly_unreachable_population": 168.80196556293888,
+              "intervention_newly_unreachable_population": 168.80196556293888,
+              "reduction_in_newly_unreachable_population": 0.0
+            }
+          ],
+          "screened_critical_links_tested": 5,
+          "hypothetical": true,
+          "feasibility_status": "Not assessed; requires field, land, traffic, drainage and engineering verification.",
+          "pareto_priority_tier": 1,
+          "pareto_benefit_dimensions": [
+            "population_weight_newly_reachable",
+            "population_weight_upgraded_from_one_to_two_or_more_routes",
+            "population_weighted_time_saved_person_minutes_comparable_reachable_origins",
+            "reduction_in_top_link_disruption_access_loss_person_minutes",
+            "reduction_in_top_link_disruption_newly_unreachable_population"
+          ],
+          "benefit_status": "measurable_benefit",
+          "cost_independent_priority_rank": 5
+        }
+      ],
+      "connector_sensitivity": [
+        {
+          "candidate_id": "connector:8575676508:8523150193",
+          "speed_assumptions": [
+            {
+              "assumed_connector_speed_kmh": 10.0,
+              "population_weighted_mean_travel_time_min": 1.7768708879844037,
+              "population_with_directed_healthcare_route": 72843.40123406608
+            },
+            {
+              "assumed_connector_speed_kmh": 20.0,
+              "population_weighted_mean_travel_time_min": 1.7768708879844037,
+              "population_with_directed_healthcare_route": 72843.40123406608
+            },
+            {
+              "assumed_connector_speed_kmh": 30.0,
+              "population_weighted_mean_travel_time_min": 1.7768708879844037,
+              "population_with_directed_healthcare_route": 72843.40123406608
+            }
+          ],
+          "one_way_origin_to_anchor_scenario": {
+            "population_weighted_mean_travel_time_min": 1.7768708879844037,
+            "route_distribution": {
+              "origin_node_counts": {
+                "single_edge_disjoint_route": 609,
+                "exactly_two_edge_disjoint_routes": 528,
+                "at_least_three_edge_disjoint_routes": 155,
+                "no_directed_route": 4,
+                "co_located_with_healthcare_node": 5
+              },
+              "population_weight_by_route_class": {
+                "single_edge_disjoint_route": 34453.62649977053,
+                "exactly_two_edge_disjoint_routes": 27703.63230074719,
+                "at_least_three_edge_disjoint_routes": 10371.775973699501,
+                "no_directed_route": 280.118765933907,
+                "co_located_with_healthcare_node": 314.36645984884206
+              },
+              "single_route_population_weight": 34453.62649977053,
+              "two_or_more_route_population_weight": 38075.408274446694,
+              "exactly_two_route_population_weight": 27703.63230074719,
+              "three_or_more_route_population_weight": 10371.775973699501,
+              "co_located_healthcare_population_weight": 314.36645984884206,
+              "no_directed_route_population_weight": 280.118765933907,
+              "interpretation": "Post-intervention directed physical-road-edge-disjoint routes to mapped healthcare; route counts capped at two with residual evidence distinguishing exactly two from at least three. Co-located demand is reported separately."
+            }
+          },
+          "candidate_length_thresholds_m": {
+            "100": false,
+            "150": true,
+            "200": true
+          }
+        },
+        {
+          "candidate_id": "connector:8577336954:8527105015",
+          "speed_assumptions": [
+            {
+              "assumed_connector_speed_kmh": 10.0,
+              "population_weighted_mean_travel_time_min": 1.7768708879844037,
+              "population_with_directed_healthcare_route": 72843.40123406608
+            },
+            {
+              "assumed_connector_speed_kmh": 20.0,
+              "population_weighted_mean_travel_time_min": 1.7768638567422173,
+              "population_with_directed_healthcare_route": 72843.40123406608
+            },
+            {
+              "assumed_connector_speed_kmh": 30.0,
+              "population_weighted_mean_travel_time_min": 1.776692096005569,
+              "population_with_directed_healthcare_route": 72843.40123406608
+            }
+          ],
+          "one_way_origin_to_anchor_scenario": null,
+          "candidate_length_thresholds_m": {
+            "100": true,
+            "150": true,
+            "200": true
+          }
+        }
+      ],
+      "existing_link_speed_sensitivity": [
+        {
+          "segment_key": "918117101:8527105016:11841007739:13782",
+          "assumed_speed_improvement": [
+            {
+              "speed_improvement_factor": 1.1,
+              "population_weighted_mean_travel_time_min": 1.7764660722590235
+            },
+            {
+              "speed_improvement_factor": 1.25,
+              "population_weighted_mean_travel_time_min": 1.7759802933885673
+            },
+            {
+              "speed_improvement_factor": 1.5,
+              "population_weighted_mean_travel_time_min": 1.7753865636580097
+            }
+          ]
+        },
+        {
+          "segment_key": "918117101:11841007739:8527105015:13783",
+          "assumed_speed_improvement": [
+            {
+              "speed_improvement_factor": 1.1,
+              "population_weighted_mean_travel_time_min": 1.776356918541525
+            },
+            {
+              "speed_improvement_factor": 1.25,
+              "population_weighted_mean_travel_time_min": 1.775740155210071
+            },
+            {
+              "speed_improvement_factor": 1.5,
+              "population_weighted_mean_travel_time_min": 1.7749863333605154
+            }
+          ]
+        },
+        {
+          "segment_key": "743162721:6956293019:3748758984:9186",
+          "assumed_speed_improvement": [
+            {
+              "speed_improvement_factor": 1.1,
+              "population_weighted_mean_travel_time_min": 1.776791663874249
+            },
+            {
+              "speed_improvement_factor": 1.25,
+              "population_weighted_mean_travel_time_min": 1.776696594942063
+            },
+            {
+              "speed_improvement_factor": 1.5,
+              "population_weighted_mean_travel_time_min": 1.7765802920371088
+            }
+          ]
+        }
+      ],
+      "population_weight_sensitivity": {
+        "uniform_weight_multipliers": [
+          0.9,
+          1.0,
+          1.1
+        ],
+        "normalized_weighted_means_and_population_shares_invariant": true,
+        "absolute_population_weighted_benefits_scale_linearly": true,
+        "note": "Uniform scaling is an arithmetic sensitivity, not a spatial uncertainty model for WorldPop allocation."
+      },
+      "ranking_method": {
+        "method": "Non-compensatory Pareto-front ranking over newly reachable population, population upgraded from one to two-or-more edge-disjoint routes, comparable reachable-origin person-minutes saved, and reduction in top-link disruption loss and newly unreachable population.",
+        "additive_weights": null,
+        "construction_costs": "Not available; no cost-effectiveness or benefit-cost claim is made.",
+        "engineering_feasibility": "Not assessed; all candidate alignments require field, land, traffic, drainage and engineering verification."
+      },
+      "limitations": [
+        "WorldPop values are modelled demand weights, not verified census counts or household locations.",
+        "OSM healthcare features are mapped locations, not a complete verified inventory and do not encode facility capacity or clinical suitability.",
+        "Free-flow travel times use road-class assumptions and OSM maxspeed tags, not observed journey or emergency-response times.",
+        "Proposed connectors are straight-line hypothetical links between existing OSM graph nodes. They are not observed roads, surveyed alignments, land-access permissions or engineering designs.",
+        "A geometric candidate may cross buildings, waterways, private land, protected areas or unsuitable terrain; no engineering, land, drainage or cost feasibility is inferred.",
+        "A connector does not merge endpoints or repair the underlying OSM topology; it adds a separately identified hypothetical physical link for scenario comparison only.",
+        "Road speed improvements apply only to links with assumed road-class speeds; explicit OSM maxspeed values are not uplifted.",
+        "Disruption comparisons cover only the five highest-ranked screened baseline links; these are individual hypothetical failures and are non-additive.",
+        "Edge-disjoint routes are topological physical-road-segment alternatives, not independent corridors against shared junction, bridge, hazard, congestion or facility failures.",
+        "Disconnected graph components or population snaps do not prove real communities are isolated.",
+        "Population weights outside the routable graph remain separate and are not assumed safe or reachable."
+      ],
+      "input_provenance": {
+        "source_files": {
+          "roads": {
+            "path": "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson",
+            "sha256": "48fce5db05c45948f0b5ef6c2846e0ddc094b804cbf81244ee5ca851b0439bcd",
+            "bytes": 12047240
+          },
+          "facilities": {
+            "path": "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson",
+            "sha256": "c9560fc43fde279ed10c6dd305b820fdc261241609bdb27bb1cd57a7e405967d",
+            "bytes": 38346
+          },
+          "cells": {
+            "path": "data/processed/bhayli/engineering/population_weighted_access_v1/population_cells.json",
+            "sha256": "3744e789c20657fba4c17984f0d996aad3bbfee45c1c959a6f5a91af0142281f",
+            "bytes": 307315
+          },
+          "metrics": {
+            "path": "data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json",
+            "sha256": "8a910162d320a289cc3737bea6d0c28984ab46d726eba5d6c7919cf7cece1450",
+            "bytes": 8500
+          },
+          "inventory": {
+            "path": "data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json",
+            "sha256": "dae6b2deefd1b15dd5234d8cd606cba012ee8fbc2a3855e46e4f8e4d853f4edc",
+            "bytes": 2985
+          }
+        },
+        "osm_extract": {
+          "source": "OpenStreetMap regional Western Zone PBF extract",
+          "source_file": "data/raw/osm_extracts/western-zone-latest.osm.pbf",
+          "source_file_sha256": "7f0993add9ace818f7f43a7f92cff580cecedd1d0afff52ac66f5017af0be909",
+          "processed_utc": "2026-12-08T20:54:27.740471+00:00"
+        },
+        "population_source": "WorldPop Global2 R2025A constrained population, 100 m",
+        "population_year": 2025,
+        "population_boundary_total": 73123.52,
+        "population_allocation_method": "Boundary-area-weighted WorldPop cell population, proportionally normalized to the WorldPop API boundary total; each cell centre is assigned to its nearest directed road-network node using the same metric CRS and graph as the published reference metrics."
+      },
+      "network": {
+        "physical_road_features": 23302,
+        "routable_physical_segments": 23302,
+        "graph_nodes": 20749,
+        "directed_arcs": 41828,
+        "weakly_connected_components": 40,
+        "strongly_connected_components": 372,
+        "maximum_osm_node_endpoint_spread_m": 0.0,
+        "skipped_invalid_or_zero_length_features": 0,
+        "access_restricted_features_excluded": 0,
+        "access_mode_assumption": "motor_vehicle; more-specific motorcar/motor_vehicle/vehicle tags override access",
+        "direction_counts_physical_segments": {
+          "forward": 4776,
+          "reverse": 0,
+          "both": 18526,
+          "unknown_excluded": 0
+        },
+        "speed_source_counts_physical_segments": {
+          "osm_maxspeed": 218,
+          "road_class_assumption": 23084
+        },
+        "default_speed_assumptions_kmh": {
+          "motorway": 90.0,
+          "motorway_link": 60.0,
+          "trunk": 70.0,
+          "trunk_link": 50.0,
+          "primary": 50.0,
+          "primary_link": 40.0,
+          "secondary": 40.0,
+          "secondary_link": 30.0,
+          "tertiary": 35.0,
+          "tertiary_link": 25.0,
+          "residential": 25.0,
+          "living_street": 10.0,
+          "service": 15.0,
+          "unclassified": 25.0,
+          "track": 15.0,
+          "path": 5.0,
+          "footway": 5.0
+        },
+        "default_speed_factor": 1.0
+      },
+      "candidate_connector_count": 2,
+      "intervention_count": 5
+    }
+  },
+  "comparison_note": "Savar and Bhayli are separate case studies; cost-independent Pareto tiers are within-study and should not be interpreted as comparable construction value."
+}
