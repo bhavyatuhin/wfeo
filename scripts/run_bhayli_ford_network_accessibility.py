@@ -52,18 +52,20 @@ def add_node_sample(node_id, point):
     x, y = point
     node_xy_samples.setdefault(node_id, []).append((float(x), float(y)))
 
-def is_oneway(value):
+def oneway_direction(value, junction_value=None):
     if value is None or pd.isna(value):
-        return False, False
-
-    value = str(value).strip().lower()
-
-    if value in {"yes", "true", "1"}:
-        return True, False
-    if value == "-1":
-        return True, True
-
-    return False, False
+        tag = ""
+    else:
+        tag = str(value).strip().lower()
+    if tag in {"yes", "true", "1"}:
+        return "forward"
+    if tag == "-1":
+        return "reverse"
+    if tag in {"no", "false", "0", ""}:
+        if not tag and str(junction_value or "").strip().lower() == "roundabout":
+            return "forward"
+        return "both"
+    return "unknown"
 
 print("Building routable graph...")
 skipped = 0
@@ -86,42 +88,28 @@ for row in roads.itertuples():
     start = coords[0]
     end = coords[-1]
 
-    add_node_sample(u, start)
-    add_node_sample(v, end)
-
     weight = float(geom.length)
     if not math.isfinite(weight) or weight <= 0:
         skipped += 1
         continue
 
+    direction = oneway_direction(row.oneway, getattr(row, "junction", None))
+    if direction == "unknown":
+        unknown_direction_features += 1
+        continue
+
+    add_node_sample(u, start)
+    add_node_sample(v, end)
     way_id = str(int(row.id)) if pd.notna(row.id) else ""
-
-    G.add_edge(
-        u, v,
-        length_m=weight,
-        osm_way_id=way_id,
-        highway=str(row.highway) if pd.notna(row.highway) else ""
-    )
-
-    oneway, reverse_only = is_oneway(row.oneway)
-
-    if not oneway:
-        G.add_edge(
-            v, u,
-            length_m=weight,
-            osm_way_id=way_id,
-            highway=str(row.highway) if pd.notna(row.highway) else ""
-        )
-    elif reverse_only:
-        G.remove_edges_from(list(G.get_edge_data(u, v, default={}).keys()) if False else [])
-        G.add_edge(
-            v, u,
-            length_m=weight,
-            osm_way_id=way_id,
-            highway=str(row.highway) if pd.notna(row.highway) else ""
-        )
-        # Remove the forward edge for reverse-only roads.
-        G.remove_edges_from([(u, v, key) for key in list(G[u][v].keys())])
+    edge_data = {
+        "length_m": weight,
+        "osm_way_id": way_id,
+        "highway": str(row.highway) if pd.notna(row.highway) else "",
+    }
+    if direction in {"forward", "both"}:
+        G.add_edge(u, v, **edge_data)
+    if direction in {"reverse", "both"}:
+        G.add_edge(v, u, **edge_data)
 
 # Assign a stable projected coordinate to each graph node.
 node_xy = {}
