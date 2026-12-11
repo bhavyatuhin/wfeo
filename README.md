@@ -61,7 +61,7 @@ The current web interface supports study-area discovery, mapped context layers (
 
 | File | Purpose |
 |---|---|
-| [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) | Current datasets, results, caveats and next research priorities |
+| [docs/RESEARCH_STATUS.md](docs/RESEARCH_STATUS.md) | Current datasets, results, caveats and next research priorities |\n| [docs/ADMINISTRATIVE_POPULATION_BENCHMARK.md](docs/ADMINISTRATIVE_POPULATION_BENCHMARK.md) | Official BBS/Census India population benchmark protocol and reproducible WorldPop zonal comparison |
 | [docs/DATA_GAP_ASSESSMENT_20261207.md](docs/DATA_GAP_ASSESSMENT_20261207.md) | Challenge-aligned data gaps, authoritative source leads and engineering work packages |
 | [docs/FIELD_SURVEY_PROTOCOL.md](docs/FIELD_SURVEY_PROTOCOL.md) | Safe, repeatable drainage, road-crossing and flood-event field evidence collection |
 | [docs/NETWORK_DISRUPTION_ENGINE.md](docs/NETWORK_DISRUPTION_ENGINE.md) | Recomputed backend road-closure scenarios, API endpoints and limitations |
