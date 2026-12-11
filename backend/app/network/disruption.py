@@ -43,6 +43,15 @@ def tag_text(value: Any) -> str:
 def access_is_routable(row: Any) -> bool:
     """Apply OSM motor-vehicle access tags from most to least specific."""
     allowed = {"yes", "permissive", "destination", "designated", "official", "permit"}
+    conditional_keys = (
+        "motorcar:conditional",
+        "motor_vehicle:conditional",
+        "vehicle:conditional",
+        "access:conditional",
+    )
+    # A static network cannot determine whether a time/condition-specific restriction applies.
+    if any(tag_text(row.get(key)) for key in conditional_keys):
+        return False
     for key in ("motorcar", "motor_vehicle", "vehicle", "access"):
         value = tag_text(row.get(key))
         if value:
