@@ -256,6 +256,15 @@ def near_miss_endpoint_audit(
                     "auto_connected": False,
                 }
             )
+            if len(candidates) > 2 * NEAR_MISS_SAMPLE_LIMIT:
+                candidates.sort(
+                    key=lambda item: (
+                        item["distance_m"],
+                        item["node_id_a"],
+                        item["node_id_b"],
+                    )
+                )
+                del candidates[NEAR_MISS_SAMPLE_LIMIT:]
     candidates.sort(key=lambda item: (item["distance_m"], item["node_id_a"], item["node_id_b"]))
     return {
         "threshold_m": threshold_m,
@@ -381,6 +390,12 @@ def markdown_report(report: dict[str, Any]) -> str:
         f"| Invalid geometries | {savar['graph']['invalid_geometry_features']:,} | {bhayli['graph']['invalid_geometry_features']:,} |",
         f"| Zero-length geometries | {savar['graph']['zero_length_features']:,} | {bhayli['graph']['zero_length_features']:,} |",
         f"| Skipped road features | {savar['graph']['skipped_road_features']:,} | {bhayli['graph']['skipped_road_features']:,} |",
+        "",
+        "## Directionality and road classes",
+        "",
+        f"- Savar direction counts (segments): {savar['graph']['oneway_segment_counts']}.",
+        f"- Bhayli direction counts (segments): {bhayli['graph']['oneway_segment_counts']}.",
+        "- Full road-class counts and endpoint-level candidate details are in the JSON report.",
         "",
         "## Facility snapping",
         "",
