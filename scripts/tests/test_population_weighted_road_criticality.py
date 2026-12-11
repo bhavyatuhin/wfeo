@@ -11,10 +11,15 @@ from shapely.geometry import LineString
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from analyze_population_weighted_road_criticality import (  # noqa: E402
+    add_redundancy_aware_criticality_score,
     baseline_metrics,
     build_graph,
+    build_road_capacity_graph,
+    calculate_edge_disjoint_redundancy,
     demand_with_snap_threshold,
     direction_for,
+    edge_disjoint_route_analysis,
+    edge_disjoint_route_count,
     evaluate_link,
     make_redundancy_geojson,
     parse_maxspeed_kmh,
@@ -211,3 +216,185 @@ def test_redundancy_geojson_contains_only_origins_with_reduced_tolerance():
     assert feature["properties"]["node_id"] == "n1"
     assert feature["properties"]["tested_failure_tolerance_share_pct"] == 25.0
     assert len(feature["geometry"]["coordinates"]) == 2
+
+
+def test_two_edge_disjoint_routes_to_any_healthcare_node():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("origin", "a", key="oa", segment_key="oa")
+    graph.add_edge("a", "clinic", key="ac", segment_key="ac")
+    graph.add_edge("origin", "b", key="ob", segment_key="ob")
+    graph.add_edge("b", "clinic", key="bc", segment_key="bc")
+    capacity_graph, sink = build_road_capacity_graph(graph, {"clinic-id": "clinic"})
+    assert edge_disjoint_route_count(capacity_graph, "origin", sink) == 2
+
+
+def test_parallel_physical_segments_count_as_independent_routes():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("origin", "clinic", key="segment-1", segment_key="segment-1")
+    graph.add_edge("origin", "clinic", key="segment-2", segment_key="segment-2")
+    capacity_graph, sink = build_road_capacity_graph(graph, {"clinic-id": "clinic"})
+    assert capacity_graph["origin"]["clinic"]["capacity"] == 2
+    assert edge_disjoint_route_count(capacity_graph, "origin", sink) == 2
+
+
+def test_edge_disjoint_healthcare_routes_respect_one_way_direction():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("clinic", "origin", key="one-way", segment_key="one-way")
+    capacity_graph, sink = build_road_capacity_graph(graph, {"clinic-id": "clinic"})
+    assert edge_disjoint_route_count(capacity_graph, "origin", sink) == 0
+
+
+def test_single_directed_route_is_not_misreported_as_redundant():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("origin", "mid", key="om", segment_key="om")
+    graph.add_edge("mid", "clinic", key="mc", segment_key="mc")
+    capacity_graph, sink = build_road_capacity_graph(graph, {"clinic-id": "clinic"})
+    assert edge_disjoint_route_count(capacity_graph, "origin", sink) == 1
+
+
+def test_edmonds_karp_reports_zero_for_disconnected_origin():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("origin", "dead-end", key="od", segment_key="od")
+    graph.add_edge("remote", "clinic", key="rc", segment_key="rc")
+    capacity_graph, sink = build_road_capacity_graph(graph, {"clinic": "clinic"})
+    assert edge_disjoint_route_count(capacity_graph, "origin", sink) == 0
+
+
+def test_edmonds_karp_finds_the_shared_single_link_bottleneck():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("origin", "north", key="on", segment_key="on")
+    graph.add_edge("origin", "south", key="os", segment_key="os")
+    graph.add_edge("north", "merge", key="nm", segment_key="nm")
+    graph.add_edge("south", "merge", key="sm", segment_key="sm")
+    graph.add_edge("merge", "clinic", key="bottleneck", segment_key="bottleneck")
+    capacity_graph, sink = build_road_capacity_graph(graph, {"clinic": "clinic"})
+    count, cut_keys, exact = edge_disjoint_route_analysis(capacity_graph, "origin", sink)
+    assert count == 1
+    assert cut_keys == ("bottleneck",)
+    assert exact is True
+
+
+def test_edmonds_karp_routes_to_two_distinct_healthcare_destinations():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("origin", "north", key="on", segment_key="on")
+    graph.add_edge("north", "clinic-a", key="na", segment_key="na")
+    graph.add_edge("origin", "south", key="os", segment_key="os")
+    graph.add_edge("south", "clinic-b", key="sb", segment_key="sb")
+    capacity_graph, sink = build_road_capacity_graph(
+        graph, {"clinic-a": "clinic-a", "clinic-b": "clinic-b"}
+    )
+    assert edge_disjoint_route_count(capacity_graph, "origin", sink) == 2
+
+
+def test_bidirectional_physical_road_is_one_cut_capacity_not_two():
+    graph = nx.MultiDiGraph()
+    graph.add_edge("origin", "clinic", key="road", segment_key="physical-road")
+    graph.add_edge("clinic", "origin", key="road", segment_key="physical-road")
+    capacity_graph, sink = build_road_capacity_graph(graph, {"clinic": "clinic"})
+    assert capacity_graph["origin"]["clinic"]["capacity"] == 1
+    assert capacity_graph["clinic"]["origin"]["capacity"] == 1
+    count, cut_keys, exact = edge_disjoint_route_analysis(capacity_graph, "origin", sink)
+    assert count == 1
+    assert cut_keys == ("physical-road",)
+    assert exact is True
+
+
+def test_all_reachable_population_origins_are_counted_and_single_route_path_load_is_weighted():
+    graph = nx.MultiDiGraph()
+    for index, node in enumerate(("o1", "o2", "a", "b", "c", "d", "merge", "clinic")):
+        graph.add_node(node, x=500000.0 + index * 10, y=2600000.0)
+    for source, target, key in (
+        ("o1", "a", "o1-a"),
+        ("o1", "b", "o1-b"),
+        ("o2", "c", "o2-c"),
+        ("o2", "d", "o2-d"),
+        ("a", "merge", "a-merge"),
+        ("b", "merge", "b-merge"),
+        ("c", "merge", "c-merge"),
+        ("d", "merge", "d-merge"),
+        ("merge", "clinic", "cut-link"),
+    ):
+        graph.add_edge(source, target, key=key, segment_key=key, time_min=1.0, length_m=10.0)
+    demand = {"o1": 10.0, "o2": 20.0, "clinic": 5.0}
+    distances = {"o1": 2.0, "o2": 3.0, "clinic": 0.0}
+    paths = {
+        "o1": ["clinic", "merge", "a", "o1"],
+        "o2": ["clinic", "merge", "c", "o2"],
+        "clinic": ["clinic"],
+    }
+    summary, rows, geojson, path_loads = calculate_edge_disjoint_redundancy(
+        graph, {"facility": "clinic"}, demand, distances, paths, "EPSG:32646"
+    )
+    assert summary["population_origins_tested"] == 3
+    assert summary["population_weight_tested"] == pytest.approx(35.0)
+    assert summary["single_edge_disjoint_route_origins"] == 2
+    assert summary["population_weight_with_only_one_edge_disjoint_route"] == pytest.approx(30.0)
+    assert summary["baseline_unreachable_population_origin_nodes_excluded"] == 0
+    assert len(geojson["features"]) == 2
+    assert summary["origins_with_exact_one_or_two_edge_minimum_cut_witness"] == 2
+    assert all(
+        row["minimum_cut_witness_segment_keys"] == ["cut-link"]
+        for row in rows if row["node_id"] != "clinic"
+    )
+    cut_path_load = next(row for row in path_loads if row["segment_key"] == "cut-link")
+    assert cut_path_load["single_route_origin_baseline_path_load_population"] == pytest.approx(30.0)
+    assert {row["minimum_cut_witness_size"] for row in rows if row["node_id"] != "clinic"} == {1}
+
+
+def test_redundancy_aware_criticality_score_has_no_arbitrary_component_weights():
+    rows = [
+        {
+            "segment_key": "access",
+            "criticality_rank": 1,
+            "access_loss_population_minutes_penalty_60": 100.0,
+            "population_newly_unreachable": 0.0,
+            "single_route_origin_baseline_path_load_population": 0.0,
+            "population_weighted_baseline_travel_time_min_on_link_path": 5.0,
+            "baseline_path_load_population": 5.0,
+        },
+        {
+            "segment_key": "single-cut",
+            "criticality_rank": 2,
+            "access_loss_population_minutes_penalty_60": 20.0,
+            "population_newly_unreachable": 0.0,
+            "single_route_origin_baseline_path_load_population": 90.0,
+            "population_weighted_baseline_travel_time_min_on_link_path": 10.0,
+            "baseline_path_load_population": 1.0,
+        },
+    ]
+    summary = add_redundancy_aware_criticality_score(rows)
+    assert summary["weights"].startswith("None.")
+    assert summary["top_10_overlap_with_access_loss_only"] == 2
+    assert rows[0]["segment_key"] == "single-cut"
+    assert rows[0]["criticality_score_0_100"] == pytest.approx(100.0)
+    assert rows[1]["criticality_score_0_100"] == pytest.approx(100.0)
+
+
+def test_exact_two_edge_minimum_cut_witness_is_reported():
+    graph = nx.MultiDiGraph()
+    for u, v, key in (
+        ("origin", "a", "oa"),
+        ("origin", "b", "ob"),
+        ("a", "clinic", "ac"),
+        ("b", "clinic", "bc"),
+    ):
+        graph.add_edge(u, v, key=key, segment_key=key)
+    capacity_graph, sink = build_road_capacity_graph(graph, {"clinic": "clinic"})
+    count, cut_keys, exact = edge_disjoint_route_analysis(capacity_graph, "origin", sink)
+    assert count == 2
+    assert exact is True
+    assert cut_keys is not None
+    assert len(cut_keys) == 2
+    assert set(cut_keys).issubset({"oa", "ob", "ac", "bc"})
+
+
+def test_two_route_cutoff_does_not_claim_exact_count_when_three_routes_exist():
+    graph = nx.MultiDiGraph()
+    for branch in ("a", "b", "c"):
+        graph.add_edge("origin", branch, key=f"o-{branch}", segment_key=f"o-{branch}")
+        graph.add_edge(branch, "clinic", key=f"{branch}-c", segment_key=f"{branch}-c")
+    capacity_graph, sink = build_road_capacity_graph(graph, {"clinic": "clinic"})
+    count, cut_keys, exact = edge_disjoint_route_analysis(capacity_graph, "origin", sink)
+    assert count == 2
+    assert cut_keys is None
+    assert exact is False

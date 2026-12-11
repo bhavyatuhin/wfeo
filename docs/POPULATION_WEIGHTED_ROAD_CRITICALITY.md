@@ -4,7 +4,7 @@
 
 This analysis identifies road links whose hypothetical loss most increases modelled population-weighted travel time to the nearest mapped healthcare feature. Savar and Bhayli are analysed independently. The ranking is consequence-only: no probability of link failure, hazard likelihood or combined risk score is estimated. It is a network-access screening model, not a flood forecast, observed road-closure analysis, emergency-response time model, healthcare-capacity model or proof of community isolation.
 
-The reproducible implementation is scripts/analyze_population_weighted_road_criticality.py. Its outputs are generated under data/processed/population_weighted_road_criticality_v1/.
+The reproducible implementation is scripts/analyze_population_weighted_road_criticality.py. Its outputs are generated under data/processed/population_weighted_road_criticality_v2/.
 
 ## Inputs and provenance
 
@@ -80,9 +80,20 @@ Each link is tested independently. The results are not additive and must not be 
 
 ## Alternative-route redundancy and dependence
 
-For each population road-node origin, the model counts how often the tested high-demand link failures cause new unreachability or more than five minutes of added travel time. It reports the share of tested failures tolerated without either outcome.
+Two distinct measures are retained and must not be conflated:
 
-This is a scenario-based dependence measure over the selected candidate set. It is not a complete edge-disjoint-path count, does not enumerate every possible link failure, and depends on the candidate screen and assumed speeds. Baseline-unreachable demand is excluded from this redundancy denominator; its network status is reported separately.
+1. **Scenario failure tolerance** counts how often the screened, independently tested high-demand link removals cause a demand origin to become unreachable or add more than five indicative free-flow minutes. This is limited to the candidate disruption set.
+2. **Directed edge-disjoint healthcare routes** uses NetworkX 3.6.1's Edmonds–Karp maximum-flow implementation on a directed capacity graph. Every distinct physical OSM road segment contributes one unit of cut capacity. Parallel physical segments remain separate units; a bidirectional segment is represented by reciprocal directed arcs with the same physical identity, so any directed cut counts that segment once. Explicit one-way restrictions remain directional. A super-sink connects each unique mapped healthcare graph node using a deliberately non-binding capacity greater than the total road-segment count. This is not a facility service-capacity assumption.
+
+The flow calculation is capped at two. It distinguishes one route, exactly two routes when the residual graph proves the maximum flow is two, and at least three when an augmenting path remains after reaching the cap. It does not claim an exact route count above two. When an exact one- or two-edge minimum cut is found, the output records one minimum-cut witness. Other minimum cuts may exist; the witness is not an exhaustive list of every critical link or pair.
+
+The flow model is topological edge connectivity, not traffic capacity or road throughput. Unit capacity means one physical road segment is treated as one independent failure unit; it does not estimate how many vehicles the road carries. Routes may share junction vertices, bridge structures, drainage crossings, hazards, or other common-mode failure points, so edge-disjoint does not mean vertex-disjoint or hazard-independent. Multiple mapped facilities snapped to one road node share that graph destination; they are not treated as separate access points.
+
+Every baseline-reachable population demand graph node is tested, not just the top 100. WorldPop cells assigned to the same road node are aggregated for the flow calculation. The CSV records each tested node, its population weight, route count capped at two, whether a capped count of two is exactly two or at least three, minimum-cut witness (when exact), and nearest-healthcare baseline time. Origins co-located with a mapped healthcare node are reported separately and are not assigned a road-route count. Demand nodes that were already baseline-unreachable are excluded from the edge-connectivity denominator and reported with their population weight; this does not prove that a real community is isolated.
+
+To connect route redundancy to link ranking without falsely attributing all one-route population to a single arbitrary minimum-cut witness, the model also calculates **single-route-origin baseline path load**. For each one-route origin, its WorldPop weight is added to every physical segment on its deterministic fastest baseline path. The resulting `{study}_population_single_route_path_load_by_link.csv` is a transparent path-exposure proxy: it does not assert that every listed segment is a unique cut. Exact population newly unreachable after each individually simulated candidate-link removal remains the link-specific disruption-dependence measure. Candidate disruptions are still a screened subset, not exhaustive.
+
+The origin GeoJSON maps all tested baseline-reachable origins with only one edge-disjoint route. These results remain dependent on OSM completeness, motor-vehicle access tags, nearest-node snapping and the mapped healthcare inventory.
 
 ## Sensitivity and uncertainty
 
@@ -95,6 +106,16 @@ The analysis includes:
 - Input hashes, graph direction counts, unknown-direction exclusions, component counts and maximum shared-node endpoint spread.
 
 These tests do not remove all uncertainty. OSM data can be incomplete or stale; WorldPop is modelled; nearest-node snaps are proxies; facility capacity is unknown; default speeds are uncalibrated; and no field validation is implied.
+
+## Redundancy-aware criticality priority score
+
+The original access-loss person-minute score and its 30/60/120-minute unreachable penalties remain available as separate components. The decision rank additionally uses a non-compensatory 0–100 empirical percentile score:
+
+`criticality_score = max(percentile(access_loss_person_minutes), percentile(newly_unreachable_population), percentile(single_route_origin_baseline_path_load_population), percentile(population_weighted_baseline_travel_time_min_on_link_path), percentile(baseline_path_load_population))`
+
+The five component percentiles are computed within each study's screened candidate-link set. No additive weights are used: a link ranks highly if it is extreme on at least one transparent consequence/dependence component, and a weak value on another component cannot offset it. The component percentile columns and the original access-loss-only rank are retained in the road-link CSV. Sensitivity diagnostics report top-ten overlap with each component-only ranking. Scores are study-relative and must not be compared as absolute quantities between Savar and Bhayli.
+
+This is a prioritisation index, not a failure probability, hazard-risk score, cost-benefit result or estimate of intervention benefit. The candidate-link screen remains bounded to the top demand-loaded baseline shortest-time paths; links outside it are not shown to be unimportant.
 
 ## Decision-use and intervention interpretation
 

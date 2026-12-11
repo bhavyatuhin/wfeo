@@ -58,7 +58,7 @@ jobs:
       - name: Generate reproducible population-weighted analysis
         working-directory: backend
         run: |
-          rm -rf ../data/processed/population_weighted_road_criticality_v1
+          rm -rf ../data/processed/population_weighted_road_criticality_v2
           uv run python ../scripts/analyze_population_weighted_road_criticality.py
       - name: Validate JSON, CSV and GeoJSON outputs
         working-directory: backend
@@ -69,7 +69,7 @@ jobs:
           import math
           from pathlib import Path
 
-          root = Path("../data/processed/population_weighted_road_criticality_v1")
+          root = Path("../data/processed/population_weighted_road_criticality_v2")
           cross = json.loads((root / "criticality_summary.json").read_text(encoding="utf-8"))
           assert set(cross["studies"]) == {"savar", "bhayli"}
           for study_id, study in cross["studies"].items():
@@ -81,16 +81,22 @@ jobs:
               assert study["critical_links"] == sorted(
                   study["critical_links"],
                   key=lambda row: (
-                      -row["access_loss_population_minutes_penalty_60"],
+                      -row["criticality_score_0_100"],
                       -row["population_newly_unreachable"],
-                      -row["population_with_added_time_over_5_min"],
+                      -row["single_route_origin_baseline_path_load_population"],
+                      -row["access_loss_population_minutes_penalty_60"],
+                      -row["population_weighted_baseline_travel_time_min_on_link_path"],
                       -row["baseline_path_load_population"],
                       row["segment_key"],
                   ),
               )
+              score = study["redundancy_aware_criticality_score"]
+              assert score["weights"].startswith("None.")
+              assert len(score["components"]) == 5
               for row in study["critical_links"]:
                   assert math.isfinite(row["access_loss_population_minutes_penalty_60"])
                   assert row["access_loss_population_minutes_penalty_60"] >= 0
+                  assert 0 <= row["criticality_score_0_100"] <= 100
                   assert row["criticality_rank"] >= 1
               geo = json.loads((root / f"{study_id}_critical_links.geojson").read_text(encoding="utf-8"))
               assert geo["type"] == "FeatureCollection"
@@ -98,22 +104,67 @@ jobs:
               redundancy_geo = json.loads((root / f"{study_id}_population_redundancy.geojson").read_text(encoding="utf-8"))
               assert redundancy_geo["type"] == "FeatureCollection"
               assert len(redundancy_geo["features"]) <= 200
+              edge_redundancy = study["edge_disjoint_redundancy"]
+              assert edge_redundancy["population_origins_tested"] > 0
+              assert edge_redundancy["population_origin_node_coverage"].startswith("All baseline-reachable")
+              share = edge_redundancy["population_weight_single_route_share_pct_of_tested"]
+              assert share is None or 0 <= share <= 100
+              assert edge_redundancy["origins_with_exact_one_or_two_edge_minimum_cut_witness"] >= 0
+              assert (
+                  edge_redundancy["exactly_two_edge_disjoint_route_origins"]
+                  + edge_redundancy["at_least_three_edge_disjoint_route_origins"]
+                  == edge_redundancy["two_or_more_edge_disjoint_route_origins"]
+              )
+              edge_geo = json.loads((root / f"{study_id}_population_edge_redundancy.geojson").read_text(encoding="utf-8"))
+              assert edge_geo["type"] == "FeatureCollection"
+              assert len(edge_geo["features"]) == edge_redundancy["single_edge_disjoint_route_origins"]
+              for feature in edge_geo["features"]:
+                  assert feature["geometry"]["type"] == "Point"
+                  assert feature["properties"]["route_redundancy_status"] == "single_edge_disjoint_route"
+                  assert feature["properties"]["minimum_cut_witness_segment_keys"]
+                  assert feature["properties"]["minimum_cut_witness_is_exact"]
+              with (root / f"{study_id}_population_edge_redundancy.csv").open(encoding="utf-8") as stream:
+                  edge_rows = list(csv.DictReader(stream))
+                  assert len(edge_rows) == edge_redundancy["population_origins_tested"]
+                  assert math.isclose(
+                      sum(float(row["population_weight"]) for row in edge_rows),
+                      edge_redundancy["population_weight_tested"], rel_tol=1e-6
+                  )
+                  for row in edge_rows:
+                      witness = (
+                          json.loads(row["minimum_cut_witness_segment_keys_json"])
+                          if row["minimum_cut_witness_segment_keys_json"] else None
+                      )
+                      if row["route_redundancy_status"] == "single_edge_disjoint_route":
+                          assert len(witness) == 1
+                      elif row["edge_disjoint_paths_capped_at_2"] == "2" and row["minimum_cut_witness_is_exact"] == "True":
+                          assert len(witness) == 2
+                      else:
+                          assert witness is None
+              with (root / f"{study_id}_population_single_route_path_load_by_link.csv").open(encoding="utf-8") as stream:
+                  path_load_rows = list(csv.DictReader(stream))
+                  assert len(path_load_rows) == edge_redundancy["single_route_origin_path_load_segment_count"]
+                  assert all(float(row["single_route_origin_baseline_path_load_population"]) >= 0 for row in path_load_rows)
               for feature in redundancy_geo["features"]:
                   assert feature["geometry"]["type"] == "Point"
                   assert feature["properties"]["tested_failure_tolerance_share_pct"] < 100
                   assert len(feature["geometry"]["coordinates"]) == 2
               with (root / f"{study_id}_road_link_criticality.csv").open(encoding="utf-8") as stream:
                   assert len(list(csv.DictReader(stream))) == len(study["critical_links"])
-              for suffix in ("population_redundancy.csv", "population_access_baseline.csv"):
+              for suffix in (
+                  "population_redundancy.csv",
+                  "population_access_baseline.csv",
+              ):
                   assert (root / f"{study_id}_{suffix}").stat().st_size > 50
+              assert (root / f"{study_id}_population_single_route_path_load_by_link.csv").exists()
           assert (root / "criticality_report.md").stat().st_size > 100
           print("Both case studies passed population-weighted criticality output validation.")
           PY
       - name: Upload reproducible analysis package
         uses: actions/upload-artifact@v4
         with:
-          name: population-weighted-road-criticality-v1
-          path: data/processed/population_weighted_road_criticality_v1/
+          name: population-weighted-road-criticality-v2
+          path: data/processed/population_weighted_road_criticality_v2/
           if-no-files-found: error
           retention-days: 90
       - name: Commit generated outputs on main only
@@ -122,7 +173,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f data/processed/population_weighted_road_criticality_v1
+          git add -f data/processed/population_weighted_road_criticality_v2
           git commit -m "data: add population-weighted road criticality results"
           for attempt in 1 2 3 4 5; do
             git fetch origin main
