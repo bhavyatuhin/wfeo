@@ -111,9 +111,9 @@ These tests do not remove all uncertainty. OSM data can be incomplete or stale; 
 
 The original access-loss person-minute score and its 30/60/120-minute unreachable penalties remain available as separate components. The decision rank additionally uses a non-compensatory 0–100 empirical percentile score:
 
-`criticality_score = max(percentile(access_loss_person_minutes), percentile(newly_unreachable_population), percentile(single_route_origin_baseline_path_load_population), percentile(baseline_path_load_population))`
+`criticality_score = max(percentile(access_loss_person_minutes), percentile(newly_unreachable_population), percentile(single_route_origin_baseline_path_load_population), percentile(population_weighted_baseline_travel_time_min_on_link_path), percentile(baseline_path_load_population))`
 
-The four component percentiles are computed within each study's screened candidate-link set. No additive weights are used: a link ranks highly if it is extreme on at least one transparent consequence/dependence component, and a weak value on another component cannot offset it. The component percentile columns and the original access-loss-only rank are retained in the road-link CSV. Sensitivity diagnostics report top-ten overlap with each component-only ranking. Scores are study-relative and must not be compared as absolute quantities between Savar and Bhayli.
+The five component percentiles are computed within each study's screened candidate-link set. No additive weights are used: a link ranks highly if it is extreme on at least one transparent consequence/dependence component, and a weak value on another component cannot offset it. The component percentile columns and the original access-loss-only rank are retained in the road-link CSV. Sensitivity diagnostics report top-ten overlap with each component-only ranking. Scores are study-relative and must not be compared as absolute quantities between Savar and Bhayli.
 
 This is a prioritisation index, not a failure probability, hazard-risk score, cost-benefit result or estimate of intervention benefit. The candidate-link screen remains bounded to the top demand-loaded baseline shortest-time paths; links outside it are not shown to be unimportant.
 
