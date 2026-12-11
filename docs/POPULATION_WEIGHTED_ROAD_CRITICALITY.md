@@ -51,7 +51,7 @@ Reported baseline metrics include:
 - Modelled population weight on routable graph nodes and population weight whose assigned node is absent from the graph.
 - Population with a directed route and its share of routable population weight.
 - Population-weighted mean, median and P90 nearest-healthcare travel time among reachable demand only.
-- Population within 15, 30 and 60 indicative free-flow minutes.
+- Population within 5, 10, 15, 30 and 60 indicative free-flow minutes; the finer 5- and 10-minute bands help distinguish dense urban access where broader bands saturate.
 - Population-weighted mean distance along the selected fastest-time route.
 - Mapped healthcare feature count, unique snapped nodes and snap-distance diagnostics.
 
