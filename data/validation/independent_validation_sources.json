@@ -137,12 +137,13 @@
       ],
       "status": "official_portal_verified_not_downloaded",
       "independent_of_current_model": true,
-      "spatial_detail": "National, district, community and union report/table products; administrative aggregation, not 100 m raster.",
-      "validation_use": "Potential independent population benchmark after exact Savar union/ward geography and boundary crosswalk are confirmed.",
+      "spatial_detail": "BBS official page lists Union Statistics (2025) and Community Series. The U01 Dhaka-division table mirror exposes BBS geocodes and population totals for 12 Savar unions; municipality/ward units may be separate. No official Excel/PDF or local boundary layer was archived in this audit.",
+      "validation_use": "Potential independent administrative aggregate benchmark after matching the BBS 2022 geocodes to compatible union/ward polygons. It cannot directly validate a project-defined circular study area.",
       "limitations": [
-        "No census table was downloaded or spatially joined in this audit.",
-        "A project-defined circular study boundary is not an administrative unit.",
-        "2022 census reference differs from 2025 WorldPop model."
+        "No official BBS table file was downloaded in this audit; a structured Wikimedia Commons mirror of the U01 table was reviewed.",
+        "The union table has administrative units, not 100 m population cells.",
+        "The Savar project boundary may lie within Savar Paurashava or cross multiple administrative units; no boundary overlay has been done.",
+        "Census reference year 2022 differs from the WorldPop R2025A model."
       ]
     },
     {
@@ -228,11 +229,12 @@
       "status": "official_download_link_verified_not_acquired",
       "independent_of_current_model": true,
       "spatial_detail": "Official Gujarat village-boundary vector download is listed by Survey of India.",
-      "validation_use": "Potential independent boundary cross-check and village-code spatial reference for Bhayli.",
+      "validation_use": "Potential independent Gujarat boundary reference only after checking whether its village coverage represents Bhayli (OG) Ward 26; the 2011 PCA identifies Bhayli as a municipal outgrowth ward, so a village polygon must not be assumed to match.",
       "limitations": [
         "Archive not downloaded or inspected.",
         "The project-defined circle may cross or differ from revenue-village and TP scheme boundaries.",
-        "Licence/redistribution and coordinate metadata need review before committing data."
+        "Licence/redistribution and coordinate metadata need review before committing data.",
+        "Census 2011 lists Bhayli as an urban outgrowth ward of Vadodara Municipal Corporation; Survey of India village boundaries may not represent this ward or TP scheme areas."
       ]
     },
     {
@@ -295,12 +297,13 @@
       ],
       "status": "official_catalogue_verified_not_downloaded",
       "independent_of_current_model": true,
-      "spatial_detail": "2011 PCA table catalog covers district, sub-district, village, town and ward; downloadable Excel table listed.",
-      "validation_use": "Potential independent population benchmark if Bhayli village/urban unit code and boundary correspondence are confirmed.",
+      "spatial_detail": "Official PCA TV catalog covers district, sub-district, village, town and ward. The catalog lists Bhayli (OG) Ward No. 0026 under Vadodara (M Corp.), BBS/ORGI location code 24 486 03898 802596 0026 and rural MDDS code 519925; the PCA workbook is downloadable but was not extracted.",
+      "validation_use": "Potential independent 2011 population benchmark for the complete Bhayli (OG) Ward 26 unit after obtaining its compatible ward polygon. It is not the same geography as TP-3/TP-4 or the project circle.",
       "limitations": [
-        "2011 is older than the 2025 WorldPop model and current development context.",
-        "No spreadsheet downloaded or joined in this audit.",
-        "TP-3/TP-4 planning schemes and the project circle may not match census units."
+        "The 2011 PCA spreadsheet was not downloaded or extracted; no population value is reported here.",
+        "Bhayli (OG) Ward 26 is an urban outgrowth/municipal ward, not necessarily equivalent to the project study circle or TP-3/TP-4 planning-scheme boundaries.",
+        "2011 is older than the WorldPop R2025A model and subsequent urban development.",
+        "No ward polygon or spatial crosswalk has been acquired."
       ]
     },
     {
@@ -494,6 +497,31 @@
         "The 1 July 2019 article date is a publication date, not an event date.",
         "The 31 July 2019 date is a regional rainfall date; the article's explicit road cutoff is at Undera, not TP-3/TP-4.",
         "No imagery download or classification is implied by catalogue presence."
+      ]
+    },
+    {
+      "source_id": "bbs_census_2022_u01_dhaka_mirror",
+      "name": "BBS Population and Housing Census 2022 — U01 Dhaka Division union households and population by age group",
+      "provider": "Bangladesh Bureau of Statistics (source table); structured table mirror on Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/Data:Bangladesh_Population_and_Housing_Census_2022/U01_Union_households_and_population_by_age_group/Dhaka_Division.tab",
+      "geography": [
+        "Savar",
+        "Dhaka Division",
+        "Bangladesh"
+      ],
+      "data_type": [
+        "census_population",
+        "administrative_geocodes"
+      ],
+      "status": "structured_mirror_reviewed_not_archived_locally",
+      "independent_of_current_model": true,
+      "spatial_detail": "U01 records include BBS geocodes and population totals for 12 Savar unions. The displayed table does not itself provide polygon geometry; Savar Paurashava and ward units need separate extraction.",
+      "validation_use": "Potential independent population benchmark for the 12 rural unions after joining the exact BBS geocodes to compatible boundaries; not a direct benchmark for the project circle.",
+      "limitations": [
+        "The table is a structured mirror of BBS source data, not the original official BBS workbook.",
+        "No CSV/table extract is archived in the repository yet.",
+        "Union totals cannot be allocated to the project boundary without official compatible polygons and an explicit area/population crosswalk.",
+        "The project study circle may not coincide with any single union."
       ]
     }
   ]
