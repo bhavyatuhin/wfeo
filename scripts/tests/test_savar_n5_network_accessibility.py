@@ -3,13 +3,15 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import geopandas as gpd
 import networkx as nx
 import pandas as pd
-from shapely.geometry import Point, box
+from shapely.geometry import LineString, Point, box
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from run_savar_n5_network_accessibility import (
+    build_graph,
     compare_routes,
     oneway_direction,
     route_result,
@@ -27,6 +29,40 @@ def test_oneway_direction_normalization():
     assert oneway_direction("-1") == "reverse"
     assert oneway_direction("no") == "both"
     assert oneway_direction(None) == "both"
+    assert oneway_direction("reversible") == "unknown"
+    assert oneway_direction("alternating") == "unknown"
+
+
+def test_savar_n5_graph_excludes_unknown_direction_roads():
+    roads = gpd.GeoDataFrame(
+        [
+            {
+                "u": "a",
+                "v": "b",
+                "id": 1,
+                "oneway": "yes",
+                "highway": "residential",
+                "geometry": LineString([(0, 0), (10, 0)]),
+            },
+            {
+                "u": "b",
+                "v": "c",
+                "id": 2,
+                "oneway": "reversible",
+                "highway": "service",
+                "geometry": LineString([(10, 0), (20, 0)]),
+            },
+        ],
+        crs="EPSG:32646",
+    )
+    graph, summary = build_graph(roads)
+    assert graph.has_edge("a", "b")
+    assert not graph.has_edge("b", "c")
+    assert "c" not in graph
+    assert summary["unknown_direction_features"] == 1
+    assert summary["routable_road_features"] == 1
+    assert summary["oneway_segment_counts"]["unknown"] == 1
+    assert summary["unique_osm_node_ids"] == 3
 
 
 def test_route_result_detects_target_segment_usage():
