@@ -6,6 +6,7 @@ from shapely.geometry import LineString
 
 from app.api.routes import get_data_dir
 from app.network.disruption import (
+    access_is_routable,
     build_graph,
     compare_routes,
     oneway_direction,
@@ -21,6 +22,15 @@ def test_oneway_direction():
     assert oneway_direction("-1") == "reverse"
     assert oneway_direction("no") == "both"
     assert oneway_direction(None) == "both"
+    assert oneway_direction("reversible") == "unknown"
+    assert oneway_direction("alternating") == "unknown"
+    assert oneway_direction("unexpected") == "unknown"
+    assert oneway_direction(None, "roundabout") == "forward"
+    assert oneway_direction("no", "roundabout") == "both"
+    assert oneway_direction(None, None, "motorway") == "forward"
+    assert oneway_direction(None, None, "motorway_link") == "forward"
+    assert oneway_direction("no", None, "motorway") == "both"
+    assert oneway_direction("yes", None, None, "no @ (wet)") == "unknown"
 
 
 def test_build_graph_respects_oneway_and_reverse_only():
@@ -51,9 +61,105 @@ def test_build_graph_respects_oneway_and_reverse_only():
     assert route_result(graph, "2", "1")["status"] == "unreachable"
     assert quality["weakly_connected_components"] == 1
     assert quality["isolated_nodes"] == 0
-    assert quality["oneway_segment_counts"] == {"forward": 1, "reverse": 1, "both": 0}
+    assert quality["oneway_segment_counts"] == {"forward": 1, "reverse": 1, "both": 0, "unknown": 0}
     assert quality["strongly_connected_components"] == 3
     assert quality["largest_strong_component_nodes"] == 1
+
+
+def test_build_graph_excludes_unknown_direction_but_audits_all_endpoint_ids():
+    frame = gpd.GeoDataFrame(
+        [
+            {
+                "u": "a",
+                "v": "b",
+                "id": 1,
+                "oneway": "yes",
+                "highway": "residential",
+                "geometry": LineString([(0, 0), (10, 0)]),
+            },
+            {
+                "u": "b",
+                "v": "c",
+                "id": 2,
+                "oneway": "reversible",
+                "highway": "service",
+                "geometry": LineString([(10, 0), (20, 0)]),
+            },
+        ],
+        crs="EPSG:32646",
+    )
+    graph, quality = build_graph(frame)
+    assert graph.has_edge("a", "b")
+    assert not graph.has_edge("b", "c")
+    assert "c" not in graph
+    assert quality["road_features"] == 2
+    assert quality["routable_road_features"] == 1
+    assert quality["unknown_direction_features"] == 1
+    assert quality["unique_osm_node_ids"] == 3
+    assert quality["nodes"] == 2
+    assert quality["directed_edges"] == 1
+    assert quality["oneway_segment_counts"] == {
+        "forward": 1,
+        "reverse": 0,
+        "both": 0,
+        "unknown": 1,
+    }
+    assert quality["road_class_counts"] == {"residential": 1}
+
+
+def test_build_graph_treats_untagged_roundabout_as_one_way():
+    frame = gpd.GeoDataFrame(
+        [
+            {
+                "u": "a",
+                "v": "b",
+                "id": 3,
+                "oneway": None,
+                "junction": "roundabout",
+                "highway": "residential",
+                "geometry": LineString([(0, 0), (10, 0)]),
+            }
+        ],
+        crs="EPSG:32646",
+    )
+    graph, quality = build_graph(frame)
+    assert graph.has_edge("a", "b")
+    assert not graph.has_edge("b", "a")
+    assert quality["oneway_segment_counts"]["forward"] == 1
+
+
+def test_unknown_direction_endpoint_still_participates_in_node_identity_audit():
+    frame = gpd.GeoDataFrame(
+        [
+            {
+                "u": "shared",
+                "v": "a",
+                "id": 1,
+                "oneway": "yes",
+                "highway": "residential",
+                "geometry": LineString([(0, 0), (10, 0)]),
+            },
+            {
+                "u": "shared",
+                "v": "b",
+                "id": 2,
+                "oneway": "reversible",
+                "highway": "service",
+                "geometry": LineString([(20, 0), (30, 0)]),
+            },
+        ],
+        crs="EPSG:32646",
+    )
+    _, quality = build_graph(frame)
+    assert quality["unknown_direction_features"] == 1
+    assert quality["nodes_spread_over_1m"] == 1
+    assert quality["maximum_node_coordinate_spread_m"] == 20.0
+    try:
+        validate_graph_topology(quality)
+    except ValueError as error:
+        assert "Refusing to route" in str(error)
+    else:
+        raise AssertionError("Unknown-direction geometry must not hide a shared-ID mismatch")
 
 
 def test_route_result_and_closure_comparison():
@@ -89,8 +195,8 @@ def test_real_savar_scenario_uses_corrected_buffered_network():
     assert result["facility_count"] == 98
     assert result["closure"]["directed_edges_removed"] == 1
     assert result["graph"]["road_features"] == 13_993
-    assert result["graph"]["nodes"] == 13_137
-    assert result["graph"]["directed_edges"] == 27_492
+    assert result["graph"]["nodes"] == 13_075
+    assert result["graph"]["directed_edges"] == 27_358
     assert result["graph"]["nodes_spread_over_1m"] == 0
     assert result["graph"]["weakly_connected_components"] >= 1
     assert result["graph"]["isolated_nodes"] == 0
@@ -253,3 +359,43 @@ def test_route_selects_alternative_path_after_closure():
     disrupted = route_result(closed, "a", "c")
     assert disrupted["status"] == "reachable"
     assert disrupted["distance_m"] == 30.0
+
+
+def test_motor_vehicle_access_tags_use_most_specific_value():
+    assert access_is_routable({"access": "private"}) is False
+    assert access_is_routable({"access": "private", "motor_vehicle": "yes"}) is True
+    assert access_is_routable({"access": "yes", "motorcar": "no"}) is False
+    assert access_is_routable({"access": "permissive"}) is True
+    assert access_is_routable({}) is True
+
+
+def test_build_graph_excludes_restricted_access_but_keeps_endpoint_identity_audit():
+    frame = gpd.GeoDataFrame(
+        [
+            {
+                "u": "a",
+                "v": "b",
+                "id": 10,
+                "oneway": "no",
+                "access": "private",
+                "highway": "service",
+                "geometry": LineString([(0, 0), (10, 0)]),
+            },
+            {
+                "u": "b",
+                "v": "c",
+                "id": 11,
+                "oneway": "yes",
+                "highway": "residential",
+                "geometry": LineString([(10, 0), (20, 0)]),
+            },
+        ],
+        crs="EPSG:32646",
+    )
+    graph, quality = build_graph(frame)
+    assert not graph.has_edge("a", "b")
+    assert graph.has_edge("b", "c")
+    assert "a" not in graph
+    assert quality["access_restricted_features"] == 1
+    assert quality["routable_road_features"] == 1
+    assert quality["unique_osm_node_ids"] == 3

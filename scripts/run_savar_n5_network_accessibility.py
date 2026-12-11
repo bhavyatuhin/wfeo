@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ROADS_PATH = ROOT / "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
 FACILITIES_PATH = ROOT / "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
 EVENT_PATH = ROOT / "data/processed/savar/observed_flood_evidence/savar_reported_waterlogging_evidence_2023.geojson"
-OUT = ROOT / "data/processed/savar/network_resilience/n5_event_accessibility_v3"
+OUT = ROOT / "data/processed/savar/network_resilience/n5_event_accessibility_v4"
 
 TARGET_CRS = "EPSG:32646"
 TARGET_WAY_ID = "384957857"
@@ -42,19 +42,43 @@ def normalize_id(value: Any) -> str | None:
     return str(value)
 
 
-def oneway_direction(value: Any) -> str:
-    """Return forward, reverse or both for the OSM oneway tag."""
+def tag_text(value: Any) -> str:
     if value is None or pd.isna(value):
-        return "both"
-    normalized = str(value).strip().lower()
+        return ""
+    return str(value).strip().lower()
+
+
+def access_is_routable(row: Any) -> bool:
+    allowed = {"yes", "permissive", "destination", "designated", "official", "permit"}
+    for key in ("motorcar", "motor_vehicle", "vehicle", "access"):
+        value = tag_text(row.get(key))
+        if value:
+            return value in allowed
+    return True
+
+
+def oneway_direction(
+    value: Any,
+    junction_value: Any = None,
+    highway_value: Any = None,
+    conditional_value: Any = None,
+) -> str:
+    if tag_text(conditional_value):
+        return "unknown"
+    normalized = tag_text(value)
     if normalized in {"yes", "true", "1"}:
         return "forward"
     if normalized == "-1":
         return "reverse"
     if normalized in {"no", "false", "0"}:
         return "both"
-    return "both"
-
+    if not normalized:
+        implicit = (
+            tag_text(junction_value) in {"roundabout", "circular"}
+            or tag_text(highway_value) in {"motorway", "motorway_link"}
+        )
+        return "forward" if implicit else "both"
+    return "unknown"
 
 def format_date_only(value: Any) -> str:
     """Format a date-like source field without inventing a time of day."""
@@ -73,10 +97,16 @@ def sha256_file(path: Path) -> str:
 
 def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any]]:
     graph = nx.MultiDiGraph()
-    node_samples: dict[str, list[tuple[float, float]]] = {}
+    all_node_samples: dict[str, list[tuple[float, float]]] = {}
+    routable_node_samples: dict[str, list[tuple[float, float]]] = {}
     skipped = 0
     invalid_geometry_features = 0
     zero_length_features = 0
+    unknown_direction_features = 0
+    access_restricted_features = 0
+    routable_road_features = 0
+    oneway_counts = {"forward": 0, "reverse": 0, "both": 0, "unknown": 0}
+    road_class_counts: dict[str, int] = {}
 
     for segment_id, row in roads.iterrows():
         geom = row.geometry
@@ -100,13 +130,29 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
             zero_length_features += 1
             skipped += 1
             continue
-        node_samples.setdefault(u, []).append(start)
-        node_samples.setdefault(v, []).append(end)
+        all_node_samples.setdefault(u, []).append(start)
+        all_node_samples.setdefault(v, []).append(end)
 
-        way_id = normalize_id(row.get("id"))
+        if not access_is_routable(row):
+            access_restricted_features += 1
+            continue
+        direction = oneway_direction(
+            row.get("oneway"), row.get("junction"), row.get("highway"), row.get("oneway:conditional")
+        )
+        oneway_counts[direction] += 1
+        if direction == "unknown":
+            unknown_direction_features += 1
+            continue
+
+        routable_road_features += 1
+        routable_node_samples.setdefault(u, []).append(start)
+        routable_node_samples.setdefault(v, []).append(end)
         highway_value = row.get("highway")
         highway = "" if highway_value is None or pd.isna(highway_value) else str(highway_value)
-        direction = oneway_direction(row.get("oneway"))
+        road_class_counts[highway or "unspecified"] = (
+            road_class_counts.get(highway or "unspecified", 0) + 1
+        )
+        way_id = normalize_id(row.get("id"))
         edge = {
             "length_m": length_m,
             "osm_way_id": way_id,
@@ -118,13 +164,8 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
         if direction in {"reverse", "both"}:
             graph.add_edge(v, u, **edge)
 
-    spreads = []
-    for node_id, samples in node_samples.items():
-        xs = [point[0] for point in samples]
-        ys = [point[1] for point in samples]
-        x = float(pd.Series(xs).median())
-        y = float(pd.Series(ys).median())
-        graph.add_node(node_id, x=x, y=y)
+    spreads: dict[str, float] = {}
+    for node_id, samples in all_node_samples.items():
         spread = max(
             (
                 math.hypot(first[0] - second[0], first[1] - second[1])
@@ -133,40 +174,64 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
             ),
             default=0.0,
         )
-        graph.nodes[node_id]["coordinate_spread_m"] = spread
-        graph.nodes[node_id]["coordinate_sample_count"] = len(samples)
-        spreads.append(spread)
+        spreads[node_id] = float(spread)
+        routable_samples = routable_node_samples.get(node_id, [])
+        if not routable_samples:
+            continue
+        xs = [point[0] for point in routable_samples]
+        ys = [point[1] for point in routable_samples]
+        graph.add_node(
+            node_id,
+            x=float(pd.Series(xs).median()),
+            y=float(pd.Series(ys).median()),
+            coordinate_spread_m=float(spread),
+            coordinate_sample_count=len(samples),
+            routable_coordinate_sample_count=len(routable_samples),
+        )
 
     weak_component_sizes = sorted(
         (len(component) for component in nx.weakly_connected_components(graph)),
         reverse=True,
     )
+    strong_component_sizes = sorted(
+        (len(component) for component in nx.strongly_connected_components(graph)),
+        reverse=True,
+    )
+    outliers = [
+        {"node_id": node_id, "spread_m": spread, "sample_count": len(all_node_samples[node_id])}
+        for node_id, spread in spreads.items()
+        if spread > 1.0
+    ]
     spread_summary = {
         "road_features": int(len(roads)),
-        "nodes": len(node_samples),
+        "routable_road_features": routable_road_features,
+        "unknown_direction_features": unknown_direction_features,
+        "access_restricted_features": access_restricted_features,
+        "unique_osm_node_ids": len(all_node_samples),
+        "nodes": graph.number_of_nodes(),
         "directed_edges": graph.number_of_edges(),
         "weakly_connected_components": len(weak_component_sizes),
         "largest_weak_component_nodes": weak_component_sizes[0] if weak_component_sizes else 0,
+        "strongly_connected_components": len(strong_component_sizes),
+        "largest_strong_component_nodes": (
+            strong_component_sizes[0] if strong_component_sizes else 0
+        ),
         "isolated_nodes": len(list(nx.isolates(graph))),
+        "oneway_segment_counts": oneway_counts,
+        "road_class_counts": dict(sorted(road_class_counts.items())),
         "invalid_geometry_features": invalid_geometry_features,
         "zero_length_features": zero_length_features,
-        "nodes_spread_over_1m": sum(value > 1 for value in spreads),
-        "nodes_spread_over_5m": sum(value > 5 for value in spreads),
-        "nodes_spread_over_10m": sum(value > 10 for value in spreads),
-        "nodes_spread_over_30m": sum(value > 30 for value in spreads),
-        "maximum_node_coordinate_spread_m": max(spreads, default=0.0),
+        "nodes_spread_over_1m": len(outliers),
+        "nodes_spread_over_5m": sum(value > 5 for value in spreads.values()),
+        "nodes_spread_over_10m": sum(value > 10 for value in spreads.values()),
+        "nodes_spread_over_30m": sum(value > 30 for value in spreads.values()),
+        "maximum_node_coordinate_spread_m": max(spreads.values(), default=0.0),
         "skipped_road_features": skipped,
-        "nodes_with_spread_over_1m": [
-            {"node_id": node_id, "spread_m": graph.nodes[node_id]["coordinate_spread_m"],
-             "sample_count": graph.nodes[node_id]["coordinate_sample_count"]}
-            for node_id in graph.nodes
-            if graph.nodes[node_id]["coordinate_spread_m"] > 1.0
-        ],
+        "nodes_with_spread_over_1m": outliers,
     }
     if graph.number_of_nodes() == 0 or graph.number_of_edges() == 0:
         raise RuntimeError("The Savar road dataset did not produce a routable graph.")
     return graph, spread_summary
-
 
 def validate_node_coordinate_consistency(summary: dict[str, Any]) -> None:
     """Fail closed rather than routing through conflicting reused OSM node IDs."""
@@ -292,7 +357,15 @@ def main() -> int:
         events_m["feature_role"] == "nearest_osm_road_edge"
     ].geometry.iloc[0]
 
-    candidate_rows = roads_m.loc[roads_m["id"].map(normalize_id) == TARGET_WAY_ID]
+    candidate_rows = roads_m.loc[
+        (roads_m["id"].map(normalize_id) == TARGET_WAY_ID)
+        & roads_m.apply(
+            lambda row: access_is_routable(row) and oneway_direction(
+                row.get("oneway"), row.get("junction"), row.get("highway"), row.get("oneway:conditional")
+            ) != "unknown",
+            axis=1,
+        )
+    ]
     if candidate_rows.empty:
         raise RuntimeError(f"OSM way {TARGET_WAY_ID} is absent from the current road inventory.")
     distances = candidate_rows.geometry.apply(lambda geom: geom.hausdorff_distance(event_line_m))
@@ -309,7 +382,9 @@ def main() -> int:
     target_segment_id = str(target_index)
     target_u = normalize_id(target_row["u"])
     target_v = normalize_id(target_row["v"])
-    target_oneway = oneway_direction(target_row.get("oneway"))
+    target_oneway = oneway_direction(
+        target_row.get("oneway"), target_row.get("junction"), target_row.get("highway"), target_row.get("oneway:conditional")
+    )
     target_length_m = float(target_row.geometry.length)
 
     graph, node_spread = build_graph(roads_m)
@@ -463,6 +538,11 @@ def main() -> int:
         ),
         "graph_nodes": graph.number_of_nodes(),
         "graph_directed_edges_before_closure": graph.number_of_edges(),
+        "graph_unique_osm_node_ids": node_spread["unique_osm_node_ids"],
+        "graph_routable_road_features": node_spread["routable_road_features"],
+        "graph_unknown_direction_features": node_spread["unknown_direction_features"],
+        "graph_access_restricted_features": node_spread["access_restricted_features"],
+        "graph_oneway_segment_counts": node_spread["oneway_segment_counts"],
         "graph_weakly_connected_components": node_spread["weakly_connected_components"],
         "graph_largest_weak_component_nodes": node_spread["largest_weak_component_nodes"],
         "graph_isolated_nodes": node_spread["isolated_nodes"],
@@ -492,6 +572,7 @@ def main() -> int:
             "The selected N5 segment is the nearest OSM road-edge proxy, not a surveyed flooded segment.",
             "The full edge removal is hypothetical; no source confirms that the road was fully closed.",
             "OSM roads, one-way tags, facility points and network connectivity are not field verified.",
+            "Roads tagged reversible, alternating or with unrecognized one-way values are excluded because a static extract cannot establish their permitted direction.",
             "Routes are network distances, not travel times; traffic, capacity and emergency-vehicle rules are not modelled.",
             "The network retains complete OSM segments intersecting a 2 km metric buffer; roads beyond the buffer may be omitted.",
             "Nearest-node snapping introduces positional error; per-facility snap distances are reported.",
@@ -514,7 +595,7 @@ def main() -> int:
         "road_source_sha256": sha256_file(ROADS_PATH),
         "facility_source_sha256": sha256_file(FACILITIES_PATH),
         "event_source_sha256": sha256_file(EVENT_PATH),
-        "network_method": "OSM u/v endpoint-node MultiDiGraph; oneway tags respected",
+        "network_method": "OSM u/v endpoint-node MultiDiGraph; motor-vehicle access tags respected; conditional/unknown direction excluded; untagged roundabouts and motorway classes one-way",
         "distance_method": "Projected LineString geometry length in metres",
         "closure_method": "Remove only the matched road feature segment, not every segment in the parent OSM way",
         "target_segment_match": "Minimum Hausdorff distance to the event evidence road-edge geometry; must be <= 1 m",

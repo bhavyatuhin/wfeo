@@ -33,7 +33,7 @@ from app.network.disruption import (  # noqa: E402
     normalize_id,
 )
 
-OUTPUT_DIR = ROOT / "data/processed/network_topology_audit_v1"
+OUTPUT_DIR = ROOT / "data/processed/network_topology_audit_v2"
 NEAR_MISS_THRESHOLD_M = 15.0
 NEAR_MISS_SAMPLE_LIMIT = 100
 
@@ -42,13 +42,13 @@ STUDIES = {
         "roads": "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson",
         "facilities": "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson",
         "inventory": "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json",
-        "population_metrics": "data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json",
+        "population_metrics": "data/processed/savar/engineering/population_weighted_access_v2/population_access_metrics.json",
     },
     "bhayli": {
         "roads": "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson",
         "facilities": "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson",
         "inventory": "data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json",
-        "population_metrics": "data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json",
+        "population_metrics": "data/processed/bhayli/engineering/population_weighted_access_v2/population_access_metrics.json",
     },
 }
 LEGACY_SAVAR_ROADS = "data/processed/transport_network/savar_roads_enriched.geojson"
@@ -321,10 +321,24 @@ def near_miss_endpoint_audit(
 def audit_study(study_id: str, config: dict[str, str]) -> dict[str, Any]:
     paths = {key: ROOT / value for key, value in config.items()}
     for key, path in paths.items():
+        if key == "population_metrics":
+            continue
         if not path.is_file():
             raise FileNotFoundError(f"Missing {study_id} {key} input: {path}")
     inventory = json.loads(paths["inventory"].read_text(encoding="utf-8"))
-    population_metrics = json.loads(paths["population_metrics"].read_text(encoding="utf-8"))
+    population_metrics_path = paths["population_metrics"]
+    population_metrics_source = "configured"
+    if not population_metrics_path.is_file():
+        # PR validation may run before the directionality-specific population workflow
+        # has generated v2 for both studies. Preserve provenance when using v1 context.
+        population_metrics_path = ROOT / (
+            f"data/processed/{study_id}/engineering/population_weighted_access_v1/"
+            "population_access_metrics.json"
+        )
+        population_metrics_source = "fallback_previous_revision"
+    if not population_metrics_path.is_file():
+        raise FileNotFoundError(f"Missing population metrics for {study_id}: {population_metrics_path}")
+    population_metrics = json.loads(population_metrics_path.read_text(encoding="utf-8"))
     roads = gpd.read_file(paths["roads"])
     facilities = gpd.read_file(paths["facilities"])
     if roads.crs is None or facilities.crs is None:
@@ -379,6 +393,10 @@ def audit_study(study_id: str, config: dict[str, str]) -> dict[str, Any]:
         },
         "facility_snapping": facility_snap_audit(facilities_m, graph),
         "population_access_context": population_context(population_metrics),
+        "population_access_source": str(population_metrics_path.relative_to(ROOT)),
+        "population_access_source_status": population_metrics_source,
+        "population_access_analysis_revision": population_metrics.get("analysis_revision"),
+        "population_access_metrics_sha256": sha256_file(population_metrics_path),
         "near_miss_endpoint_candidates": near_miss_endpoint_audit(
             graph,
             roads_m,
@@ -414,7 +432,7 @@ def markdown_report(report: dict[str, Any]) -> str:
     savar = report["studies"]["savar"]
     bhayli = report["studies"]["bhayli"]
     rows = [
-        "# R-ACCESS road-network topology audit v1",
+        "# R-ACCESS road-network topology audit v2",
         "",
         f"Generated UTC: {report['generated_utc']}",
         "",
@@ -424,7 +442,9 @@ def markdown_report(report: dict[str, Any]) -> str:
         "|---|---:|---:|",
         f"| Road segments | {savar['graph']['road_features']:,} | {bhayli['graph']['road_features']:,} |",
         f"| Unique OSM ways | {savar['inventory']['unique_osm_way_count']:,} | {bhayli['inventory']['unique_osm_way_count']:,} |",
-        f"| Graph endpoint nodes | {savar['graph']['nodes']:,} | {bhayli['graph']['nodes']:,} |",
+        f"| All OSM endpoint node IDs | {savar['graph']['unique_osm_node_ids']:,} | {bhayli['graph']['unique_osm_node_ids']:,} |",
+        f"| Routable graph nodes | {savar['graph']['nodes']:,} | {bhayli['graph']['nodes']:,} |",
+        f"| Routable road features / unknown direction / access restricted | {savar['graph']['routable_road_features']:,} / {savar['graph']['unknown_direction_features']:,} / {savar['graph']['access_restricted_features']:,} | {bhayli['graph']['routable_road_features']:,} / {bhayli['graph']['unknown_direction_features']:,} / {bhayli['graph']['access_restricted_features']:,} |",
         f"| Directed edges | {savar['graph']['directed_edges']:,} | {bhayli['graph']['directed_edges']:,} |",
         f"| Weak components | {savar['graph']['weakly_connected_components']:,} | {bhayli['graph']['weakly_connected_components']:,} |",
         f"| Strong components | {savar['graph']['strongly_connected_components']:,} | {bhayli['graph']['strongly_connected_components']:,} |",
@@ -456,7 +476,7 @@ def markdown_report(report: dict[str, Any]) -> str:
         "",
         "## Population-cell snapping context",
         "",
-        "The following values are copied from the committed population-access runs, not recalculated by this audit.",
+        f"The following values are copied from the committed population-access runs, not recalculated by this audit. Savar source: `{savar['population_access_source']}` (revision {savar['population_access_analysis_revision']}); Bhayli source: `{bhayli['population_access_source']}` (revision {bhayli['population_access_analysis_revision']}).",
         "",
         "| Metric | Savar | Bhayli |",
         "|---|---:|---:|",
@@ -508,7 +528,7 @@ def main() -> int:
     studies = {study_id: audit_study(study_id, config) for study_id, config in STUDIES.items()}
     report = {
         "schema_version": 1,
-        "audit_version": "road-network-topology-v1",
+        "audit_version": "road-network-topology-v2",
         "generated_utc": datetime.now(UTC).isoformat(),
         "near_miss_threshold_m": NEAR_MISS_THRESHOLD_M,
         "studies": studies,

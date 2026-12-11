@@ -7,7 +7,6 @@ on:
       - "scripts/audit_network_topology.py"
       - "scripts/tests/test_network_topology_audit.py"
       - "backend/app/network/disruption.py"
-      - ".github/workflows/network-topology-audit.yml"
       - "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
       - "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
       - "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json"
@@ -15,6 +14,7 @@ on:
       - "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson"
       - "data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json"
       - "data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json"
+      - "data/processed/savar/engineering/population_weighted_access_v2/population_access_metrics.json"
       - "data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json"
       - "data/processed/transport_network/savar_roads_enriched.geojson"
   pull_request:
@@ -28,6 +28,11 @@ on:
       - "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson"
       - "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
       - "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson"
+      - "data/processed/savar/engineering/population_weighted_access_v2/population_access_metrics.json"
+  workflow_run:
+    workflows: ["Savar population access recompute (existing inputs)"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -39,6 +44,7 @@ concurrency:
 
 jobs:
   audit:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     name: Audit buffered Savar and Bhayli road graphs
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -63,7 +69,7 @@ jobs:
 
       - name: Generate comparable topology audit
         run: |
-          rm -rf data/processed/network_topology_audit_v1
+          rm -rf data/processed/network_topology_audit_v2
           uv run --project backend python scripts/audit_network_topology.py
 
       - name: Validate machine-readable and human-readable audit outputs
@@ -72,12 +78,14 @@ jobs:
           import json
           from pathlib import Path
 
-          root = Path("data/processed/network_topology_audit_v1")
+          root = Path("data/processed/network_topology_audit_v2")
           report = json.loads((root / "network_topology_audit.json").read_text(encoding="utf-8"))
           markdown = (root / "network_topology_audit.md").read_text(encoding="utf-8")
           assert set(report["studies"]) == {"savar", "bhayli"}
           for study_id, study in report["studies"].items():
-              assert study["graph"]["nodes"] == study["inventory"]["graph_endpoint_node_count"]
+              assert study["graph"]["unique_osm_node_ids"] == study["inventory"]["graph_endpoint_node_count"]
+              assert study["graph"]["routable_road_features"] + study["graph"]["unknown_direction_features"] + study["graph"]["access_restricted_features"] + study["graph"]["skipped_road_features"] == study["graph"]["road_features"]
+              assert study["graph"]["oneway_segment_counts"]["unknown"] == study["graph"]["unknown_direction_features"]
               assert study["graph"]["nodes_spread_over_1m"] == 0
               assert study["graph"]["invalid_geometry_features"] == 0
               assert study["graph"]["zero_length_features"] == 0
@@ -87,18 +95,24 @@ jobs:
                   assert pair["review_only"] is True
                   assert pair["auto_connected"] is False
           legacy = report["legacy_savar_before_state"]["graph_quality"]
+          assert report["studies"]["savar"]["graph"]["unknown_direction_features"] == 67
+          assert report["studies"]["bhayli"]["graph"]["unknown_direction_features"] == 0
+          assert report["studies"]["savar"]["graph"]["access_restricted_features"] == 0
+          assert report["studies"]["bhayli"]["graph"]["access_restricted_features"] == 0
           assert legacy["nodes_spread_over_1m"] >= 1
           assert "Savar clipped-to-buffered comparison" in markdown
           assert "No nearby endpoints were automatically connected" in markdown
           print(json.dumps({
               "savar": {
                   "nodes": report["studies"]["savar"]["graph"]["nodes"],
+              "unknown_direction_features": report["studies"]["savar"]["graph"]["unknown_direction_features"],
                   "weak_components": report["studies"]["savar"]["graph"]["weakly_connected_components"],
                   "strong_components": report["studies"]["savar"]["graph"]["strongly_connected_components"],
                   "near_miss_pairs": report["studies"]["savar"]["near_miss_endpoint_candidates"]["candidate_pair_count"]
               },
               "bhayli": {
                   "nodes": report["studies"]["bhayli"]["graph"]["nodes"],
+              "unknown_direction_features": report["studies"]["bhayli"]["graph"]["unknown_direction_features"],
                   "weak_components": report["studies"]["bhayli"]["graph"]["weakly_connected_components"],
                   "strong_components": report["studies"]["bhayli"]["graph"]["strongly_connected_components"],
                   "near_miss_pairs": report["studies"]["bhayli"]["near_miss_endpoint_candidates"]["candidate_pair_count"]
@@ -110,13 +124,13 @@ jobs:
       - name: Upload topology audit package
         uses: actions/upload-artifact@v4
         with:
-          name: cross-study-road-network-topology-audit-v1
-          path: data/processed/network_topology_audit_v1/
+          name: cross-study-road-network-topology-audit-v2
+          path: data/processed/network_topology_audit_v2/
           if-no-files-found: error
           retention-days: 90
 
       - name: Commit reproducible audit outputs
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event_name == 'workflow_run'
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
