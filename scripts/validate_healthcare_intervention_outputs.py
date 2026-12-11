@@ -21,6 +21,38 @@ def validate_study(study_id: str) -> dict:
     ranks = [row["cost_independent_priority_rank"] for row in scenarios]
     assert sorted(ranks) == list(range(1, len(scenarios) + 1))
     for row in scenarios:
+        baseline_distribution = row["baseline_route_distribution"]
+        intervention_distribution = row["intervention_route_distribution"]
+        baseline_total = sum(
+            baseline_distribution["population_weight_by_route_class"].values()
+        )
+        intervention_total = sum(
+            intervention_distribution["population_weight_by_route_class"].values()
+        )
+        graph_population = summary["baseline_access"]["population_weight_on_graph_nodes"]
+        assert math.isclose(baseline_total, graph_population, rel_tol=1e-6)
+        assert math.isclose(intervention_total, graph_population, rel_tol=1e-6)
+        assert (
+            intervention_distribution["single_route_population_weight"]
+            <= baseline_distribution["single_route_population_weight"] + 1e-6
+        )
+        assert (
+            intervention_distribution["two_or_more_route_population_weight"]
+            >= baseline_distribution["two_or_more_route_population_weight"] - 1e-6
+        )
+        assert (
+            intervention_distribution["no_directed_route_population_weight"]
+            <= baseline_distribution["no_directed_route_population_weight"] + 1e-6
+        )
+        benefits = row["benefits"]
+        assert benefits["population_weight_newly_reachable"] <= (
+            baseline_distribution["no_directed_route_population_weight"] + 1e-6
+        )
+        assert benefits["population_weight_upgraded_from_one_to_two_or_more_routes"] <= (
+            baseline_distribution["single_route_population_weight"] + 1e-6
+        )
+        assert benefits["population_weighted_time_saved_person_minutes_comparable_reachable_origins"] >= -1e-6
+        assert benefits["reduction_in_top_link_disruption_access_loss_person_minutes"] >= -1e-6
         assert row["hypothetical"] is True
         assert row["feasibility_status"].startswith("Not assessed")
         assert row["screened_critical_links_tested"] > 0
@@ -58,10 +90,17 @@ def validate_study(study_id: str) -> dict:
         for feature in geo["features"]:
             assert feature["type"] == "Feature"
             assert feature["geometry"] is not None
+            geometry_type = feature["geometry"]["type"]
             if filename.endswith("_intervention_priorities.geojson"):
+                assert geometry_type == "LineString"
                 assert feature["properties"]["hypothetical"] is True
+                if feature["properties"]["intervention_type"] == "hypothetical_bidirectional_connector":
+                    assert feature["properties"]["origin_node"] != feature["properties"]["anchor_node"]
             if filename.endswith("_modelled_alternative_routes.geojson"):
+                assert geometry_type == "LineString"
                 assert feature["properties"]["not_observed"] is True
+            if filename.endswith("_intervention_benefit_origins.geojson"):
+                assert geometry_type == "Point"
     return summary
 
 
