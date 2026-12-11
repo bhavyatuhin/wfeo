@@ -1,0 +1,26 @@
+name: Acquire official Bhayli Census workbook
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Acquire and validate official ORGI workbook
+        run: uv run --project backend python scripts/acquire_bhayli_census_workbook.py
+      - name: Upload original workbook and provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: bhayli-census-2011-official-workbook
+          path: |
+            data/raw/bhayli_census_2011/DDW_PCA2419_2011_MDDS with UI.xlsx
+            data/raw/bhayli_census_2011/DDW_PCA2419_2011_MDDS with UI.xlsx.provenance.json
+          if-no-files-found: error
+          retention-days: 30
