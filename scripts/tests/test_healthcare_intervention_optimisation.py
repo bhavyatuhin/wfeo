@@ -139,16 +139,19 @@ def test_baseline_csv_route_count_coercion_distinguishes_exact_two_and_three_plu
         {
             "node_id": "a", "population_weight": "10",
             "route_redundancy_status": "two_or_more_edge_disjoint_routes",
+            "edge_disjoint_paths_capped_at_2": "2.0",
             "minimum_cut_witness_is_exact": "True",
         },
         {
             "node_id": "b", "population_weight": "20",
             "route_redundancy_status": "two_or_more_edge_disjoint_routes",
+            "edge_disjoint_paths_capped_at_2": "2",
             "minimum_cut_witness_is_exact": "False",
         },
         {
             "node_id": "c", "population_weight": "30",
             "route_redundancy_status": "single_edge_disjoint_route",
+            "edge_disjoint_paths_capped_at_2": "1",
             "minimum_cut_witness_is_exact": "True",
         },
     ]
@@ -299,3 +302,14 @@ def test_pareto_ranking_preserves_disruption_harm_tradeoffs():
     ]
     pareto_priority(scenarios)
     assert all(row["pareto_priority_tier"] == 1 for row in scenarios)
+
+
+def test_route_count_csv_mismatch_fails_closed():
+    rows = [{
+        "node_id": "bad", "population_weight": "10",
+        "route_redundancy_status": "two_or_more_edge_disjoint_routes",
+        "edge_disjoint_paths_capped_at_2": "1.0",
+        "minimum_cut_witness_is_exact": "False",
+    }]
+    with pytest.raises(ValueError, match="capped route count must be 2"):
+        route_distribution_from_csv(rows, {"bad": 10.0}, {"bad": 1.0})
