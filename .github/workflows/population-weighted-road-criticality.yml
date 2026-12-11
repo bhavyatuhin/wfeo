@@ -95,6 +95,13 @@ jobs:
               geo = json.loads((root / f"{study_id}_critical_links.geojson").read_text(encoding="utf-8"))
               assert geo["type"] == "FeatureCollection"
               assert len(geo["features"]) == min(100, len(study["critical_links"]))
+              redundancy_geo = json.loads((root / f"{study_id}_population_redundancy.geojson").read_text(encoding="utf-8"))
+              assert redundancy_geo["type"] == "FeatureCollection"
+              assert len(redundancy_geo["features"]) <= 200
+              for feature in redundancy_geo["features"]:
+                  assert feature["geometry"]["type"] == "Point"
+                  assert feature["properties"]["tested_failure_tolerance_share_pct"] < 100
+                  assert len(feature["geometry"]["coordinates"]) == 2
               with (root / f"{study_id}_road_link_criticality.csv").open(encoding="utf-8") as stream:
                   assert len(list(csv.DictReader(stream))) == len(study["critical_links"])
               for suffix in ("population_redundancy.csv", "population_access_baseline.csv"):
