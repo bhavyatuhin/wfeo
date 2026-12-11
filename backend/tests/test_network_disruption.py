@@ -24,6 +24,8 @@ def test_oneway_direction():
     assert oneway_direction("reversible") == "unknown"
     assert oneway_direction("alternating") == "unknown"
     assert oneway_direction("unexpected") == "unknown"
+    assert oneway_direction(None, "roundabout") == "forward"
+    assert oneway_direction("no", "roundabout") == "both"
 
 
 def test_build_graph_respects_oneway_and_reverse_only():
