@@ -487,7 +487,8 @@ def write_outputs(root: Path = ROOT) -> dict[str, Any]:
         "w", newline="", encoding="utf-8"
     ) as stream:
         fields = [
-            "source_id", "name", "provider", "url", "geography", "data_type",
+            "source_id", "name", "provider", "url", "report_url",
+            "detail_report_url", "aggregate_snapshot", "geography", "data_type",
             "status", "independent_of_current_model", "spatial_detail",
             "validation_use", "limitations",
         ]
@@ -496,6 +497,9 @@ def write_outputs(root: Path = ROOT) -> dict[str, Any]:
         for source in extras["registry"]:
             writer.writerow({
                 **source,
+                "aggregate_snapshot": json.dumps(
+                    source.get("aggregate_snapshot", {}), sort_keys=True
+                ),
                 "geography": ";".join(source["geography"]),
                 "data_type": ";".join(source["data_type"]),
                 "limitations": " | ".join(source["limitations"]),
