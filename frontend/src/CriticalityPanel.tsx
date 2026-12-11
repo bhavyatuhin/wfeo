@@ -11,8 +11,8 @@ type Link = {
   population_weighted_mean_added_time_min_reachable_comparable: number | null;
   population_weighted_mean_added_fastest_route_distance_m_reachable_comparable: number | null;
   access_loss_population_minutes_penalty_60: number;
-  population_weight_with_only_one_edge_disjoint_route_depending_on_segment: number;
-  single_route_dependent_origin_nodes: number;
+  single_route_origin_baseline_path_load_population: number;
+  single_route_origin_nodes_on_baseline_path: number;
   rank_penalty_30: number;
   rank_penalty_120: number; recommendation: string;
 };
@@ -42,13 +42,14 @@ type Summary = {
     population_weight_single_route_share_pct_of_tested: number | null;
     population_weight_with_two_or_more_edge_disjoint_routes: number;
     population_weight_co_located_with_healthcare_node: number;
-    single_route_cut_physical_segment_count: number;
+    origins_with_exact_one_or_two_edge_minimum_cut_witness: number;
+    single_route_origin_path_load_segment_count: number;
     interpretation: string;
   };
   redundancy_aware_criticality_score: {
     method: string; scale: string; weights: string; components: string[];
     top_10_overlap_with_access_loss_only: number;
-    top_10_overlap_with_single_route_dependency_only: number;
+    top_10_overlap_with_single_route_origin_path_load_only: number;
     top_10_overlap_with_newly_unreachable_only: number;
     top_10_overlap_with_baseline_path_load_only: number;
   };
@@ -163,7 +164,11 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
           '<br>Modelled population weight: ' + escapeHtml(fmt(Number(p.population_weight), 0)) +
           '<br>Nearest-care travel time: ' + escapeHtml(fmt(Number(p.nearest_healthcare_travel_time_min), 2)) + ' min' +
           '<br>Edge-disjoint route count (capped at 2): ' + escapeHtml(p.edge_disjoint_paths_capped_at_2) +
-          '<br>Single-link minimum cut: ' + escapeHtml(p.single_route_cut_segment_key || '—'),
+          '<br>One minimum-cut witness (not exhaustive): ' + escapeHtml(
+            Array.isArray(p.minimum_cut_witness_segment_keys)
+              ? p.minimum_cut_witness_segment_keys.join(', ')
+              : 'not identified at the two-route cap'
+          ),
         );
       },
     }).addTo(map);
@@ -199,7 +204,7 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
           <a href={RAW + 'data/processed/population_weighted_road_criticality_v2/' + studyId + '_population_redundancy.geojson'} target="_blank" rel="noreferrer">Download scenario redundancy GeoJSON</a>
           <a href={RAW + 'data/processed/population_weighted_road_criticality_v2/' + studyId + '_population_edge_redundancy.csv'} target="_blank" rel="noreferrer">Download edge-disjoint route CSV</a>
           <a href={RAW + 'data/processed/population_weighted_road_criticality_v2/' + studyId + '_population_edge_redundancy.geojson'} target="_blank" rel="noreferrer">Download single-route origin GeoJSON</a>
-          <a href={RAW + 'data/processed/population_weighted_road_criticality_v2/' + studyId + '_population_edge_dependency_by_link.csv'} target="_blank" rel="noreferrer">Download population-to-cut-link CSV</a>
+          <a href={RAW + 'data/processed/population_weighted_road_criticality_v2/' + studyId + '_population_single_route_path_load_by_link.csv'} target="_blank" rel="noreferrer">Download one-route origin path-load CSV</a>
           <a href={RAW + 'data/processed/population_weighted_road_criticality_v2/' + studyId + '_population_access_baseline.csv'} target="_blank" rel="noreferrer">Download population access baseline CSV</a>
         </div>
         <div className="criticality-map-wrap">
@@ -222,8 +227,8 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
                 <small>{fmt(link.population_with_added_time_over_5_min, 0)} with +5 min</small>
                 <small>Mean detour: {fmt(link.population_weighted_mean_added_time_min_reachable_comparable, 2)} min</small>
                 <small>Mean added distance: {fmt(link.population_weighted_mean_added_fastest_route_distance_m_reachable_comparable, 0)} m</small>
-                <small>{fmt(link.population_weight_with_only_one_edge_disjoint_route_depending_on_segment, 0)} population with this single-link minimum cut</small>
-                 <small>{fmt(link.single_route_dependent_origin_nodes, 0)} origin nodes depend on this cut link</small>
+                <small>{fmt(link.single_route_origin_baseline_path_load_population, 0)} one-route origin population on this baseline path</small>
+                 <small>{fmt(link.single_route_origin_nodes_on_baseline_path, 0)} one-route origin nodes on this path</small>
                  <small>{fmt(link.population_within_10_min, 0)} within 10 min after failure</small>
                 <small>Penalty ranks {link.rank_penalty_30}/{link.rank_penalty_120} (30/120 min)</small>
               </div>
@@ -237,7 +242,7 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
           <p>{summary.single_link_disruption_method.candidate_screen}</p>
           <p>{summary.single_link_disruption_method.ranking}</p>
           <p>Exact directed edge-disjoint route screen: {summary.edge_disjoint_redundancy.population_origins_tested} of all baseline-reachable population-origin graph nodes; {summary.edge_disjoint_redundancy.single_edge_disjoint_route_origins} have only one independent physical-road-edge route to mapped healthcare ({fmt(summary.edge_disjoint_redundancy.population_weight_single_route_share_pct_of_tested)}% of tested population weight), and {summary.edge_disjoint_redundancy.two_or_more_edge_disjoint_route_origins} have at least two. {summary.edge_disjoint_redundancy.baseline_unreachable_population_origin_nodes_excluded} baseline-unreachable demand nodes ({fmt(summary.edge_disjoint_redundancy.baseline_unreachable_population_weight_excluded, 0)} population weight) are excluded from the redundancy denominator and reported separately. {summary.edge_disjoint_redundancy.interpretation}</p>
-          <p>Redundancy-aware criticality score: {summary.redundancy_aware_criticality_score.method} Components are {summary.redundancy_aware_criticality_score.components.join(', ')}. {summary.redundancy_aware_criticality_score.weights} Top-ten overlap with access-loss-only ranking: {summary.redundancy_aware_criticality_score.top_10_overlap_with_access_loss_only}/10; with single-route dependency-only: {summary.redundancy_aware_criticality_score.top_10_overlap_with_single_route_dependency_only}/10; with newly-unreachable-only: {summary.redundancy_aware_criticality_score.top_10_overlap_with_newly_unreachable_only}/10; with baseline path-load-only: {summary.redundancy_aware_criticality_score.top_10_overlap_with_baseline_path_load_only}/10.</p>
+          <p>Redundancy-aware criticality score: {summary.redundancy_aware_criticality_score.method} Components are {summary.redundancy_aware_criticality_score.components.join(', ')}. {summary.redundancy_aware_criticality_score.weights} Top-ten overlap with access-loss-only ranking: {summary.redundancy_aware_criticality_score.top_10_overlap_with_access_loss_only}/10; with single-route dependency-only: {summary.redundancy_aware_criticality_score.top_10_overlap_with_single_route_origin_path_load_only}/10; with newly-unreachable-only: {summary.redundancy_aware_criticality_score.top_10_overlap_with_newly_unreachable_only}/10; with baseline path-load-only: {summary.redundancy_aware_criticality_score.top_10_overlap_with_baseline_path_load_only}/10.</p>
           <p>Speed sensitivity: top-ten overlap under ±20% road-class default speeds was {summary.sensitivity.road_class_default_speed_factors.map((item) => String(item.top_10_overlap_with_base) + '/10').join(' and ')}. Explicit OSM speed limits were held fixed.</p>
           <p>Facility snap median/P90: {fmt(summary.healthcare.facility_snap_median_m)} / {fmt(summary.healthcare.facility_snap_p90_m)} m; {summary.healthcare.facility_snap_over_100m} mapped features exceed 100 m.</p>
           <ul>{summary.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul>
