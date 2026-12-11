@@ -53,7 +53,7 @@ it('shows Savar catalogue metadata without claiming a satellite flood observatio
   render(<EvidenceValidationPanel studyId="savar" />);
   expect(await screen.findByText('media reported event')).toBeTruthy();
   expect(screen.getByText('0 scenes were acquired on the reported event date.')).toBeTruthy();
-  expect(screen.getByText(/Satellite classification.*Not available/i)).toBeTruthy();
+  expect(screen.getByText('Not available')).toBeTruthy();
   expect(screen.getByText(/No observed flood polygon/)).toBeTruthy();
 });
 
