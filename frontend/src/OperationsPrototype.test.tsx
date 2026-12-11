@@ -222,6 +222,10 @@ describe("OperationsPrototype", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock.mock.calls[0][0]).toBe("https://api.example.test/api/network/scenarios");
     expect(fetchMock.mock.calls[1][0]).toBe("https://api.example.test/api/network/scenarios/savar_n5_2023/run");
+
+    fireEvent.click(screen.getByRole("button", { name: "Add synthetic sample" }));
+    expect(screen.queryByLabelText("Server-side network scenario result")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Run Savar N5 server scenario" })).toBeDisabled();
   });
 
   it("aborts an in-flight scenario and clears results when the study area changes", () => {

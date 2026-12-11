@@ -115,6 +115,8 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
   );
   const lastReading = samples.length ? samples[samples.length - 1] : null;
   function clearScenarioResult() {
+    setServerResult(null);
+    setServerError(null);
     onScenarioResult?.(null);
   }
 
@@ -255,6 +257,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
   function completeRecovery() {
     setFieldChecked(false);
     setReviewed(false);
+    clearScenarioResult();
     addLog("Demonstration workflow reset · no real road status changed");
   }
 
