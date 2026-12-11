@@ -1,0 +1,594 @@
+# ruff: noqa: E501
+"""Population-weighted road criticality and healthcare-access resilience screening.
+
+All link failures are hypothetical, independent, single-physical-link scenarios.
+No flood observations, road closures, traffic conditions or facility capacity are inferred.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import re
+from collections import defaultdict
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import geopandas as gpd
+import networkx as nx
+import numpy as np
+import pandas as pd
+from scipy.spatial import cKDTree
+from shapely.geometry import mapping
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "data/processed/population_weighted_road_criticality_v1"
+MAX_CANDIDATES = 120
+SENSITIVITY_CANDIDATES = 20
+PENALTIES_MIN = (30.0, 60.0, 120.0)
+SNAP_THRESHOLDS_M = (50.0, 100.0, 250.0)
+MAX_NODE_SPREAD_M = 1.0
+DEFAULT_SPEEDS = {
+    "motorway": 90.0, "motorway_link": 60.0, "trunk": 70.0,
+    "trunk_link": 50.0, "primary": 50.0, "primary_link": 40.0,
+    "secondary": 40.0, "secondary_link": 30.0, "tertiary": 35.0,
+    "tertiary_link": 25.0, "residential": 25.0, "living_street": 10.0,
+    "service": 15.0, "unclassified": 25.0, "track": 15.0, "path": 5.0,
+    "footway": 5.0,
+}
+STUDIES = {
+    "savar": {
+        "crs": "EPSG:32646",
+        "roads": "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson",
+        "facilities": "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson",
+        "cells": "data/processed/savar/engineering/population_weighted_access_v1/population_cells.json",
+        "metrics": "data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json",
+        "inventory": "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json",
+    },
+    "bhayli": {
+        "crs": "EPSG:32643",
+        "roads": "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson",
+        "facilities": "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson",
+        "cells": "data/processed/bhayli/engineering/population_weighted_access_v1/population_cells.json",
+        "metrics": "data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json",
+        "inventory": "data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json",
+    },
+}
+
+
+def missing(value: Any) -> bool:
+    return value is None or (isinstance(value, float) and math.isnan(value))
+
+
+def norm_id(value: Any) -> str | None:
+    if missing(value) or not str(value).strip():
+        return None
+    text = str(value).strip()
+    try:
+        number = float(text)
+        if math.isfinite(number) and number.is_integer():
+            return str(int(number))
+    except ValueError:
+        pass
+    return text
+
+
+def parse_maxspeed_kmh(value: Any) -> float | None:
+    if missing(value):
+        return None
+    parts = value if isinstance(value, (list, tuple)) else re.split(r"[;|]", str(value))
+    valid = []
+    for part in parts:
+        text = str(part).strip().lower()
+        if not text or "@" in text:
+            continue
+        match = re.fullmatch(r"(\d+(?:\.\d+)?)\s*([a-z/]+)?", text)
+        if not match:
+            continue
+        speed = float(match.group(1))
+        unit = match.group(2) or "km/h"
+        if unit in {"mph", "mi/h"}:
+            speed *= 1.609344
+        elif unit in {"knot", "knots", "kt"}:
+            speed *= 1.852
+        elif unit not in {"km/h", "kph", "kmh"}:
+            continue
+        if 0 < speed <= 200 and math.isfinite(speed):
+            valid.append(speed)
+    return min(valid) if valid else None
+
+
+def direction_for(oneway: Any, junction: Any) -> str:
+    if missing(oneway) or not str(oneway).strip():
+        return "forward" if str(junction or "").strip().lower() == "roundabout" else "both"
+    value = str(oneway).strip().lower()
+    if value in {"yes", "true", "1"}:
+        return "forward"
+    if value == "-1":
+        return "reverse"
+    if value in {"no", "false", "0"}:
+        return "both"
+    return "unknown"
+
+
+def speed_for(row: Any, factor: float) -> tuple[float, str]:
+    parsed = parse_maxspeed_kmh(row.get("maxspeed"))
+    if parsed is not None:
+        return parsed, "osm_maxspeed"
+    road_class = str(row.get("highway") or "unclassified").strip().lower()
+    return DEFAULT_SPEEDS.get(road_class, 25.0) * factor, "road_class_assumption"
+
+
+def build_graph(roads_wgs84: gpd.GeoDataFrame, crs: str, factor: float = 1.0):
+    roads = roads_wgs84.to_crs(crs)
+    graph = nx.MultiDiGraph()
+    samples: dict[str, list[tuple[float, float]]] = defaultdict(list)
+    row_by_key: dict[str, int] = {}
+    counts = {"forward": 0, "reverse": 0, "both": 0, "unknown_excluded": 0}
+    speed_counts = {"osm_maxspeed": 0, "road_class_assumption": 0}
+    skipped = 0
+    for index, row in roads.iterrows():
+        geom = row.geometry
+        if geom is None or geom.is_empty or geom.geom_type != "LineString" or not geom.is_valid:
+            skipped += 1
+            continue
+        u, v = norm_id(row.get("u")), norm_id(row.get("v"))
+        if not u or not v or u == v or len(geom.coords) < 2:
+            skipped += 1
+            continue
+        coords = [(float(x), float(y)) for x, y in geom.coords]
+        length = float(geom.length)
+        if not math.isfinite(length) or length <= 0:
+            skipped += 1
+            continue
+        samples[u].append(coords[0])
+        samples[v].append(coords[-1])
+        direction = direction_for(row.get("oneway"), row.get("junction"))
+        counts[direction if direction != "unknown" else "unknown_excluded"] += 1
+        if direction == "unknown":
+            continue
+        speed, source = speed_for(row, factor)
+        speed_counts[source] += 1
+        way_id = norm_id(row.get("id")) or str(index)
+        key = f"{way_id}:{u}:{v}:{index}"
+        attrs = {
+            "segment_key": key, "way_id": way_id, "u": u, "v": v,
+            "length_m": length, "speed_kmh": speed,
+            "speed_source": source, "time_min": length / (speed * 1000 / 60),
+            "highway": str(row.get("highway") or "unspecified"),
+            "name": str(row.get("name") or ""), "direction": direction,
+            "feature_index": int(index),
+        }
+        row_by_key[key] = int(index)
+        if direction in {"forward", "both"}:
+            graph.add_edge(u, v, key=key, **attrs)
+        if direction in {"reverse", "both"}:
+            graph.add_edge(v, u, key=key, **attrs)
+    spreads = []
+    for node, coords in samples.items():
+        spread = max((math.dist(a, b) for i, a in enumerate(coords) for b in coords[i + 1:]), default=0.0)
+        spreads.append(spread)
+        if spread > MAX_NODE_SPREAD_M:
+            raise ValueError(f"OSM node {node} endpoint disagreement {spread:.3f} m; refusing to connect.")
+        graph.add_node(node, x=float(np.median([p[0] for p in coords])), y=float(np.median([p[1] for p in coords])))
+    if not graph.number_of_edges():
+        raise ValueError("No routable directed road edges.")
+    meta = {
+        "physical_road_features": len(roads_wgs84),
+        "routable_physical_segments": len(row_by_key),
+        "graph_nodes": graph.number_of_nodes(),
+        "directed_arcs": graph.number_of_edges(),
+        "weakly_connected_components": nx.number_weakly_connected_components(graph),
+        "strongly_connected_components": nx.number_strongly_connected_components(graph),
+        "maximum_osm_node_endpoint_spread_m": max(spreads, default=0.0),
+        "skipped_invalid_or_zero_length_features": skipped,
+        "direction_counts_physical_segments": counts,
+        "speed_source_counts_physical_segments": speed_counts,
+        "default_speed_assumptions_kmh": DEFAULT_SPEEDS,
+        "default_speed_factor": factor,
+    }
+    return graph, meta, row_by_key
+
+
+def snap_facilities(facilities: gpd.GeoDataFrame, graph: nx.MultiDiGraph, crs: str):
+    metric = facilities.to_crs(crs)
+    nodes = list(graph.nodes)
+    xy = np.asarray([[graph.nodes[n]["x"], graph.nodes[n]["y"]] for n in nodes])
+    tree = cKDTree(xy)
+    records = []
+    facility_nodes = {}
+    for index, row in metric.iterrows():
+        geom = row.geometry
+        if geom is None or geom.is_empty:
+            continue
+        point = geom if geom.geom_type == "Point" else geom.representative_point()
+        distance, nearest = tree.query([point.x, point.y], k=1)
+        fid = norm_id(row.get("id")) or str(index)
+        node = str(nodes[int(nearest)])
+        facility_nodes[fid] = node
+        records.append({
+            "facility_id": fid, "name": str(row.get("name") or "Unnamed facility"),
+            "category": str(row.get("healthcare") or row.get("amenity") or "unspecified"),
+            "node_id": node, "snap_distance_m": float(distance),
+        })
+    if not facility_nodes:
+        raise ValueError("No healthcare feature could be snapped to the road graph.")
+    for node in set(facility_nodes.values()):
+        graph.nodes[node]["healthcare_source"] = True
+    return facility_nodes, records
+
+
+def aggregate_demand(cells: list[dict[str, Any]], graph: nx.MultiDiGraph):
+    demand: dict[str, float] = defaultdict(float)
+    for cell in cells:
+        node = str(cell.get("node_id", ""))
+        pop = float(cell.get("population", 0.0))
+        if node in graph and pop > 0 and math.isfinite(pop):
+            demand[node] += pop
+    excluded = sum(
+        float(c.get("population", 0.0)) for c in cells
+        if str(c.get("node_id", "")) not in graph and float(c.get("population", 0.0)) > 0
+    )
+    return dict(demand), excluded
+
+
+def routes_to_healthcare(graph: nx.MultiDiGraph, weight: str = "time_min"):
+    sources = [node for node, attrs in graph.nodes(data=True) if attrs.get("healthcare_source")]
+    if not sources:
+        raise ValueError("No healthcare source nodes in graph.")
+    return nx.multi_source_dijkstra(graph.reverse(copy=False), sources=sorted(sources), weight=weight)
+
+
+def chosen_path_edges(graph: nx.MultiDiGraph, reverse_path: list[str]):
+    original = list(reversed(reverse_path))
+    chosen = []
+    for u, v in zip(original[:-1], original[1:], strict=False):
+        options = graph.get_edge_data(u, v, default={})
+        if options:
+            chosen.append(min(options.values(), key=lambda e: (e["time_min"], e["segment_key"])))
+    return chosen
+
+
+def fastest_route_length(graph: nx.MultiDiGraph, reverse_path: list[str]) -> float:
+    return sum(edge["length_m"] for edge in chosen_path_edges(graph, reverse_path))
+
+
+def wquantile(values: list[float], weights: list[float], q: float):
+    if not values:
+        return None
+    order = np.argsort(values)
+    v, w = np.asarray(values)[order], np.asarray(weights)[order]
+    return float(v[min(np.searchsorted(np.cumsum(w), q * np.sum(w), side="left"), len(v) - 1)])
+
+
+def baseline_metrics(demand, distances, paths, graph, population_total):
+    reachable = [(node, pop) for node, pop in demand.items() if node in distances]
+    pop_reach = sum(pop for _, pop in reachable)
+    total = sum(demand.values())
+    times = [float(distances[n]) for n, _ in reachable]
+    weights = [pop for _, pop in reachable]
+    lengths = [fastest_route_length(graph, paths[n]) for n, _ in reachable]
+    return {
+        "population_weight_total_on_routable_nodes": total,
+        "population_with_nearest_healthcare_route": pop_reach,
+        "population_without_directed_route_in_graph": max(0.0, total - pop_reach),
+        "reachable_population_share_pct": 100 * pop_reach / total if total else None,
+        "population_weighted_mean_travel_time_min_reachable_only": sum(t*w for t, w in zip(times, weights, strict=True))/pop_reach if pop_reach else None,
+        "population_weighted_median_travel_time_min": wquantile(times, weights, 0.5),
+        "population_weighted_p90_travel_time_min": wquantile(times, weights, 0.9),
+        "population_within_15_min": sum(p for n, p in demand.items() if distances.get(n, math.inf) <= 15),
+        "population_within_30_min": sum(p for n, p in demand.items() if distances.get(n, math.inf) <= 30),
+        "population_within_60_min": sum(p for n, p in demand.items() if distances.get(n, math.inf) <= 60),
+        "population_weighted_mean_fastest_route_distance_m_reachable_only": sum(d*w for d, w in zip(lengths, weights, strict=True))/pop_reach if pop_reach else None,
+        "boundary_population_reference": population_total,
+    }
+
+
+def evaluate_link(graph, key, demand, baseline_distances, penalty=60.0):
+    scenario = graph.copy()
+    remove = [(u, v, k) for u, v, k, d in scenario.edges(keys=True, data=True) if d.get("segment_key") == key]
+    if not remove:
+        raise KeyError(f"Physical segment not found: {key}")
+    scenario.remove_edges_from(remove)
+    distances, paths = routes_to_healthcare(scenario)
+    total = sum(demand.values())
+    new_unreachable = over1 = over5 = over10 = 0.0
+    added_pm = 0.0
+    weighted_time = 0.0
+    reachable_pop = within15 = within30 = within60 = 0.0
+    node_results = {}
+    for node, pop in demand.items():
+        base, after = baseline_distances.get(node), distances.get(node)
+        if after is not None:
+            reachable_pop += pop
+            weighted_time += pop * after
+            if after <= 15: within15 += pop
+            if after <= 30: within30 += pop
+            if after <= 60: within60 += pop
+        if base is None:
+            delta = 0.0
+        elif after is None:
+            delta = math.inf
+            new_unreachable += pop
+            added_pm += pop * penalty
+        else:
+            delta = max(0.0, after - base)
+            added_pm += pop * delta
+            if delta > 1: over1 += pop
+            if delta > 5: over5 += pop
+            if delta > 10: over10 += pop
+        node_results[node] = {
+            "newly_unreachable": bool(base is not None and after is None),
+            "added_time_min": delta,
+        }
+    still_comparable = [n for n in demand if n in baseline_distances and n in distances]
+    comparable_pop = sum(demand[n] for n in still_comparable)
+    mean_added = (
+        sum(demand[n] * max(0.0, distances[n] - baseline_distances[n]) for n in still_comparable) / comparable_pop
+        if comparable_pop else None
+    )
+    result = {
+        "population_newly_unreachable": new_unreachable,
+        "population_with_added_time_over_1_min": over1,
+        "population_with_added_time_over_5_min": over5,
+        "population_with_added_time_over_10_min": over10,
+        "population_weighted_mean_added_time_min_reachable_comparable": mean_added,
+        "population_weighted_mean_travel_time_min_reachable_only": weighted_time/reachable_pop if reachable_pop else None,
+        "population_within_15_min": within15,
+        "population_within_30_min": within30,
+        "population_within_60_min": within60,
+        "access_loss_population_minutes_penalty_60": added_pm,
+        "population_coverage_share_pct": 100*reachable_pop/total if total else None,
+        "directed_arcs_removed": len(remove),
+    }
+    return result, node_results
+
+
+def run_study(study_id: str, cfg: dict[str, str]):
+    files = {k: ROOT / v for k, v in cfg.items() if k != "crs"}
+    roads = gpd.read_file(files["roads"])
+    facilities = gpd.read_file(files["facilities"])
+    cell_data = json.loads(files["cells"].read_text(encoding="utf-8"))
+    old_metrics = json.loads(files["metrics"].read_text(encoding="utf-8"))
+    inventory = json.loads(files["inventory"].read_text(encoding="utf-8"))
+    if cell_data.get("study_area_id") != study_id:
+        raise ValueError(f"Population cell study ID mismatch: {study_id}")
+    graph, graph_meta, row_by_key = build_graph(roads, cfg["crs"])
+    facility_nodes, facility_records = snap_facilities(facilities, graph, cfg["crs"])
+    demand, excluded_pop = aggregate_demand(cell_data["cells"], graph)
+    if not demand:
+        raise ValueError("No population demand matched graph nodes.")
+    base_dist, base_paths = routes_to_healthcare(graph)
+    base = baseline_metrics(demand, base_dist, base_paths, graph, float(cell_data["population_total"]))
+    loads: dict[str, float] = defaultdict(float)
+    load_nodes: dict[str, set[str]] = defaultdict(set)
+    for node, pop in demand.items():
+        if node in base_paths:
+            for edge in chosen_path_edges(graph, base_paths[node]):
+                loads[edge["segment_key"]] += pop
+                load_nodes[edge["segment_key"]].add(node)
+    candidate_keys = sorted(loads, key=lambda k: (-loads[k], k))[:MAX_CANDIDATES]
+    rows = []
+    vulnerability = {node: {"tested": 0, "unreachable": 0, "detour": 0} for node in demand}
+    for key in candidate_keys:
+        edge = next(data for _, _, _, data in graph.edges(keys=True, data=True) if data["segment_key"] == key)
+        impact, node_impacts = evaluate_link(graph, key, demand, base_dist)
+        for node, item in node_impacts.items():
+            vulnerability[node]["tested"] += 1
+            vulnerability[node]["unreachable"] += int(item["newly_unreachable"])
+            vulnerability[node]["detour"] += int(not item["newly_unreachable"] and item["added_time_min"] > 5)
+        row = {
+            "segment_key": key, "osm_way_id": edge["way_id"], "u": edge["u"], "v": edge["v"],
+            "name": edge["name"], "highway": edge["highway"], "direction": edge["direction"],
+            "length_m": edge["length_m"], "assumed_speed_kmh": edge["speed_kmh"],
+            "speed_source": edge["speed_source"],
+            "baseline_path_load_population": loads[key],
+            "baseline_path_load_demand_nodes": len(load_nodes[key]),
+            **impact,
+        }
+        row["access_loss_population_minutes_penalty_30"] = impact["access_loss_population_minutes_penalty_60"] - 30*impact["population_newly_unreachable"]
+        row["access_loss_population_minutes_penalty_120"] = impact["access_loss_population_minutes_penalty_60"] + 60*impact["population_newly_unreachable"]
+        rows.append(row)
+    rows.sort(key=lambda r: (
+        -r["access_loss_population_minutes_penalty_60"],
+        -r["population_newly_unreachable"],
+        -r["population_with_added_time_over_5_min"],
+        -r["baseline_path_load_population"],
+        r["segment_key"],
+    ))
+    for rank, row in enumerate(rows, 1):
+        row["criticality_rank"] = rank
+        row["rank_penalty_30"] = 1 + sum(x["access_loss_population_minutes_penalty_30"] > row["access_loss_population_minutes_penalty_30"] for x in rows)
+        row["rank_penalty_120"] = 1 + sum(x["access_loss_population_minutes_penalty_120"] > row["access_loss_population_minutes_penalty_120"] for x in rows)
+        row["recommendation"] = (
+            "Assess an independent alternative access connection and protect the detour."
+            if row["population_newly_unreachable"] > 0 else
+            "Prioritise condition checks and maintain a verified detour."
+            if row["population_with_added_time_over_5_min"] > 0 else
+            "Monitor this high-demand route link and verify local access assumptions."
+        )
+    redundancy = []
+    for node, v in vulnerability.items():
+        if not v["tested"]:
+            continue
+        n = v["tested"]
+        redundancy.append({
+            "node_id": node, "population_weight": demand[node],
+            "tested_candidate_disruptions": n,
+            "candidate_failures_causing_unreachable": v["unreachable"],
+            "candidate_failures_causing_over_5min_detour": v["detour"],
+            "tested_failure_tolerance_share_pct": 100*(n-v["unreachable"]-v["detour"])/n,
+            "interpretation": "Share of tested high-demand link failures that did not disconnect demand or add over five minutes; not a complete edge-disjoint-path count.",
+        })
+    redundancy.sort(key=lambda r: (-r["population_weight"], r["node_id"]))
+    penalty_top10 = {
+        str(int(p)): [r["segment_key"] for r in sorted(rows, key=lambda x: (-x[f"access_loss_population_minutes_penalty_{int(p)}"], x["segment_key"]))[:10]]
+        for p in PENALTIES_MIN
+    }
+    snap_sensitivity = []
+    for threshold in SNAP_THRESHOLDS_M:
+        included = {
+            str(c["node_id"]) for c in cell_data["cells"]
+            if float(c.get("snap_distance_m", math.inf)) <= threshold and str(c["node_id"]) in graph
+        }
+        subset = {n: p for n, p in demand.items() if n in included}
+        total = sum(subset.values())
+        reachable = sum(p for n, p in subset.items() if n in base_dist)
+        snap_sensitivity.append({
+            "maximum_population_cell_snap_m": threshold,
+            "included_population": total, "reachable_population": reachable,
+            "reachable_share_pct": 100*reachable/total if total else None,
+            "weighted_mean_travel_time_min_reachable_only": sum(p*base_dist[n] for n,p in subset.items() if n in base_dist)/reachable if reachable else None,
+        })
+    # Re-test the base top 20 links with road-class defaults 20% slower/faster; tagged limits stay fixed.
+    speed_sensitivity = []
+    for factor in (0.8, 1.2):
+        alt_graph, _, _ = build_graph(roads, cfg["crs"], factor)
+        for node in set(facility_nodes.values()):
+            if node in alt_graph:
+                alt_graph.nodes[node]["healthcare_source"] = True
+        alt_demand, _ = aggregate_demand(cell_data["cells"], alt_graph)
+        alt_base, _ = routes_to_healthcare(alt_graph)
+        alt_rows = []
+        for key in [r["segment_key"] for r in rows[:SENSITIVITY_CANDIDATES]]:
+            if not any(d.get("segment_key") == key for _,_,_,d in alt_graph.edges(keys=True, data=True)):
+                continue
+            impact, _ = evaluate_link(alt_graph, key, alt_demand, alt_base)
+            alt_rows.append({"segment_key": key, "score": impact["access_loss_population_minutes_penalty_60"]})
+        alt_rows.sort(key=lambda r: (-r["score"], r["segment_key"]))
+        speed_sensitivity.append({"default_speed_factor": factor, "evaluated_candidates": len(alt_rows), "top_10_segment_keys": [r["segment_key"] for r in alt_rows[:10]]})
+    base_top10 = {r["segment_key"] for r in rows[:10]}
+    for item in speed_sensitivity:
+        item["top_10_overlap_with_base"] = len(base_top10 & set(item["top_10_segment_keys"]))
+    cell_rows = []
+    for c in cell_data["cells"]:
+        node = str(c.get("node_id", ""))
+        t = base_dist.get(node)
+        path = base_paths.get(node)
+        cell_rows.append({
+            "row": c.get("row"), "col": c.get("col"),
+            "longitude": c.get("longitude"), "latitude": c.get("latitude"),
+            "population_weight": c.get("population"), "road_node_id": node,
+            "road_snap_distance_m": c.get("snap_distance_m"),
+            "nearest_healthcare_travel_time_min": t,
+            "fastest_route_distance_m": fastest_route_length(graph, path) if path else None,
+            "reachable": t is not None,
+            "access_band": "unreachable" if t is None else "0-15 min" if t <= 15 else "15-30 min" if t <= 30 else "30-60 min" if t <= 60 else "over 60 min",
+        })
+    road_by_index = {int(i): row for i, row in roads.iterrows()}
+    features = []
+    for row in rows[:100]:
+        source = road_by_index[row_by_key[row["segment_key"]]]
+        props = {k: v for k, v in row.items() if isinstance(v, (str, int, float, bool)) or v is None}
+        features.append({"type": "Feature", "geometry": mapping(source.geometry), "properties": props})
+    provenance = {
+        "source_files": {
+            k: {"path": str(p.relative_to(ROOT)), "sha256": hashlib.sha256(p.read_bytes()).hexdigest(), "bytes": p.stat().st_size}
+            for k, p in files.items()
+        },
+        "osm_extract": {k: inventory.get(k) for k in ("source", "source_file", "source_file_sha256", "processed_utc")},
+        "population_source": cell_data.get("population_source"),
+        "population_year": cell_data.get("population_year"),
+        "population_boundary_total": cell_data.get("population_total"),
+        "population_allocation_method": cell_data.get("method"),
+    }
+    summary = {
+        "schema_version": 1, "analysis_version": "population-weighted-road-criticality-v1",
+        "study_id": study_id, "study_area": old_metrics.get("study_area"),
+        "generated_utc": datetime.now(UTC).isoformat(),
+        "scenario_type": "hypothetical_single_physical_road_link_disruption",
+        "network": graph_meta, "provenance": provenance,
+        "demand": {
+            "population_cells": len(cell_data["cells"]),
+            "population_weight_on_routable_nodes": sum(demand.values()),
+            "population_weight_not_on_graph_nodes": excluded_pop,
+            "population_source": cell_data.get("population_source"),
+            "population_year": cell_data.get("population_year"),
+        },
+        "healthcare": {
+            "mapped_osm_healthcare_features": len(facility_records),
+            "unique_snapped_healthcare_nodes": len(set(facility_nodes.values())),
+            "facility_snap_median_m": float(pd.Series([r["snap_distance_m"] for r in facility_records]).median()),
+            "facility_snap_p90_m": float(pd.Series([r["snap_distance_m"] for r in facility_records]).quantile(.9)),
+            "facility_snap_over_100m": sum(r["snap_distance_m"] > 100 for r in facility_records),
+            "facility_records": facility_records,
+            "limitations": ["OSM healthcare features are not a verified census and do not encode capacity, opening status or clinical capability.", "Facility snaps are nearest-node proxies, not surveyed entrances."],
+        },
+        "baseline_access": base,
+        "existing_distance_analysis": {
+            "population_weighted_mean_nearest_healthcare_network_distance_m": old_metrics.get("population_weighted_mean_nearest_healthcare_distance_baseline_m"),
+            "note": "Existing metric is shortest network distance; this analysis estimates travel time using explicit speed assumptions. They are not interchangeable.",
+        },
+        "single_link_disruption_method": {
+            "candidate_screen": f"Top {MAX_CANDIDATES} physical links by population assigned to one deterministic baseline shortest-time path to nearest mapped healthcare feature.",
+            "evaluated_candidate_count": len(rows),
+            "ranking": "Population-weighted added person-minutes with a 60-minute penalty per newly unreachable person; then newly unreachable population, population with over five-minute added time, then baseline route load.",
+            "unreachable_penalty_sensitivity_min": list(PENALTIES_MIN),
+            "independent_scenarios_non_additive": True,
+            "path_load_note": "Deterministic single-path load is a lower-bound proxy where equal-cost alternatives exist.",
+        },
+        "redundancy": {
+            "method": "For each demand road-node origin, count tested high-demand candidate-link failures that cause disconnection or more than five minutes of added travel time. This is not a full edge-disjoint-path count.",
+            "population_nodes_with_tested_failures": len(redundancy),
+            "population_weighted_failure_tolerance_share_pct": sum(r["population_weight"]*r["tested_failure_tolerance_share_pct"] for r in redundancy)/sum(r["population_weight"] for r in redundancy) if redundancy else None,
+        },
+        "sensitivity": {
+            "unreachable_penalty_top_10_segment_keys": penalty_top10,
+            "road_class_default_speed_factors": speed_sensitivity,
+            "population_snap_thresholds": snap_sensitivity,
+            "interpretation": "Only road-class default speeds vary by +/-20%; explicit OSM maxspeed values remain fixed. Snap tests exclude population cells above the stated nearest-node offset.",
+        },
+        "critical_links": rows,
+        "intervention_priorities": rows[:30],
+        "limitations": [
+            "Road-class speeds are assumptions, not observed traffic or emergency-vehicle speeds; numeric OSM maxspeed tags may be incomplete or stale.",
+            "Healthcare locations are OSM-mapped; capacity, service quality, opening hours, referral patterns and patient choice are not modelled.",
+            "WorldPop 100 m cells are modelled population estimates, not household locations or census counts.",
+            "Population and facility snaps are nearest graph nodes, not surveyed entrances.",
+            "Only top demand-loaded baseline shortest-time path links are individually simulated; this is a screened subset, not exhaustive failure enumeration.",
+            "A route in the graph does not prove physical passability or emergency response feasibility.",
+            "Disconnected components and demand outside the routable graph do not prove real communities are isolated.",
+            "No flood observations, observed closures, or hydraulic conditions are inferred.",
+            "The network includes a 2 km context buffer; population weights are clipped to the study boundary.",
+        ],
+    }
+    return summary, rows, redundancy, cell_rows, {"type": "FeatureCollection", "name": f"{study_id}_critical_links", "features": features}
+
+
+def main():
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    summaries = {}
+    for study_id, cfg in STUDIES.items():
+        summary, rows, redundancy, cells, geojson = run_study(study_id, cfg)
+        summaries[study_id] = summary
+        (OUTPUT / f"{study_id}_criticality_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
+        (OUTPUT / f"{study_id}_critical_links.geojson").write_text(json.dumps(geojson, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
+        pd.DataFrame(rows).to_csv(OUTPUT / f"{study_id}_road_link_criticality.csv", index=False)
+        pd.DataFrame(redundancy).to_csv(OUTPUT / f"{study_id}_population_redundancy.csv", index=False)
+        pd.DataFrame(cells).to_csv(OUTPUT / f"{study_id}_population_access_baseline.csv", index=False)
+    cross = {
+        "schema_version": 1, "analysis_version": "population-weighted-road-criticality-v1",
+        "generated_utc": datetime.now(UTC).isoformat(), "studies": summaries,
+        "comparison_note": "Savar and Bhayli are separate case studies; compare rates and methods, not raw population totals.",
+    }
+    (OUTPUT / "criticality_summary.json").write_text(json.dumps(cross, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
+    lines = ["# Population-weighted road criticality and healthcare-access resilience", "", "Modelled network screening. Each road-link disruption is hypothetical and evaluated independently.", ""]
+    for sid, s in summaries.items():
+        b = s["baseline_access"]
+        lines += [
+            f"## {s['study_area']}", "",
+            f"- Routable modelled population weight: {s['demand']['population_weight_on_routable_nodes']:,.1f}.",
+            f"- Mapped OSM healthcare features: {s['healthcare']['mapped_osm_healthcare_features']}.",
+            f"- Weighted mean nearest-healthcare travel time among reachable demand: {b['population_weighted_mean_travel_time_min_reachable_only']:.2f} min.",
+            f"- Directed-route population share: {b['reachable_population_share_pct']:.2f}%.",
+            f"- Individually tested high-demand links: {len(s['critical_links'])}.",
+            f"- Top link: {s['critical_links'][0]['segment_key']}; access loss score {s['critical_links'][0]['access_loss_population_minutes_penalty_60']:,.1f} person-minutes (60 min penalty).", "",
+        ]
+    lines += ["## Limitations", "", "Road-class speeds are assumptions; healthcare features are OSM-mapped, not verified service inventories; population weights are WorldPop estimates; snaps are nearest-node proxies; candidate failures are independent and non-additive; no observed flood or closure is inferred.", ""]
+    (OUTPUT / "criticality_report.md").write_text("\n".join(lines), encoding="utf-8")
+    print(json.dumps({sid: {"baseline": s["baseline_access"], "top_link": s["critical_links"][0]} for sid,s in summaries.items()}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
