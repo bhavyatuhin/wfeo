@@ -69,6 +69,7 @@ def test_graph_respects_oneway_roundabout_reverse_and_skips_unknown_direction():
     )
     graph, metadata, _ = build_graph(roads, "EPSG:32646")
     assert graph.has_edge("a", "b")
+    assert graph["a"]["b"]["1:a:b:0"]["frontend_edge_key"] == "way:1:a:b:0"
     assert not graph.has_edge("b", "a")
     assert graph.has_edge("b", "c")
     assert not graph.has_edge("c", "b")
