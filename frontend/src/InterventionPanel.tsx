@@ -69,9 +69,6 @@ function safe(value: unknown) {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   })[char] ?? char);
 }
-function routeClass(distribution: RouteDistribution, key: string) {
-  return distribution.population_weight_by_route_class[key] ?? 0;
-}
 function displayType(value: string) {
   return value === 'hypothetical_bidirectional_connector'
     ? 'Proposed alternative connection'
