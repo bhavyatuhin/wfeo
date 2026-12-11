@@ -684,6 +684,16 @@ def run_study(study_id: str, cfg: dict[str, str]):
         })
     redundancy.sort(key=lambda r: (-r["population_weight"], r["node_id"]))
     redundancy_geojson = make_redundancy_geojson(graph, redundancy, cfg["crs"])
+    edge_redundancy_summary, edge_redundancy_rows, edge_redundancy_geojson = (
+        calculate_edge_disjoint_redundancy(
+            graph,
+            facility_nodes,
+            demand,
+            base_dist,
+            redundancy,
+            cfg["crs"],
+        )
+    )
     penalty_top10 = {
         str(int(p)): [r["segment_key"] for r in sorted(rows, key=lambda x: (-x[f"access_loss_population_minutes_penalty_{int(p)}"], x["segment_key"]))[:10]]
         for p in PENALTIES_MIN
@@ -798,6 +808,7 @@ def run_study(study_id: str, cfg: dict[str, str]):
             "population_nodes_with_tested_failures": len(redundancy),
             "population_weighted_failure_tolerance_share_pct": sum(r["population_weight"]*r["tested_failure_tolerance_share_pct"] for r in redundancy)/sum(r["population_weight"] for r in redundancy) if redundancy else None,
         },
+        "edge_disjoint_redundancy": edge_redundancy_summary,
         "sensitivity": {
             "unreachable_penalty_top_10_segment_keys": penalty_top10,
             "road_class_default_speed_factors": speed_sensitivity,
@@ -823,6 +834,8 @@ def run_study(study_id: str, cfg: dict[str, str]):
         summary,
         rows,
         redundancy,
+        edge_redundancy_rows,
+        edge_redundancy_geojson,
         cell_rows,
         {"type": "FeatureCollection", "name": f"{study_id}_critical_links", "features": features},
         redundancy_geojson,
@@ -833,13 +846,29 @@ def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     summaries = {}
     for study_id, cfg in STUDIES.items():
-        summary, rows, redundancy, cells, geojson, redundancy_geojson = run_study(study_id, cfg)
+        (
+            summary,
+            rows,
+            redundancy,
+            edge_redundancy_rows,
+            edge_redundancy_geojson,
+            cells,
+            geojson,
+            redundancy_geojson,
+        ) = run_study(study_id, cfg)
         summaries[study_id] = summary
         (OUTPUT / f"{study_id}_criticality_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
         (OUTPUT / f"{study_id}_critical_links.geojson").write_text(json.dumps(geojson, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
         (OUTPUT / f"{study_id}_population_redundancy.geojson").write_text(json.dumps(redundancy_geojson, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
         pd.DataFrame(rows).to_csv(OUTPUT / f"{study_id}_road_link_criticality.csv", index=False)
         pd.DataFrame(redundancy).to_csv(OUTPUT / f"{study_id}_population_redundancy.csv", index=False)
+        pd.DataFrame(edge_redundancy_rows).to_csv(
+            OUTPUT / f"{study_id}_population_edge_redundancy.csv", index=False
+        )
+        (OUTPUT / f"{study_id}_population_edge_redundancy.geojson").write_text(
+            json.dumps(edge_redundancy_geojson, indent=2, ensure_ascii=False) + "\\n",
+            encoding="utf-8",
+        )
         pd.DataFrame(cells).to_csv(OUTPUT / f"{study_id}_population_access_baseline.csv", index=False)
     cross = {
         "schema_version": 1, "analysis_version": "population-weighted-road-criticality-v1",
