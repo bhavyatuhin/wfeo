@@ -21,6 +21,9 @@ def test_oneway_direction():
     assert oneway_direction("-1") == "reverse"
     assert oneway_direction("no") == "both"
     assert oneway_direction(None) == "both"
+    assert oneway_direction("reversible") == "unknown"
+    assert oneway_direction("alternating") == "unknown"
+    assert oneway_direction("unexpected") == "unknown"
 
 
 def test_build_graph_respects_oneway_and_reverse_only():
@@ -51,9 +54,86 @@ def test_build_graph_respects_oneway_and_reverse_only():
     assert route_result(graph, "2", "1")["status"] == "unreachable"
     assert quality["weakly_connected_components"] == 1
     assert quality["isolated_nodes"] == 0
-    assert quality["oneway_segment_counts"] == {"forward": 1, "reverse": 1, "both": 0}
+    assert quality["oneway_segment_counts"] == {"forward": 1, "reverse": 1, "both": 0, "unknown": 0}
     assert quality["strongly_connected_components"] == 3
     assert quality["largest_strong_component_nodes"] == 1
+
+
+
+
+def test_build_graph_excludes_unknown_direction_but_audits_all_endpoint_ids():
+    frame = gpd.GeoDataFrame(
+        [
+            {
+                "u": "a",
+                "v": "b",
+                "id": 1,
+                "oneway": "yes",
+                "highway": "residential",
+                "geometry": LineString([(0, 0), (10, 0)]),
+            },
+            {
+                "u": "b",
+                "v": "c",
+                "id": 2,
+                "oneway": "reversible",
+                "highway": "service",
+                "geometry": LineString([(10, 0), (20, 0)]),
+            },
+        ],
+        crs="EPSG:32646",
+    )
+    graph, quality = build_graph(frame)
+    assert graph.has_edge("a", "b")
+    assert not graph.has_edge("b", "c")
+    assert "c" not in graph
+    assert quality["road_features"] == 2
+    assert quality["routable_road_features"] == 1
+    assert quality["unknown_direction_features"] == 1
+    assert quality["unique_osm_node_ids"] == 3
+    assert quality["nodes"] == 2
+    assert quality["directed_edges"] == 1
+    assert quality["oneway_segment_counts"] == {
+        "forward": 1,
+        "reverse": 0,
+        "both": 0,
+        "unknown": 1,
+    }
+    assert quality["road_class_counts"] == {"residential": 1}
+
+
+def test_unknown_direction_endpoint_still_participates_in_node_identity_audit():
+    frame = gpd.GeoDataFrame(
+        [
+            {
+                "u": "shared",
+                "v": "a",
+                "id": 1,
+                "oneway": "yes",
+                "highway": "residential",
+                "geometry": LineString([(0, 0), (10, 0)]),
+            },
+            {
+                "u": "shared",
+                "v": "b",
+                "id": 2,
+                "oneway": "reversible",
+                "highway": "service",
+                "geometry": LineString([(20, 0), (30, 0)]),
+            },
+        ],
+        crs="EPSG:32646",
+    )
+    _, quality = build_graph(frame)
+    assert quality["unknown_direction_features"] == 1
+    assert quality["nodes_spread_over_1m"] == 1
+    assert quality["maximum_node_coordinate_spread_m"] == 20.0
+    try:
+        validate_graph_topology(quality)
+    except ValueError as error:
+        assert "Refusing to route" in str(error)
+    else:
+        raise AssertionError("Unknown-direction geometry must not hide a shared-ID mismatch")
 
 
 def test_route_result_and_closure_comparison():
