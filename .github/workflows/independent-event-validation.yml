@@ -94,5 +94,12 @@ jobs:
             echo "Generated evidence audit outputs are already current."
           else
             git commit -m "Update independent event evidence validation outputs"
-            git push
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then exit 0; fi
+              sleep 2
+            done
+            echo "Unable to push generated research artifacts after three fast-forward retries."
+            exit 1
           fi
