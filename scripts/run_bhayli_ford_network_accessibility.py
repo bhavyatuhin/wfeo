@@ -47,25 +47,44 @@ transformer = Transformer.from_crs(TARGET_CRS, TARGET_CRS, always_xy=True)
 G = nx.MultiDiGraph()
 node_xy_samples = {}
 unknown_direction_features = 0
+access_restricted_features = 0
 
 def add_node_sample(node_id, point):
     node_id = str(node_id)
     x, y = point
     node_xy_samples.setdefault(node_id, []).append((float(x), float(y)))
 
-def oneway_direction(value, junction_value=None):
+def tag_text(value):
     if value is None or pd.isna(value):
-        tag = ""
-    else:
-        tag = str(value).strip().lower()
+        return ""
+    return str(value).strip().lower()
+
+
+def access_is_routable(row):
+    allowed = {"yes", "permissive", "destination", "designated", "official", "permit"}
+    for key in ("motorcar", "motor_vehicle", "vehicle", "access"):
+        value = tag_text(row.get(key))
+        if value:
+            return value in allowed
+    return True
+
+
+def oneway_direction(value, junction_value=None, highway_value=None, conditional_value=None):
+    if tag_text(conditional_value):
+        return "unknown"
+    tag = tag_text(value)
     if tag in {"yes", "true", "1"}:
         return "forward"
     if tag == "-1":
         return "reverse"
-    if tag in {"no", "false", "0", ""}:
-        if not tag and str(junction_value or "").strip().lower() == "roundabout":
-            return "forward"
+    if tag in {"no", "false", "0"}:
         return "both"
+    if not tag:
+        implicit = (
+            tag_text(junction_value) in {"roundabout", "circular"}
+            or tag_text(highway_value) in {"motorway", "motorway_link"}
+        )
+        return "forward" if implicit else "both"
     return "unknown"
 
 print("Building routable graph...")
@@ -94,7 +113,12 @@ for row in roads.itertuples():
         skipped += 1
         continue
 
-    direction = oneway_direction(row.oneway, getattr(row, "junction", None))
+    if not access_is_routable(row):
+        access_restricted_features += 1
+        continue
+    direction = oneway_direction(
+        row.get("oneway"), row.get("junction"), row.get("highway"), row.get("oneway:conditional")
+    )
     if direction == "unknown":
         unknown_direction_features += 1
         continue
@@ -308,10 +332,11 @@ metadata = {
     "crossing_source": str(CROSSING_PATH),
     "closure_method": f"Removed all directed graph edges with OSM way ID {FORD_WAY_ID}",
     "distance_method": "Projected LineString geometry length in metres",
-    "oneway_handling": "Known OSM oneway tags respected; unknown or dynamic direction tags excluded",
+    "oneway_handling": "Known and implicit OSM one-way tags respected; conditional/unknown direction and restricted motor-vehicle access excluded",
     "node_coordinate_max_spread_m": max(node_spread),
     "skipped_road_features": skipped,
-    "unknown_direction_features": unknown_direction_features
+    "unknown_direction_features": unknown_direction_features,
+    "access_restricted_features": access_restricted_features
 }
 
 (OUT / "analysis_metadata.json").write_text(
