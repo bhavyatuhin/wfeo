@@ -6,6 +6,9 @@ on:
     paths:
       - "scripts/analyze_population_weighted_road_criticality.py"
       - "scripts/tests/test_population_weighted_road_criticality.py"
+      - "scripts/optimise_healthcare_access_interventions.py"
+      - "scripts/tests/test_healthcare_intervention_optimisation.py"
+      - "scripts/validate_healthcare_intervention_outputs.py"
       - "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
       - "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson"
       - "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
@@ -18,6 +21,9 @@ on:
     paths:
       - "scripts/analyze_population_weighted_road_criticality.py"
       - "scripts/tests/test_population_weighted_road_criticality.py"
+      - "scripts/optimise_healthcare_access_interventions.py"
+      - "scripts/tests/test_healthcare_intervention_optimisation.py"
+      - "scripts/validate_healthcare_intervention_outputs.py"
       - "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
       - "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson"
       - "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
@@ -38,7 +44,7 @@ jobs:
   analysis:
     name: Recompute Savar and Bhayli population-weighted link criticality
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - name: Checkout committed data without hydrating full LFS archive
         uses: actions/checkout@v4
@@ -51,10 +57,10 @@ jobs:
         run: uv sync --project backend --locked
       - name: Lint analysis and regression tests
         working-directory: backend
-        run: uv run ruff check ../scripts/analyze_population_weighted_road_criticality.py ../scripts/tests/test_population_weighted_road_criticality.py
+        run: uv run ruff check ../scripts/analyze_population_weighted_road_criticality.py ../scripts/tests/test_population_weighted_road_criticality.py ../scripts/optimise_healthcare_access_interventions.py ../scripts/tests/test_healthcare_intervention_optimisation.py ../scripts/validate_healthcare_intervention_outputs.py
       - name: Run regression tests
         working-directory: backend
-        run: uv run pytest ../scripts/tests/test_population_weighted_road_criticality.py -q
+        run: uv run pytest ../scripts/tests/test_population_weighted_road_criticality.py ../scripts/tests/test_healthcare_intervention_optimisation.py -q
       - name: Generate reproducible population-weighted analysis
         working-directory: backend
         run: |
@@ -164,11 +170,19 @@ jobs:
           assert (root / "criticality_report.md").stat().st_size > 100
           print("Both case studies passed population-weighted criticality output validation.")
           PY
+      - name: Generate cost-independent healthcare-access intervention scenarios
+        working-directory: backend
+        run: uv run python ../scripts/optimise_healthcare_access_interventions.py
+      - name: Validate intervention JSON, CSV and GeoJSON outputs
+        working-directory: backend
+        run: uv run python ../scripts/validate_healthcare_intervention_outputs.py
       - name: Upload reproducible analysis package
         uses: actions/upload-artifact@v4
         with:
-          name: population-weighted-road-criticality-v2
-          path: data/processed/population_weighted_road_criticality_v2/
+          name: population-weighted-healthcare-access-resilience-v1
+          path: |
+            data/processed/population_weighted_road_criticality_v2/
+            data/processed/healthcare_intervention_optimisation_v1/
           if-no-files-found: error
           retention-days: 90
       - name: Commit generated outputs on main only
@@ -177,8 +191,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f data/processed/population_weighted_road_criticality_v2
-          git commit -m "data: add population-weighted road criticality results"
+          git add -f data/processed/population_weighted_road_criticality_v2 data/processed/healthcare_intervention_optimisation_v1
+          git commit -m "data: add healthcare access intervention optimisation results"
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git rebase origin/main
