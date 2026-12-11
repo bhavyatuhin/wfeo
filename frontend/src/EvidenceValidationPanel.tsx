@@ -77,7 +77,7 @@ export default function EvidenceValidationPanel({ studyId }: { studyId: 'savar' 
           <div className="independent-evidence-grid">
             <div><small>REPORT PUBLISHED</small><strong>{displayDate(evidence.report_published_date)}</strong></div>
             <div><small>EVENT DATE</small><strong>{displayDate(evidence.event_date)}</strong></div>
-            <div><small>EVIDENCE CLASS</small><strong>{evidence.evidence_class.replaceAll('_', ' ')}</strong></div>
+            <div><small>EVIDENCE CLASS</small><strong>{evidence.evidence_class.replace(/_/g, ' ')}</strong></div>
             <div><small>SATELLITE CLASSIFICATION</small><strong>{evidence.satellite_classification_available ? 'Available' : 'Not available'}</strong></div>
           </div>
           <p className="network-muted">{evidence.interpretation}</p>
