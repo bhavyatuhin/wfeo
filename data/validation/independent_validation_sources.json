@@ -473,6 +473,28 @@
       "limitations": [
         "Different year/event; preliminary AI-based product; urban SAR omissions possible."
       ]
+    },
+    {
+      "source_id": "asf_sentinel1_bhayli_2019",
+      "name": "ASF Sentinel-1 GRD catalogue for Bhayli 2019 report contexts",
+      "provider": "NASA Alaska Satellite Facility DAAC",
+      "url": "https://api.daac.asf.alaska.edu/services/search/param",
+      "geography": [
+        "Bhayli"
+      ],
+      "data_type": [
+        "satellite_catalogue_metadata"
+      ],
+      "status": "catalogue_query_pending",
+      "independent_of_current_model": true,
+      "spatial_detail": "Planned IW GRD metadata inventory for 15 June–15 July 2019 early-monsoon report context and 24 July–14 August 2019 Vadodara regional rainfall context.",
+      "validation_use": "Catalogue availability screening only; the TP-3/TP-4 report has no discrete event date and the 31 July anchor is regional, not a confirmed local road event.",
+      "limitations": [
+        "No catalogue query result is yet committed.",
+        "The 1 July 2019 article date is a publication date, not an event date.",
+        "The 31 July 2019 date is a regional rainfall date; the article's explicit road cutoff is at Undera, not TP-3/TP-4.",
+        "No imagery download or classification is implied by catalogue presence."
+      ]
     }
   ]
 }
