@@ -115,7 +115,7 @@ export function resolveRankedCandidateEdge(candidate: RankedCandidate, roads: Ed
   const endpointKey = candidate.u !== undefined && candidate.v !== undefined
     ? keyFor(candidate.u, candidate.v)
     : candidate.key;
-  const matches = roads.filter((edge) => edge.endpointKey === endpointKey &&
+  const matches = roads.filter((edge) => !edge.directionalityUnknown && edge.endpointKey === endpointKey &&
     (candidate.way_id === undefined || edge.wayId === String(candidate.way_id)) &&
     (candidate.name === undefined || !candidate.name || edge.name === candidate.name) &&
     (candidate.highway === undefined || edge.highway === candidate.highway) &&
@@ -129,13 +129,13 @@ export function resolveExposureRoadEdge(properties: Record<string, unknown>, roa
   const endpointKey = keyFor(u, v);
   const sourceId = properties.id === undefined || properties.id === null ? null : String(properties.id);
   const sourceType = properties.osm_type === undefined || properties.osm_type === null ? null : String(properties.osm_type);
-  let matches = roads.filter((edge) => edge.endpointKey === endpointKey &&
+  let matches = roads.filter((edge) => !edge.directionalityUnknown && edge.endpointKey === endpointKey &&
     (sourceId === null || edge.wayId === sourceId) &&
     (sourceType === null || edge.osmType === sourceType));
   if (matches.length !== 1 && sourceId === null) {
     const name = String(properties.name ?? '');
     const highway = String(properties.highway ?? '');
-    matches = roads.filter((edge) => edge.endpointKey === endpointKey &&
+    matches = roads.filter((edge) => !edge.directionalityUnknown && edge.endpointKey === endpointKey &&
       (!name || edge.name === name) && (!highway || edge.highway === highway));
   }
   return matches.length === 1 ? matches[0] : null;
@@ -335,17 +335,18 @@ function projectToSegment(point: Point, a: Point, b: Point) {
 }
 
 export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): SnappedGraph {
+  const routableRoads = roads.filter((edge) => !edge.directionalityUnknown);
   const snapped = new Map<string, SnappedPoint>();
   const assignments = new Map<string, { edge: Edge; along: number; coordinate: Point; distance: number }>();
   const lengths = new Map<Edge, number[]>();
-  for (const edge of roads) {
+  for (const edge of routableRoads) {
     const segmentLengths: number[] = [];
     for (let i = 1; i < edge.coords.length; i++) segmentLengths.push(haversine(edge.coords[i - 1], edge.coords[i]));
     lengths.set(edge, segmentLengths);
   }
   for (const input of snapPoints) {
     let best: { edge: Edge; along: number; coordinate: Point; distance: number } | null = null;
-    for (const edge of roads) {
+    for (const edge of routableRoads) {
       const segmentLengths = lengths.get(edge) ?? [];
       let traversed = 0;
       for (let i = 1; i < edge.coords.length; i++) {
@@ -366,7 +367,7 @@ export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): Snapp
   }
   const adjacency = new Map<string, Edge[]>();
   const addDirected = (edge: Edge) => { const list = adjacency.get(edge.u) ?? []; list.push(edge); adjacency.set(edge.u, list); };
-  for (const edge of roads) {
+  for (const edge of routableRoads) {
     const segmentLengths = lengths.get(edge) ?? [];
     const totalGeometryLength = segmentLengths.reduce((sum, value) => sum + value, 0);
     const splits = (pointsByEdge.get(edge) ?? []).sort((a, b) => a.along - b.along);
