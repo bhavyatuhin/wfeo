@@ -3,7 +3,7 @@ import L from 'leaflet';
 
 const RAW = 'https://raw.githubusercontent.com/bhavyatuhin/wfeo/main/';
 type Link = {
-  criticality_rank: number; segment_key: string; osm_way_id: string; name: string;
+  criticality_rank: number; segment_key: string; frontend_edge_key: string; osm_way_id: string; name: string;
   highway: string; direction: string; length_m: number; baseline_path_load_population: number;
   population_newly_unreachable: number; population_with_added_time_over_5_min: number;
   access_loss_population_minutes_penalty_60: number; rank_penalty_30: number;
@@ -127,7 +127,7 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
                 <small>Penalty ranks {link.rank_penalty_30}/{link.rank_penalty_120} (30/120 min)</small>
               </div>
               <p>{link.recommendation}</p>
-              <button type="button" onClick={() => onSelectLink(link.segment_key)}>Test this link in the active scenario</button>
+              <button type="button" onClick={() => onSelectLink(link.frontend_edge_key)}>Test this link in the active scenario</button>
             </div>
           ))}
         </div>
