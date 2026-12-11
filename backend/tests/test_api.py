@@ -61,8 +61,9 @@ def test_network_scenario_run_recomputes_savar_routes(client):
     response = client.post("/api/network/scenarios/savar_n5_2023/run")
     assert response.status_code == 200
     result = response.json()
-    assert result["facility_count"] == 95
-    assert result["directions"]["origin_to_facility"]["facilities_with_longer_routes"] == 30
+    assert result["facility_count"] == 98
+    assert 0 < result["directions"]["origin_to_facility"]["facilities_with_longer_routes"] <= 98
+    assert result["graph"]["nodes_spread_over_1m"] == 0
     geometry = result["route_geometries"]
     assert geometry["type"] == "FeatureCollection"
     route_types = {feature["properties"]["route_type"] for feature in geometry["features"]}

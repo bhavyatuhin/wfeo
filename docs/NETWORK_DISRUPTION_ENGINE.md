@@ -11,7 +11,7 @@ The FastAPI endpoints documented below rebuild the study-specific directed graph
 ## Endpoints
 
 - **GET /api/network/scenarios** — list the two versioned scenarios and check whether their input files are present.
-- **POST /api/network/scenarios/savar_n5_2023/run** — rebuild the Savar directed road graph, remove the configured N5 segment, and recompute routes to the 95 mapped healthcare features.
+- **POST /api/network/scenarios/savar_n5_2023/run** — rebuild the Savar directed road graph, remove the configured N5 segment, and recompute routes to the 98 mapped healthcare features in the active 2 km buffered extract.
 - **POST /api/network/scenarios/bhayli_ford/run** — rebuild the Bhayli directed road graph, remove the configured mapped-ford way, and recompute routes to the mapped healthcare/emergency features in the 2 km buffer (88 in the current extract).
 
 ## Browser integration
@@ -40,7 +40,7 @@ The service reads committed GeoJSON inputs from the configured data directory. I
 
 ## Graph method
 
-1. Read the scenario OSM road GeoJSON and transform road/facility/origin geometries to the scenario's projected metric CRS. Bhayli uses complete road segments intersecting a 2 km buffer; line geometries are not clipped to the project circle.
+1. Read the scenario OSM road GeoJSON and transform road/facility/origin geometries to the scenario's projected metric CRS. Both Savar and Bhayli use complete road segments intersecting a 2 km metric buffer; line geometries are not clipped to the project circle.
 2. Build a directed MultiDiGraph from OSM u and v endpoint IDs. Respect oneway=yes, oneway=-1 and bidirectional/unspecified tags.
 3. Aggregate endpoint coordinate samples per OSM node; retain coordinate-spread diagnostics.
 4. Snap mapped facility points to their nearest graph node. Polygon facilities use a representative point, not an assumed entrance.
@@ -50,15 +50,43 @@ The service reads committed GeoJSON inputs from the configured data directory. I
 
 Distances are network lengths in metres, not travel times. Traffic, capacity, emergency-vehicle rules, water depth, flood extent, drainage capacity and road passability are not modelled.
 
+## Savar buffered-network remediation
+
+The active Savar backend scenario now reads the corrected buffered extract, not the earlier
+study-circle-clipped files:
+
+- Roads: data/processed/savar/transport_network/savar_roads_buffer_2km.geojson
+- Facilities: data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson
+- Source extract: data/raw/osm_extracts/bangladesh-latest.osm.pbf
+- Inventory: data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json
+- Processing CRS: EPSG:32646; complete road segments intersecting a 2,000 m metric buffer are retained.
+- Source extract SHA-256: b77e291ff8491f1d6f067c49d1c91f9cba2d333ab0a832ec39f10379e539b2ff.
+
+The previous clipped network had 5,930 road features, 722 OSM ways and 5,537 endpoint IDs.
+A preliminary coordinate comparison identified one reused node ID with approximately 48 m
+endpoint disagreement. The corrected buffered extract has 13,993 road features, 1,523 OSM
+ways, 13,137 distinct endpoint IDs, 27,492 directed edges under the OSM oneway tags, and
+zero endpoint-coordinate disagreements in the committed metric audit. Its mapped healthcare
+extract contains 98 features (not a completeness claim). The old data remains available as
+the before-state; it is not used by the active Savar reference scenario.
+
+The inventory records a 2026-12-08 processing timestamp and the source PBF identity/checksum.
+OSM is a current snapshot, not a historical reconstruction of the October 2023 road network.
+The 2 km buffer is an analytical context boundary, not a complete citywide network. The
+backend graph response additionally reports weakly connected components, largest component,
+isolated nodes, one-way counts, road-class counts, duplicate geometry count, invalid geometry
+count, zero-length count, and corresponding component/isolated-node counts after the
+hypothetical closure. Nearby endpoints are not automatically connected.
+
 ## Scenario definitions
 
 ### Savar N5 reported-event segment
 
 - Origin: OSM node 5619406354, the endpoint nearest the media-reported 6 October 2023 landmark on the selected N5 segment.
 - Closure: OSM way 384957857, segment from node 5619406354 to 2987573545.
-- The matched segment is 111.08 m long and one-way.
+- The matched segment is approximately 111 m long and one-way in the active buffered extract; the runner selects it by OSM way and endpoint IDs.
 - The event landmark is 57.24 m from the selected segment and 59.88 m from its nearest endpoint.
-- Inputs: data/processed/transport_network/savar_roads_enriched.geojson and data/processed/essential_facilities/savar_healthcare_facilities_enriched.geojson.
+- Inputs: data/processed/savar/transport_network/savar_roads_buffer_2km.geojson and data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson.
 - Archived research output: data/processed/savar/network_resilience/n5_event_accessibility_v2/.
 
 ### Bhayli mapped-ford scenario
@@ -81,7 +109,7 @@ Distances are network lengths in metres, not travel times. Traffic, capacity, em
 - Population-weighted analysis uses WorldPop Global2 R2025A constrained 100 m estimates. About 280 modelled residents are assigned to two small disconnected OSM residential components with no mapped healthcare node; this is a mapping/connectivity gap, not proof of actual inaccessibility.
 - About 2,397 modelled residents are in 100 m cells more than 100 m from the nearest mapped driving-road node. Cell-to-road snapping is not a surveyed household access distance.
 - The active Bhayli graph is buffered 2 km beyond the project boundary, not a complete citywide network. Roads beyond that buffer may be omitted.
-- The Savar network remains a separate clipped input and has not yet undergone the equivalent node-coordinate/buffered-network remediation.
+- Savar now uses a separate complete-segment 2 km buffered extract. Its committed inventory records 13,993 segments, 1,523 unique OSM ways, 13,137 graph endpoint IDs, 98 mapped healthcare features and zero node IDs with endpoint spread over 1 m (maximum spread 0.00 m). The previous clipped input had 5,930 segments, 722 ways and one node ID with approximately 48 m endpoint disagreement; it is retained only as the before-state for comparison.
 - Both closures are hypothetical stress tests, not records of observed full road closures.
-- Study-area graph clipping can make some routes appear unreachable when a real route outside the clipped network exists.
+- The 2 km buffers are analytical context extents, not complete citywide networks; routes beyond the buffer may be omitted. The buffered network retains complete segments that intersect the buffer, so a small part of a retained segment can lie outside it.
 - No hydraulic or flood forecast is implied.

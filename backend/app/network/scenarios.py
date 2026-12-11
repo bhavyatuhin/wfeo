@@ -11,13 +11,13 @@ SCENARIOS: dict[str, dict] = {
         "name": "Savar N5 reported-event segment stress test",
         "study_id": "savar",
         "description": (
-            "Hypothetical removal of one 111.08 m one-way N5 segment nearest the "
+            "Hypothetical removal of one approximately 111 m one-way N5 segment nearest the "
             "6 October 2023 media-reported waterlogging landmark. Origin is the "
             "segment's upstream endpoint; this is not an observed road closure."
         ),
-        "roads_path": "processed/transport_network/savar_roads_enriched.geojson",
+        "roads_path": "processed/savar/transport_network/savar_roads_buffer_2km.geojson",
         "facilities_path": (
-            "processed/essential_facilities/savar_healthcare_facilities_enriched.geojson"
+            "processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson"
         ),
         "origin_node_id": "5619406354",
         "origin_snap_distance_m": 59.88,
@@ -28,7 +28,6 @@ SCENARIOS: dict[str, dict] = {
             "way_id": "384957857",
             "u": "5619406354",
             "v": "2987573545",
-            "segment_length_m": 111.08,
         },
         "limitations": [
             (
