@@ -474,3 +474,8 @@ A reproducible intake protocol is now documented in `docs/ADMINISTRATIVE_POPULAT
 
 ### Bhayli Sentinel-1 catalogue update
 The ASF archive query returned five Sentinel-1A IW GRD scenes intersecting the project boundary (2 July, 14 July, 26 July, 31 August, 12 September 2019), all on the same descending path/frame/polarisation. No acquisition occurred on 31 July, and the first later scene was 31 days afterwards. This is not a usable event-specific pre/post pair for the TP-3/TP-4 report, whose publication date is not an event date. No imagery has been classified.
+
+
+### Healthcare service taxonomy harmonization
+
+The committed buffered OSM inventories contain 98 Savar features and 88 Bhayli features, but the service mix differs. A shared tag-priority classifier now distinguishes hospital/clinic/primary-care, dental/rehabilitation, pharmacy and diagnostic/ancillary groups. It corrects the Bhayli physiotherapist feature tagged with broad `amenity=hospital` and keeps four `healthcare=centre` features as primary-care centres. The broad legacy metric still includes all mapped healthcare features; the new `service_type_access_metrics` reports separate groups. Current tag-derived counts and caveats are in `docs/HEALTHCARE_SERVICE_TAXONOMY.md`. These are OSM tag classifications, not independently verified service or capacity records. Both study workflows now validate that category counts reconcile to source feature totals.
