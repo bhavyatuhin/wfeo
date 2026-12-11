@@ -42,7 +42,9 @@ def oneway_direction(value: Any) -> str:
         return "forward"
     if value == "-1":
         return "reverse"
-    return "both"
+    if value in {"no", "false", "0", ""}:
+        return "both"
+    return "unknown"
 
 
 def facility_access_point(geometry: Any) -> Any:
@@ -57,13 +59,16 @@ def build_graph(
     if coordinate_method not in {"mean", "median"}:
         raise ValueError("coordinate_method must be 'mean' or 'median'")
     graph = nx.MultiDiGraph()
-    samples: dict[str, list[tuple[float, float]]] = defaultdict(list)
+    all_endpoint_samples: dict[str, list[tuple[float, float]]] = defaultdict(list)
+    routable_endpoint_samples: dict[str, list[tuple[float, float]]] = defaultdict(list)
     skipped = 0
     invalid_geometry_features = 0
     zero_length_features = 0
     duplicate_geometry_features = 0
     seen_geometries: set[tuple[tuple[float, float], ...]] = set()
-    oneway_counts = {"forward": 0, "reverse": 0, "both": 0}
+    oneway_counts = {"forward": 0, "reverse": 0, "both": 0, "unknown": 0}
+    unknown_direction_features = 0
+    routable_road_features = 0
     road_class_counts: dict[str, int] = defaultdict(int)
 
     for index, row in roads.iterrows():
@@ -88,9 +93,9 @@ def build_graph(
             zero_length_features += 1
             skipped += 1
             continue
-        samples[u].append(start)
-        samples[v].append(end)
 
+        all_endpoint_samples[u].append(start)
+        all_endpoint_samples[v].append(end)
         geometry_key = tuple((float(x), float(y)) for x, y in coords)
         canonical_geometry = min(geometry_key, tuple(reversed(geometry_key)))
         if canonical_geometry in seen_geometries:
@@ -101,10 +106,17 @@ def build_graph(
         way_id = normalize_id(row.get("id"))
         direction = oneway_direction(row.get("oneway"))
         oneway_counts[direction] += 1
-        segment_key = f"{way_id}:{u}:{v}:{index}"
+        if direction == "unknown":
+            unknown_direction_features += 1
+            continue
+
+        routable_road_features += 1
+        routable_endpoint_samples[u].append(start)
+        routable_endpoint_samples[v].append(end)
         highway_value = row.get("highway")
         highway = "" if highway_value is None or pd.isna(highway_value) else str(highway_value)
         road_class_counts[highway or "unspecified"] += 1
+        segment_key = f"{way_id}:{u}:{v}:{index}"
         edge = {
             "length_m": length_m,
             "way_id": way_id,
@@ -121,35 +133,40 @@ def build_graph(
 
     spreads = []
     outliers = []
-    for node_id, points in samples.items():
-        xs = [point[0] for point in points]
-        ys = [point[1] for point in points]
+    for node_id, all_points in all_endpoint_samples.items():
+        spread = max(
+            (
+                math.hypot(first[0] - second[0], first[1] - second[1])
+                for index, first in enumerate(all_points)
+                for second in all_points[index + 1 :]
+            ),
+            default=0.0,
+        )
+        spreads.append(spread)
+        if spread > MAX_NODE_ENDPOINT_SPREAD_M:
+            outliers.append(
+                {"node_id": node_id, "spread_m": float(spread), "sample_count": len(all_points)}
+            )
+
+        routable_points = routable_endpoint_samples.get(node_id, [])
+        if not routable_points:
+            continue
+        xs = [point[0] for point in routable_points]
+        ys = [point[1] for point in routable_points]
         if coordinate_method == "mean":
             x = sum(xs) / len(xs)
             y = sum(ys) / len(ys)
         else:
             x = float(pd.Series(xs).median())
             y = float(pd.Series(ys).median())
-        spread = max(
-            (
-                math.hypot(first[0] - second[0], first[1] - second[1])
-                for index, first in enumerate(points)
-                for second in points[index + 1 :]
-            ),
-            default=0.0,
-        )
         graph.add_node(
             node_id,
             x=float(x),
             y=float(y),
             coordinate_spread_m=float(spread),
-            coordinate_sample_count=len(points),
+            coordinate_sample_count=len(all_points),
+            routable_coordinate_sample_count=len(routable_points),
         )
-        spreads.append(spread)
-        if spread > MAX_NODE_ENDPOINT_SPREAD_M:
-            outliers.append(
-                {"node_id": node_id, "spread_m": float(spread), "sample_count": len(points)}
-            )
 
     if graph.number_of_nodes() == 0 or graph.number_of_edges() == 0:
         raise ValueError("Road GeoJSON did not produce a routable graph.")
@@ -163,6 +180,9 @@ def build_graph(
     )
     return graph, {
         "road_features": int(len(roads)),
+        "routable_road_features": routable_road_features,
+        "unknown_direction_features": unknown_direction_features,
+        "unique_osm_node_ids": len(all_endpoint_samples),
         "nodes": graph.number_of_nodes(),
         "directed_edges": graph.number_of_edges(),
         "weakly_connected_components": len(weak_component_sizes),
@@ -184,7 +204,6 @@ def build_graph(
         "maximum_node_coordinate_spread_m": max(spreads, default=0.0),
         "node_coordinate_outliers": outliers,
     }
-
 
 def validate_graph_topology(graph_quality: dict[str, Any]) -> None:
     """Do not route through ambiguous reused OSM node identifiers."""
