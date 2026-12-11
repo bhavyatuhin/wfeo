@@ -9,7 +9,7 @@ from shapely.geometry import LineString
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from audit_network_topology import near_miss_endpoint_audit  # noqa: E402
+from audit_network_topology import near_miss_endpoint_audit
 
 
 def test_near_miss_endpoints_are_review_only_and_never_connected():
