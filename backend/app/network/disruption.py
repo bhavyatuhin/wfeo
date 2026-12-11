@@ -34,18 +34,43 @@ def normalize_id(value: Any) -> str | None:
     return str(value)
 
 
-def oneway_direction(value: Any, junction_value: Any = None) -> str:
+def tag_text(value: Any) -> str:
     if value is None or pd.isna(value):
-        value = ""
-    value = str(value).strip().lower()
-    if value in {"yes", "true", "1"}:
+        return ""
+    return str(value).strip().lower()
+
+
+def access_is_routable(row: Any) -> bool:
+    """Apply OSM motor-vehicle access tags from most to least specific."""
+    allowed = {"yes", "permissive", "destination", "designated", "official", "permit"}
+    for key in ("motorcar", "motor_vehicle", "vehicle", "access"):
+        value = tag_text(row.get(key))
+        if value:
+            return value in allowed
+    return True
+
+
+def oneway_direction(
+    value: Any,
+    junction_value: Any = None,
+    highway_value: Any = None,
+    conditional_value: Any = None,
+) -> str:
+    if tag_text(conditional_value):
+        return "unknown"
+    tag = tag_text(value)
+    if tag in {"yes", "true", "1"}:
         return "forward"
-    if value == "-1":
+    if tag == "-1":
         return "reverse"
-    if value in {"no", "false", "0", ""}:
-        if not value and str(junction_value or "").strip().lower() == "roundabout":
-            return "forward"
+    if tag in {"no", "false", "0"}:
         return "both"
+    if not tag:
+        implicit_oneway = (
+            tag_text(junction_value) in {"roundabout", "circular"}
+            or tag_text(highway_value) in {"motorway", "motorway_link"}
+        )
+        return "forward" if implicit_oneway else "both"
     return "unknown"
 
 
@@ -70,6 +95,7 @@ def build_graph(
     seen_geometries: set[tuple[tuple[float, float], ...]] = set()
     oneway_counts = {"forward": 0, "reverse": 0, "both": 0, "unknown": 0}
     unknown_direction_features = 0
+    access_restricted_features = 0
     routable_road_features = 0
     road_class_counts: dict[str, int] = defaultdict(int)
 
@@ -106,7 +132,12 @@ def build_graph(
             seen_geometries.add(canonical_geometry)
 
         way_id = normalize_id(row.get("id"))
-        direction = oneway_direction(row.get("oneway"), row.get("junction"))
+        if not access_is_routable(row):
+            access_restricted_features += 1
+            continue
+        direction = oneway_direction(
+            row.get("oneway"), row.get("junction"), row.get("highway"), row.get("oneway:conditional")
+        )
         oneway_counts[direction] += 1
         if direction == "unknown":
             unknown_direction_features += 1
@@ -184,6 +215,7 @@ def build_graph(
         "road_features": int(len(roads)),
         "routable_road_features": routable_road_features,
         "unknown_direction_features": unknown_direction_features,
+        "access_restricted_features": access_restricted_features,
         "unique_osm_node_ids": len(all_endpoint_samples),
         "nodes": graph.number_of_nodes(),
         "directed_edges": graph.number_of_edges(),
