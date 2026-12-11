@@ -89,7 +89,9 @@ def validate_savar_evidence(
     if len(landmarks) != 1:
         raise ValueError("Savar evidence must contain exactly one reported-event landmark proxy.")
     if len(road_references) != 1 or len(roads) != 1:
-        raise ValueError("Savar evidence must contain one mapped road point and one road edge reference.")
+        raise ValueError(
+            "Savar evidence must contain one mapped road point and one road edge reference."
+        )
     landmark = landmarks[0]
     properties = landmark.get("properties") or {}
     if properties.get("evidence_class") != "media_reported_event":
