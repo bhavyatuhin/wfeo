@@ -108,3 +108,57 @@ def test_generated_audit_map_contains_only_point_proxies_not_candidate_roads():
         for feature in geojson["features"]
     )
     assert report["validation_checks"]["study_areas_kept_separate"] is True
+
+
+def test_bhayli_sentinel_catalogue_is_context_only_and_has_no_local_event_date():
+    catalogue = {
+        "status": "catalogue_inventory_only_no_imagery_downloaded_or_classified",
+        "report_contexts": {
+            "tp3_tp4_early_monsoon": {"event_date": None},
+            "vadodara_regional_rainfall": {"local_TP3_TP4_event_date": None},
+        },
+        "search_windows": {
+            "early_monsoon_tp3_tp4_report_context": {
+                "feature_count": 2,
+                "records": [
+                    {"start_time_utc": "2019-07-02T01:02:08Z"},
+                    {"start_time_utc": "2019-07-14T01:02:08Z"},
+                ],
+            },
+            "vadodara_31_july_regional_rain_context": {
+                "feature_count": 3,
+                "records": [
+                    {"start_time_utc": "2019-07-26T01:02:09Z"},
+                    {"start_time_utc": "2019-08-31T01:02:11Z"},
+                    {"start_time_utc": "2019-09-12T01:02:12Z"},
+                ],
+            },
+        },
+        "total_unique_scene_count": 5,
+        "acquisition_count_on_2019_07_31_local_date": 0,
+        "geometry_groups": [{}],
+    }
+    result = validate_bhayli_evidence(read_json(BHAYLI_EVENT), catalogue)
+    assert result["sentinel1_scene_count_intersecting_project_boundary"] == 5
+    assert result["sentinel1_early_monsoon_report_window_scene_count"] == 2
+    assert result["sentinel1_regional_rain_window_scene_count"] == 3
+    assert result["sentinel1_regional_rain_date_acquisition_count"] == 0
+    assert result["sentinel1_after_regional_rain_date_scene_count"] == 2
+    assert result["sentinel1_first_after_regional_rain_date_days"] == 31
+    assert result["satellite_classification_available"] is False
+
+
+def test_bhayli_catalogue_rejects_regional_date_as_local_event():
+    catalogue = {
+        "status": "catalogue_inventory_only_no_imagery_downloaded_or_classified",
+        "report_contexts": {
+            "tp3_tp4_early_monsoon": {"event_date": None},
+            "vadodara_regional_rainfall": {"local_TP3_TP4_event_date": "2019-07-31"},
+        },
+        "search_windows": {},
+        "total_unique_scene_count": 0,
+        "acquisition_count_on_2019_07_31_local_date": 0,
+        "geometry_groups": [],
+    }
+    with pytest.raises(ValueError, match="Regional rainfall date cannot be promoted"):
+        validate_bhayli_evidence(read_json(BHAYLI_EVENT), catalogue)
