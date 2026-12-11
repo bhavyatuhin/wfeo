@@ -92,7 +92,7 @@ describe("edgeTravelTimeMinutes input validation", () => {
     { length: 100, speed: Number.POSITIVE_INFINITY },
   ])("rejects invalid edge length/speed: $length m at $speed km/h", ({ length, speed }) => {
     expect(() =>
-      edgeTravelTimeMinutes({ key: "bad", length, speed }, new Map()),
+      edgeTravelTimeMinutes({ key: "bad", u: "a", v: "b", length, speed }, new Map()),
     ).toThrow(RangeError);
   });
 });
