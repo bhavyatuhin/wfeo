@@ -4,12 +4,9 @@ on:
   push:
     branches: [main]
     paths:
-      - "data/manifests/savar_population_access_config.json"
       - "data/boundaries/savar_study_area.geojson"
       - "data/raw/osm_extracts/bangladesh-latest.osm.pbf"
       - "scripts/extract_savar_buffered_osm_network.py"
-      - "scripts/build_savar_population_weighted_access.py"
-      - ".github/workflows/savar-population-weighted-access.yml"
   workflow_dispatch:
 
 permissions:
