@@ -78,6 +78,12 @@ jobs:
           graph = metrics["road_graph"]
           assert metrics["analysis_revision"] == 6
           assert manifest["analysis_revision"] == 6
+          category_counts = metrics["healthcare_feature_type_counts"]
+          service_metrics = metrics["service_type_access_metrics"]
+          assert sum(category_counts.values()) == metrics["healthcare_related_osm_feature_count"]
+          assert sum(item["feature_count"] for item in service_metrics.values()) <= metrics["healthcare_related_osm_feature_count"]
+          assert "hospital_and_clinic" in service_metrics
+          assert "pharmacy" in service_metrics
           assert graph["unique_osm_node_ids"] == inventory["road_node_coordinate_audit"]["unique_graph_nodes"]
           assert graph["nodes_spread_over_1m"] == 0
           assert graph["oneway_segment_counts"]["unknown"] == graph["unknown_direction_features"]

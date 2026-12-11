@@ -102,6 +102,11 @@ jobs:
           assert metrics["population_estimate_exact_boundary"] > 0
           assert metrics["population_cell_count"] > 0
           assert metrics["healthcare_facility_count"] >= 12
+          category_counts = metrics["healthcare_facility_category_counts"]
+          service_metrics = metrics["service_type_access_metrics"]
+          assert sum(category_counts.values()) == metrics["healthcare_facility_count"]
+          assert sum(item["feature_count"] for item in service_metrics.values()) <= metrics["healthcare_facility_count"]
+          assert service_metrics["hospital_and_clinic"]["feature_count"] > 0
           assert metrics["road_network_buffer_m"] == 2000
           assert metrics["road_network_node_coordinate_max_spread_m"] < 1
           assert metrics["population_with_nearest_road_snap_over_100m"] >= 0
