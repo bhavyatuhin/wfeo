@@ -49,6 +49,9 @@ jobs:
         run: uv run pytest ../scripts/tests/test_savar_n5_network_accessibility.py -q
         working-directory: backend
 
+      - name: Prepare versioned Savar output directory
+        run: rm -rf data/processed/savar/network_resilience/n5_event_accessibility_v4
+
       - name: Run Savar N5 disruption analysis
         run: uv run python ../scripts/run_savar_n5_network_accessibility.py
         working-directory: backend
