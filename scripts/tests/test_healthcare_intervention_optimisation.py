@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from optimise_healthcare_access_interventions import (  # noqa: E402
     add_connector,
     candidate_connectors,
+    improve_existing_link,
     origin_benefits,
     pareto_priority,
     route_distribution_after,
@@ -69,6 +70,17 @@ def test_directed_route_classes_include_one_two_three_plus_and_disconnected():
     assert weights["at_least_three_edge_disjoint_routes"] == pytest.approx(10.0)
     assert weights["single_edge_disjoint_route"] == pytest.approx(25.0)
     assert weights["no_directed_route"] == pytest.approx(7.0)
+
+
+def test_exactly_two_edge_disjoint_paths_are_not_reported_as_three_plus():
+    graph = fixture_graph()
+    distances, _ = __import__(
+        "analyze_population_weighted_road_criticality"
+    ).routes_to_healthcare(graph)
+    _, statuses = route_distribution_after(
+        graph, {"facility": "H"}, {"O": 10.0}, distances
+    )
+    assert statuses["O"] == "exactly_two_edge_disjoint_routes"
 
 
 def test_shared_downstream_bottleneck_prevents_false_redundancy():
@@ -202,3 +214,34 @@ def test_pareto_priority_does_not_apply_additive_weights():
     assert tiers["access"] == 1
     assert tiers["redundancy"] == 1
     assert tiers["dominated"] == 2
+
+
+def test_speed_improvement_changes_only_assumption_based_link_and_holds_osm_limit_fixed():
+    graph = nx.MultiDiGraph()
+    graph.add_node("a", x=0.0, y=0.0)
+    graph.add_node("b", x=100.0, y=0.0)
+    add_road(graph, "a", "b", "default")
+    improved = improve_existing_link(graph, "default", 1.5)
+    assert improved["a"]["b"]["default"]["speed_kmh"] == pytest.approx(30.0)
+    assert improved["a"]["b"]["default"]["time_min"] == pytest.approx(0.2)
+    add_road(graph, "a", "b", "explicit", speed_source="osm_maxspeed")
+    with pytest.raises(ValueError, match="explicit OSM maxspeed"):
+        improve_existing_link(graph, "explicit", 1.5)
+
+
+def test_unreachable_population_origin_is_prioritised_for_candidate_connection():
+    graph = nx.MultiDiGraph()
+    for node, x in {"isolated": 0.0, "single": 40.0, "anchor": 100.0}.items():
+        graph.add_node(node, x=x, y=0.0)
+    statuses = {
+        "single": "single_edge_disjoint_route",
+        "anchor": "at_least_three_edge_disjoint_routes",
+    }
+    candidates = candidate_connectors(
+        graph,
+        {"single": 500.0, "isolated": 5.0},
+        {"single": 1.0},
+        statuses,
+    )
+    assert candidates[0]["origin_node"] == "isolated"
+    assert candidates[0]["origin_baseline_status"] == "no_directed_route"
