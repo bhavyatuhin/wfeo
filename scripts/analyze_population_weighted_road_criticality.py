@@ -825,7 +825,9 @@ def add_redundancy_aware_criticality_score(
         "method": (
             "Non-compensatory max-component percentile score: maximum empirical percentile "
             "rank across access-loss person-minutes, newly unreachable population, population "
-            "of one-route origins whose deterministic baseline fastest path uses the segment, and baseline path load."
+            "of one-route origins whose deterministic baseline fastest path uses the segment, "
+            "population-weighted baseline nearest-healthcare travel time for demand assigned "
+            "to the link, and deterministic baseline path load."
         ),
         "scale": "0-100 empirical percentile; larger means more critical on at least one component.",
         "weights": (
