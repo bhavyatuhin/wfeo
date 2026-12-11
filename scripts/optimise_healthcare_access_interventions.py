@@ -571,8 +571,6 @@ def run_study(study_id: str, cfg: dict[str, str]) -> dict[str, Any]:
             after_access["population_with_directed_healthcare_route"]
             - baseline_access["population_with_directed_healthcare_route"]
         )
-        benefit["population_weighted_p50_time_reduction_min"] = None
-        benefit["population_weighted_p90_time_reduction_min"] = None
         scenario = {
             "scenario_id": scenario_id, "intervention_type": intervention_type,
             "assumptions": assumptions, "baseline_access": baseline_access,
