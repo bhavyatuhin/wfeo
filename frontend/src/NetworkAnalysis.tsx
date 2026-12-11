@@ -880,11 +880,14 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   }, [loading, error, roads, closures, depthByEdge, baseLine, routeLine, depthRouteLine, routedFacilities, origin]);
 
 
+  const unknownDirectionRoadCount = roads.filter((edge) => edge.directionalityUnknown).length;
+  const routableRoadCount = roads.length - unknownDirectionRoadCount;
+
   return (
     <section className="network-analysis" aria-label="Road network disruption analysis">
       <header className="network-head">
         <div><p className="ops-eyebrow">R-ACCESS / NETWORK ANALYSIS</p><h2>Disruption & essential-service access</h2><p>{studyName} · Browser-side graph analysis using committed OSM road and facility data</p></div>
-        <span className="network-status">{loading ? 'LOADING NETWORK' : error ? 'DATA ERROR' : roads.length.toLocaleString() + ' ROAD LINKS'}</span>
+        <span className="network-status">{loading ? 'LOADING NETWORK' : error ? 'DATA ERROR' : `${routableRoadCount.toLocaleString()} ROUTABLE LINKS${unknownDirectionRoadCount ? ` · ${unknownDirectionRoadCount.toLocaleString()} DIRECTION-UNKNOWN EXCLUDED` : ''}`}</span>
       </header>
       <div className="network-disclaimer">SCENARIO MODEL · Road closures are hypothetical. Flow-corridor intersections indicate screening candidates, not confirmed floodwater or live road conditions. Estimated travel times use indicative road-class speeds, not measured traffic.</div>
       {loading && <div className="network-empty">Loading roads, facilities and terrain-derived exposure candidates…</div>}
