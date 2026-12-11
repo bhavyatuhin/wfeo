@@ -314,7 +314,7 @@ def test_all_reachable_population_origins_are_counted_and_single_route_path_load
         ("d", "merge", "d-merge"),
         ("merge", "clinic", "cut-link"),
     ):
-        graph.add_edge(source, target, key=key, segment_key=key)
+        graph.add_edge(source, target, key=key, segment_key=key, time_min=1.0, length_m=10.0)
     demand = {"o1": 10.0, "o2": 20.0, "clinic": 5.0}
     distances = {"o1": 2.0, "o2": 3.0, "clinic": 0.0}
     paths = {
@@ -345,7 +345,7 @@ def test_redundancy_aware_criticality_score_has_no_arbitrary_component_weights()
             "criticality_rank": 1,
             "access_loss_population_minutes_penalty_60": 100.0,
             "population_newly_unreachable": 0.0,
-            "population_weight_with_only_one_edge_disjoint_route_depending_on_segment": 0.0,
+            "single_route_origin_baseline_path_load_population": 0.0,
             "baseline_path_load_population": 5.0,
         },
         {
@@ -353,7 +353,7 @@ def test_redundancy_aware_criticality_score_has_no_arbitrary_component_weights()
             "criticality_rank": 2,
             "access_loss_population_minutes_penalty_60": 20.0,
             "population_newly_unreachable": 0.0,
-            "population_weight_with_only_one_edge_disjoint_route_depending_on_segment": 90.0,
+            "single_route_origin_baseline_path_load_population": 90.0,
             "baseline_path_load_population": 1.0,
         },
     ]
