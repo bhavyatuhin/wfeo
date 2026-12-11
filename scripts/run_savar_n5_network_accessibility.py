@@ -42,22 +42,43 @@ def normalize_id(value: Any) -> str | None:
     return str(value)
 
 
-def oneway_direction(value: Any, junction_value: Any = None) -> str:
-    """Return forward, reverse, both or unknown for static OSM direction tags."""
+def tag_text(value: Any) -> str:
     if value is None or pd.isna(value):
-        normalized = ""
-    else:
-        normalized = str(value).strip().lower()
+        return ""
+    return str(value).strip().lower()
+
+
+def access_is_routable(row: Any) -> bool:
+    allowed = {"yes", "permissive", "destination", "designated", "official", "permit"}
+    for key in ("motorcar", "motor_vehicle", "vehicle", "access"):
+        value = tag_text(row.get(key))
+        if value:
+            return value in allowed
+    return True
+
+
+def oneway_direction(
+    value: Any,
+    junction_value: Any = None,
+    highway_value: Any = None,
+    conditional_value: Any = None,
+) -> str:
+    if tag_text(conditional_value):
+        return "unknown"
+    normalized = tag_text(value)
     if normalized in {"yes", "true", "1"}:
         return "forward"
     if normalized == "-1":
         return "reverse"
-    if normalized in {"no", "false", "0", ""}:
-        if not normalized and str(junction_value or "").strip().lower() == "roundabout":
-            return "forward"
+    if normalized in {"no", "false", "0"}:
         return "both"
+    if not normalized:
+        implicit = (
+            tag_text(junction_value) in {"roundabout", "circular"}
+            or tag_text(highway_value) in {"motorway", "motorway_link"}
+        )
+        return "forward" if implicit else "both"
     return "unknown"
-
 
 def format_date_only(value: Any) -> str:
     """Format a date-like source field without inventing a time of day."""
@@ -82,6 +103,7 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
     invalid_geometry_features = 0
     zero_length_features = 0
     unknown_direction_features = 0
+    access_restricted_features = 0
     routable_road_features = 0
     oneway_counts = {"forward": 0, "reverse": 0, "both": 0, "unknown": 0}
     road_class_counts: dict[str, int] = {}
@@ -111,7 +133,12 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
         all_node_samples.setdefault(u, []).append(start)
         all_node_samples.setdefault(v, []).append(end)
 
-        direction = oneway_direction(row.get("oneway"), row.get("junction"))
+        if not access_is_routable(row):
+            access_restricted_features += 1
+            continue
+        direction = oneway_direction(
+            row.get("oneway"), row.get("junction"), row.get("highway"), row.get("oneway:conditional")
+        )
         oneway_counts[direction] += 1
         if direction == "unknown":
             unknown_direction_features += 1
@@ -179,6 +206,7 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
         "road_features": int(len(roads)),
         "routable_road_features": routable_road_features,
         "unknown_direction_features": unknown_direction_features,
+        "access_restricted_features": access_restricted_features,
         "unique_osm_node_ids": len(all_node_samples),
         "nodes": graph.number_of_nodes(),
         "directed_edges": graph.number_of_edges(),
@@ -332,7 +360,9 @@ def main() -> int:
     candidate_rows = roads_m.loc[
         (roads_m["id"].map(normalize_id) == TARGET_WAY_ID)
         & roads_m.apply(
-            lambda row: oneway_direction(row.get("oneway"), row.get("junction")) != "unknown",
+            lambda row: access_is_routable(row) and oneway_direction(
+                row.get("oneway"), row.get("junction"), row.get("highway"), row.get("oneway:conditional")
+            ) != "unknown",
             axis=1,
         )
     ]
@@ -352,7 +382,9 @@ def main() -> int:
     target_segment_id = str(target_index)
     target_u = normalize_id(target_row["u"])
     target_v = normalize_id(target_row["v"])
-    target_oneway = oneway_direction(target_row.get("oneway"), target_row.get("junction"))
+    target_oneway = oneway_direction(
+        target_row.get("oneway"), target_row.get("junction"), target_row.get("highway"), target_row.get("oneway:conditional")
+    )
     target_length_m = float(target_row.geometry.length)
 
     graph, node_spread = build_graph(roads_m)
@@ -509,6 +541,7 @@ def main() -> int:
         "graph_unique_osm_node_ids": node_spread["unique_osm_node_ids"],
         "graph_routable_road_features": node_spread["routable_road_features"],
         "graph_unknown_direction_features": node_spread["unknown_direction_features"],
+        "graph_access_restricted_features": node_spread["access_restricted_features"],
         "graph_oneway_segment_counts": node_spread["oneway_segment_counts"],
         "graph_weakly_connected_components": node_spread["weakly_connected_components"],
         "graph_largest_weak_component_nodes": node_spread["largest_weak_component_nodes"],
@@ -562,7 +595,7 @@ def main() -> int:
         "road_source_sha256": sha256_file(ROADS_PATH),
         "facility_source_sha256": sha256_file(FACILITIES_PATH),
         "event_source_sha256": sha256_file(EVENT_PATH),
-        "network_method": "OSM u/v endpoint-node MultiDiGraph; known oneway tags respected, dynamic/unknown direction excluded, untagged roundabouts one-way",
+        "network_method": "OSM u/v endpoint-node MultiDiGraph; motor-vehicle access tags respected; conditional/unknown direction excluded; untagged roundabouts and motorway classes one-way",
         "distance_method": "Projected LineString geometry length in metres",
         "closure_method": "Remove only the matched road feature segment, not every segment in the parent OSM way",
         "target_segment_match": "Minimum Hausdorff distance to the event evidence road-edge geometry; must be <= 1 m",
