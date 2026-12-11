@@ -28,10 +28,11 @@ Direction rules follow explicit OSM one-way tags:
 - yes / true / 1: source u to v only.
 - -1: source v to u only.
 - no / false / 0: both directions.
-- An untagged roundabout is treated as forward one-way; an explicit oneway=no remains bidirectional.
-- reversible, alternating and unrecognised direction values are excluded from routing rather than guessed.
+- An untagged roundabout/circular junction and untagged motorway/motorway_link are treated as forward one-way; an explicit oneway=no remains bidirectional.
+- Non-empty oneway:conditional tags and reversible, alternating or unrecognised direction values are excluded from routing rather than guessed.
+- The model is a motor-vehicle access proxy. Explicit motorcar, motor_vehicle, vehicle and access restrictions are applied from most-specific to broadest; restricted or unrecognised values are excluded unless a more-specific tag explicitly permits motor-vehicle access.
 
-Numeric maxspeed values in km/h, mph and knots are converted to km/h. For multiple unconditional numeric values, the lowest converted limit is used. Conditional values containing an at-sign and symbolic values are not interpreted as numeric limits. Where no usable numeric limit exists, the model uses the documented road-class defaults in the script. Those defaults are assumptions, not observed traffic speeds or locally calibrated emergency-vehicle speeds.
+Numeric maxspeed values in km/h, mph and knots are converted to km/h. For multiple unconditional numeric values, the lowest converted limit is used. Conditional values containing an at-sign and symbolic values are not interpreted as numeric limits. Where no usable numeric limit exists, the model uses the documented road-class defaults in the script. Those defaults are assumptions, not observed traffic speeds or locally calibrated emergency-vehicle speeds. The model assumes motor-vehicle travel; it does not estimate walking, cycling or public-transport accessibility.
 
 For each directed edge e, indicative free-flow time is:
 
