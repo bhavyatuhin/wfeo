@@ -241,6 +241,7 @@ def build_graph(
         "node_coordinate_outliers": outliers,
     }
 
+
 def validate_graph_topology(graph_quality: dict[str, Any]) -> None:
     """Do not route through ambiguous reused OSM node identifiers."""
     count = int(graph_quality.get("nodes_spread_over_1m", 0))
