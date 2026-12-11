@@ -107,6 +107,11 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
           <div><span>WITHIN 30 MINUTES</span><strong>{fmt(summary.baseline_access.population_within_30_min, 0)}</strong><small>Indicative free-flow assumptions</small></div>
           <div><span>HEALTHCARE FEATURES</span><strong>{summary.healthcare.mapped_osm_healthcare_features}</strong><small>{summary.healthcare.unique_snapped_healthcare_nodes} unique snapped nodes</small></div>
         </div>
+        <div className="criticality-downloads">
+          <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_road_link_criticality.csv'} target="_blank" rel="noreferrer">Download ranked road-link CSV</a>
+          <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_redundancy.csv'} target="_blank" rel="noreferrer">Download population redundancy CSV</a>
+          <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_access_baseline.csv'} target="_blank" rel="noreferrer">Download population access baseline CSV</a>
+        </div>
         <div className="criticality-map-wrap">
           <div className="criticality-map-legend"><span><i className="criticality-rank-1" /> Rank 1–10</span><span><i className="criticality-rank-2" /> Rank 11–30</span><span><i className="criticality-rank-3" /> Rank 31–100</span></div>
           <div ref={mapHost} className="criticality-map" aria-label="Map of population-weighted critical road links" />
