@@ -873,8 +873,13 @@ def main() -> None:
         )
         report.append(f"- Candidate connectors: {summary['candidate_connector_count']}; tested interventions: {summary['intervention_count']}.")
         for item in summary["interventions"][:5]:
+            tier_label = (
+                f"Pareto tier {item['pareto_priority_tier']}"
+                if item["pareto_priority_tier"] is not None
+                else "no measurable benefit on screened metrics"
+            )
             report.append(
-                f"- Priority {item['cost_independent_priority_rank']} (Pareto tier {item['pareto_priority_tier']}): {item['scenario_id']} — newly reachable {item['benefits']['population_weight_newly_reachable']:,.1f}; upgraded one-to-2+ route population {item['benefits']['population_weight_upgraded_from_one_to_two_or_more_routes']:,.1f}; comparable person-minutes saved {item['benefits']['population_weighted_time_saved_person_minutes_comparable_reachable_origins']:,.1f}."
+                f"- Priority {item['cost_independent_priority_rank']} ({tier_label}): {item['scenario_id']} — newly reachable {item['benefits']['population_weight_newly_reachable']:,.1f}; upgraded one-to-2+ route population {item['benefits']['population_weight_upgraded_from_one_to_two_or_more_routes']:,.1f}; comparable person-minutes saved {item['benefits']['population_weighted_time_saved_person_minutes_comparable_reachable_origins']:,.1f}."
             )
         report.append("")
     report += [
