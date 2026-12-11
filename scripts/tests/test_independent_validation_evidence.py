@@ -33,6 +33,8 @@ def test_savar_catalogue_is_metadata_only_and_has_no_event_date_scene():
     assert result["satellite_classification_available"] is False
     assert result["observed_flood_polygon_available"] is False
     assert result["water_depth_mm"] is None
+    assert result["road_reference"] == "N5"
+    assert result["road_reference_offset_m"] == pytest.approx(57.17)
 
 
 def test_savar_catalogue_count_mismatch_fails_closed():
@@ -98,8 +100,12 @@ def test_generated_audit_map_contains_only_point_proxies_not_candidate_roads():
     report, _rows, extras = build_audit()
     geojson = extras["geojson"]
     assert report["audit_status"].startswith("limited_independent_evidence")
-    assert len(geojson["features"]) == 3
+    assert len(geojson["features"]) == 4
     assert all(feature["geometry"]["type"] == "Point" for feature in geojson["features"])
+    assert sum(
+        feature["properties"]["feature_role"] == "nearest_mapped_road_reference"
+        for feature in geojson["features"]
+    ) == 1
     assert {feature["properties"]["study_id"] for feature in geojson["features"]} == {
         "savar", "bhayli"
     }
