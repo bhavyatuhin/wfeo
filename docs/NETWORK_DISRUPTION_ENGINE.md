@@ -40,7 +40,7 @@ The service reads committed GeoJSON inputs from the configured data directory. I
 
 ## Graph method
 
-1. Read the scenario OSM road GeoJSON and transform road/facility/origin geometries to the scenario's projected metric CRS. Bhayli uses complete road segments intersecting a 2 km buffer; line geometries are not clipped to the project circle.
+1. Read the scenario OSM road GeoJSON and transform road/facility/origin geometries to the scenario's projected metric CRS. Both Savar and Bhayli use complete road segments intersecting a 2 km metric buffer; line geometries are not clipped to the project circle.
 2. Build a directed MultiDiGraph from OSM u and v endpoint IDs. Respect oneway=yes, oneway=-1 and bidirectional/unspecified tags.
 3. Aggregate endpoint coordinate samples per OSM node; retain coordinate-spread diagnostics.
 4. Snap mapped facility points to their nearest graph node. Polygon facilities use a representative point, not an assumed entrance.
@@ -49,6 +49,34 @@ The service reads committed GeoJSON inputs from the configured data directory. I
 7. Report newly unreachable facilities, longer routes, median detour among affected routes and maximum detour.
 
 Distances are network lengths in metres, not travel times. Traffic, capacity, emergency-vehicle rules, water depth, flood extent, drainage capacity and road passability are not modelled.
+
+## Savar buffered-network remediation
+
+The active Savar backend scenario now reads the corrected buffered extract, not the earlier
+study-circle-clipped files:
+
+- Roads: data/processed/savar/transport_network/savar_roads_buffer_2km.geojson
+- Facilities: data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson
+- Source extract: data/raw/osm_extracts/bangladesh-latest.osm.pbf
+- Inventory: data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json
+- Processing CRS: EPSG:32646; complete road segments intersecting a 2,000 m metric buffer are retained.
+- Source extract SHA-256: b77e291ff8491f1d6f067c49d1c91f9cba2d333ab0a832ec39f10379e539b2ff.
+
+The previous clipped network had 5,930 road features, 722 OSM ways and 5,537 endpoint IDs.
+A preliminary coordinate comparison identified one reused node ID with approximately 48 m
+endpoint disagreement. The corrected buffered extract has 13,993 road features, 1,523 OSM
+ways, 13,137 distinct endpoint IDs, 27,492 directed edges under the OSM oneway tags, and
+zero endpoint-coordinate disagreements in the committed metric audit. Its mapped healthcare
+extract contains 98 features (not a completeness claim). The old data remains available as
+the before-state; it is not used by the active Savar reference scenario.
+
+The inventory records a 2026-12-08 processing timestamp and the source PBF identity/checksum.
+OSM is a current snapshot, not a historical reconstruction of the October 2023 road network.
+The 2 km buffer is an analytical context boundary, not a complete citywide network. The
+backend graph response additionally reports weakly connected components, largest component,
+isolated nodes, one-way counts, road-class counts, duplicate geometry count, invalid geometry
+count, zero-length count, and corresponding component/isolated-node counts after the
+hypothetical closure. Nearby endpoints are not automatically connected.
 
 ## Scenario definitions
 
