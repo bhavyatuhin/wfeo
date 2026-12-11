@@ -18,7 +18,7 @@ from pyproj import Transformer
 from shapely.geometry import box
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG_PATH = ROOT / "data/manifests/savar_population_access_config.json"
+CONFIG_PATH = ROOT / "data/manifests/savar_population_access_config_v2.json"
 ANALYSIS_CONFIG = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
 BOUNDARY_PATH = ROOT / "data/boundaries/savar_study_area.geojson"
 ROADS_PATH = ROOT / "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson"
@@ -30,9 +30,9 @@ NETWORK_INVENTORY_PATH = (
 )
 POPULATION_PATH = ROOT / "data/raw/population/worldpop/savar_2025_100m.tif"
 OUTPUT_DIR = (
-    ROOT / "data/processed/savar/engineering/population_weighted_access_v1"
+    ROOT / "data/processed/savar/engineering/population_weighted_access_v2"
 )
-MANIFEST_PATH = ROOT / "data/manifests/worldpop_savar_2025_100m.json"
+MANIFEST_PATH = ROOT / "data/manifests/worldpop_savar_2025_100m_population_access_v2.json"
 WORLDPOP_RASTER_ENDPOINT = "https://api.worldpop.org/v3/raster"
 WORLDPOP_YEAR = int(ANALYSIS_CONFIG["population_year"])
 WORLDPOP_RESOLUTION = str(ANALYSIS_CONFIG["population_resolution"])
