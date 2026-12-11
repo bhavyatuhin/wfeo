@@ -634,6 +634,8 @@ def run_study(study_id: str, cfg: dict[str, str]) -> dict[str, Any]:
         evaluate_scenario(
             scenario_id, "hypothetical_bidirectional_connector",
             {
+                "origin_node": candidate["origin_node"],
+                "anchor_node": candidate["anchor_node"],
                 "connector_length_m": candidate["length_m"],
                 "assumed_speed_kmh": CONNECTOR_BASE_SPEED_KMH,
                 "directionality": "bidirectional model assumption",
