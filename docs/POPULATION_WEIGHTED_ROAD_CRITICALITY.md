@@ -2,7 +2,7 @@
 
 ## Purpose and scope
 
-This analysis identifies road links whose hypothetical loss most increases modelled population-weighted travel time to the nearest mapped healthcare feature. Savar and Bhayli are analysed independently. It is a network-access screening model, not a flood forecast, observed road-closure analysis, emergency-response time model, healthcare-capacity model or proof of community isolation.
+This analysis identifies road links whose hypothetical loss most increases modelled population-weighted travel time to the nearest mapped healthcare feature. Savar and Bhayli are analysed independently. The ranking is consequence-only: no probability of link failure, hazard likelihood or combined risk score is estimated. It is a network-access screening model, not a flood forecast, observed road-closure analysis, emergency-response time model, healthcare-capacity model or proof of community isolation.
 
 The reproducible implementation is scripts/analyze_population_weighted_road_criticality.py. Its outputs are generated under data/processed/population_weighted_road_criticality_v1/.
 
@@ -74,7 +74,7 @@ The primary access-loss score is expressed in person-minutes:
 
 S_e = sum_i p_i * max(0, T_i,e - T_i,base) + 60 * sum_i p_i * I(i becomes newly unreachable)
 
-Here p_i is the WorldPop weight at demand node i, and the second term applies only to demand that had a baseline route and loses it in the scenario. The 60-minute unreachable penalty is a transparent ranking convention, not a measured delay. The output also recalculates ranks with 30- and 120-minute penalties. Ranking ties are broken by newly unreachable population, population with over-five-minute added time, baseline path load and stable segment key.
+Here p_i is the WorldPop weight at demand node i, and the second term applies only to demand that had a baseline route and loses it in the scenario. The 60-minute unreachable penalty is a transparent ranking convention, not a measured delay. The resulting score is consequence-only criticality, not risk: it does not include the probability of a road link failing. The output also recalculates ranks with 30- and 120-minute penalties. Ranking ties are broken by newly unreachable population, population with over-five-minute added time, baseline path load and stable segment key.
 
 Each link is tested independently. The results are not additive and must not be summed to represent simultaneous closures. The top-120 screen is not exhaustive across every road segment; a link outside the candidate set is not thereby shown to be unimportant.
 
