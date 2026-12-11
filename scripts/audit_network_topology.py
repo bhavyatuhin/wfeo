@@ -1,3 +1,4 @@
+# ruff: noqa: E501  # Markdown report rows and long path constants are intentional.
 """Comparable, reproducible topology audit for the Savar and Bhayli road graphs.
 
 The audit reports graph quality, facility snapping, committed population-cell snapping
