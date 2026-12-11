@@ -1,0 +1,189 @@
+{
+  "study_id": "bhayli",
+  "catalogue_provider": "NASA Alaska Satellite Facility DAAC",
+  "catalogue_endpoint": "https://api.daac.asf.alaska.edu/services/search/param",
+  "retrieved_utc": "2026-12-11T11:23:58.979412+00:00",
+  "dataset": "Sentinel-1",
+  "beam_mode_filter": "IW",
+  "processing_level_filter": "GRD_HD,GRD_MD,GRD_MS,GRD_FD",
+  "boundary": {
+    "source_boundary": "data/boundaries/bhayli_study_area.geojson",
+    "source_boundary_sha256": "d533900afa1cd6feef7aa709d7efdfd7092ea44914b8c1f6fab60cbade1f94fd",
+    "source_geometry_type": "Polygon",
+    "source_vertex_count": 513,
+    "query_vertex_count": 129,
+    "simplification_tolerance_degrees": 0.00001,
+    "query_geometry_sha256": "514bfd4576362a8760c0bbb7bd54b4ab8c2527a1edc2170ba461b0678f48326d"
+  },
+  "report_contexts": {
+    "tp3_tp4_early_monsoon": {
+      "source_url": "https://timesofindia.indiatimes.com/city/vadodara/after-downpours-deluge-of-woes-in-developing-areas/articleshow/70015980.cms",
+      "report_published_date": "2019-07-01",
+      "event_date": null,
+      "interpretation": "Recurring early-monsoon waterlogging in TP-3/TP-4; no discrete event date."
+    },
+    "vadodara_regional_rainfall": {
+      "source_url": "https://timesofindia.indiatimes.com/city/vadodara/fast-growing-areas-sink-faster-thanks-to-poor-infra/articleshow/70527443.cms",
+      "report_published_date": "2019-08-05",
+      "regional_rainfall_date": "2019-07-31",
+      "local_TP3_TP4_event_date": null,
+      "interpretation": "Bhayli is named among affected peripheral areas; the specific road cutoff in the article is at Undera, not a TP-3/TP-4 road."
+    }
+  },
+  "search_windows": {
+    "early_monsoon_tp3_tp4_report_context": {
+      "window_name": "early_monsoon_tp3_tp4_report_context",
+      "start": "2019-06-15T00:00:00Z",
+      "end": "2019-07-15T23:59:59Z",
+      "anchor_type": "report_publication_window_not_event_date",
+      "anchor_date": "2019-07-01",
+      "request_parameters": {
+        "dataset": "SENTINEL-1",
+        "beamMode": "IW",
+        "processingLevel": "GRD_HD,GRD_MD,GRD_MS,GRD_FD",
+        "start": "2019-06-15T00:00:00Z",
+        "end": "2019-07-15T23:59:59Z",
+        "output": "geojson",
+        "maxResults": 500
+      },
+      "intersects_with_geometry_sha256": "514bfd4576362a8760c0bbb7bd54b4ab8c2527a1edc2170ba461b0678f48326d",
+      "http_status": 200,
+      "feature_count": 2,
+      "records": [
+        {
+          "scene_name": "S1A_IW_GRDH_1SDV_20190714T010208_20190714T010233_028106_032C97_64DD",
+          "file_name": "S1A_IW_GRDH_1SDV_20190714T010208_20190714T010233_028106_032C97_64DD.zip",
+          "start_time_utc": "2019-07-14T01:02:08Z",
+          "stop_time_utc": "2019-07-14T01:02:33Z",
+          "platform": "Sentinel-1A",
+          "beam_mode": "IW",
+          "processing_level": "GRD_HD",
+          "polarization": "VV+VH",
+          "flight_direction": "DESCENDING",
+          "path_number": 34,
+          "frame_number": 518,
+          "bytes": 1016924404,
+          "md5sum": "7af4152bac63de17fe4fca65c3a08d83",
+          "download_url": "https://datapool.asf.alaska.edu/GRD_HD/SA/S1A_IW_GRDH_1SDV_20190714T010208_20190714T010233_028106_032C97_64DD.zip"
+        },
+        {
+          "scene_name": "S1A_IW_GRDH_1SDV_20190702T010208_20190702T010233_027931_03274B_D81F",
+          "file_name": "S1A_IW_GRDH_1SDV_20190702T010208_20190702T010233_027931_03274B_D81F.zip",
+          "start_time_utc": "2019-07-02T01:02:08Z",
+          "stop_time_utc": "2019-07-02T01:02:33Z",
+          "platform": "Sentinel-1A",
+          "beam_mode": "IW",
+          "processing_level": "GRD_HD",
+          "polarization": "VV+VH",
+          "flight_direction": "DESCENDING",
+          "path_number": 34,
+          "frame_number": 518,
+          "bytes": 1027381803,
+          "md5sum": "fd898490e56db664d3f0413be4edd572",
+          "download_url": "https://datapool.asf.alaska.edu/GRD_HD/SA/S1A_IW_GRDH_1SDV_20190702T010208_20190702T010233_027931_03274B_D81F.zip"
+        }
+      ]
+    },
+    "vadodara_31_july_regional_rain_context": {
+      "window_name": "vadodara_31_july_regional_rain_context",
+      "start": "2019-07-24T00:00:00Z",
+      "end": "2019-09-15T23:59:59Z",
+      "anchor_type": "regional_rainfall_date_not_TP3_TP4_event_date",
+      "anchor_date": "2019-07-31",
+      "request_parameters": {
+        "dataset": "SENTINEL-1",
+        "beamMode": "IW",
+        "processingLevel": "GRD_HD,GRD_MD,GRD_MS,GRD_FD",
+        "start": "2019-07-24T00:00:00Z",
+        "end": "2019-09-15T23:59:59Z",
+        "output": "geojson",
+        "maxResults": 500
+      },
+      "intersects_with_geometry_sha256": "514bfd4576362a8760c0bbb7bd54b4ab8c2527a1edc2170ba461b0678f48326d",
+      "http_status": 200,
+      "feature_count": 3,
+      "records": [
+        {
+          "scene_name": "S1A_IW_GRDH_1SDV_20190912T010212_20190912T010237_028981_03497A_91F8",
+          "file_name": "S1A_IW_GRDH_1SDV_20190912T010212_20190912T010237_028981_03497A_91F8.zip",
+          "start_time_utc": "2019-09-12T01:02:12Z",
+          "stop_time_utc": "2019-09-12T01:02:37Z",
+          "platform": "Sentinel-1A",
+          "beam_mode": "IW",
+          "processing_level": "GRD_HD",
+          "polarization": "VV+VH",
+          "flight_direction": "DESCENDING",
+          "path_number": 34,
+          "frame_number": 518,
+          "bytes": 1051387032,
+          "md5sum": "d042759c2014a51ed6f6155c6366c601",
+          "download_url": "https://datapool.asf.alaska.edu/GRD_HD/SA/S1A_IW_GRDH_1SDV_20190912T010212_20190912T010237_028981_03497A_91F8.zip"
+        },
+        {
+          "scene_name": "S1A_IW_GRDH_1SDV_20190831T010211_20190831T010236_028806_034364_E824",
+          "file_name": "S1A_IW_GRDH_1SDV_20190831T010211_20190831T010236_028806_034364_E824.zip",
+          "start_time_utc": "2019-08-31T01:02:11Z",
+          "stop_time_utc": "2019-08-31T01:02:36Z",
+          "platform": "Sentinel-1A",
+          "beam_mode": "IW",
+          "processing_level": "GRD_HD",
+          "polarization": "VV+VH",
+          "flight_direction": "DESCENDING",
+          "path_number": 34,
+          "frame_number": 518,
+          "bytes": 1044682016,
+          "md5sum": "36215a7b1a6952b0dfe5da7819bab304",
+          "download_url": "https://datapool.asf.alaska.edu/GRD_HD/SA/S1A_IW_GRDH_1SDV_20190831T010211_20190831T010236_028806_034364_E824.zip"
+        },
+        {
+          "scene_name": "S1A_IW_GRDH_1SDV_20190726T010209_20190726T010234_028281_0331E5_66EE",
+          "file_name": "S1A_IW_GRDH_1SDV_20190726T010209_20190726T010234_028281_0331E5_66EE.zip",
+          "start_time_utc": "2019-07-26T01:02:09Z",
+          "stop_time_utc": "2019-07-26T01:02:34Z",
+          "platform": "Sentinel-1A",
+          "beam_mode": "IW",
+          "processing_level": "GRD_HD",
+          "polarization": "VV+VH",
+          "flight_direction": "DESCENDING",
+          "path_number": 34,
+          "frame_number": 518,
+          "bytes": 1037581851,
+          "md5sum": "a6b57e5c89659bd1340c5390bfba5d19",
+          "download_url": "https://datapool.asf.alaska.edu/GRD_HD/SA/S1A_IW_GRDH_1SDV_20190726T010209_20190726T010234_028281_0331E5_66EE.zip"
+        }
+      ]
+    }
+  },
+  "total_unique_scene_count": 5,
+  "scene_count_intersecting_project_boundary": 5,
+  "acquisition_count_on_2019_07_31_local_date": 0,
+  "geometry_groups": [
+    {
+      "geometry_group": {
+        "platform": "Sentinel-1A",
+        "flight_direction": "DESCENDING",
+        "path_number": 34,
+        "frame_number": 518,
+        "beam_mode": "IW",
+        "polarization": "VV+VH"
+      },
+      "scene_count": 5,
+      "acquisition_times_utc": [
+        "2019-07-02T01:02:08Z",
+        "2019-07-14T01:02:08Z",
+        "2019-07-26T01:02:09Z",
+        "2019-08-31T01:02:11Z",
+        "2019-09-12T01:02:12Z"
+      ],
+      "interpretation": "Matching acquisition metadata group only; not a classified or validated pre/post flood pair."
+    }
+  ],
+  "status": "catalogue_inventory_only_no_imagery_downloaded_or_classified",
+  "interpretation": [
+    "The 1 July 2019 TP-3/TP-4 report publication date is not an event date.",
+    "31 July 2019 is a regional Vadodara rainfall date from a separate report, not a confirmed TP-3/TP-4 road event.",
+    "Catalogue footprints intersect the project-defined boundary; this does not prove floodwater was present.",
+    "No imagery has been downloaded, calibrated, classified or compared with road links.",
+    "No road closure, water depth or inundation extent is inferred from catalogue presence."
+  ]
+}
