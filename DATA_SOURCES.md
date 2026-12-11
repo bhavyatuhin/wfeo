@@ -253,3 +253,21 @@ For a credible drainage and road-resilience assessment, prioritise: (1) drain/cu
 - **Evidence class:** method reference; derived scenario calculations remain `simulated_disruption`.
 - **Status:** implemented in `frontend/src/FloodTransportModel.ts`; not locally calibrated. Equation, units, threshold, limitations and calibration gaps are documented in `docs/DEPTH_DISRUPTION_MODEL.md`.
 - **Transferability warning:** the function synthesizes non-local evidence and is not a universal vehicle-safety or road-closure standard. Flow velocity is not represented. No rainfall-to-depth conversion is implemented.
+
+
+## Independent validation source leads (reviewed 2026-12-11)
+
+A source discovery and evidence-precision audit is maintained in data/validation/independent_validation_sources.json and documented in docs/INDEPENDENT_VALIDATION_AUDIT.md.
+
+- Bangladesh BBS Population and Housing Census 2022 community/union series: official aggregate population benchmark; no local table downloaded or crosswalked to the project circle.
+- DGHS Facility Registry: public government facility list with administrative filters and type/ownership/status fields; no Savar extract or point coordinates acquired.
+- LGED public GIS: SAVAR selector and road, national-road, health-centre and community-clinic layers are visible; its user guide says shapefile download is not supported.
+- RHD digital mapping: official major-road network and road-asset information; no feature-level local export acquired.
+- Survey of India Gujarat village-boundary vector and Census India 2011 Vadodara PCA: official boundary/population leads; not yet acquired or reconciled to Bhayli TP-3/TP-4/project circle.
+- Bharat Maps and Gram Manchitra Gujarat: official transport-layer and ArcGIS road-service leads; no road features downloaded or spatially compared.
+- NIN-to-HFI and Vadodara district hospital directory: official facility identity/directory leads; neither is a complete geocoded Bhayli facility inventory.
+- NRSC/ISRO Flood Affected Area Atlas 1998–2022 and Bhuvan Flood Hazard Zones: regional cumulative satellite-derived flood context; not event-specific local road evidence.
+
+Savar's 6 October 2023 N5 event remains media-reported. Its ASF catalogue has 11 scenes covering the landmark proxy, zero acquisitions on the reported date and two unclassified same-geometry pre/post candidates. No image classification is available. Bhayli's 1 July 2019 TP-3/TP-4 report is recurring area-level context without a discrete event date. Nearby roads remain unconfirmed candidates. The separate 31 July 2019 Vadodara rainfall report is regional context only; its explicit road cutoff is at Undera.
+
+Do not promote catalogue metadata, media landmarks, representative parcel anchors, terrain corridors or cumulative hazard layers to observed flood extents or road passability records.
