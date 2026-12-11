@@ -353,7 +353,15 @@ def pareto_priority(scenarios: list[dict[str, Any]]) -> None:
         "reduction_in_top_link_disruption_access_loss_person_minutes",
         "reduction_in_top_link_disruption_newly_unreachable_population",
     )
-    remaining = list(scenarios)
+    remaining = [
+        item for item in scenarios
+        if any(as_float(item["benefits"].get(key)) > 0 for key in dimensions)
+    ]
+    no_benefit = [item for item in scenarios if item not in remaining]
+    for item in no_benefit:
+        item["pareto_priority_tier"] = None
+        item["pareto_benefit_dimensions"] = list(dimensions)
+        item["benefit_status"] = "no_measurable_benefit_on_screened_metrics"
     front = 1
     while remaining:
         current = []
@@ -374,11 +382,13 @@ def pareto_priority(scenarios: list[dict[str, Any]]) -> None:
         for item in current:
             item["pareto_priority_tier"] = front
             item["pareto_benefit_dimensions"] = list(dimensions)
+            item["benefit_status"] = "measurable_benefit"
         current_ids = {item["scenario_id"] for item in current}
         remaining = [item for item in remaining if item["scenario_id"] not in current_ids]
         front += 1
     scenarios.sort(key=lambda item: (
-        item["pareto_priority_tier"],
+        item["pareto_priority_tier"] is None,
+        item["pareto_priority_tier"] or math.inf,
         -as_float(item["benefits"].get("population_weight_newly_reachable")),
         -as_float(item["benefits"].get("population_weight_upgraded_from_one_to_two_or_more_routes")),
         -as_float(item["benefits"].get("reduction_in_top_link_disruption_access_loss_person_minutes")),
