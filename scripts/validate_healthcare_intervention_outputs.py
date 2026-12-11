@@ -1,0 +1,77 @@
+from __future__ import annotations
+
+import csv
+import json
+import math
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "data/processed/healthcare_intervention_optimisation_v1"
+
+
+def validate_study(study_id: str) -> dict:
+    summary = json.loads((OUTPUT / f"{study_id}_intervention_summary.json").read_text(encoding="utf-8"))
+    assert summary["study_id"] == study_id
+    assert summary["analysis_version"] == "healthcare-intervention-optimisation-v1"
+    assert summary["baseline_access"]["population_with_directed_healthcare_route"] > 0
+    assert summary["candidate_connector_count"] >= 0
+    assert summary["intervention_count"] == len(summary["interventions"])
+    scenarios = summary["interventions"]
+    ranks = [row["cost_independent_priority_rank"] for row in scenarios]
+    assert sorted(ranks) == list(range(1, len(scenarios) + 1))
+    for row in scenarios:
+        assert row["hypothetical"] is True
+        assert row["feasibility_status"].startswith("Not assessed")
+        assert row["screened_critical_links_tested"] > 0
+        assert row["benefits"]["population_weight_newly_reachable"] >= 0
+        assert row["intervention_route_distribution"]["single_route_population_weight"] >= 0
+        assert row["intervention_route_distribution"]["two_or_more_route_population_weight"] >= 0
+        for value in row["benefits"].values():
+            if isinstance(value, (int, float)):
+                assert math.isfinite(value)
+    with (OUTPUT / f"{study_id}_intervention_scenarios.csv").open(encoding="utf-8") as stream:
+        scenario_rows = list(csv.DictReader(stream))
+    assert len(scenario_rows) == len(scenarios)
+    assert len({row["scenario_id"] for row in scenario_rows}) == len(scenario_rows)
+    with (OUTPUT / f"{study_id}_intervention_origin_benefits.csv").open(encoding="utf-8") as stream:
+        origin_rows = list(csv.DictReader(stream))
+    assert len(origin_rows) == len(scenarios) * sum(
+        int(value) for value in summary["baseline_route_distribution"]["origin_node_counts"].values()
+    )
+    with (OUTPUT / f"{study_id}_intervention_disruption_comparison.csv").open(encoding="utf-8") as stream:
+        disruption_rows = list(csv.DictReader(stream))
+    assert len(disruption_rows) == len(scenarios) * scenarios[0]["screened_critical_links_tested"] if scenarios else len(disruption_rows) == 0
+    for filename in (
+        f"{study_id}_intervention_priorities.geojson",
+        f"{study_id}_modelled_alternative_routes.geojson",
+        f"{study_id}_intervention_benefit_origins.geojson",
+    ):
+        geo = json.loads((OUTPUT / filename).read_text(encoding="utf-8"))
+        assert geo["type"] == "FeatureCollection"
+        for feature in geo["features"]:
+            assert feature["type"] == "Feature"
+            assert feature["geometry"] is not None
+            if filename.endswith("_intervention_priorities.geojson"):
+                assert feature["properties"]["hypothetical"] is True
+            if filename.endswith("_modelled_alternative_routes.geojson"):
+                assert feature["properties"]["not_observed"] is True
+    return summary
+
+
+def main() -> None:
+    cross = json.loads((OUTPUT / "intervention_optimisation_summary.json").read_text(encoding="utf-8"))
+    assert set(cross["studies"]) == {"savar", "bhayli"}
+    studies = {study: validate_study(study) for study in ("savar", "bhayli")}
+    assert (OUTPUT / "intervention_optimisation_report.md").stat().st_size > 100
+    print(json.dumps({
+        study: {
+            "interventions": summary["intervention_count"],
+            "connectors": summary["candidate_connector_count"],
+            "top_priority": summary["interventions"][0]["scenario_id"] if summary["interventions"] else None,
+        }
+        for study, summary in studies.items()
+    }, indent=2))
+
+
+if __name__ == "__main__":
+    main()
