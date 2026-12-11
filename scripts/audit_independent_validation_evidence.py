@@ -26,6 +26,7 @@ BHAYLI_EVENT = ROOT / (
 )
 SAVAR_CATALOGUE = ROOT / "data/raw/savar/sentinel1_catalog_2023-10.json"
 SAVAR_PAIRS = ROOT / "data/processed/savar/sentinel1_scene_pair_candidates_2023-10.json"
+BHAYLI_CATALOGUE = ROOT / "data/raw/bhayli/sentinel1_catalog_2019_context.json"
 OUTPUT = ROOT / "data/processed/independent_validation_audit_v1"
 
 
@@ -134,7 +135,9 @@ def validate_savar_evidence(
     }
 
 
-def validate_bhayli_evidence(event_data: dict[str, Any]) -> dict[str, Any]:
+def validate_bhayli_evidence(
+    event_data: dict[str, Any], catalogue: dict[str, Any] | None = None
+) -> dict[str, Any]:
     features = event_data.get("features", [])
     anchors = [
         feature for feature in features
@@ -164,6 +167,66 @@ def validate_bhayli_evidence(event_data: dict[str, Any]) -> dict[str, Any]:
     ]
     if confirmed:
         raise ValueError("Bhayli nearby road candidates must remain explicitly unconfirmed.")
+    satellite_summary: dict[str, Any] = {
+        "sentinel1_scene_count_intersecting_project_boundary": None,
+        "sentinel1_early_monsoon_report_window_scene_count": None,
+        "sentinel1_regional_rain_window_scene_count": None,
+        "sentinel1_regional_rain_date_acquisition_count": None,
+        "sentinel1_after_regional_rain_date_scene_count": None,
+        "sentinel1_first_after_regional_rain_date_days": None,
+        "sentinel1_geometry_group_count": None,
+    }
+    if catalogue is not None:
+        if catalogue.get("status") != (
+            "catalogue_inventory_only_no_imagery_downloaded_or_classified"
+        ):
+            raise ValueError("Bhayli Sentinel-1 inventory must remain catalogue-only.")
+        contexts = catalogue.get("report_contexts", {})
+        if contexts.get("tp3_tp4_early_monsoon", {}).get("event_date") is not None:
+            raise ValueError("Bhayli TP-3/TP-4 report publication date is not an event date.")
+        if contexts.get("vadodara_regional_rainfall", {}).get(
+            "local_TP3_TP4_event_date"
+        ) is not None:
+            raise ValueError("Regional rainfall date cannot be promoted to a TP-3/TP-4 event date.")
+        regional_window = catalogue.get("search_windows", {}).get(
+            "vadodara_31_july_regional_rain_context", {}
+        )
+        early_window = catalogue.get("search_windows", {}).get(
+            "early_monsoon_tp3_tp4_report_context", {}
+        )
+        all_records = [
+            record
+            for window in catalogue.get("search_windows", {}).values()
+            for record in window.get("records", [])
+        ]
+        if len(all_records) != int(catalogue.get("total_unique_scene_count", -1)):
+            raise ValueError("Bhayli Sentinel-1 unique scene count is inconsistent.")
+        regional_date = date(2019, 7, 31)
+        after_dates = [
+            datetime.fromisoformat(record["start_time_utc"].replace("Z", "+00:00")).date()
+            for record in all_records
+            if datetime.fromisoformat(
+                record["start_time_utc"].replace("Z", "+00:00")
+            ).date() > regional_date
+        ]
+        first_after_days = (
+            (min(after_dates) - regional_date).days if after_dates else None
+        )
+        if int(catalogue.get("acquisition_count_on_2019_07_31_local_date", -1)) != 0:
+            raise ValueError("No Bhayli Sentinel-1 acquisition is expected on 31 July 2019.")
+        satellite_summary = {
+            "sentinel1_scene_count_intersecting_project_boundary": len(all_records),
+            "sentinel1_early_monsoon_report_window_scene_count": int(
+                early_window.get("feature_count", 0)
+            ),
+            "sentinel1_regional_rain_window_scene_count": int(
+                regional_window.get("feature_count", 0)
+            ),
+            "sentinel1_regional_rain_date_acquisition_count": 0,
+            "sentinel1_after_regional_rain_date_scene_count": len(after_dates),
+            "sentinel1_first_after_regional_rain_date_days": first_after_days,
+            "sentinel1_geometry_group_count": len(catalogue.get("geometry_groups", [])),
+        }
     return {
         "study_id": "bhayli",
         "evidence_id": (anchors[0].get("properties") or {}).get("evidence_id"),
@@ -179,6 +242,7 @@ def validate_bhayli_evidence(event_data: dict[str, Any]) -> dict[str, Any]:
         "observed_flood_polygon_available": False,
         "satellite_imagery_downloaded": False,
         "satellite_classification_available": False,
+        **satellite_summary,
         "interpretation": (
             "The 1 July 2019 publication date is not an event date. The two point "
             "geometries are representative RERA parcel anchors, not event GPS. Nearby "
@@ -200,9 +264,17 @@ def build_audit(root: Path = ROOT) -> tuple[dict[str, Any], list[dict[str, Any]]
     savar = validate_savar_evidence(
         read_json(savar_event_path), read_json(catalogue_path), read_json(pairs_path)
     )
-    bhayli = validate_bhayli_evidence(read_json(bhayli_event_path))
+    bhayli_catalogue_path = root / BHAYLI_CATALOGUE.relative_to(ROOT)
+    bhayli_catalogue = (
+        read_json(bhayli_catalogue_path) if bhayli_catalogue_path.exists() else None
+    )
+    bhayli = validate_bhayli_evidence(
+        read_json(bhayli_event_path), bhayli_catalogue
+    )
     source_rows = registry["sources"]
     inputs = [registry_path, savar_event_path, bhayli_event_path, catalogue_path, pairs_path]
+    if bhayli_catalogue_path.exists():
+        inputs.append(bhayli_catalogue_path)
     report = {
         "schema_version": 1,
         "analysis_version": "independent-event-validation-audit-v1",
@@ -231,6 +303,9 @@ def build_audit(root: Path = ROOT) -> tuple[dict[str, Any], list[dict[str, Any]]
             "bhayli_publication_date_not_event_date": bhayli["event_date"] is None,
             "bhayli_candidate_roads_not_promoted_to_observed_flood": (
                 bhayli["confirmed_flooded_road_candidates"] == 0
+            ),
+            "bhayli_catalogue_not_classified": (
+                not bhayli["satellite_classification_available"]
             ),
             "study_areas_kept_separate": (
                 savar["study_id"] == "savar" and bhayli["study_id"] == "bhayli"
@@ -349,6 +424,13 @@ def write_outputs(root: Path = ROOT) -> dict[str, Any]:
             "event_date", "event_date_precision", "reported_area", "reported_location",
             "road_reference", "road_reference_offset_m", "reported_condition",
             "representative_location_anchors", "nearby_road_candidates",
+            "sentinel1_scene_count_intersecting_project_boundary",
+            "sentinel1_early_monsoon_report_window_scene_count",
+            "sentinel1_regional_rain_window_scene_count",
+            "sentinel1_regional_rain_date_acquisition_count",
+            "sentinel1_after_regional_rain_date_scene_count",
+            "sentinel1_first_after_regional_rain_date_days",
+            "sentinel1_geometry_group_count",
             "confirmed_flooded_road_candidates", "water_depth_mm",
             "observed_flood_polygon_available", "satellite_classification_available",
             "interpretation",
@@ -412,6 +494,18 @@ def write_outputs(root: Path = ROOT) -> dict[str, Any]:
             "at Undera."
         ),
         "- No local event-specific satellite classification or road closure geometry is available.",
+        (
+            "- Bhayli ASF catalogue: "
+            f"{report['studies']['bhayli']['sentinel1_scene_count_intersecting_project_boundary']}"
+            " scenes across two report-context windows; "
+            f"{report['studies']['bhayli']['sentinel1_regional_rain_date_acquisition_count']}"
+            " on 31 July; first later scene is "
+            f"{report['studies']['bhayli']['sentinel1_first_after_regional_rain_date_days']}"
+            " days after that regional date. Catalogue only, not classified."
+            if report["studies"]["bhayli"]["sentinel1_scene_count_intersecting_project_boundary"]
+            is not None
+            else "- Bhayli ASF catalogue query not yet committed."
+        ),
         "",
         "## Independent source availability",
         "",
