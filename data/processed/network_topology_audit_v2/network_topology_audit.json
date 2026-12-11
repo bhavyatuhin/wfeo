@@ -1,0 +1,2644 @@
+{
+  "schema_version": 1,
+  "audit_version": "road-network-topology-v2",
+  "generated_utc": "2026-12-11T13:10:35.994489+00:00",
+  "near_miss_threshold_m": 15.0,
+  "studies": {
+    "savar": {
+      "study_area": "Savar, Dhaka, Bangladesh",
+      "study_id": "savar",
+      "source": {
+        "source": "OpenStreetMap Bangladesh PBF extract",
+        "source_file": "data/raw/osm_extracts/bangladesh-latest.osm.pbf",
+        "source_file_sha256": "b77e291ff8491f1d6f067c49d1c91f9cba2d333ab0a832ec39f10379e539b2ff",
+        "source_file_bytes": 356255036,
+        "processed_utc": "2026-12-08T20:54:57.353835+00:00",
+        "metric_crs": "EPSG:32646",
+        "project_boundary_crs": "EPSG:4326",
+        "network_buffer_m": 2000,
+        "geometry_policy": "Retain complete OSM road segment geometries intersecting the 2 km buffer; do not clip edges to the study boundary, preserving original OSM u/v node endpoint identity.",
+        "osm_edge_timestamp_range": {
+          "oldest_edge_timestamp_utc": "2012-03-16T09:40:28+00:00",
+          "newest_edge_timestamp_utc": "2026-11-27T12:43:06+00:00"
+        },
+        "inventory_file": "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json",
+        "inventory_sha256": "2f485930d57cc9cbdc0cfa3e139930b3e27e152a357ddcb6e35abc031b516f9c",
+        "roads_file": "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson",
+        "roads_sha256": "5e32a4996d1309937063ebc591fa5044dd7ac0ce8df6154b23d10a3bfe557742",
+        "facilities_file": "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson",
+        "facilities_sha256": "6c6dcde183c9ccdd5a6fc736b3a09bf5ca18eeece62025d511db7d30601ea735"
+      },
+      "inventory": {
+        "road_segment_count": 13993,
+        "unique_osm_way_count": 1523,
+        "mapped_in_buffer_osm_node_count": 13041,
+        "graph_endpoint_node_count": 13137,
+        "healthcare_feature_count": 98,
+        "road_node_coordinate_audit": {
+          "unique_graph_nodes": 13137,
+          "nodes_with_spread_over_1m": 0,
+          "nodes_with_spread_over_5m": 0,
+          "nodes_with_spread_over_10m": 0,
+          "maximum_pairwise_spread_m": 0.0,
+          "largest_discrepancies": []
+        }
+      },
+      "graph": {
+        "road_features": 13993,
+        "routable_road_features": 13926,
+        "unknown_direction_features": 67,
+        "access_restricted_features": 0,
+        "unique_osm_node_ids": 13137,
+        "nodes": 13075,
+        "directed_edges": 27358,
+        "weakly_connected_components": 11,
+        "largest_weak_component_nodes": 12997,
+        "strongly_connected_components": 62,
+        "largest_strong_component_nodes": 12470,
+        "isolated_nodes": 0,
+        "zero_in_degree_nodes": 3,
+        "zero_out_degree_nodes": 2,
+        "oneway_segment_counts": {
+          "forward": 494,
+          "reverse": 0,
+          "both": 13432,
+          "unknown": 67
+        },
+        "road_class_counts": {
+          "living_street": 200,
+          "residential": 10682,
+          "secondary": 21,
+          "tertiary": 758,
+          "trunk": 285,
+          "trunk_link": 172,
+          "unclassified": 1808
+        },
+        "duplicate_geometry_features": 0,
+        "invalid_geometry_features": 0,
+        "zero_length_features": 0,
+        "skipped_road_features": 0,
+        "nodes_spread_over_1m": 0,
+        "maximum_node_coordinate_spread_m": 0.0,
+        "node_coordinate_outliers": [],
+        "weak_component_sizes_top_20": [
+          12997,
+          33,
+          10,
+          8,
+          5,
+          5,
+          5,
+          5,
+          3,
+          2,
+          2
+        ],
+        "strong_component_sizes_top_20": [
+          12470,
+          241,
+          195,
+          33,
+          32,
+          10,
+          8,
+          7,
+          6,
+          5,
+          5,
+          5,
+          5,
+          3,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "facility_snapping": {
+        "summary": {
+          "mapped_feature_count": 98,
+          "features_with_nearest_graph_node": 98,
+          "features_within_250m": 98,
+          "features_over_250m": 0,
+          "features_without_usable_geometry": 0,
+          "median_snap_distance_m": 18.539938161235238,
+          "p90_snap_distance_m": 39.427420878057674,
+          "maximum_snap_distance_m": 102.94360651508633,
+          "features_over_50m": 7,
+          "features_over_100m": 1
+        },
+        "features": [
+          {
+            "facility_id": "621454326",
+            "facility_name": "C R P",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "1676671737",
+            "snap_distance_m": 57.548708420951456
+          },
+          {
+            "facility_id": "621454556",
+            "facility_name": "Unnamed facility",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "1676671737",
+            "snap_distance_m": 20.56757318757376
+          },
+          {
+            "facility_id": "2332686519",
+            "facility_name": "Savar Upazilla Health Complex",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "2892769844",
+            "snap_distance_m": 82.08790282478172
+          },
+          {
+            "facility_id": "3448928685",
+            "facility_name": "Bonik Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "7201347122",
+            "snap_distance_m": 11.016467021457526
+          },
+          {
+            "facility_id": "3448929180",
+            "facility_name": "R K Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "7201347122",
+            "snap_distance_m": 17.653807491128227
+          },
+          {
+            "facility_id": "3449986116",
+            "facility_name": "Lucky Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3449986684",
+            "snap_distance_m": 49.1016141973519
+          },
+          {
+            "facility_id": "3449987022",
+            "facility_name": "Mukti Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3449986684",
+            "snap_distance_m": 20.064185071286122
+          },
+          {
+            "facility_id": "3449987476",
+            "facility_name": "Sonika Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5619812952",
+            "snap_distance_m": 23.96814864011977
+          },
+          {
+            "facility_id": "3449988114",
+            "facility_name": "D-Pharma",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5619812952",
+            "snap_distance_m": 19.38162189849422
+          },
+          {
+            "facility_id": "3449989157",
+            "facility_name": "Tajalli Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "621450733",
+            "snap_distance_m": 18.990446819168945
+          },
+          {
+            "facility_id": "4730680527",
+            "facility_name": "Unnamed facility",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5461584013",
+            "snap_distance_m": 89.2327942064988
+          },
+          {
+            "facility_id": "5240540996",
+            "facility_name": "Salma Medical Hall সালমা মেডিকেল হল",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "4971222050",
+            "snap_distance_m": 22.302034981209598
+          },
+          {
+            "facility_id": "5240558464",
+            "facility_name": "Geeta Pharmacy গীতা ফার্মেসি",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5610454921",
+            "snap_distance_m": 25.204903397688934
+          },
+          {
+            "facility_id": "5240560600",
+            "facility_name": "Naz Pharmacy নাজ ফার্মেসী",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5610454921",
+            "snap_distance_m": 32.72636584299437
+          },
+          {
+            "facility_id": "5240755015",
+            "facility_name": "Ddhin Medicine",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "11822913105",
+            "snap_distance_m": 12.691625062073266
+          },
+          {
+            "facility_id": "5240755129",
+            "facility_name": "Sijana Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "2187298282",
+            "snap_distance_m": 20.655775852710498
+          },
+          {
+            "facility_id": "5240759471",
+            "facility_name": "Najma Medicine নাজমা মেডিসিন",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "11822913105",
+            "snap_distance_m": 12.959555486337425
+          },
+          {
+            "facility_id": "5240768798",
+            "facility_name": "Rabeya Medical Hall রাবেয়া মেডিকেল হলের",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "12609378253",
+            "snap_distance_m": 29.031707885871892
+          },
+          {
+            "facility_id": "5243803007",
+            "facility_name": "Kajol Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3449979396",
+            "snap_distance_m": 7.025092302444689
+          },
+          {
+            "facility_id": "5248156643",
+            "facility_name": "Ayurvedic Pharmacy আয়ুর্বেদীয় ফার্মেসি",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5613042430",
+            "snap_distance_m": 6.827097588266305
+          },
+          {
+            "facility_id": "5248381915",
+            "facility_name": "Alauddin Homeo Pharmacy আলাউদ্দিন হোমিও ফার্মেসী",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "621450733",
+            "snap_distance_m": 41.572061854025975
+          },
+          {
+            "facility_id": "5248382290",
+            "facility_name": "S. A. Medicine House এস. এ. মেডিসিন হাউজ",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5619812952",
+            "snap_distance_m": 29.47083131113889
+          },
+          {
+            "facility_id": "5248383234",
+            "facility_name": "Mukti Pharmacy মুক্তি ফার্মেসী",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3449986684",
+            "snap_distance_m": 13.476977530995486
+          },
+          {
+            "facility_id": "5248383235",
+            "facility_name": "Alif Pharma",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3449986684",
+            "snap_distance_m": 16.706588155742644
+          },
+          {
+            "facility_id": "5248383837",
+            "facility_name": "Sonika Pharmacy সোনিকা ফার্মেসী",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5774465747",
+            "snap_distance_m": 30.681924549266498
+          },
+          {
+            "facility_id": "5248387042",
+            "facility_name": "Sumon Pharmacy সুমন ফার্মেসী",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3449986684",
+            "snap_distance_m": 20.958284992737163
+          },
+          {
+            "facility_id": "5248388014",
+            "facility_name": "শিখা ফার্মেসি",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5619812952",
+            "snap_distance_m": 4.6398386660028
+          },
+          {
+            "facility_id": "5248388330",
+            "facility_name": "Saha Medicine Corner সাহা মেডিসিন কর্নার",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5619812952",
+            "snap_distance_m": 21.659411068052748
+          },
+          {
+            "facility_id": "5248388519",
+            "facility_name": "Raj Pharmacy রাজ ফার্মেসী",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5619812952",
+            "snap_distance_m": 15.252805251987814
+          },
+          {
+            "facility_id": "5248393816",
+            "facility_name": "Pure Pharmacy পিওর ফার্মেসী",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5619812952",
+            "snap_distance_m": 7.034605013913644
+          },
+          {
+            "facility_id": "5261371821",
+            "facility_name": "Maa Pharmacy মা ফার্মেসী",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "2319736211",
+            "snap_distance_m": 30.08594760931388
+          },
+          {
+            "facility_id": "5261371921",
+            "facility_name": "Galib Homeo Hall 2 গালিব হোমিও হল 2",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3449986690",
+            "snap_distance_m": 36.947528311620275
+          },
+          {
+            "facility_id": "5263113638",
+            "facility_name": "Savar Adhunik Hospital সাভার আধুনিক হাসপাতাল",
+            "facility_category": "unspecified",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "11509277158",
+            "snap_distance_m": 31.326269354959695
+          },
+          {
+            "facility_id": "9521099802",
+            "facility_name": "Popular Diagnostic Center Ltd.",
+            "facility_category": "laboratory",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "12609378244",
+            "snap_distance_m": 25.339731162540247
+          },
+          {
+            "facility_id": "9521165653",
+            "facility_name": "Savar Specialized Hospital",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "12609378243",
+            "snap_distance_m": 15.048792460839266
+          },
+          {
+            "facility_id": "9523490813",
+            "facility_name": "Sonia Dental Surgery",
+            "facility_category": "dentist",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "4384894098",
+            "snap_distance_m": 37.00305397931183
+          },
+          {
+            "facility_id": "9706399645",
+            "facility_name": "দিদার ফার্মেসী",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "11736538850",
+            "snap_distance_m": 8.417526836611916
+          },
+          {
+            "facility_id": "9809632100",
+            "facility_name": "Amin Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "2319939148",
+            "snap_distance_m": 37.95974580521642
+          },
+          {
+            "facility_id": "9809632102",
+            "facility_name": "Loknath Medical Hall",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "2319939159",
+            "snap_distance_m": 16.039939030796265
+          },
+          {
+            "facility_id": "9809651064",
+            "facility_name": "Sagor Medical",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "2319881419",
+            "snap_distance_m": 27.49088247314304
+          },
+          {
+            "facility_id": "9809651668",
+            "facility_name": "Alam Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "2319939148",
+            "snap_distance_m": 9.772446356930434
+          },
+          {
+            "facility_id": "9809657068",
+            "facility_name": "Haque Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "2319881419",
+            "snap_distance_m": 30.719273532474404
+          },
+          {
+            "facility_id": "9809659277",
+            "facility_name": "Hasan Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5623758734",
+            "snap_distance_m": 23.803986649915984
+          },
+          {
+            "facility_id": "9809661869",
+            "facility_name": "Palash Medical care",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "2319881419",
+            "snap_distance_m": 26.864985224753212
+          },
+          {
+            "facility_id": "9809665559",
+            "facility_name": "Hasan Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "257202919",
+            "snap_distance_m": 34.23107218688766
+          },
+          {
+            "facility_id": "9809667391",
+            "facility_name": "Khan Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5461584816",
+            "snap_distance_m": 20.326088915063142
+          },
+          {
+            "facility_id": "9809676439",
+            "facility_name": "G M homio Hall",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "257202919",
+            "snap_distance_m": 96.63680489092415
+          },
+          {
+            "facility_id": "9810515686",
+            "facility_name": "Allahar Dan Kobiraj",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5717680535",
+            "snap_distance_m": 8.358239187194572
+          },
+          {
+            "facility_id": "9810582281",
+            "facility_name": "Mridul Medicine",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3633141036",
+            "snap_distance_m": 7.386154665211327
+          },
+          {
+            "facility_id": "9810594844",
+            "facility_name": "Choudhury pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3633141023",
+            "snap_distance_m": 7.425482038387525
+          },
+          {
+            "facility_id": "9810594845",
+            "facility_name": "Abdullah pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3634790789",
+            "snap_distance_m": 12.52788596098788
+          },
+          {
+            "facility_id": "9810595105",
+            "facility_name": "Ma Bhuban pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3633141032",
+            "snap_distance_m": 2.5832275294524907
+          },
+          {
+            "facility_id": "9810605396",
+            "facility_name": "Ma Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5717680535",
+            "snap_distance_m": 11.219892703318486
+          },
+          {
+            "facility_id": "9810608099",
+            "facility_name": "Rahid Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3634790789",
+            "snap_distance_m": 9.299544611390482
+          },
+          {
+            "facility_id": "9810625250",
+            "facility_name": "Muzahid Medicine",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3633141031",
+            "snap_distance_m": 19.41419989467583
+          },
+          {
+            "facility_id": "9810634018",
+            "facility_name": "Ma medical",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3633141033",
+            "snap_distance_m": 12.121897175551473
+          },
+          {
+            "facility_id": "9810635320",
+            "facility_name": "Jaker Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3633141030",
+            "snap_distance_m": 10.502863359515233
+          },
+          {
+            "facility_id": "9810636966",
+            "facility_name": "Najim Medicine",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3633141020",
+            "snap_distance_m": 24.091461548150285
+          },
+          {
+            "facility_id": "9810646931",
+            "facility_name": "Shapla Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5623631979",
+            "snap_distance_m": 9.826654418966145
+          },
+          {
+            "facility_id": "9810657772",
+            "facility_name": "Mayer duya Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "11737075558",
+            "snap_distance_m": 12.279466146745849
+          },
+          {
+            "facility_id": "9810660135",
+            "facility_name": "Ahmad Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "11740824377",
+            "snap_distance_m": 27.389739674386337
+          },
+          {
+            "facility_id": "9810661347",
+            "facility_name": "Mitali Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "4592255755",
+            "snap_distance_m": 10.243414740264873
+          },
+          {
+            "facility_id": "9810661467",
+            "facility_name": "Rub Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3633877685",
+            "snap_distance_m": 21.04323137350184
+          },
+          {
+            "facility_id": "9810686710",
+            "facility_name": "Hakim Drug",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "12614691616",
+            "snap_distance_m": 3.7161192566211896
+          },
+          {
+            "facility_id": "9810691750",
+            "facility_name": "Poresh Medicine",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "621450747",
+            "snap_distance_m": 3.892604727317073
+          },
+          {
+            "facility_id": "9810691836",
+            "facility_name": "Setu Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "621450747",
+            "snap_distance_m": 17.33836087421323
+          },
+          {
+            "facility_id": "9810696493",
+            "facility_name": "Borsha pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "12614691618",
+            "snap_distance_m": 5.737955859607783
+          },
+          {
+            "facility_id": "9810699456",
+            "facility_name": "New Dental Hall",
+            "facility_category": "dentist",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "621450745",
+            "snap_distance_m": 12.246929393130783
+          },
+          {
+            "facility_id": "9810707266",
+            "facility_name": "Al Amin Jomio Hall",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "621450743",
+            "snap_distance_m": 20.53594109026116
+          },
+          {
+            "facility_id": "9810709176",
+            "facility_name": "Arian Pharma",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "621450742",
+            "snap_distance_m": 7.491371615229043
+          },
+          {
+            "facility_id": "9810709769",
+            "facility_name": "Labonno Medical",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "12614691617",
+            "snap_distance_m": 8.179038642557485
+          },
+          {
+            "facility_id": "9810710022",
+            "facility_name": "Imam Pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "621450747",
+            "snap_distance_m": 5.217322848686575
+          },
+          {
+            "facility_id": "9810713111",
+            "facility_name": "Nur Physiotherapist",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5623614100",
+            "snap_distance_m": 10.157074996538588
+          },
+          {
+            "facility_id": "9810714022",
+            "facility_name": "Adarsho Homio Hall",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "621450746",
+            "snap_distance_m": 11.153707855103885
+          },
+          {
+            "facility_id": "9810722818",
+            "facility_name": "Ma Medical",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5618930117",
+            "snap_distance_m": 7.075656145575366
+          },
+          {
+            "facility_id": "9810729074",
+            "facility_name": "Ifran Dental",
+            "facility_category": "dentist",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "621450733",
+            "snap_distance_m": 13.69752264234299
+          },
+          {
+            "facility_id": "12475452258",
+            "facility_name": "Ibrahim General Hospital, Specialized hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3631845455",
+            "snap_distance_m": 24.026890207724293
+          },
+          {
+            "facility_id": "12478161977",
+            "facility_name": "Care Homeo Clinic, Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3631922040",
+            "snap_distance_m": 23.54907101359822
+          },
+          {
+            "facility_id": "12478162258",
+            "facility_name": "Apel Physiotherapy And Paralysis Center, Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "1676671685",
+            "snap_distance_m": 12.898920383751072
+          },
+          {
+            "facility_id": "12478162265",
+            "facility_name": "Monami Hospital, Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5613041938",
+            "snap_distance_m": 58.90245752446291
+          },
+          {
+            "facility_id": "12478216221",
+            "facility_name": "Savar United Hospital, Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "12609378207",
+            "snap_distance_m": 3.290824801002566
+          },
+          {
+            "facility_id": "12478220446",
+            "facility_name": "Islamia Digital Lab And Hospital, Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "12609336774",
+            "snap_distance_m": 17.619113745596078
+          },
+          {
+            "facility_id": "12478305396",
+            "facility_name": "Labaid Ltd Diagnostic savar branch, Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "12609336798",
+            "snap_distance_m": 6.713408483115038
+          },
+          {
+            "facility_id": "12478306688",
+            "facility_name": "Savar Sonali Hospital, Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5613042023",
+            "snap_distance_m": 31.168102028616588
+          },
+          {
+            "facility_id": "12478321724",
+            "facility_name": "Polash Hospital And Diagnosis, Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "12609378225",
+            "snap_distance_m": 22.50858835385856
+          },
+          {
+            "facility_id": "12478323344",
+            "facility_name": "Ruposi Bangla Hospital, Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5613041952",
+            "snap_distance_m": 9.52623174346653
+          },
+          {
+            "facility_id": "12478337771",
+            "facility_name": "Islam Medicine Center, Veterinary, Veterinary pharmacy",
+            "facility_category": "pharmacy",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5621231611",
+            "snap_distance_m": 33.045651836858454
+          },
+          {
+            "facility_id": "12478349197",
+            "facility_name": "Sima General Haspatal, Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "12609378205",
+            "snap_distance_m": 15.700287938801889
+          },
+          {
+            "facility_id": "12486369729",
+            "facility_name": "Savar Diabetic, Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "12609378253",
+            "snap_distance_m": 18.08942950330153
+          },
+          {
+            "facility_id": "12486381476",
+            "facility_name": "Life Care Specialized Hospital, Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5619406452",
+            "snap_distance_m": 20.60693793191593
+          },
+          {
+            "facility_id": "337765421",
+            "facility_name": "Mukto hospital",
+            "facility_category": "hospital",
+            "access_point_method": "polygon_representative_point",
+            "snapped_node_id": "2299718626",
+            "snap_distance_m": 38.50828903121413
+          },
+          {
+            "facility_id": "337766881",
+            "facility_name": "Enam Medical College and hospital",
+            "facility_category": "hospital",
+            "access_point_method": "polygon_representative_point",
+            "snapped_node_id": "10072709811",
+            "snap_distance_m": 15.182538837993379
+          },
+          {
+            "facility_id": "337767823",
+            "facility_name": "Prime Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "polygon_representative_point",
+            "snapped_node_id": "2187298275",
+            "snap_distance_m": 31.507671348621145
+          },
+          {
+            "facility_id": "337917925",
+            "facility_name": "Deep Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "polygon_representative_point",
+            "snapped_node_id": "2187298282",
+            "snap_distance_m": 44.354457004339906
+          },
+          {
+            "facility_id": "542008001",
+            "facility_name": "Labaid Pharmaceuticals Ltd. ল্যাবএইড ফার্মাসিউটিক্যালস লিমিটেড",
+            "facility_category": "pharmacy",
+            "access_point_method": "polygon_representative_point",
+            "snapped_node_id": "12609336762",
+            "snap_distance_m": 102.94360651508633
+          },
+          {
+            "facility_id": "542008021",
+            "facility_name": "Labaid Pharma",
+            "facility_category": "pharmacy",
+            "access_point_method": "polygon_representative_point",
+            "snapped_node_id": "12609336761",
+            "snap_distance_m": 68.59265687606853
+          },
+          {
+            "facility_id": "542869931",
+            "facility_name": "Ma Medicine Corner মা মেডিসিন কর্নার",
+            "facility_category": "pharmacy",
+            "access_point_method": "polygon_representative_point",
+            "snapped_node_id": "5618930117",
+            "snap_distance_m": 7.69321055336071
+          },
+          {
+            "facility_id": "542873609",
+            "facility_name": "Uposom Medical Center উপশম মেডিক্যাল সেন্টার",
+            "facility_category": "pharmacy",
+            "access_point_method": "polygon_representative_point",
+            "snapped_node_id": "5621408461",
+            "snap_distance_m": 15.251537141956847
+          }
+        ]
+      },
+      "population_access_context": {
+        "source_analysis_revision": 5,
+        "generated_utc": "2026-12-08T20:55:04.867416+00:00",
+        "population_year": 2025,
+        "population_source": "WorldPop Global2 R2025A constrained population, 100 m",
+        "population_cell_count": 1737,
+        "modelled_population_without_healthcare_in_weak_component": 81.47861077785069,
+        "weakly_connected_component_count": 7,
+        "weakly_connected_components_containing_healthcare": 1,
+        "population_weighted_median_road_snap_m": 27.014922064104784,
+        "population_weighted_p90_road_snap_m": 65.87652929931832,
+        "maximum_population_cell_snap_m": 252.20451314314198,
+        "modelled_population_with_road_snap_over_50m": 71602.54152791793,
+        "modelled_population_with_road_snap_over_100m": 7706.8613879195955,
+        "modelled_population_with_road_snap_over_250m": 0.08036586764024306,
+        "disconnected_population_components": [
+          {
+            "component_id": 1,
+            "population_weight": 81.47861077785069,
+            "population_cell_count": 4,
+            "road_graph_node_count": 33,
+            "road_graph_directed_edge_count": 64,
+            "nearest_healthcare_component_straight_line_distance_m": 483.8854977352049,
+            "population_weighted_mean_cell_to_road_snap_m": 109.86453488175174,
+            "maximum_cell_to_road_snap_m": 126.61071386795342
+          }
+        ],
+        "interpretation": "Context copied from the committed population-access analysis; not recalculated by this topology audit. Population weights are modelled estimates, not household counts."
+      },
+      "population_access_source": "data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json",
+      "population_access_source_status": "fallback_previous_revision",
+      "population_access_analysis_revision": 5,
+      "population_access_metrics_sha256": "27c1ff08c8cf2df4a5025d59fcffb7bb6f127217cc3b374e965f31cd0d87050d",
+      "near_miss_endpoint_candidates": {
+        "threshold_m": 15.0,
+        "candidate_pair_count": 2,
+        "reported_pair_limit": 100,
+        "candidate_pairs": [
+          {
+            "node_id_a": "5365334204",
+            "node_id_b": "5365334205",
+            "component_id_a": 0,
+            "component_id_b": 2,
+            "distance_m": 7.568550581885899,
+            "coordinates_metric": {
+              "a": [
+                222133.88419920404,
+                2643126.169353445
+              ],
+              "b": [
+                222135.7711138152,
+                2643118.839789259
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 90.2714009,
+                "latitude": 23.8755364
+              },
+              "b": {
+                "longitude": 90.2714208,
+                "latitude": 23.8754706
+              }
+            },
+            "way_ids_a": [
+              "556188139"
+            ],
+            "way_ids_b": [
+              "556188140"
+            ],
+            "shared_way_ids": [],
+            "same_way_id_on_both_endpoints": false,
+            "road_names": [
+              "B block road",
+              "hall road"
+            ],
+            "road_refs": [],
+            "road_classes": [
+              "residential"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          },
+          {
+            "node_id_a": "5606363297",
+            "node_id_b": "5606272304",
+            "component_id_a": 0,
+            "component_id_b": 4,
+            "distance_m": 13.884404930392368,
+            "coordinates_metric": {
+              "a": [
+                223841.28021527617,
+                2640391.0598074333
+              ],
+              "b": [
+                223829.17743651208,
+                2640397.8641770924
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 90.2886667,
+                "latitude": 23.851155699999996
+              },
+              "b": {
+                "longitude": 90.2885467,
+                "latitude": 23.851215
+              }
+            },
+            "way_ids_a": [
+              "234751820",
+              "586805770"
+            ],
+            "way_ids_b": [
+              "586789042"
+            ],
+            "shared_way_ids": [],
+            "same_way_id_on_both_endpoints": false,
+            "road_names": [],
+            "road_refs": [],
+            "road_classes": [
+              "residential",
+              "tertiary"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          }
+        ],
+        "interpretation": "Close endpoints in separate weak components are inspection candidates only. They may be mapping gaps, parallel carriageways, bridges, tunnels or grade-separated crossings. Pair counts are not unique gap counts and may share endpoint nodes. No edges are created or connected by this audit."
+      }
+    },
+    "bhayli": {
+      "study_area": "Bhayli, Vadodara, India",
+      "study_id": "bhayli",
+      "source": {
+        "source": "OpenStreetMap regional Western Zone PBF extract",
+        "source_file": "data/raw/osm_extracts/western-zone-latest.osm.pbf",
+        "source_file_sha256": "7f0993add9ace818f7f43a7f92cff580cecedd1d0afff52ac66f5017af0be909",
+        "source_file_bytes": 222995348,
+        "processed_utc": "2026-12-08T20:54:27.740471+00:00",
+        "metric_crs": "EPSG:32643",
+        "project_boundary_crs": "EPSG:4326",
+        "network_buffer_m": 2000,
+        "geometry_policy": "Retain complete OSM road segment geometries intersecting the 2 km buffer; do not clip edges to the study boundary, preserving original OSM u/v node endpoint identity.",
+        "osm_edge_timestamp_range": {
+          "oldest_edge_timestamp_utc": "2011-10-25T20:24:34+00:00",
+          "newest_edge_timestamp_utc": "2026-11-18T20:06:26+00:00"
+        },
+        "inventory_file": "data/processed/bhayli/transport_network/bhayli_osm_buffer_2km_inventory.json",
+        "inventory_sha256": "dae6b2deefd1b15dd5234d8cd606cba012ee8fbc2a3855e46e4f8e4d853f4edc",
+        "roads_file": "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson",
+        "roads_sha256": "48fce5db05c45948f0b5ef6c2846e0ddc094b804cbf81244ee5ca851b0439bcd",
+        "facilities_file": "data/processed/bhayli/essential_facilities/bhayli_healthcare_facilities_buffer_2km.geojson",
+        "facilities_sha256": "c9560fc43fde279ed10c6dd305b820fdc261241609bdb27bb1cd57a7e405967d"
+      },
+      "inventory": {
+        "road_segment_count": 23302,
+        "unique_osm_way_count": 5150,
+        "mapped_in_buffer_osm_node_count": 20533,
+        "graph_endpoint_node_count": 20749,
+        "healthcare_feature_count": 88,
+        "road_node_coordinate_audit": {
+          "unique_graph_nodes": 20749,
+          "nodes_with_spread_over_1m": 0,
+          "nodes_with_spread_over_5m": 0,
+          "nodes_with_spread_over_10m": 0,
+          "maximum_pairwise_spread_m": 0.0,
+          "largest_discrepancies": []
+        }
+      },
+      "graph": {
+        "road_features": 23302,
+        "routable_road_features": 23302,
+        "unknown_direction_features": 0,
+        "access_restricted_features": 0,
+        "unique_osm_node_ids": 20749,
+        "nodes": 20749,
+        "directed_edges": 41828,
+        "weakly_connected_components": 40,
+        "largest_weak_component_nodes": 20502,
+        "strongly_connected_components": 372,
+        "largest_strong_component_nodes": 20148,
+        "isolated_nodes": 0,
+        "zero_in_degree_nodes": 27,
+        "zero_out_degree_nodes": 28,
+        "oneway_segment_counts": {
+          "forward": 4776,
+          "reverse": 0,
+          "both": 18526,
+          "unknown": 0
+        },
+        "road_class_counts": {
+          "motorway": 71,
+          "motorway_link": 81,
+          "primary": 696,
+          "primary_link": 16,
+          "residential": 16032,
+          "secondary": 850,
+          "secondary_link": 13,
+          "tertiary": 3327,
+          "tertiary_link": 15,
+          "trunk": 153,
+          "unclassified": 2048
+        },
+        "duplicate_geometry_features": 0,
+        "invalid_geometry_features": 0,
+        "zero_length_features": 0,
+        "skipped_road_features": 0,
+        "nodes_spread_over_1m": 0,
+        "maximum_node_coordinate_spread_m": 0.0,
+        "node_coordinate_outliers": [],
+        "weak_component_sizes_top_20": [
+          20502,
+          61,
+          19,
+          13,
+          11,
+          10,
+          9,
+          9,
+          8,
+          8,
+          8,
+          7,
+          6,
+          6,
+          5,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "strong_component_sizes_top_20": [
+          20148,
+          35,
+          21,
+          19,
+          13,
+          11,
+          10,
+          9,
+          9,
+          9,
+          9,
+          8,
+          8,
+          8,
+          7,
+          6,
+          6,
+          6,
+          5,
+          4
+        ]
+      },
+      "facility_snapping": {
+        "summary": {
+          "mapped_feature_count": 88,
+          "features_with_nearest_graph_node": 88,
+          "features_within_250m": 88,
+          "features_over_250m": 0,
+          "features_without_usable_geometry": 0,
+          "median_snap_distance_m": 24.16494195080356,
+          "p90_snap_distance_m": 42.022305685194716,
+          "maximum_snap_distance_m": 124.68625486719867,
+          "features_over_50m": 5,
+          "features_over_100m": 1
+        },
+        "features": [
+          {
+            "facility_id": "4423234471",
+            "facility_name": "Astha Physiotherapy Clinic",
+            "facility_category": "physiotherapist",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3745227755",
+            "snap_distance_m": 19.954894667547205
+          },
+          {
+            "facility_id": "6357743410",
+            "facility_name": "Raneshwar Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "319846608",
+            "snap_distance_m": 15.013077119164866
+          },
+          {
+            "facility_id": "6969913814",
+            "facility_name": "Shree Vraj Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8634804310",
+            "snap_distance_m": 29.794863155761714
+          },
+          {
+            "facility_id": "6970044497",
+            "facility_name": "Uro - Care Hospital - Vadodara",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3153992726",
+            "snap_distance_m": 24.546927835631877
+          },
+          {
+            "facility_id": "6970455204",
+            "facility_name": "Aadit Nursing Home",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3155759995",
+            "snap_distance_m": 46.67559259514121
+          },
+          {
+            "facility_id": "6970732328",
+            "facility_name": "Yogeshwar Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "329552265",
+            "snap_distance_m": 18.383446425455364
+          },
+          {
+            "facility_id": "6970895708",
+            "facility_name": "Netradeep Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "319846970",
+            "snap_distance_m": 19.391596801149685
+          },
+          {
+            "facility_id": "6974227937",
+            "facility_name": "Nene Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "329587799",
+            "snap_distance_m": 25.06102189901045
+          },
+          {
+            "facility_id": "6975207010",
+            "facility_name": "Anusha Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8634814179",
+            "snap_distance_m": 23.099043190250942
+          },
+          {
+            "facility_id": "6975633443",
+            "facility_name": "Amruta Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8630985614",
+            "snap_distance_m": 36.13762362814242
+          },
+          {
+            "facility_id": "6975854581",
+            "facility_name": "Anand Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3745228152",
+            "snap_distance_m": 16.138339760109353
+          },
+          {
+            "facility_id": "6975868104",
+            "facility_name": "Ashutosh Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8496031424",
+            "snap_distance_m": 41.34883997030739
+          },
+          {
+            "facility_id": "6976102848",
+            "facility_name": "Shirali Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3736980220",
+            "snap_distance_m": 32.52572627760163
+          },
+          {
+            "facility_id": "6976107742",
+            "facility_name": "Vandana Hospital, Vadodara",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "325774346",
+            "snap_distance_m": 22.286925663962375
+          },
+          {
+            "facility_id": "6976489677",
+            "facility_name": "Shilpa Children Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "6956248618",
+            "snap_distance_m": 17.693269941952558
+          },
+          {
+            "facility_id": "6977799866",
+            "facility_name": "Synergy Hospital, Vadodara",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8577400245",
+            "snap_distance_m": 14.279442448358285
+          },
+          {
+            "facility_id": "6977803462",
+            "facility_name": "Anjaneya Orthopaedic Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8662083023",
+            "snap_distance_m": 12.397332793728518
+          },
+          {
+            "facility_id": "6977963068",
+            "facility_name": "Adarsh General Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3347234838",
+            "snap_distance_m": 39.69027524400717
+          },
+          {
+            "facility_id": "6978213629",
+            "facility_name": "Manav Hospital, Vadodara",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "325782788",
+            "snap_distance_m": 27.583987226994065
+          },
+          {
+            "facility_id": "6978459533",
+            "facility_name": "Kothari Hospital, Vadodara",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8631305653",
+            "snap_distance_m": 31.731769809410974
+          },
+          {
+            "facility_id": "6978697265",
+            "facility_name": "I Care Hospital and Phaco Center",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "320707901",
+            "snap_distance_m": 24.496356522043328
+          },
+          {
+            "facility_id": "6979193608",
+            "facility_name": "Advanced Eye Care Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8556786873",
+            "snap_distance_m": 11.733129959976516
+          },
+          {
+            "facility_id": "6981785474",
+            "facility_name": "Siddhi Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "319845836",
+            "snap_distance_m": 39.842772182432746
+          },
+          {
+            "facility_id": "6981887332",
+            "facility_name": "Unity Hospital, Vadodara",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8649467560",
+            "snap_distance_m": 19.81236907647979
+          },
+          {
+            "facility_id": "6982014633",
+            "facility_name": "Modi Nursing Home and Iccu",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "9602908944",
+            "snap_distance_m": 17.40685113243969
+          },
+          {
+            "facility_id": "6982019686",
+            "facility_name": "Minal Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3737151148",
+            "snap_distance_m": 9.085001198110033
+          },
+          {
+            "facility_id": "6982070582",
+            "facility_name": "Baps Pramukh Swami Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8481829028",
+            "snap_distance_m": 51.1324908734492
+          },
+          {
+            "facility_id": "6982197088",
+            "facility_name": "Lifeline Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "11809458650",
+            "snap_distance_m": 31.104695465712975
+          },
+          {
+            "facility_id": "6983574298",
+            "facility_name": "Arman Children Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8559996883",
+            "snap_distance_m": 23.754813722966315
+          },
+          {
+            "facility_id": "6986605737",
+            "facility_name": "Urav Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8631305745",
+            "snap_distance_m": 18.47904175591628
+          },
+          {
+            "facility_id": "6986605759",
+            "facility_name": "Rutvij Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "319845836",
+            "snap_distance_m": 37.37386490928432
+          },
+          {
+            "facility_id": "6987751729",
+            "facility_name": "GMERS Medical College and Hospital, Gotri",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "317076167",
+            "snap_distance_m": 124.68625486719867
+          },
+          {
+            "facility_id": "6988520933",
+            "facility_name": "Dev Hospital And Iccu, Vadodara",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3736980220",
+            "snap_distance_m": 39.38789542066796
+          },
+          {
+            "facility_id": "6990615521",
+            "facility_name": "Astha Children Hospital, Vadodara",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8631305948",
+            "snap_distance_m": 26.168352066390362
+          },
+          {
+            "facility_id": "7866013211",
+            "facility_name": "Welcare Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "6956191383",
+            "snap_distance_m": 43.59372568659851
+          },
+          {
+            "facility_id": "7866013215",
+            "facility_name": "Karishma Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "11974642818",
+            "snap_distance_m": 15.765797508460123
+          },
+          {
+            "facility_id": "7866013216",
+            "facility_name": "Alka Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3347270494",
+            "snap_distance_m": 21.9224289721698
+          },
+          {
+            "facility_id": "7866013217",
+            "facility_name": "ESI Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8485898918",
+            "snap_distance_m": 16.991127642575062
+          },
+          {
+            "facility_id": "7866013218",
+            "facility_name": "Kaya Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "5302825192",
+            "snap_distance_m": 31.139451500018446
+          },
+          {
+            "facility_id": "7866013219",
+            "facility_name": "Vrajrenu Orthopaedic Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3154010204",
+            "snap_distance_m": 25.582328612519564
+          },
+          {
+            "facility_id": "7866013221",
+            "facility_name": "Vaanya Gynec & Children Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "319846601",
+            "snap_distance_m": 23.83352737956379
+          },
+          {
+            "facility_id": "7866013225",
+            "facility_name": "Sterling Cancer Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8527095096",
+            "snap_distance_m": 17.531462104641953
+          },
+          {
+            "facility_id": "7866013226",
+            "facility_name": "Ansaar General Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "319846962",
+            "snap_distance_m": 28.149486421601388
+          },
+          {
+            "facility_id": "7866013230",
+            "facility_name": "The Eye Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8577337018",
+            "snap_distance_m": 26.306819839138722
+          },
+          {
+            "facility_id": "7866013231",
+            "facility_name": "Arin Multi Speciality Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3737147946",
+            "snap_distance_m": 18.42768362345659
+          },
+          {
+            "facility_id": "7866013233",
+            "facility_name": "Shishu Children Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8631305831",
+            "snap_distance_m": 27.996626787042885
+          },
+          {
+            "facility_id": "7866013234",
+            "facility_name": "Shashwat Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "6956336115",
+            "snap_distance_m": 22.618655056233933
+          },
+          {
+            "facility_id": "7866013236",
+            "facility_name": "Primary Health Centre",
+            "facility_category": "centre",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3748851405",
+            "snap_distance_m": 60.191843904819024
+          },
+          {
+            "facility_id": "7866013238",
+            "facility_name": "Arth Radiology Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8481822514",
+            "snap_distance_m": 21.46182091428143
+          },
+          {
+            "facility_id": "7866013240",
+            "facility_name": "Urban Health Centre",
+            "facility_category": "centre",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3153970141",
+            "snap_distance_m": 12.189209743292757
+          },
+          {
+            "facility_id": "7866013241",
+            "facility_name": "Dev Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8631305745",
+            "snap_distance_m": 19.65183043747245
+          },
+          {
+            "facility_id": "7866013242",
+            "facility_name": "Aum Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3748759129",
+            "snap_distance_m": 21.256846395051216
+          },
+          {
+            "facility_id": "7866013244",
+            "facility_name": "Sanjeevani Dental Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "12093059731",
+            "snap_distance_m": 18.129498069677357
+          },
+          {
+            "facility_id": "7866013246",
+            "facility_name": "ESI Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8451839492",
+            "snap_distance_m": 77.86444395060602
+          },
+          {
+            "facility_id": "7866013248",
+            "facility_name": "Madhuvan Maternity and Eye Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8556741811",
+            "snap_distance_m": 28.824000570935155
+          },
+          {
+            "facility_id": "7866013249",
+            "facility_name": "Mom & Me Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8481829329",
+            "snap_distance_m": 25.26017378870094
+          },
+          {
+            "facility_id": "7866013250",
+            "facility_name": "Mangalam Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "7985766696",
+            "snap_distance_m": 11.378283905391553
+          },
+          {
+            "facility_id": "7866013251",
+            "facility_name": "Aadi Children Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8630985629",
+            "snap_distance_m": 18.512539619171264
+          },
+          {
+            "facility_id": "7866013254",
+            "facility_name": "Neuron - Neuro Surgical Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "10277864181",
+            "snap_distance_m": 36.67496746773294
+          },
+          {
+            "facility_id": "7866013256",
+            "facility_name": "Nene Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8662083076",
+            "snap_distance_m": 17.571913766824164
+          },
+          {
+            "facility_id": "7866013257",
+            "facility_name": "Shiv Sagar Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3155752819",
+            "snap_distance_m": 43.8322983828915
+          },
+          {
+            "facility_id": "7866013258",
+            "facility_name": "Shivani Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3745228031",
+            "snap_distance_m": 19.407213829002178
+          },
+          {
+            "facility_id": "7866013261",
+            "facility_name": "Vadodara Smiles Dental Clinic",
+            "facility_category": "dentist",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "319846972",
+            "snap_distance_m": 30.099615855757673
+          },
+          {
+            "facility_id": "7866013263",
+            "facility_name": "Care N Cure Homeopathic Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8631305726",
+            "snap_distance_m": 30.4414114719676
+          },
+          {
+            "facility_id": "7866013270",
+            "facility_name": "Om Shiv Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3153979298",
+            "snap_distance_m": 12.226800671626114
+          },
+          {
+            "facility_id": "7866013271",
+            "facility_name": "Aadit Nursing Home",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8451839484",
+            "snap_distance_m": 28.800906727335512
+          },
+          {
+            "facility_id": "7866013276",
+            "facility_name": "Venus Super Speciality Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8495974614",
+            "snap_distance_m": 33.43106601725823
+          },
+          {
+            "facility_id": "7866013278",
+            "facility_name": "Pramukh Swami Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8481829073",
+            "snap_distance_m": 46.880489870714
+          },
+          {
+            "facility_id": "7866013279",
+            "facility_name": "Swastik Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8631305948",
+            "snap_distance_m": 25.251515154472127
+          },
+          {
+            "facility_id": "7866013282",
+            "facility_name": "Skin Clinic",
+            "facility_category": "clinic",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8657998560",
+            "snap_distance_m": 21.25106150307463
+          },
+          {
+            "facility_id": "7866013285",
+            "facility_name": "Kalpana Group of Hospitals",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3742281393",
+            "snap_distance_m": 24.889530079899355
+          },
+          {
+            "facility_id": "7866013287",
+            "facility_name": "Urban Health Centre",
+            "facility_category": "centre",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8495980850",
+            "snap_distance_m": 30.08949270546338
+          },
+          {
+            "facility_id": "7866013288",
+            "facility_name": "Anmol Children's Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3742280528",
+            "snap_distance_m": 16.542091347871107
+          },
+          {
+            "facility_id": "7866013289",
+            "facility_name": "Parth Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3153992728",
+            "snap_distance_m": 13.113040825217682
+          },
+          {
+            "facility_id": "7866013290",
+            "facility_name": "Aman Hospital & Research Centre",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3736980178",
+            "snap_distance_m": 27.32268363035088
+          },
+          {
+            "facility_id": "7866013291",
+            "facility_name": "Vihaan Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8527105015",
+            "snap_distance_m": 28.50918039053901
+          },
+          {
+            "facility_id": "7866687046",
+            "facility_name": "Sai Orthopaedic Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8559996883",
+            "snap_distance_m": 41.004350957621966
+          },
+          {
+            "facility_id": "7866687047",
+            "facility_name": "Aashray Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3154035817",
+            "snap_distance_m": 23.00797740071616
+          },
+          {
+            "facility_id": "7866687048",
+            "facility_name": "Cornea Eye Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8560105796",
+            "snap_distance_m": 17.41066972135367
+          },
+          {
+            "facility_id": "7866687049",
+            "facility_name": "Urban Health Centre",
+            "facility_category": "centre",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "3745228105",
+            "snap_distance_m": 19.765993485922486
+          },
+          {
+            "facility_id": "7866687057",
+            "facility_name": "Patel Hospital and ICU",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8559886057",
+            "snap_distance_m": 13.2724213403285
+          },
+          {
+            "facility_id": "7866687082",
+            "facility_name": "Manav Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "11818465093",
+            "snap_distance_m": 11.554771960204949
+          },
+          {
+            "facility_id": "7866687083",
+            "facility_name": "Devamut Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "11101726093",
+            "snap_distance_m": 22.173528874938718
+          },
+          {
+            "facility_id": "7866687089",
+            "facility_name": "Sahaj Children & Multispeciality Hospital",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8560124202",
+            "snap_distance_m": 34.60641887737448
+          },
+          {
+            "facility_id": "9536279861",
+            "facility_name": "Namah Orthodontic & Dental Clinic",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8559344276",
+            "snap_distance_m": 40.574516668122435
+          },
+          {
+            "facility_id": "13142189759",
+            "facility_name": "Vala Eye Centre",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8559883752",
+            "snap_distance_m": 21.935975864579557
+          },
+          {
+            "facility_id": "13517936135",
+            "facility_name": "smile dental care",
+            "facility_category": "hospital",
+            "access_point_method": "mapped_point",
+            "snapped_node_id": "8575676523",
+            "snap_distance_m": 15.49373695415141
+          },
+          {
+            "facility_id": "295575032",
+            "facility_name": "Bankers Heart Institute",
+            "facility_category": "hospital",
+            "access_point_method": "polygon_representative_point",
+            "snapped_node_id": "2993072548",
+            "snap_distance_m": 60.740917901180204
+          }
+        ]
+      },
+      "population_access_context": {
+        "source_analysis_revision": 4,
+        "generated_utc": "2026-12-08T20:54:33.285655+00:00",
+        "population_year": 2025,
+        "population_source": "WorldPop Global2 R2025A constrained population, 100 m",
+        "population_cell_count": 1609,
+        "modelled_population_without_healthcare_in_weak_component": 280.11876593390707,
+        "weakly_connected_component_count": 40,
+        "weakly_connected_components_containing_healthcare": 1,
+        "population_weighted_median_road_snap_m": 25.69032804114637,
+        "population_weighted_p90_road_snap_m": 67.86281490217196,
+        "maximum_population_cell_snap_m": 404.1261365023561,
+        "modelled_population_with_road_snap_over_50m": 15775.12504507333,
+        "modelled_population_with_road_snap_over_100m": 2397.422074284631,
+        "modelled_population_with_road_snap_over_250m": 60.478699664800715,
+        "disconnected_population_components": [
+          {
+            "component_id": 39,
+            "population_weight": 217.13623471813685,
+            "population_cell_count": 3,
+            "road_graph_node_count": 5,
+            "road_graph_directed_edge_count": 8,
+            "nearest_healthcare_component_straight_line_distance_m": 214.11307069164926,
+            "population_weighted_mean_cell_to_road_snap_m": 59.62610071846714,
+            "maximum_cell_to_road_snap_m": 74.39855981151244
+          },
+          {
+            "component_id": 32,
+            "population_weight": 62.982531215770194,
+            "population_cell_count": 3,
+            "road_graph_node_count": 2,
+            "road_graph_directed_edge_count": 2,
+            "nearest_healthcare_component_straight_line_distance_m": 1112.023903983302,
+            "population_weighted_mean_cell_to_road_snap_m": 57.78242183191418,
+            "maximum_cell_to_road_snap_m": 84.59878476888844
+          }
+        ],
+        "interpretation": "Context copied from the committed population-access analysis; not recalculated by this topology audit. Population weights are modelled estimates, not household counts."
+      },
+      "population_access_source": "data/processed/bhayli/engineering/population_weighted_access_v1/population_access_metrics.json",
+      "population_access_source_status": "fallback_previous_revision",
+      "population_access_analysis_revision": 4,
+      "population_access_metrics_sha256": "8a910162d320a289cc3737bea6d0c28984ab46d726eba5d6c7919cf7cece1450",
+      "near_miss_endpoint_candidates": {
+        "threshold_m": 15.0,
+        "candidate_pair_count": 14,
+        "reported_pair_limit": 100,
+        "candidate_pairs": [
+          {
+            "node_id_a": "9643096529",
+            "node_id_b": "329554025",
+            "component_id_a": 1,
+            "component_id_b": 0,
+            "distance_m": 4.789795114317973,
+            "coordinates_metric": {
+              "a": [
+                308817.81083246577,
+                2469894.2893808163
+              ],
+              "b": [
+                308818.15387275396,
+                2469889.511885594
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 73.1438163,
+                "latitude": 22.324250799999998
+              },
+              "b": {
+                "longitude": 73.1438202,
+                "latitude": 22.32420769999999
+              }
+            },
+            "way_ids_a": [
+              "29901263"
+            ],
+            "way_ids_b": [
+              "29901264"
+            ],
+            "shared_way_ids": [],
+            "same_way_id_on_both_endpoints": false,
+            "road_names": [],
+            "road_refs": [],
+            "road_classes": [
+              "residential"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          },
+          {
+            "node_id_a": "8481828893",
+            "node_id_b": "8481828898",
+            "component_id_a": 18,
+            "component_id_b": 0,
+            "distance_m": 5.672710834419688,
+            "coordinates_metric": {
+              "a": [
+                310794.6274277698,
+                2464489.8029538156
+              ],
+              "b": [
+                310789.7038416347,
+                2464492.6203902
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 73.1636397,
+                "latitude": 22.275669199999996
+              },
+              "b": {
+                "longitude": 73.1635916,
+                "latitude": 22.2756941
+              }
+            },
+            "way_ids_a": [
+              "913051028"
+            ],
+            "way_ids_b": [
+              "913051030"
+            ],
+            "shared_way_ids": [],
+            "same_way_id_on_both_endpoints": false,
+            "road_names": [],
+            "road_refs": [],
+            "road_classes": [
+              "residential"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          },
+          {
+            "node_id_a": "8577256940",
+            "node_id_b": "8577256943",
+            "component_id_a": 23,
+            "component_id_b": 24,
+            "distance_m": 7.460620924202243,
+            "coordinates_metric": {
+              "a": [
+                308786.24202492565,
+                2462454.5953169595
+              ],
+              "b": [
+                308784.95602276176,
+                2462447.24636717
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 73.1443972,
+                "latitude": 22.2570707
+              },
+              "b": {
+                "longitude": 73.1443856,
+                "latitude": 22.257004200000004
+              }
+            },
+            "way_ids_a": [
+              "923998883"
+            ],
+            "way_ids_b": [
+              "923998883"
+            ],
+            "shared_way_ids": [
+              "923998883"
+            ],
+            "same_way_id_on_both_endpoints": true,
+            "road_names": [],
+            "road_refs": [],
+            "road_classes": [
+              "residential"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          },
+          {
+            "node_id_a": "12088598427",
+            "node_id_b": "8593761017",
+            "component_id_a": 31,
+            "component_id_b": 0,
+            "distance_m": 8.008875495943613,
+            "coordinates_metric": {
+              "a": [
+                309136.14037518867,
+                2469695.7001316184
+              ],
+              "b": [
+                309129.1613282217,
+                2469699.62887062
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 73.1469294,
+                "latitude": 22.322493
+              },
+              "b": {
+                "longitude": 73.1468612,
+                "latitude": 22.32252769999999
+              }
+            },
+            "way_ids_a": [
+              "926034987"
+            ],
+            "way_ids_b": [
+              "1568354763"
+            ],
+            "shared_way_ids": [],
+            "same_way_id_on_both_endpoints": false,
+            "road_names": [],
+            "road_refs": [],
+            "road_classes": [
+              "residential",
+              "tertiary"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          },
+          {
+            "node_id_a": "8582364407",
+            "node_id_b": "8582364409",
+            "component_id_a": 26,
+            "component_id_b": 0,
+            "distance_m": 8.153203736608686,
+            "coordinates_metric": {
+              "a": [
+                309179.7573330571,
+                2462694.302125416
+              ],
+              "b": [
+                309178.37035587826,
+                2462686.267760135
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 73.148186,
+                "latitude": 22.2592787
+              },
+              "b": {
+                "longitude": 73.1481735,
+                "latitude": 22.259205999999995
+              }
+            },
+            "way_ids_a": [
+              "924744955"
+            ],
+            "way_ids_b": [
+              "924744956"
+            ],
+            "shared_way_ids": [],
+            "same_way_id_on_both_endpoints": false,
+            "road_names": [],
+            "road_refs": [],
+            "road_classes": [
+              "residential"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          },
+          {
+            "node_id_a": "8562316848",
+            "node_id_b": "8562316847",
+            "component_id_a": 0,
+            "component_id_b": 38,
+            "distance_m": 8.645522388862936,
+            "coordinates_metric": {
+              "a": [
+                305043.81523593364,
+                2468397.5478542945
+              ],
+              "b": [
+                305035.67997991503,
+                2468400.4740577885
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 73.1073721,
+                "latitude": 22.3103127
+              },
+              "b": {
+                "longitude": 73.1072928,
+                "latitude": 22.310338200000004
+              }
+            },
+            "way_ids_a": [
+              "371443663"
+            ],
+            "way_ids_b": [
+              "1124942629"
+            ],
+            "shared_way_ids": [],
+            "same_way_id_on_both_endpoints": false,
+            "road_names": [],
+            "road_refs": [],
+            "road_classes": [
+              "residential"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          },
+          {
+            "node_id_a": "12088598426",
+            "node_id_b": "8593757013",
+            "component_id_a": 30,
+            "component_id_b": 0,
+            "distance_m": 9.267298514683185,
+            "coordinates_metric": {
+              "a": [
+                309123.2284125637,
+                2469669.622470922
+              ],
+              "b": [
+                309115.6483553974,
+                2469674.9540330865
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 73.1468072,
+                "latitude": 22.3222561
+              },
+              "b": {
+                "longitude": 73.146733,
+                "latitude": 22.322303399999996
+              }
+            },
+            "way_ids_a": [
+              "926034985"
+            ],
+            "way_ids_b": [
+              "1568354763"
+            ],
+            "shared_way_ids": [],
+            "same_way_id_on_both_endpoints": false,
+            "road_names": [],
+            "road_refs": [],
+            "road_classes": [
+              "residential",
+              "tertiary"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          },
+          {
+            "node_id_a": "8582364285",
+            "node_id_b": "8584666172",
+            "component_id_a": 0,
+            "component_id_b": 26,
+            "distance_m": 9.66847305303849,
+            "coordinates_metric": {
+              "a": [
+                309158.3229061584,
+                2462776.5511275767
+              ],
+              "b": [
+                309167.87060199375,
+                2462775.0276856143
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 73.1479683,
+                "latitude": 22.260019
+              },
+              "b": {
+                "longitude": 73.1480611,
+                "latitude": 22.2600063
+              }
+            },
+            "way_ids_a": [
+              "924744924"
+            ],
+            "way_ids_b": [
+              "924988516"
+            ],
+            "shared_way_ids": [],
+            "same_way_id_on_both_endpoints": false,
+            "road_names": [],
+            "road_refs": [],
+            "road_classes": [
+              "residential"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          },
+          {
+            "node_id_a": "8582364413",
+            "node_id_b": "8582364418",
+            "component_id_a": 0,
+            "component_id_b": 26,
+            "distance_m": 9.757032006746966,
+            "coordinates_metric": {
+              "a": [
+                309173.18250131555,
+                2462713.829932827
+              ],
+              "b": [
+                309174.23938304663,
+                2462723.529555221
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 73.1481199,
+                "latitude": 22.259454299999998
+              },
+              "b": {
+                "longitude": 73.148129,
+                "latitude": 22.259542000000003
+              }
+            },
+            "way_ids_a": [
+              "924744958"
+            ],
+            "way_ids_b": [
+              "924744960"
+            ],
+            "shared_way_ids": [],
+            "same_way_id_on_both_endpoints": false,
+            "road_names": [],
+            "road_refs": [],
+            "road_classes": [
+              "residential"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          },
+          {
+            "node_id_a": "11818445167",
+            "node_id_b": "8500123032",
+            "component_id_a": 21,
+            "component_id_b": 0,
+            "distance_m": 10.83882195608346,
+            "coordinates_metric": {
+              "a": [
+                308406.1862510778,
+                2470069.3285387657
+              ],
+              "b": [
+                308417.0237875062,
+                2470069.1616089647
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 73.1398005,
+                "latitude": 22.325785499999995
+              },
+              "b": {
+                "longitude": 73.1399057,
+                "latitude": 22.3257852
+              }
+            },
+            "way_ids_a": [
+              "915056137"
+            ],
+            "way_ids_b": [
+              "1568783977"
+            ],
+            "shared_way_ids": [],
+            "same_way_id_on_both_endpoints": false,
+            "road_names": [],
+            "road_refs": [],
+            "road_classes": [
+              "residential",
+              "tertiary"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          },
+          {
+            "node_id_a": "8562316850",
+            "node_id_b": "8562316847",
+            "component_id_a": 0,
+            "component_id_b": 38,
+            "distance_m": 11.144686758591481,
+            "coordinates_metric": {
+              "a": [
+                305042.02636924875,
+                2468391.312868708
+              ],
+              "b": [
+                305035.67997991503,
+                2468400.4740577885
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 73.1073555,
+                "latitude": 22.310256200000005
+              },
+              "b": {
+                "longitude": 73.1072928,
+                "latitude": 22.310338200000004
+              }
+            },
+            "way_ids_a": [
+              "371443663"
+            ],
+            "way_ids_b": [
+              "1124942629"
+            ],
+            "shared_way_ids": [],
+            "same_way_id_on_both_endpoints": false,
+            "road_names": [],
+            "road_refs": [],
+            "road_classes": [
+              "residential"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          },
+          {
+            "node_id_a": "8582364288",
+            "node_id_b": "11873945180",
+            "component_id_a": 0,
+            "component_id_b": 26,
+            "distance_m": 13.475896961934593,
+            "coordinates_metric": {
+              "a": [
+                309160.7398631114,
+                2462741.5917171077
+              ],
+              "b": [
+                309173.2238713007,
+                2462746.666097706
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 73.1479959,
+                "latitude": 22.2597036
+              },
+              "b": {
+                "longitude": 73.1481164,
+                "latitude": 22.25975079999999
+              }
+            },
+            "way_ids_a": [
+              "924744918"
+            ],
+            "way_ids_b": [
+              "924744919"
+            ],
+            "shared_way_ids": [],
+            "same_way_id_on_both_endpoints": false,
+            "road_names": [],
+            "road_refs": [],
+            "road_classes": [
+              "residential"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          },
+          {
+            "node_id_a": "329551356",
+            "node_id_b": "329563357",
+            "component_id_a": 0,
+            "component_id_b": 3,
+            "distance_m": 13.93120462390028,
+            "coordinates_metric": {
+              "a": [
+                308772.5749530186,
+                2469874.058754787
+              ],
+              "b": [
+                308772.7052641149,
+                2469887.989349939
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 73.1433797,
+                "latitude": 22.324063099999996
+              },
+              "b": {
+                "longitude": 73.1433793,
+                "latitude": 22.324188899999992
+              }
+            },
+            "way_ids_a": [
+              "29897063"
+            ],
+            "way_ids_b": [
+              "29901527"
+            ],
+            "shared_way_ids": [],
+            "same_way_id_on_both_endpoints": false,
+            "road_names": [],
+            "road_refs": [],
+            "road_classes": [
+              "residential"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          },
+          {
+            "node_id_a": "3750044308",
+            "node_id_b": "8562316847",
+            "component_id_a": 0,
+            "component_id_b": 38,
+            "distance_m": 14.602002849403299,
+            "coordinates_metric": {
+              "a": [
+                305050.2080093742,
+                2468401.9419975854
+              ],
+              "b": [
+                305035.67997991503,
+                2468400.4740577885
+              ]
+            },
+            "coordinates_wgs84": {
+              "a": {
+                "longitude": 73.1074336,
+                "latitude": 22.310353100000004
+              },
+              "b": {
+                "longitude": 73.1072928,
+                "latitude": 22.310338200000004
+              }
+            },
+            "way_ids_a": [
+              "371443663"
+            ],
+            "way_ids_b": [
+              "1124942629"
+            ],
+            "shared_way_ids": [],
+            "same_way_id_on_both_endpoints": false,
+            "road_names": [],
+            "road_refs": [],
+            "road_classes": [
+              "residential"
+            ],
+            "bridge_tags": [],
+            "tunnel_tags": [],
+            "layer_tags": [],
+            "review_only": true,
+            "auto_connected": false
+          }
+        ],
+        "interpretation": "Close endpoints in separate weak components are inspection candidates only. They may be mapping gaps, parallel carriageways, bridges, tunnels or grade-separated crossings. Pair counts are not unique gap counts and may share endpoint nodes. No edges are created or connected by this audit."
+      }
+    }
+  },
+  "legacy_savar_before_state": {
+    "source_file": "data/processed/transport_network/savar_roads_enriched.geojson",
+    "road_segment_count": 5930,
+    "unique_osm_way_count": 722,
+    "graph_quality": {
+      "road_features": 5930,
+      "routable_road_features": 5930,
+      "unknown_direction_features": 0,
+      "access_restricted_features": 0,
+      "unique_osm_node_ids": 5537,
+      "nodes": 5537,
+      "directed_edges": 11583,
+      "weakly_connected_components": 11,
+      "largest_weak_component_nodes": 5462,
+      "strongly_connected_components": 58,
+      "largest_strong_component_nodes": 5396,
+      "isolated_nodes": 0,
+      "zero_in_degree_nodes": 3,
+      "zero_out_degree_nodes": 3,
+      "oneway_segment_counts": {
+        "forward": 277,
+        "reverse": 0,
+        "both": 5653,
+        "unknown": 0
+      },
+      "road_class_counts": {
+        "living_street": 157,
+        "residential": 4586,
+        "tertiary": 236,
+        "trunk": 161,
+        "trunk_link": 116,
+        "unclassified": 674
+      },
+      "duplicate_geometry_features": 0,
+      "invalid_geometry_features": 0,
+      "zero_length_features": 0,
+      "skipped_road_features": 0,
+      "nodes_spread_over_1m": 1,
+      "maximum_node_coordinate_spread_m": 47.99181072325956,
+      "node_coordinate_outliers": [
+        {
+          "node_id": "5603846963",
+          "spread_m": 47.99181072325956,
+          "sample_count": 2
+        }
+      ]
+    },
+    "interpretation": "Legacy clipped network retained only as the before-state for Savar topology comparison; it is not used by the active scenario."
+  },
+  "limitations": [
+    "The audit does not validate roads or facility access in the field.",
+    "Near-miss endpoint pairs are review-only and are never automatically connected.",
+    "Population snapping context is inherited from previously committed WorldPop analysis runs.",
+    "A disconnected component does not prove real-world isolation."
+  ]
+}
