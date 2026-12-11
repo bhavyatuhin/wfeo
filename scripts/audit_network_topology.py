@@ -33,7 +33,7 @@ from app.network.disruption import (  # noqa: E402
     normalize_id,
 )
 
-OUTPUT_DIR = ROOT / "data/processed/network_topology_audit_v1"
+OUTPUT_DIR = ROOT / "data/processed/network_topology_audit_v2"
 NEAR_MISS_THRESHOLD_M = 15.0
 NEAR_MISS_SAMPLE_LIMIT = 100
 
@@ -42,7 +42,7 @@ STUDIES = {
         "roads": "data/processed/savar/transport_network/savar_roads_buffer_2km.geojson",
         "facilities": "data/processed/savar/essential_facilities/savar_healthcare_facilities_buffer_2km.geojson",
         "inventory": "data/processed/savar/transport_network/savar_osm_buffer_2km_inventory.json",
-        "population_metrics": "data/processed/savar/engineering/population_weighted_access_v1/population_access_metrics.json",
+        "population_metrics": "data/processed/savar/engineering/population_weighted_access_v2/population_access_metrics.json",
     },
     "bhayli": {
         "roads": "data/processed/bhayli/transport_network/bhayli_roads_buffer_2km.geojson",
@@ -414,7 +414,7 @@ def markdown_report(report: dict[str, Any]) -> str:
     savar = report["studies"]["savar"]
     bhayli = report["studies"]["bhayli"]
     rows = [
-        "# R-ACCESS road-network topology audit v1",
+        "# R-ACCESS road-network topology audit v2",
         "",
         f"Generated UTC: {report['generated_utc']}",
         "",
@@ -424,7 +424,9 @@ def markdown_report(report: dict[str, Any]) -> str:
         "|---|---:|---:|",
         f"| Road segments | {savar['graph']['road_features']:,} | {bhayli['graph']['road_features']:,} |",
         f"| Unique OSM ways | {savar['inventory']['unique_osm_way_count']:,} | {bhayli['inventory']['unique_osm_way_count']:,} |",
-        f"| Graph endpoint nodes | {savar['graph']['nodes']:,} | {bhayli['graph']['nodes']:,} |",
+        f"| All OSM endpoint node IDs | {savar['graph']['unique_osm_node_ids']:,} | {bhayli['graph']['unique_osm_node_ids']:,} |",
+        f"| Routable graph nodes | {savar['graph']['nodes']:,} | {bhayli['graph']['nodes']:,} |",
+        f"| Routable road features / unknown direction excluded | {savar['graph']['routable_road_features']:,} / {savar['graph']['unknown_direction_features']:,} | {bhayli['graph']['routable_road_features']:,} / {bhayli['graph']['unknown_direction_features']:,} |",
         f"| Directed edges | {savar['graph']['directed_edges']:,} | {bhayli['graph']['directed_edges']:,} |",
         f"| Weak components | {savar['graph']['weakly_connected_components']:,} | {bhayli['graph']['weakly_connected_components']:,} |",
         f"| Strong components | {savar['graph']['strongly_connected_components']:,} | {bhayli['graph']['strongly_connected_components']:,} |",
@@ -508,7 +510,7 @@ def main() -> int:
     studies = {study_id: audit_study(study_id, config) for study_id, config in STUDIES.items()}
     report = {
         "schema_version": 1,
-        "audit_version": "road-network-topology-v1",
+        "audit_version": "road-network-topology-v2",
         "generated_utc": datetime.now(UTC).isoformat(),
         "near_miss_threshold_m": NEAR_MISS_THRESHOLD_M,
         "studies": studies,
