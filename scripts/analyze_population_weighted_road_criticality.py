@@ -701,6 +701,14 @@ def calculate_edge_disjoint_redundancy(
             row["route_redundancy_status"] == "two_or_more_edge_disjoint_routes"
             for row in rows
         ),
+        "exactly_two_edge_disjoint_route_origins": sum(
+            row["edge_disjoint_paths_capped_at_2"] == 2 and row["minimum_cut_witness_is_exact"]
+            for row in rows
+        ),
+        "at_least_three_edge_disjoint_route_origins": sum(
+            row["edge_disjoint_paths_capped_at_2"] == 2 and not row["minimum_cut_witness_is_exact"]
+            for row in rows
+        ),
         "co_located_with_healthcare_origins": sum(
             row["route_redundancy_status"] == "co_located_with_healthcare_node"
             for row in rows
