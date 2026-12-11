@@ -130,7 +130,7 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
       {loading && <p className="network-muted" role="status">Loading population-weighted criticality results…</p>}
       {error && <p className="network-error" role="alert">{error}</p>}
       {summary && <>
-        <p className="network-muted">WorldPop {summary.demand.population_year} demand weights · {summary.healthcare.mapped_osm_healthcare_features} OSM healthcare features · {summary.single_link_disruption_method.evaluated_candidate_count} individually simulated high-demand links. Each link is removed independently; impacts are not additive.</p>
+        <p className="network-muted">WorldPop {summary.demand.population_year} demand weights · {summary.healthcare.mapped_osm_healthcare_features} OSM healthcare features · {summary.single_link_disruption_method.evaluated_candidate_count} individually simulated high-demand links. This is consequence-only criticality, not a failure-probability or hazard-risk estimate. Each link is removed independently; impacts are not additive.</p>
         <div className="network-kpis criticality-kpis">
           <div><span>MEAN NEAREST-CARE TRAVEL TIME</span><strong>{fmt(summary.baseline_access.population_weighted_mean_travel_time_min_reachable_only)} min</strong><small>Reachable population only</small></div>
           <div><span>POPULATION WITH A DIRECTED ROUTE</span><strong>{fmt(summary.baseline_access.reachable_population_share_pct)}%</strong><small>{fmt(summary.baseline_access.population_with_nearest_healthcare_route, 0)} modelled people</small></div>
@@ -162,6 +162,8 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
                 <small>{fmt(link.baseline_path_load_population, 0)} population on baseline route</small>
                 <small>{fmt(link.population_newly_unreachable, 0)} newly unreachable</small>
                 <small>{fmt(link.population_with_added_time_over_5_min, 0)} with +5 min</small>
+                <small>Mean detour: {fmt(link.population_weighted_mean_added_time_min_reachable_comparable, 2)} min</small>
+                <small>Mean added distance: {fmt(link.population_weighted_mean_added_fastest_route_distance_m_reachable_comparable, 0)} m</small>
                 <small>{fmt(link.population_within_10_min, 0)} within 10 min after failure</small>
                 <small>Penalty ranks {link.rank_penalty_30}/{link.rank_penalty_120} (30/120 min)</small>
               </div>
