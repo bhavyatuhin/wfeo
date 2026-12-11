@@ -42,16 +42,19 @@ def normalize_id(value: Any) -> str | None:
     return str(value)
 
 
-def oneway_direction(value: Any) -> str:
-    """Return forward, reverse, both or unknown for the OSM oneway tag."""
+def oneway_direction(value: Any, junction_value: Any = None) -> str:
+    """Return forward, reverse, both or unknown for static OSM direction tags."""
     if value is None or pd.isna(value):
-        return "both"
-    normalized = str(value).strip().lower()
+        normalized = ""
+    else:
+        normalized = str(value).strip().lower()
     if normalized in {"yes", "true", "1"}:
         return "forward"
     if normalized == "-1":
         return "reverse"
     if normalized in {"no", "false", "0", ""}:
+        if not normalized and str(junction_value or "").strip().lower() == "roundabout":
+            return "forward"
         return "both"
     return "unknown"
 
@@ -108,7 +111,7 @@ def build_graph(roads: gpd.GeoDataFrame) -> tuple[nx.MultiDiGraph, dict[str, Any
         all_node_samples.setdefault(u, []).append(start)
         all_node_samples.setdefault(v, []).append(end)
 
-        direction = oneway_direction(row.get("oneway"))
+        direction = oneway_direction(row.get("oneway"), row.get("junction"))
         oneway_counts[direction] += 1
         if direction == "unknown":
             unknown_direction_features += 1
