@@ -47,6 +47,7 @@ type Intervention = {
 type Summary = {
   study_id: string;
   study_area: string;
+  generated_utc: string;
   candidate_connector_count: number;
   intervention_count: number;
   baseline_access: Intervention['baseline_access'];
