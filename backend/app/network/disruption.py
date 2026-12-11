@@ -486,6 +486,10 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
             if normalize_id(row.get("id")) == str(closure["way_id"])
         }
     )
+    closed_weak_component_sizes = sorted(
+        (len(component) for component in nx.weakly_connected_components(graph_closed)),
+        reverse=True,
+    )
     return {
         "scenario_id": scenario_id,
         "scenario_name": config["name"],
@@ -507,6 +511,11 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
         "graph": {
             **graph_quality,
             "directed_edges_after_closure": graph_closed.number_of_edges(),
+            "weakly_connected_components_after_closure": len(closed_weak_component_sizes),
+            "largest_weak_component_nodes_after_closure": (
+                closed_weak_component_sizes[0] if closed_weak_component_sizes else 0
+            ),
+            "isolated_nodes_after_closure": len(list(nx.isolates(graph_closed))),
         },
         "facility_count": len(results),
         "directions": {
