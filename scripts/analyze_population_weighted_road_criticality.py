@@ -303,9 +303,12 @@ def evaluate_link(graph, key, demand, baseline_distances, penalty=60.0):
         if after is not None:
             reachable_pop += pop
             weighted_time += pop * after
-            if after <= 15: within15 += pop
-            if after <= 30: within30 += pop
-            if after <= 60: within60 += pop
+            if after <= 15:
+                within15 += pop
+            if after <= 30:
+                within30 += pop
+            if after <= 60:
+                within60 += pop
         if base is None:
             delta = 0.0
         elif after is None:
@@ -315,9 +318,12 @@ def evaluate_link(graph, key, demand, baseline_distances, penalty=60.0):
         else:
             delta = max(0.0, after - base)
             added_pm += pop * delta
-            if delta > 1: over1 += pop
-            if delta > 5: over5 += pop
-            if delta > 10: over10 += pop
+            if delta > 1:
+                over1 += pop
+            if delta > 5:
+                over5 += pop
+            if delta > 10:
+                over10 += pop
         node_results[node] = {
             "newly_unreachable": bool(base is not None and after is None),
             "added_time_min": delta,
@@ -574,7 +580,7 @@ def main():
     }
     (OUTPUT / "criticality_summary.json").write_text(json.dumps(cross, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
     lines = ["# Population-weighted road criticality and healthcare-access resilience", "", "Modelled network screening. Each road-link disruption is hypothetical and evaluated independently.", ""]
-    for sid, s in summaries.items():
+    for _sid, s in summaries.items():
         b = s["baseline_access"]
         lines += [
             f"## {s['study_area']}", "",
