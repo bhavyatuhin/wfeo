@@ -49,6 +49,8 @@ Source: [Dhaka Tribune — People suffer as heavy rain causes waterlogging in Sa
 
 The Times of India article was published on 1 July 2019 and says residents in Vasna-Bhayli TP-3 and TP-4 were suffering waterlogging at the beginning of the monsoon, with incomplete drainage infrastructure cited as context. It does not state a discrete flood date, exact road, depth, duration or surveyed extent.
 
+The ASF Sentinel-1 catalogue was queried for 15 June–15 July 2019 (publication-context window) and 24 July–15 September 2019 (regional 31 July rainfall-context window). Five unique Sentinel-1A IW GRD scenes intersect the project boundary, all on descending path 34 / frame 518 / VV+VH: 2 July, 14 July, 26 July, 31 August and 12 September. There were zero acquisitions on 31 July. The first later acquisition was 31 August, 31 days after the regional rainfall date. This is catalogue availability only; no imagery was downloaded or classified, and the TP-3/TP-4 report still has no discrete event date.
+
 The two point geometries in the repository reference representative RERA parcels (TP-3 FP-118 and TP-4 FP-134). They are not event GPS. Four nearby/terrain-screened road geometries are investigation candidates; all remain explicitly marked not_confirmed_flooded.
 
 A separate Times of India report published on 5 August 2019 describes heavy rain on 31 July and names Bhayli among peripheral areas facing waterlogging. However, the explicit road cutoff described in the article is at Undera. It cannot be transferred to Bhayli or to TP-3/TP-4.
@@ -128,7 +130,7 @@ The script fails closed if Savar catalogue counts disagree, if the Bhayli public
 4. Acquire Survey of India Gujarat village boundaries, Census 2011 Vadodara PCA and the queryable Gram Manchitra road layer; verify Bhayli village/TP-3/TP-4 relationships before spatial matching.
 5. Obtain an authoritative Vadodara facility list and compare with OSM; do not treat the district's short hospital directory as exhaustive.
 6. Retrieve NRSC/NDEM spatial layers and preserve original event dates, satellite acquisition dates, scale and exclusions.
-7. Query the ASF Sentinel-1 archive around the 2019 Bhayli report contexts. Any scene pairs remain metadata candidates until imagery is downloaded, radiometrically calibrated, terrain-corrected, classified and independently checked.
+7. The ASF Sentinel-1 archive has now been queried for the Bhayli report contexts. The 31 July regional date has no same-day scene and the first later scene is 31 days after. Do not treat these as an event pair; any future imagery analysis must first establish a discrete local event date, then download, calibrate, terrain-correct, classify and independently check suitable scenes.
 8. Obtain timestamped road-level field/agency observations (depth, passability, location accuracy and vehicle class) before fitting a local depth-speed or closure model.
 
 No satellite water detection, modelled terrain corridor, or media landmark alone proves a road was impassable. Observed flood extent, road passability and emergency access must remain separate evidence variables.
