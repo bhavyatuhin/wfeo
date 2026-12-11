@@ -212,7 +212,7 @@ def build_audit(root: Path = ROOT) -> tuple[dict[str, Any], list[dict[str, Any]]
             "savar_satellite_classification_not_claimed": not savar["satellite_classification_available"],
             "bhayli_publication_date_not_event_date": bhayli["event_date"] is None,
             "bhayli_candidate_roads_not_promoted_to_observed_flood": bhayli["confirmed_flooded_road_candidates"] == 0,
-            "study_areas_kept_separate": set(("savar", "bhayli")) == set(report_studies := {"savar": savar, "bhayli": bhayli}),
+            "study_areas_kept_separate": savar["study_id"] == "savar" and bhayli["study_id"] == "bhayli",
         },
         "provenance": {
             str(path.relative_to(root)): {"sha256": sha256(path), "bytes": path.stat().st_size}
