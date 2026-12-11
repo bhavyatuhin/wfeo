@@ -1,6 +1,16 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import OperationsPrototype from "./OperationsPrototype";
+import OperationsPrototype, { buildIncidentDecisionRecord } from "./OperationsPrototype";
+
+function prepareReviewedWarning() {
+  fireEvent.change(screen.getByRole("slider", { name: "Synthetic water level reading" }), { target: { value: "50" } });
+  const add = screen.getByRole("button", { name: "Add synthetic sample" });
+  fireEvent.click(add);
+  fireEvent.click(add);
+  fireEvent.click(add);
+  fireEvent.click(screen.getByRole("button", { name: "Acknowledge advisory" }));
+  fireEvent.click(screen.getByRole("button", { name: "Record demo field check" }));
+}
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
@@ -13,7 +23,7 @@ describe("OperationsPrototype", () => {
 
     expect(screen.getByText("UNKNOWN")).toBeInTheDocument();
     expect(screen.getByText("No sample recorded in this session.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Run Savar N5 server scenario" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Run Savar N5 server scenario" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Acknowledge advisory" })).toBeDisabled();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -162,6 +172,8 @@ describe("OperationsPrototype", () => {
 
     render(<OperationsPrototype studyName="Savar, Bangladesh" isBhayli={false} apiBase="https://api.example.test" />);
     expect(fetchMock).not.toHaveBeenCalled();
+    prepareReviewedWarning();
+    expect(screen.getByRole("button", { name: "Run Savar N5 server scenario" })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: "Run Savar N5 server scenario" }));
 
     expect(await screen.findByText(/Server recomputation complete/)).toBeInTheDocument();
@@ -170,6 +182,7 @@ describe("OperationsPrototype", () => {
     expect(screen.getByText(/Hypothetical road closure only/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download full server JSON" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download facility impact CSV" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Download incident decision record" })).toBeInTheDocument();
     const exportedBlobs: Blob[] = [];
     const createObjectURL = vi.fn((blob: Blob) => {
       exportedBlobs.push(blob);
@@ -192,6 +205,16 @@ describe("OperationsPrototype", () => {
     expect(json.scenario_id).toBe("savar_n5_2023");
     expect(json.route_geometries.type).toBe("FeatureCollection");
 
+    fireEvent.click(screen.getByRole("button", { name: "Download incident decision record" }));
+    expect(createObjectURL).toHaveBeenCalledTimes(3);
+    const decisionRecord = JSON.parse(await exportedBlobs[2].text());
+    expect(decisionRecord.evidence_class).toBe("synthetic");
+    expect(decisionRecord.live_sensor_connected).toBe(false);
+    expect(decisionRecord.operator_acknowledged).toBe(true);
+    expect(decisionRecord.demo_field_check_recorded).toBe(true);
+    expect(decisionRecord.network_scenario.scenario_id).toBe("savar_n5_2023");
+    expect(decisionRecord.limitations).toContain("The selected network scenario is a fixed hypothetical closure and is not inferred from sensor readings.");
+
     fireEvent.click(screen.getByText(/Facility route matrix/));
     expect(screen.getByText("North Clinic")).toBeInTheDocument();
     fireEvent.change(screen.getByRole("searchbox", { name: "Search server facility results" }), { target: { value: "not-a-facility" } });
@@ -205,6 +228,7 @@ describe("OperationsPrototype", () => {
     const fetchMock = vi.fn((_input: RequestInfo | URL, _init?: RequestInit) => new Promise<Response>(() => undefined));
     vi.stubGlobal("fetch", fetchMock);
     const { rerender } = render(<OperationsPrototype studyName="Savar, Bangladesh" isBhayli={false} />);
+    prepareReviewedWarning();
     fireEvent.click(screen.getByRole("button", { name: "Run Savar N5 server scenario" }));
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const signal = fetchMock.mock.calls[0][1]?.signal as AbortSignal;
@@ -212,7 +236,7 @@ describe("OperationsPrototype", () => {
 
     rerender(<OperationsPrototype studyName="Bhayli, Vadodara, India" isBhayli />);
     expect(signal.aborted).toBe(true);
-    expect(screen.getByRole("button", { name: "Run Bhayli ford server scenario" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Run Bhayli ford server scenario" })).toBeDisabled();
     expect(screen.queryByLabelText("Server-side network scenario result")).not.toBeInTheDocument();
   });
 
@@ -220,6 +244,7 @@ describe("OperationsPrototype", () => {
     const fetchMock = vi.fn().mockRejectedValue(new Error("Failed to fetch"));
     vi.stubGlobal("fetch", fetchMock);
     render(<OperationsPrototype studyName="Savar, Bangladesh" isBhayli={false} />);
+    prepareReviewedWarning();
     fireEvent.click(screen.getByRole("button", { name: "Run Savar N5 server scenario" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/Failed to fetch/);
     expect(screen.queryByLabelText("Server-side network scenario result")).not.toBeInTheDocument();
@@ -234,10 +259,27 @@ describe("OperationsPrototype", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
     render(<OperationsPrototype studyName="Bhayli, Vadodara, India" isBhayli />);
+    prepareReviewedWarning();
     fireEvent.click(screen.getByRole("button", { name: "Run Bhayli ford server scenario" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/Scenario inputs are unavailable/);
     expect(screen.queryByLabelText("Server-side network scenario result")).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
+
+
+describe("incident decision record", () => {
+  it("preserves synthetic provenance and does not represent a demo check as a real inspection", () => {
+    const record = buildIncidentDecisionRecord({
+      studyId: "savar", generatedUtc: "2026-12-11T12:00:00Z", samplesCm: [50, 50, 50],
+      watchThresholdCm: 30, warningThresholdCm: 45, alertState: "warning",
+      operatorAcknowledged: true, demoFieldCheckRecorded: true, scenarioResult: null,
+    });
+    expect(record.evidence_class).toBe("synthetic");
+    expect(record.live_sensor_connected).toBe(false);
+    expect(record.demo_field_check_recorded).toBe(true);
+    expect(record.network_scenario).toBeNull();
+    expect(record.limitations).toHaveLength(4);
+  });
+});
 
 });

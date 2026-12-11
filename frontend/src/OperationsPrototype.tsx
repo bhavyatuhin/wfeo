@@ -20,6 +20,52 @@ function classify(samples: number[], watch: number, warning: number): AlertState
   return "normal";
 }
 
+
+export function buildIncidentDecisionRecord(input: {
+  studyId: "savar" | "bhayli";
+  generatedUtc: string;
+  samplesCm: number[];
+  watchThresholdCm: number;
+  warningThresholdCm: number;
+  alertState: AlertState;
+  operatorAcknowledged: boolean;
+  demoFieldCheckRecorded: boolean;
+  scenarioResult: NetworkScenarioResult | null;
+}) {
+  return {
+    schema_version: 1,
+    generated_utc: input.generatedUtc,
+    study_id: input.studyId,
+    evidence_class: "synthetic",
+    input_provenance: "synthetic_manual_demo_input",
+    live_sensor_connected: false,
+    water_level_samples_cm: input.samplesCm,
+    thresholds_cm: {
+      watch: input.watchThresholdCm,
+      warning: input.warningThresholdCm,
+    },
+    alert_state: input.alertState,
+    operator_acknowledged: input.operatorAcknowledged,
+    demo_field_check_recorded: input.demoFieldCheckRecorded,
+    network_scenario: input.scenarioResult
+      ? {
+          scenario_id: input.scenarioResult.scenario_id,
+          scenario_assumption: input.scenarioResult.scenario_assumption,
+          generated_utc: input.scenarioResult.generated_utc,
+          physical_segments_removed: input.scenarioResult.closure.physical_segments_removed,
+          facility_count: input.scenarioResult.facility_count,
+        }
+      : null,
+    network_result: input.scenarioResult,
+    limitations: [
+      "All water-level samples are synthetic manual test inputs, not sensor observations.",
+      "The demo field-check flag records a software workflow step, not a real inspection.",
+      "The selected network scenario is a fixed hypothetical closure and is not inferred from sensor readings.",
+      "No real road status, public warning, or authority decision is changed.",
+    ],
+  };
+}
+
 export default function OperationsPrototype({ studyName, isBhayli, apiBase = "", onScenarioResult }: Props) {
   const [reading, setReading] = useState(18);
   const [watchThreshold, setWatchThreshold] = useState(30);
@@ -42,6 +88,10 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
     setServerError(null);
     setServerResult(null);
     setServerFacilitySearch("");
+    setSamples([]);
+    setStaleInput(false);
+    setReviewed(false);
+    setFieldChecked(false);
     return () => {
       serverRequestRef.current?.abort();
       serverRequestRef.current = null;
@@ -103,7 +153,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
   }
 
   async function runReproducibleScenario() {
-    if (serverRunning) return;
+    if (serverRunning || !reviewed || !fieldChecked || !["watch", "warning"].includes(alertState)) return;
     const controller = new AbortController();
     serverRequestRef.current?.abort();
     serverRequestRef.current = controller;
@@ -133,6 +183,29 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
         setServerRunning(false);
       }
     }
+  }
+
+  function downloadIncidentDecisionRecord() {
+    const record = buildIncidentDecisionRecord({
+      studyId: isBhayli ? "bhayli" : "savar",
+      generatedUtc: new Date().toISOString(),
+      samplesCm: samples.slice(-5),
+      watchThresholdCm: watchThreshold,
+      warningThresholdCm: warningThreshold,
+      alertState,
+      operatorAcknowledged: reviewed,
+      demoFieldCheckRecorded: fieldChecked,
+      scenarioResult: serverResult,
+    });
+    const blob = new Blob([JSON.stringify(record, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `r-access-${record.study_id}-synthetic-incident-decision-record.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => { if (typeof URL.revokeObjectURL === "function") URL.revokeObjectURL(url); }, 1000);
   }
 
   function downloadServerResult(format: "json" | "csv") {
@@ -280,8 +353,8 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
             <div><span className="ops-step">04 / PRESERVE ACCESS</span><h3>Road-network response</h3></div>
             <span className="ops-tag">BACKEND RECOMPUTATION</span>
           </div>
-          <p className="ops-muted">Run the committed, versioned study scenario through the FastAPI service. This independently rebuilds the directed road graph and recomputes baseline and post-closure routes; it does not use the synthetic sensor readings above.</p>
-          <button className="ops-primary" type="button" onClick={runReproducibleScenario} disabled={serverRunning}>
+          <p className="ops-muted">After a Watch/Warning advisory is acknowledged and the demo field-check step is recorded, run the committed study scenario through FastAPI. This gates the workflow on human review; the fixed hypothetical closure is not inferred from the synthetic readings and does not change a real road status.</p>
+          <button className="ops-primary" type="button" onClick={runReproducibleScenario} disabled={serverRunning || !reviewed || !fieldChecked || (alertState !== "watch" && alertState !== "warning")}>
             {serverRunning ? "Recomputing network…" : `Run ${isBhayli ? "Bhayli ford" : "Savar N5"} server scenario`}
           </button>
           {serverError && <p className="ops-error" role="alert">Backend scenario could not run: {serverError}. Check the API service and VITE_API_URL configuration.</p>}
@@ -305,6 +378,7 @@ export default function OperationsPrototype({ studyName, isBhayli, apiBase = "",
             <div className="ops-server-exports">
               <button className="ops-secondary" type="button" onClick={() => downloadServerResult("json")}>Download full server JSON</button>
               <button className="ops-secondary" type="button" onClick={() => downloadServerResult("csv")}>Download facility impact CSV</button>
+              <button className="ops-secondary" type="button" onClick={downloadIncidentDecisionRecord}>Download incident decision record</button>
             </div>
             <details className="ops-server-matrix">
               <summary>Facility route matrix ({serverResult.routes.filter((route) => [route.facility_id, route.facility_name, route.facility_category].some((value) => value.toLocaleLowerCase().includes(serverFacilitySearch.trim().toLocaleLowerCase()))).length} of {serverResult.routes.length})</summary>
