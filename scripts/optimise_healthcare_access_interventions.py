@@ -19,6 +19,8 @@ import networkx as nx
 import numpy as np
 from pyproj import Transformer
 from scipy.spatial import cKDTree
+from pyproj import Transformer
+from scipy.spatial import cKDTree
 from shapely.geometry import LineString, mapping
 
 from analyze_population_weighted_road_criticality import (
@@ -582,8 +584,7 @@ def run_study(study_id: str, cfg: dict[str, str]) -> dict[str, Any]:
                 if not old_path:
                     continue
                 excluded_segments = {
-                    edge["segment_key"] for edge in
-                    __import__("analyze_population_weighted_road_criticality").chosen_path_edges(graph, old_path)
+                    edge["segment_key"] for edge in chosen_path_edges(graph, old_path)
                 }
                 alt_graph = scenario_graph.copy()
                 remove = [
@@ -829,7 +830,7 @@ def main() -> None:
         "# Healthcare-access intervention optimisation v1", "",
         "All interventions are hypothetical model scenarios. Proposed connector lines are straight-line candidates between existing OSM graph nodes, not observed roads or engineering designs. No construction costs or feasibility ratings are invented.", "",
     ]
-    for study_id, summary in summaries.items():
+    for _study_id, summary in summaries.items():
         report += [f"## {summary['study_area']}", ""]
         report.append(
             f"- Baseline reachable population weight: {summary['baseline_access']['population_with_directed_healthcare_route']:,.1f}; weighted mean travel time: {summary['baseline_access']['population_weighted_mean_travel_time_min_reachable_only']:.3f} min."
