@@ -642,17 +642,30 @@ def run_study(study_id: str, cfg: dict[str, str]) -> dict[str, Any]:
                     },
                 })
         elif existing_link:
-            feature_index = next(
-                data["feature_index"]
-                for _u, _v, _key, data in graph.edges(keys=True, data=True)
+            edge_data = next(
+                data for _u, _v, _key, data in graph.edges(keys=True, data=True)
                 if data.get("segment_key") == existing_link["segment_key"]
             )
             priority_features.append({
-                "type": "Feature", "geometry": mapping(roads_wgs84.loc[int(feature_index)].geometry),
+                "type": "Feature",
+                "geometry": mapping(roads_wgs84.loc[int(edge_data["feature_index"])].geometry),
                 "properties": {
                     "scenario_id": scenario_id, "intervention_type": intervention_type,
                     "hypothetical": True, "segment_key": existing_link["segment_key"],
+                    "length_m": edge_data["length_m"],
                     "speed_improvement_factor": assumptions["speed_improvement_factor"],
+                    "benefit_population_weight": benefit[
+                        "population_weight_benefiting_with_new_route_or_faster_access"
+                    ],
+                    "route_upgraded_population_weight": benefit[
+                        "population_weight_upgraded_from_one_to_two_or_more_routes"
+                    ],
+                    "travel_time_saved_person_minutes": benefit[
+                        "population_weighted_time_saved_person_minutes_comparable_reachable_origins"
+                    ],
+                    "reduction_in_disruption_access_loss_person_minutes": benefit[
+                        "reduction_in_top_link_disruption_access_loss_person_minutes"
+                    ],
                     "note": "Assumed operating-speed improvement on an existing mapped road link; not a measured speed change.",
                 },
             })
