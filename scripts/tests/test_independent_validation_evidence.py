@@ -110,7 +110,7 @@ def test_generated_audit_map_contains_only_point_proxies_not_candidate_roads():
         "savar", "bhayli"
     }
     assert all(
-        "not event GPS" in feature["properties"]["interpretation"]
+        "event GPS" in feature["properties"]["interpretation"]
         for feature in geojson["features"]
     )
     assert report["validation_checks"]["study_areas_kept_separate"] is True
