@@ -181,7 +181,7 @@ export default function InterventionPanel({ studyId }: { studyId: 'savar' | 'bha
     }).addTo(map);
     const bounds = L.featureGroup([priorityLayer, alternativeLayer, benefitLayer]).getBounds();
     if (bounds.isValid()) map.fitBounds(bounds.pad(0.12));
-    else map.setView(studyId === 'savar' ? [23.84713, 90.25718] : [22.29052, 73.12697], 13);
+    else map.setView([0, 0], 2);
     return () => {
       map.stop();
       map.off();
