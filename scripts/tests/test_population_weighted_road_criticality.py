@@ -11,15 +11,15 @@ from shapely.geometry import LineString
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from analyze_population_weighted_road_criticality import (  # noqa: E402
+    add_redundancy_aware_criticality_score,
     baseline_metrics,
     build_graph,
     build_road_capacity_graph,
+    calculate_edge_disjoint_redundancy,
     demand_with_snap_threshold,
+    direction_for,
     edge_disjoint_route_analysis,
     edge_disjoint_route_count,
-    calculate_edge_disjoint_redundancy,
-    add_redundancy_aware_criticality_score,
-    direction_for,
     evaluate_link,
     make_redundancy_geojson,
     parse_maxspeed_kmh,
