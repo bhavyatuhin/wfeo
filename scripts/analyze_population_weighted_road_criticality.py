@@ -804,16 +804,110 @@ def run_study(study_id: str, cfg: dict[str, str]):
         })
     redundancy.sort(key=lambda r: (-r["population_weight"], r["node_id"]))
     redundancy_geojson = make_redundancy_geojson(graph, redundancy, cfg["crs"])
-    edge_redundancy_summary, edge_redundancy_rows, edge_redundancy_geojson = (
-        calculate_edge_disjoint_redundancy(
-            graph,
-            facility_nodes,
-            demand,
-            base_dist,
-            redundancy,
-            cfg["crs"],
+    (
+        edge_redundancy_summary,
+        edge_redundancy_rows,
+        edge_redundancy_geojson,
+        edge_dependency_rows,
+    ) = calculate_edge_disjoint_redundancy(
+        graph, facility_nodes, demand, base_dist, cfg["crs"]
+    )
+    dependency_by_key = {row["segment_key"]: row for row in edge_dependency_rows}
+    for row in rows:
+        dependency = dependency_by_key.get(row["segment_key"], {})
+        row["population_weight_with_only_one_edge_disjoint_route_depending_on_segment"] = (
+            dependency.get("population_weight_with_single_edge_cut", 0.0)
+        )
+        row["single_route_dependent_origin_nodes"] = dependency.get(
+            "origin_node_count_with_single_edge_cut", 0
+        )
+    access_loss_top10 = {
+        row["segment_key"]
+        for row in sorted(
+            rows,
+            key=lambda item: (
+                -item["access_loss_population_minutes_penalty_60"],
+                item["segment_key"],
+            ),
+        )[:10]
+    }
+    dependency_top10 = {
+        row["segment_key"]
+        for row in sorted(
+            rows,
+            key=lambda item: (
+                -item["population_weight_with_only_one_edge_disjoint_route_depending_on_segment"],
+                item["segment_key"],
+            ),
+        )[:10]
+    }
+    unreachable_top10 = {
+        row["segment_key"]
+        for row in sorted(
+            rows,
+            key=lambda item: (-item["population_newly_unreachable"], item["segment_key"]),
+        )[:10]
+    }
+    path_load_top10 = {
+        row["segment_key"]
+        for row in sorted(
+            rows,
+            key=lambda item: (-item["baseline_path_load_population"], item["segment_key"]),
+        )[:10]
+    }
+    for row in rows:
+        row["access_loss_only_rank"] = row["criticality_rank"]
+    score_components = {
+        "access_loss_population_minutes_penalty_60": [
+            row["access_loss_population_minutes_penalty_60"] for row in rows
+        ],
+        "population_newly_unreachable": [
+            row["population_newly_unreachable"] for row in rows
+        ],
+        "population_weight_with_only_one_edge_disjoint_route_depending_on_segment": [
+            row["population_weight_with_only_one_edge_disjoint_route_depending_on_segment"]
+            for row in rows
+        ],
+        "baseline_path_load_population": [
+            row["baseline_path_load_population"] for row in rows
+        ],
+    }
+    for component, values in score_components.items():
+        percentiles = pd.Series(values).rank(method="average", pct=True).to_numpy() * 100
+        for row, percentile in zip(rows, percentiles, strict=True):
+            row[f"criticality_percentile_{component}"] = float(percentile)
+    for row in rows:
+        row["criticality_score_0_100"] = max(
+            row[f"criticality_percentile_{component}"] for component in score_components
+        )
+    rows.sort(
+        key=lambda row: (
+            -row["criticality_score_0_100"],
+            -row["population_newly_unreachable"],
+            -row["population_weight_with_only_one_edge_disjoint_route_depending_on_segment"],
+            -row["access_loss_population_minutes_penalty_60"],
+            -row["baseline_path_load_population"],
+            row["segment_key"],
         )
     )
+    for rank, row in enumerate(rows, 1):
+        row["criticality_rank"] = rank
+    scored_top10 = {row["segment_key"] for row in rows[:10]}
+    criticality_score_summary = {
+        "method": (
+            "Non-compensatory max-component percentile score: maximum empirical percentile "
+            "rank across access-loss person-minutes, newly unreachable population, population "
+            "whose single-link minimum cut is this segment, and deterministic baseline path load."
+        ),
+        "scale": "0-100 empirical percentile; larger means more critical on at least one component.",
+        "weights": "None. The maximum component percentile avoids arbitrary additive weights and prevents a low component from compensating for a high one.",
+        "components": list(score_components),
+        "top_10_overlap_with_access_loss_only": len(scored_top10 & access_loss_top10),
+        "top_10_overlap_with_single_route_dependency_only": len(scored_top10 & dependency_top10),
+        "top_10_overlap_with_newly_unreachable_only": len(scored_top10 & unreachable_top10),
+        "top_10_overlap_with_baseline_path_load_only": len(scored_top10 & path_load_top10),
+        "component_percentiles_are_within_this_study_only": True,
+    }
     penalty_top10 = {
         str(int(p)): [r["segment_key"] for r in sorted(rows, key=lambda x: (-x[f"access_loss_population_minutes_penalty_{int(p)}"], x["segment_key"]))[:10]]
         for p in PENALTIES_MIN
@@ -929,6 +1023,7 @@ def run_study(study_id: str, cfg: dict[str, str]):
             "population_weighted_failure_tolerance_share_pct": sum(r["population_weight"]*r["tested_failure_tolerance_share_pct"] for r in redundancy)/sum(r["population_weight"] for r in redundancy) if redundancy else None,
         },
         "edge_disjoint_redundancy": edge_redundancy_summary,
+        "redundancy_aware_criticality_score": criticality_score_summary,
         "sensitivity": {
             "unreachable_penalty_top_10_segment_keys": penalty_top10,
             "road_class_default_speed_factors": speed_sensitivity,
@@ -956,6 +1051,7 @@ def run_study(study_id: str, cfg: dict[str, str]):
         redundancy,
         edge_redundancy_rows,
         edge_redundancy_geojson,
+        edge_dependency_rows,
         cell_rows,
         {"type": "FeatureCollection", "name": f"{study_id}_critical_links", "features": features},
         redundancy_geojson,
@@ -972,6 +1068,7 @@ def main():
             redundancy,
             edge_redundancy_rows,
             edge_redundancy_geojson,
+            edge_dependency_rows,
             cells,
             geojson,
             redundancy_geojson,
@@ -984,6 +1081,9 @@ def main():
         pd.DataFrame(redundancy).to_csv(OUTPUT / f"{study_id}_population_redundancy.csv", index=False)
         pd.DataFrame(edge_redundancy_rows).to_csv(
             OUTPUT / f"{study_id}_population_edge_redundancy.csv", index=False
+        )
+        pd.DataFrame(edge_dependency_rows).to_csv(
+            OUTPUT / f"{study_id}_population_edge_dependency_by_link.csv", index=False
         )
         (OUTPUT / f"{study_id}_population_edge_redundancy.geojson").write_text(
             json.dumps(edge_redundancy_geojson, indent=2, ensure_ascii=False) + "\n",
