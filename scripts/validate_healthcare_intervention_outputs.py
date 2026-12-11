@@ -51,7 +51,10 @@ def validate_study(study_id: str) -> dict:
         assert benefits["population_weight_upgraded_from_one_to_two_or_more_routes"] <= (
             baseline_distribution["single_route_population_weight"] + 1e-6
         )
-        assert benefits["population_weighted_time_saved_person_minutes_comparable_reachable_origins"] >= -1e-6
+        assert (
+            benefits["population_weighted_time_saved_person_minutes_comparable_reachable_origins"]
+            >= -1e-6
+        )
         assert row["hypothetical"] is True
         assert row["feasibility_status"].startswith("Not assessed")
         assert row["screened_critical_links_tested"] > 0
@@ -93,8 +96,14 @@ def validate_study(study_id: str) -> dict:
             if filename.endswith("_intervention_priorities.geojson"):
                 assert geometry_type == "LineString"
                 assert feature["properties"]["hypothetical"] is True
-                if feature["properties"]["intervention_type"] == "hypothetical_bidirectional_connector":
-                    assert feature["properties"]["origin_node"] != feature["properties"]["anchor_node"]
+                if (
+                    feature["properties"]["intervention_type"]
+                    == "hypothetical_bidirectional_connector"
+                ):
+                    assert (
+                        feature["properties"]["origin_node"]
+                        != feature["properties"]["anchor_node"]
+                    )
             if filename.endswith("_modelled_alternative_routes.geojson"):
                 assert geometry_type == "LineString"
                 assert feature["properties"]["not_observed"] is True
