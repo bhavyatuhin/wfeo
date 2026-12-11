@@ -6,6 +6,7 @@ from shapely.geometry import LineString
 
 from app.api.routes import get_data_dir
 from app.network.disruption import (
+    access_is_routable,
     build_graph,
     compare_routes,
     oneway_direction,
@@ -26,6 +27,10 @@ def test_oneway_direction():
     assert oneway_direction("unexpected") == "unknown"
     assert oneway_direction(None, "roundabout") == "forward"
     assert oneway_direction("no", "roundabout") == "both"
+    assert oneway_direction(None, None, "motorway") == "forward"
+    assert oneway_direction(None, None, "motorway_link") == "forward"
+    assert oneway_direction("no", None, "motorway") == "both"
+    assert oneway_direction("yes", None, None, "no @ (wet)") == "unknown"
 
 
 def test_build_graph_respects_oneway_and_reverse_only():
@@ -356,3 +361,43 @@ def test_route_selects_alternative_path_after_closure():
     disrupted = route_result(closed, "a", "c")
     assert disrupted["status"] == "reachable"
     assert disrupted["distance_m"] == 30.0
+
+
+def test_motor_vehicle_access_tags_use_most_specific_value():
+    assert access_is_routable({"access": "private"}) is False
+    assert access_is_routable({"access": "private", "motor_vehicle": "yes"}) is True
+    assert access_is_routable({"access": "yes", "motorcar": "no"}) is False
+    assert access_is_routable({"access": "permissive"}) is True
+    assert access_is_routable({}) is True
+
+
+def test_build_graph_excludes_restricted_access_but_keeps_endpoint_identity_audit():
+    frame = gpd.GeoDataFrame(
+        [
+            {
+                "u": "a",
+                "v": "b",
+                "id": 10,
+                "oneway": "no",
+                "access": "private",
+                "highway": "service",
+                "geometry": LineString([(0, 0), (10, 0)]),
+            },
+            {
+                "u": "b",
+                "v": "c",
+                "id": 11,
+                "oneway": "yes",
+                "highway": "residential",
+                "geometry": LineString([(10, 0), (20, 0)]),
+            },
+        ],
+        crs="EPSG:32646",
+    )
+    graph, quality = build_graph(frame)
+    assert not graph.has_edge("a", "b")
+    assert graph.has_edge("b", "c")
+    assert "a" not in graph
+    assert quality["access_restricted_features"] == 1
+    assert quality["routable_road_features"] == 1
+    assert quality["unique_osm_node_ids"] == 3
