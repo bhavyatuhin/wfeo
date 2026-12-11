@@ -445,3 +445,26 @@ Across the archive, timezone and accumulation semantics remain unconfirmed. The 
 
 
 The vertical-control milestone now also includes `scripts/validate_survey_control_links.py`, which rejects absolute elevations without a verified benchmark in the same study area and an exact vertical-datum match. A separate transformation-record template is provided; no datum conversion is automated.
+
+
+## 2026-12-11 — Independent validation evidence audit
+
+The independent-source audit and evidence chronology are in docs/INDEPENDENT_VALIDATION_AUDIT.md.
+
+### Findings
+- **Savar:** Dhaka Tribune reported waterlogging-related vehicle disruption near the N5 / Mushroom Development Institute on 6 October 2023. The mapped point is a landmark proxy; the nearest OSM road centreline is a cartographic reference, not event GPS. ASF's local Sentinel-1 catalogue has 11 scenes intersecting the proxy, zero acquisitions on the reported local event date, and two same-geometry pre/post candidates (2–14 October and 5–17 October). No imagery has been downloaded or classified; no observed flood polygon or road depth exists.
+- **Bhayli:** the 1 July 2019 article reports recurring early-monsoon waterlogging in TP-3/TP-4, but does not give an event date, flooded road, depth or duration. The two GeoJSON points are representative RERA parcel anchors, not event GPS. Nearby road features are not confirmed flooded. A separate 5 August article mentions Bhayli among peripheral areas affected after 31 July rain, but its specific road-cutoff example is at Undera.
+- **Independent data:** official BBS, DGHS, LGED, RHD, Survey of India, Bharat Maps/Gram Manchitra, Census India, NIN-to-HFI, Vadodara district and NRSC source routes have been identified. None of the independent road/facility/boundary/population geometries has yet been acquired and matched to the project study circles.
+
+### Scientific interpretation
+The current accessibility and resilience outputs remain modelled analyses using WorldPop weights, OSM roads/facilities and indicative free-flow speeds. Edge-disjoint routes are topological redundancy, not necessarily hazard-independent routes. Intervention connectors remain hypothetical. No event-scale satellite flood classification or verified road-passability observation currently supports local hazard calibration.
+
+The new audit script generates data/processed/independent_validation_audit_v1/ JSON, CSV, GeoJSON and Markdown outputs, including SHA-256 provenance and checks that publication dates are not misrepresented as event dates. The evidence map contains only media-location point proxies, not candidate flooded roads.
+
+
+### Administrative population crosswalk update
+BBS 2022 U01 provides union geocodes/population totals for 12 Savar unions, but no project-circle crosswalk or union polygon join is complete. Census India 2011 PCA TV lists Bhayli (OG) Ward 26 under Vadodara Municipal Corporation (location code 24 486 03898 802596 0026, MDDS 519925); the workbook and compatible ward polygon have not been acquired. These are independent aggregate benchmark leads, not a validated comparison with the WorldPop 100 m grid.
+
+
+### Bhayli Sentinel-1 catalogue update
+The ASF archive query returned five Sentinel-1A IW GRD scenes intersecting the project boundary (2 July, 14 July, 26 July, 31 August, 12 September 2019), all on the same descending path/frame/polarisation. No acquisition occurred on 31 July, and the first later scene was 31 days afterwards. This is not a usable event-specific pre/post pair for the TP-3/TP-4 report, whose publication date is not an event date. No imagery has been classified.

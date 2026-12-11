@@ -1,0 +1,98 @@
+name: Independent event evidence validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/validation/**"
+      - "data/processed/savar/observed_flood_evidence/**"
+      - "data/processed/bhayli/observed_flood_evidence/**"
+      - "data/raw/savar/sentinel1_catalog_2023-10.json"
+      - "data/raw/bhayli/sentinel1_catalog_2019_context.json"
+      - "data/processed/savar/sentinel1_scene_pair_candidates_2023-10.json"
+      - "scripts/audit_independent_validation_evidence.py"
+      - "scripts/tests/test_independent_validation_evidence.py"
+      - ".github/workflows/independent-event-validation.yml"
+  pull_request:
+    paths:
+      - "data/validation/**"
+      - "data/processed/savar/observed_flood_evidence/**"
+      - "data/processed/bhayli/observed_flood_evidence/**"
+      - "data/raw/savar/sentinel1_catalog_2023-10.json"
+      - "data/raw/bhayli/sentinel1_catalog_2019_context.json"
+      - "data/processed/savar/sentinel1_scene_pair_candidates_2023-10.json"
+      - "scripts/audit_independent_validation_evidence.py"
+      - "scripts/tests/test_independent_validation_evidence.py"
+      - ".github/workflows/independent-event-validation.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: research-validation-artifacts
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: astral-sh/setup-uv@v5
+      - name: Install locked analysis dependencies
+        run: uv sync --project backend --locked
+      - name: Lint and test evidence audit
+        working-directory: backend
+        run: |
+          uv run ruff check ../scripts/audit_independent_validation_evidence.py ../scripts/tests/test_independent_validation_evidence.py
+          uv run pytest ../scripts/tests/test_independent_validation_evidence.py -q
+      - name: Generate evidence register and validation artifacts
+        working-directory: backend
+        run: uv run python ../scripts/audit_independent_validation_evidence.py
+      - name: Validate generated JSON, CSV and GeoJSON
+        working-directory: backend
+        run: |
+          uv run python - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+
+          root = Path("../data/processed/independent_validation_audit_v1")
+          audit = json.loads((root / "independent_validation_audit.json").read_text(encoding="utf-8"))
+          geo = json.loads((root / "event_evidence_context.geojson").read_text(encoding="utf-8"))
+          with (root / "event_evidence_register.csv").open(encoding="utf-8") as stream:
+              evidence = list(csv.DictReader(stream))
+          with (root / "independent_source_registry.csv").open(encoding="utf-8") as stream:
+              sources = list(csv.DictReader(stream))
+          assert set(audit["studies"]) == {"savar", "bhayli"}
+          assert audit["validation_checks"]["savar_reported_event_date_is_not_satellite_acquisition_date"]
+          assert audit["validation_checks"]["savar_satellite_classification_not_claimed"]
+          assert audit["validation_checks"]["bhayli_publication_date_not_event_date"]
+          assert audit["validation_checks"]["bhayli_candidate_roads_not_promoted_to_observed_flood"]
+          assert audit["validation_checks"]["bhayli_catalogue_not_classified"]
+          assert len(evidence) == 3
+          assert len(sources) >= 15
+          assert len(geo["features"]) == 4
+          assert all(feature["geometry"]["type"] == "Point" for feature in geo["features"])
+          assert all(feature["properties"]["study_id"] in {"savar", "bhayli"} for feature in geo["features"])
+          assert (root / "independent_validation_report.md").stat().st_size > 1000
+          print("Independent evidence audit outputs validated.")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: independent-event-validation-v1
+          path: data/processed/independent_validation_audit_v1/
+          if-no-files-found: error
+      - name: Commit reproducible audit outputs on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/independent_validation_audit_v1/
+          if git diff --cached --quiet; then
+            echo "Generated evidence audit outputs are already current."
+          else
+            git commit -m "Update independent event evidence validation outputs"
+            git push
+          fi

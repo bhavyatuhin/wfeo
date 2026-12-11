@@ -2441,3 +2441,18 @@ input.select {
 .intervention-route-classes { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin: .65rem 0; font-size: .75rem; color: var(--muted, #64748b); }
 .intervention-row details { margin-top: .5rem; }
 .intervention-row pre { max-width: 100%; overflow: auto; padding: .65rem; border-radius: 6px; background: var(--surface-muted, rgba(148,163,184,.1)); font-size: .72rem; }
+
+
+/* Independent observed-event evidence audit */
+.independent-evidence-panel { margin-top: 14px; }
+.independent-evidence-status { align-self: flex-start; border: 1px solid var(--line); border-radius: 999px; padding: 4px 8px; color: var(--text-faint); font: 10px var(--font-data); text-transform: uppercase; }
+.independent-evidence-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.independent-evidence-grid > div { min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-1); }
+.independent-evidence-grid small { display: block; color: var(--text-faint); font: 9px var(--font-data); letter-spacing: .04em; }
+.independent-evidence-grid strong { display: block; margin-top: 5px; color: var(--text); font-size: 12px; line-height: 1.35; text-transform: capitalize; overflow-wrap: anywhere; }
+.independent-evidence-facts { margin: 9px 0; padding-left: 18px; color: var(--text-dim); font-size: 11px; line-height: 1.6; }
+.independent-evidence-links { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 10px 0 5px; font-size: 11px; }
+.independent-evidence-links a { color: var(--signal); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 680px) {
+  .independent-evidence-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

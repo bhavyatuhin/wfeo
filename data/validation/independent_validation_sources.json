@@ -1,0 +1,529 @@
+{
+  "schema_version": 1,
+  "registry_generated_utc": "2026-12-11",
+  "interpretation": "Source discovery and availability register for independent validation. A portal being public or a source being official does not mean a local extract was acquired, spatially matched, complete, or validated. Statuses describe what was verified during this audit.",
+  "evidence_classes": [
+    "observed_field",
+    "agency_record",
+    "satellite_classified",
+    "media_reported",
+    "catalogue_metadata",
+    "context",
+    "modelled_population",
+    "osm_mapped",
+    "model_derived",
+    "hypothetical"
+  ],
+  "sources": [
+    {
+      "source_id": "osm_savar_bhayli_roads_facilities",
+      "name": "OpenStreetMap roads and healthcare features",
+      "provider": "OpenStreetMap contributors",
+      "url": "https://www.openstreetmap.org/copyright",
+      "geography": [
+        "Savar",
+        "Bhayli"
+      ],
+      "data_type": [
+        "road_geometry",
+        "healthcare_poi"
+      ],
+      "status": "acquired_model_input",
+      "independent_of_current_model": false,
+      "spatial_detail": "Feature-level OSM geometries and tags in committed 2 km buffered extracts.",
+      "validation_use": "Baseline model input and source of mapped candidate facilities/roads.",
+      "limitations": [
+        "Crowdsourced completeness and positional quality vary.",
+        "No official road passability, condition or closure status.",
+        "Mapped healthcare features are not a verified facility census or capacity inventory.",
+        "OSM extract timestamp and tags must be retained; no event observations are inferred."
+      ]
+    },
+    {
+      "source_id": "worldpop_global2_r2025a",
+      "name": "WorldPop Global2 R2025A constrained population, 100 m",
+      "provider": "WorldPop",
+      "url": "https://www.worldpop.org/",
+      "geography": [
+        "Savar",
+        "Bhayli"
+      ],
+      "data_type": [
+        "population_raster"
+      ],
+      "status": "acquired_model_input",
+      "independent_of_current_model": false,
+      "spatial_detail": "100 m gridded modelled population weights.",
+      "validation_use": "Demand weights in baseline access and resilience analysis; not independent census validation.",
+      "limitations": [
+        "Modelled estimates, not verified census counts or household locations.",
+        "Administrative aggregate comparison requires matching boundaries and compatible reference years."
+      ]
+    },
+    {
+      "source_id": "asf_sentinel1_savar_2023",
+      "name": "ASF Sentinel-1 GRD catalogue for Savar October 2023",
+      "provider": "NASA Alaska Satellite Facility DAAC",
+      "url": "https://api.daac.asf.alaska.edu/services/search/param",
+      "geography": [
+        "Savar"
+      ],
+      "data_type": [
+        "satellite_catalogue_metadata"
+      ],
+      "status": "catalogue_acquired_imagery_not_downloaded",
+      "independent_of_current_model": true,
+      "spatial_detail": "11 unique Sentinel-1 IW GRD catalogue records intersect the reported N5 landmark proxy; 0 acquisitions on the reported local event date; 2 same-platform/orbit/path/frame/beam/polarisation pre/post candidates.",
+      "validation_use": "Scene availability screening only. The nearest post-event acquisitions are 8 and 11 days after 6 October 2023.",
+      "limitations": [
+        "No SAR imagery downloaded, processed or classified.",
+        "Footprint coverage does not establish local water detection.",
+        "Post-event acquisitions may miss transient waterlogging; urban layover, shadow, vegetation and smooth surfaces complicate interpretation."
+      ]
+    },
+    {
+      "source_id": "unosat_bangladesh_2023_aug",
+      "name": "UNOSAT Sentinel-1 Flood AI Monitoring Dashboard Bangladesh, 7 August 2023",
+      "provider": "UNITAR-UNOSAT",
+      "url": "https://unosat.org/products/3655",
+      "geography": [
+        "Bangladesh"
+      ],
+      "data_type": [
+        "satellite_derived_surface_water"
+      ],
+      "status": "product_verified_not_event_matched_or_acquired",
+      "independent_of_current_model": true,
+      "spatial_detail": "National dashboard/product for an August 2023 flood event.",
+      "validation_use": "Potential broader seasonal context only; not the 6 October 2023 Savar event.",
+      "limitations": [
+        "Different event date; cannot validate October N5 disruption.",
+        "UNOSAT warns preliminary AI-derived water detections are not field validated and may underestimate urban/vegetated water."
+      ]
+    },
+    {
+      "source_id": "opera_bangladesh_2024_aug",
+      "name": "NASA OPERA DSWx-S1 Bangladesh floods August 2024 prototype",
+      "provider": "NASA/JPL OPERA",
+      "url": "https://gis.earthdata.nasa.gov/portal/home/item.html?id=feb8ab36293f4bcfa20ca61e54fa1298",
+      "geography": [
+        "Bangladesh"
+      ],
+      "data_type": [
+        "satellite_derived_surface_water"
+      ],
+      "status": "product_verified_not_event_matched_or_acquired",
+      "independent_of_current_model": true,
+      "spatial_detail": "Prototype scenes dated 5 May, 9 August and 21 August 2024.",
+      "validation_use": "Potential product-method reference only; not the 2023 Savar event.",
+      "limitations": [
+        "Different year and event.",
+        "Provider describes results as preliminary and unvalidated.",
+        "Broad open-water mapping is not proof of narrow urban road flooding or passability."
+      ]
+    },
+    {
+      "source_id": "bbs_population_census_2022",
+      "name": "Bangladesh Population and Housing Census 2022 — community/union series",
+      "provider": "Bangladesh Bureau of Statistics",
+      "url": "https://pcs.icms.gov.bd/",
+      "geography": [
+        "Savar",
+        "Bangladesh"
+      ],
+      "data_type": [
+        "census_population",
+        "administrative_aggregates"
+      ],
+      "status": "official_portal_verified_not_downloaded",
+      "independent_of_current_model": true,
+      "spatial_detail": "BBS official page lists Union Statistics (2025) and Community Series. The U01 Dhaka-division table mirror exposes BBS geocodes and population totals for 12 Savar unions; municipality/ward units may be separate. No official Excel/PDF or local boundary layer was archived in this audit.",
+      "validation_use": "Potential independent administrative aggregate benchmark after matching the BBS 2022 geocodes to compatible union/ward polygons. It cannot directly validate a project-defined circular study area.",
+      "limitations": [
+        "No official BBS table file was downloaded in this audit; a structured Wikimedia Commons mirror of the U01 table was reviewed.",
+        "The union table has administrative units, not 100 m population cells.",
+        "The Savar project boundary may lie within Savar Paurashava or cross multiple administrative units; no boundary overlay has been done.",
+        "Census reference year 2022 differs from the WorldPop R2025A model."
+      ]
+    },
+    {
+      "source_id": "dghs_facility_registry_bangladesh",
+      "name": "DGHS Facility Registry",
+      "provider": "Bangladesh Ministry of Health and Family Welfare / DGHS",
+      "url": "https://hris.mohfw.gov.bd/public/facility-registry/",
+      "geography": [
+        "Savar",
+        "Bangladesh"
+      ],
+      "data_type": [
+        "health_facility_register"
+      ],
+      "status": "official_public_registry_and_excel_export_verified_not_extracted",
+      "independent_of_current_model": true,
+      "spatial_detail": "The public organization-list report exposes filters for facility ID, type, ownership, function, level, division, district, city corporation, upazila, paurashava, union and ward. The displayed columns include ID, name, code, agency, type, ownership, administrative area and active status. The DGHS user manual documents an Export (Excel) function. No latitude/longitude fields are visible in the displayed table.",
+      "validation_use": "A filtered Savar extract can independently cross-check facility names, IDs, types, ownership, administrative location and active flag against OSM. Exported Excel can be archived with date/hash; separate geocoding or coordinates are needed for spatial matching.",
+      "limitations": [
+        "No Savar-filtered Excel extract has been downloaded or archived.",
+        "No point coordinates are visible in the inspected public table; facility names/administrative codes alone do not establish precise entrance locations.",
+        "Registry completeness and current operational status need independent confirmation; active flag is not a capacity or service-quality measure."
+      ]
+    },
+    {
+      "source_id": "lged_gis_savar",
+      "name": "LGED public GIS portal — Savar road and health layers",
+      "provider": "Local Government Engineering Department, Bangladesh",
+      "url": "https://gis.lged.gov.bd/Map/Public/published-map",
+      "geography": [
+        "Savar"
+      ],
+      "data_type": [
+        "official_road_network",
+        "health_centres",
+        "community_clinics",
+        "administrative_layers"
+      ],
+      "status": "public_map_verified_vector_export_not_available_in_user_guide",
+      "independent_of_current_model": true,
+      "spatial_detail": "Public map offers SAVAR upazila selection and layers for LGED Road Network, National Road Network, Health Center and Community Clinic.",
+      "validation_use": "High-value independent visual/attribute cross-check for rural roads and public health facilities in Savar.",
+      "limitations": [
+        "LGED user guide states shapefile download is not supported; map layout export is available.",
+        "Coverage/geometry currency and exact feature-level export need confirmation.",
+        "LGED rural road coverage does not replace RHD or urban municipal road inventories."
+      ]
+    },
+    {
+      "source_id": "rhd_bangladesh_road_network",
+      "name": "Roads and Highways Department online road network and digital mapping",
+      "provider": "Roads and Highways Department / Road Transport and Highways Division, Bangladesh",
+      "url": "https://eservices.rthd.gov.bd/live_rhd_road_distance.php",
+      "geography": [
+        "Savar",
+        "Bangladesh"
+      ],
+      "data_type": [
+        "national_regional_zilla_roads",
+        "road_attributes"
+      ],
+      "status": "official_interactive_tool_verified_vector_export_not_confirmed",
+      "independent_of_current_model": true,
+      "spatial_detail": "Official interactive road network covers national, regional and zilla roads with road classification, condition and maintenance information.",
+      "validation_use": "Potential independent check for major-road geometry/classification and road asset metadata.",
+      "limitations": [
+        "No local vector export or dated geometry snapshot acquired.",
+        "RHD's legacy road map documentation describes GPS survey dates 1994–2004; current online system may differ and must be versioned."
+      ]
+    },
+    {
+      "source_id": "survey_of_india_gujarat_village_boundaries",
+      "name": "Survey of India Village Boundary Database — Gujarat vector data",
+      "provider": "Survey of India",
+      "url": "https://surveyofindia.gov.in/documents/GUJARAT.zip",
+      "geography": [
+        "Bhayli",
+        "Gujarat"
+      ],
+      "data_type": [
+        "official_village_boundaries"
+      ],
+      "status": "official_download_link_verified_not_acquired",
+      "independent_of_current_model": true,
+      "spatial_detail": "Official Gujarat village-boundary vector download is listed by Survey of India.",
+      "validation_use": "Potential independent Gujarat boundary reference only after checking whether its village coverage represents Bhayli (OG) Ward 26; the 2011 PCA identifies Bhayli as a municipal outgrowth ward, so a village polygon must not be assumed to match.",
+      "limitations": [
+        "Archive not downloaded or inspected.",
+        "The project-defined circle may cross or differ from revenue-village and TP scheme boundaries.",
+        "Licence/redistribution and coordinate metadata need review before committing data.",
+        "Census 2011 lists Bhayli as an urban outgrowth ward of Vadodara Municipal Corporation; Survey of India village boundaries may not represent this ward or TP scheme areas."
+      ]
+    },
+    {
+      "source_id": "bharatmaps_gujarat_transport",
+      "name": "Bharat Maps / Gujarat State GIS transport layers",
+      "provider": "National Informatics Centre / Government of Gujarat",
+      "url": "https://stategisportal.nic.in/stategisportal/Home/State/24",
+      "geography": [
+        "Bhayli",
+        "Gujarat"
+      ],
+      "data_type": [
+        "official_transport_layers",
+        "administrative_boundaries",
+        "settlements"
+      ],
+      "status": "official_map_service_verified_not_acquired",
+      "independent_of_current_model": true,
+      "spatial_detail": "Bharat Maps describes 1:50,000 reference layers including transport, roads, railways, administrative boundaries and settlements.",
+      "validation_use": "Potential independent road and administrative reference for Bhayli.",
+      "limitations": [
+        "No study-area feature export or dated snapshot acquired.",
+        "1:50,000 scale is not suitable for validating every local street or entrance."
+      ]
+    },
+    {
+      "source_id": "grammanchitra_gujarat_roads",
+      "name": "Gram Manchitra Gujarat ArcGIS road service",
+      "provider": "Government of India / NICAI",
+      "url": "https://www.grammanchitragis.nic.in/grammanchitra/rest/services/NICAI/Gujarat/MapServer/layers",
+      "geography": [
+        "Bhayli",
+        "Gujarat"
+      ],
+      "data_type": [
+        "road_geometry"
+      ],
+      "status": "public_queryable_service_discovery_only_not_queried",
+      "independent_of_current_model": true,
+      "spatial_detail": "Published ArcGIS MapServer layer metadata identifies a Transportation group with a Road sublayer and supports JSON/GeoJSON query formats.",
+      "validation_use": "Potential high-value feature-level independent road geometry comparison after layer ID, coverage, metadata and licence are checked.",
+      "limitations": [
+        "No feature query or geometry acquired in this audit.",
+        "Need inspect scale, positional accuracy, date, schema, completeness and access conditions before comparison."
+      ]
+    },
+    {
+      "source_id": "census_india_vadodara_2011",
+      "name": "Census of India 2011 Primary Census Abstract — Vadodara district village/town/ward tables",
+      "provider": "Office of the Registrar General & Census Commissioner, India",
+      "url": "https://censusindia.gov.in/nada/index.php/catalog/6677",
+      "geography": [
+        "Bhayli",
+        "Vadodara",
+        "Gujarat"
+      ],
+      "data_type": [
+        "census_population",
+        "administrative_aggregates"
+      ],
+      "status": "official_catalogue_verified_not_downloaded",
+      "independent_of_current_model": true,
+      "spatial_detail": "Official PCA TV catalog covers district, sub-district, village, town and ward. The catalog lists Bhayli (OG) Ward No. 0026 under Vadodara (M Corp.), BBS/ORGI location code 24 486 03898 802596 0026 and rural MDDS code 519925; the PCA workbook is downloadable but was not extracted.",
+      "validation_use": "Potential independent 2011 population benchmark for the complete Bhayli (OG) Ward 26 unit after obtaining its compatible ward polygon. It is not the same geography as TP-3/TP-4 or the project circle.",
+      "limitations": [
+        "The 2011 PCA spreadsheet was not downloaded or extracted; no population value is reported here.",
+        "Bhayli (OG) Ward 26 is an urban outgrowth/municipal ward, not necessarily equivalent to the project study circle or TP-3/TP-4 planning-scheme boundaries.",
+        "2011 is older than the WorldPop R2025A model and subsequent urban development.",
+        "No ward polygon or spatial crosswalk has been acquired."
+      ]
+    },
+    {
+      "source_id": "nin_hfi_india",
+      "name": "National Identification Number to Health Facility of India (NIN-TO-HFI)",
+      "provider": "Ministry of Health and Family Welfare / National Health Mission",
+      "url": "https://nin.nhp.gov.in/index.php",
+      "geography": [
+        "Bhayli",
+        "India"
+      ],
+      "data_type": [
+        "health_facility_registry"
+      ],
+      "status": "official_registry_documentation_verified_not_extracted",
+      "independent_of_current_model": true,
+      "spatial_detail": "Official documentation describes a national unique facility ID linked to state, district, taluka and village codes; REST API is documented.",
+      "validation_use": "Potential facility identity and administrative classification check for India.",
+      "limitations": [
+        "No Bhayli/Vadodara extract or coordinates acquired.",
+        "Documentation states GIS reporting was not available in the described system; administrative codes are not precise point geometry."
+      ]
+    },
+    {
+      "source_id": "vadodara_district_hospital_directory",
+      "name": "Vadodara district official hospital directory",
+      "provider": "District Administration, Vadodara, Government of Gujarat",
+      "url": "https://vadodara.nic.in/public-utility-category/hospitals/",
+      "geography": [
+        "Bhayli",
+        "Vadodara"
+      ],
+      "data_type": [
+        "health_facility_directory"
+      ],
+      "status": "official_directory_verified_not_extracted",
+      "independent_of_current_model": true,
+      "spatial_detail": "District website lists a small set of hospitals with names and some addresses; directory is city/district-level.",
+      "validation_use": "Potential positive-control check for named major hospitals; not a complete local inventory.",
+      "limitations": [
+        "Only a small subset is listed and many are city-centre facilities.",
+        "No complete coordinates, opening status, service capacity or Bhayli-specific inventory."
+      ]
+    },
+    {
+      "source_id": "nrsc_flood_affected_atlas_1998_2022",
+      "name": "NRSC/ISRO Flood Affected Area Atlas of India, 1998–2022",
+      "provider": "National Remote Sensing Centre / ISRO / NDMA",
+      "url": "https://www.nrsc.gov.in/nrscnew/assets/pdf/DMSP/Releasefloodaffectedareaatlas_sba_2023.pdf",
+      "geography": [
+        "Bhayli",
+        "Gujarat",
+        "India"
+      ],
+      "data_type": [
+        "satellite_derived_historical_flood_maps"
+      ],
+      "status": "official_product_verified_digital_layers_not_acquired",
+      "independent_of_current_model": true,
+      "spatial_detail": "Cumulative major flood/cyclone inundation mapped from multi-date satellite imagery acquired 1998–2022; state/district statistics and maps; digital maps stated to be hosted on NDEM.",
+      "validation_use": "Potential regional historical flood context for Gujarat; only usable locally after the actual spatial layer and source event dates are obtained.",
+      "limitations": [
+        "Cumulative multi-date product, not a single event map.",
+        "Satellite coverage/overpass availability controls estimated extent; flash floods may be missed.",
+        "Permanent water and several land classes are excluded; actual extent may be larger."
+      ]
+    },
+    {
+      "source_id": "nrsc_bhuvan_flood_hazard_1998_2019",
+      "name": "NRSC/Bhuvan Flood Hazard Zones, historical 1998–2019",
+      "provider": "National Remote Sensing Centre / ISRO",
+      "url": "https://bhuvan-app1.nrsc.gov.in/disaster/usrtasks/flood_hz/flood_hz.php",
+      "geography": [
+        "Bhayli",
+        "Gujarat",
+        "India"
+      ],
+      "data_type": [
+        "historical_flood_hazard_frequency"
+      ],
+      "status": "official_portal_verified_not_acquired",
+      "independent_of_current_model": true,
+      "spatial_detail": "Maximum inundation layers across available years 1998–2019 integrated for flood-frequency/hazard zonation; Gujarat state map available.",
+      "validation_use": "Potential regional hazard-frequency context, not event-specific road validation.",
+      "limitations": [
+        "Availability depends on satellite data and swath; peak flood may not be observed.",
+        "Flash and minor floods may not be captured.",
+        "A cumulative hazard zone is not evidence that a particular road flooded in 2019."
+      ]
+    },
+    {
+      "source_id": "vadodara_2019_city_waterlogging_map",
+      "name": "Vadodara post-31 July 2019 waterlogging and flooding map annexure",
+      "provider": "Vadodara citizen/advocacy report reproduced by Counterview",
+      "url": "https://counterviewfiles.wordpress.com/wp-content/uploads/2019/09/annexure-b-waterlogging-and-flooding-in-vadodara-post-31-july-2019.pdf",
+      "geography": [
+        "Vadodara"
+      ],
+      "data_type": [
+        "photo_survey_and_google_earth_derived_waterlogging_context"
+      ],
+      "status": "document_discovered_not_spatially_digitised",
+      "independent_of_current_model": true,
+      "spatial_detail": "City-level map and labeled photographs; source says mapped areas were based on photographic survey/ground-truthing and Google Earth.",
+      "validation_use": "Secondary contextual evidence for Vadodara 2019 only after geographic inspection; no road segment digitized.",
+      "limitations": [
+        "Authors state map does not accurately represent all waterlogged/flooded areas.",
+        "Mapped labels shown in the annexure are not evidence of TP-3/TP-4 inundation.",
+        "Not an authoritative agency dataset and not a calibrated satellite classification."
+      ]
+    },
+    {
+      "source_id": "vadodara_2019_tp3_tp4_report",
+      "name": "TOI report on recurring waterlogging in Vasna-Bhayli TP-3 and TP-4",
+      "provider": "Times of India, Vadodara",
+      "url": "https://timesofindia.indiatimes.com/city/vadodara/after-downpours-deluge-of-woes-in-developing-areas/articleshow/70015980.cms",
+      "geography": [
+        "Bhayli",
+        "Vadodara"
+      ],
+      "data_type": [
+        "media_reported_area_level_waterlogging"
+      ],
+      "status": "media_source_reviewed_not_field_verified",
+      "independent_of_current_model": true,
+      "spatial_detail": "Published 1 July 2019; identifies recurring waterlogging in Vasna-Bhayli TP-3/TP-4 but no discrete event date, road name, exact point, depth or duration.",
+      "validation_use": "Chronology/context only; not a road-level flood observation.",
+      "limitations": [
+        "Publication date is not event date.",
+        "Current GeoJSON coordinates are representative RERA parcel anchors, not event GPS.",
+        "Nearby OSM roads remain candidates only."
+      ]
+    },
+    {
+      "source_id": "vadodara_2019_july31_report",
+      "name": "TOI report on heavy-rain impacts in Vadodara peripheral areas",
+      "provider": "Times of India, Vadodara",
+      "url": "https://timesofindia.indiatimes.com/city/vadodara/fast-growing-areas-sink-faster-thanks-to-poor-infra/articleshow/70527443.cms",
+      "geography": [
+        "Bhayli",
+        "Vadodara"
+      ],
+      "data_type": [
+        "media_reported_regional_rainfall_and_waterlogging_context"
+      ],
+      "status": "media_source_reviewed_not_spatially_matched",
+      "independent_of_current_model": true,
+      "spatial_detail": "Published 5 August 2019; reports heavy rain on 31 July and lists Bhayli among affected peripheral areas, but the explicit road cutoff described is at Undera, not a TP-3/TP-4 road.",
+      "validation_use": "Regional event chronology only; do not map as a Bhayli road closure.",
+      "limitations": [
+        "No Bhayli road geometry, coordinates, depth or closure time in this report.",
+        "The Undera closure must not be transferred to Bhayli."
+      ]
+    },
+    {
+      "source_id": "unosat_bgd_2024_aug",
+      "name": "UNOSAT Sentinel-1 Flood AI Monitoring Dashboard Bangladesh, 27 August 2024",
+      "provider": "UNITAR-UNOSAT",
+      "url": "https://unosat.org/products/3929",
+      "geography": [
+        "Bangladesh"
+      ],
+      "data_type": [
+        "satellite_derived_surface_water"
+      ],
+      "status": "product_verified_not_event_matched_or_acquired",
+      "independent_of_current_model": true,
+      "spatial_detail": "Bangladesh product for an August 2024 flood event.",
+      "validation_use": "Different event; not a substitute for Savar October 2023 evidence.",
+      "limitations": [
+        "Different year/event; preliminary AI-based product; urban SAR omissions possible."
+      ]
+    },
+    {
+      "source_id": "asf_sentinel1_bhayli_2019",
+      "name": "ASF Sentinel-1 GRD catalogue for Bhayli 2019 report contexts",
+      "provider": "NASA Alaska Satellite Facility DAAC",
+      "url": "https://api.daac.asf.alaska.edu/services/search/param",
+      "geography": [
+        "Bhayli"
+      ],
+      "data_type": [
+        "satellite_catalogue_metadata"
+      ],
+      "status": "catalogue_acquired_imagery_not_downloaded",
+      "independent_of_current_model": true,
+      "spatial_detail": "Five unique Sentinel-1A IW GRD scenes intersect the project boundary in two report-context windows: 2 and 14 July 2019 (early-monsoon publication context), then 26 July, 31 August and 12 September (regional 31 July rainfall context). All five share descending path 34/frame 518/VV+VH; zero acquisitions on 31 July. The first later acquisition is 31 days after the regional rainfall date. Compact catalogue metadata snapshot is committed at data/raw/bhayli/sentinel1_catalog_2019_context.json.",
+      "validation_use": "Archive availability screening only. The TP-3/TP-4 article has no discrete event date; the 31 July date is regional context, not a confirmed local road event. The first later scene is 31 days after that regional date, too late to assume transient waterlogging was present.",
+      "limitations": [
+        "No Sentinel-1 imagery was downloaded, calibrated, terrain-corrected or classified.",
+        "The 1 July 2019 TP-3/TP-4 article date is a publication date, not an event date.",
+        "The 31 July 2019 date is a regional rainfall date; the article's explicit road cutoff is at Undera, not TP-3/TP-4.",
+        "No scene was acquired on 31 July; the first later acquisition in the search window is 31 August, 31 days later.",
+        "Catalogue footprint intersection does not prove local floodwater or road passability."
+      ]
+    },
+    {
+      "source_id": "bbs_census_2022_u01_dhaka_mirror",
+      "name": "BBS Population and Housing Census 2022 — U01 Dhaka Division union households and population by age group",
+      "provider": "Bangladesh Bureau of Statistics (source table); structured table mirror on Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/Data:Bangladesh_Population_and_Housing_Census_2022/U01_Union_households_and_population_by_age_group/Dhaka_Division.tab",
+      "geography": [
+        "Savar",
+        "Dhaka Division",
+        "Bangladesh"
+      ],
+      "data_type": [
+        "census_population",
+        "administrative_geocodes"
+      ],
+      "status": "structured_mirror_reviewed_not_archived_locally",
+      "independent_of_current_model": true,
+      "spatial_detail": "U01 records include BBS geocodes and population totals for 12 Savar unions. The displayed table does not itself provide polygon geometry; Savar Paurashava and ward units need separate extraction.",
+      "validation_use": "Potential independent population benchmark for the 12 rural unions after joining the exact BBS geocodes to compatible boundaries; not a direct benchmark for the project circle.",
+      "limitations": [
+        "The table is a structured mirror of BBS source data, not the original official BBS workbook.",
+        "No CSV/table extract is archived in the repository yet.",
+        "Union totals cannot be allocated to the project boundary without official compatible polygons and an explicit area/population crosswalk.",
+        "The project study circle may not coincide with any single union."
+      ]
+    }
+  ]
+}
