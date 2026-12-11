@@ -85,13 +85,14 @@ jobs:
                       -row["population_newly_unreachable"],
                       -row["single_route_origin_baseline_path_load_population"],
                       -row["access_loss_population_minutes_penalty_60"],
+                      -row["population_weighted_baseline_travel_time_min_on_link_path"],
                       -row["baseline_path_load_population"],
                       row["segment_key"],
                   ),
               )
               score = study["redundancy_aware_criticality_score"]
               assert score["weights"].startswith("None.")
-              assert len(score["components"]) == 4
+              assert len(score["components"]) == 5
               for row in study["critical_links"]:
                   assert math.isfinite(row["access_loss_population_minutes_penalty_60"])
                   assert row["access_loss_population_minutes_penalty_60"] >= 0
