@@ -1,0 +1,174 @@
+{
+  "type": "FeatureCollection",
+  "name": "population_nodes_with_low_tested_failure_tolerance",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.1349188,
+          22.288863099999997
+        ]
+      },
+      "properties": {
+        "node_id": "8527105018",
+        "population_weight": 76.14140519870205,
+        "tested_candidate_disruptions": 120,
+        "candidate_failures_causing_unreachable": 6,
+        "candidate_failures_causing_over_5min_detour": 0,
+        "tested_failure_tolerance_share_pct": 95.0,
+        "interpretation": "Share of tested high-demand link failures that did not disconnect demand or add over five minutes; not a complete edge-disjoint-path count.",
+        "longitude": 73.1349188,
+        "latitude": 22.288863099999997
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.1339487,
+          22.292977799999996
+        ]
+      },
+      "properties": {
+        "node_id": "12093286004",
+        "population_weight": 83.34084154045618,
+        "tested_candidate_disruptions": 120,
+        "candidate_failures_causing_unreachable": 3,
+        "candidate_failures_causing_over_5min_detour": 0,
+        "tested_failure_tolerance_share_pct": 97.5,
+        "interpretation": "Share of tested high-demand link failures that did not disconnect demand or add over five minutes; not a complete edge-disjoint-path count.",
+        "longitude": 73.1339487,
+        "latitude": 22.292977799999996
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.1347815,
+          22.289746599999997
+        ]
+      },
+      "properties": {
+        "node_id": "8527095115",
+        "population_weight": 75.51542151246875,
+        "tested_candidate_disruptions": 120,
+        "candidate_failures_causing_unreachable": 3,
+        "candidate_failures_causing_over_5min_detour": 0,
+        "tested_failure_tolerance_share_pct": 97.5,
+        "interpretation": "Share of tested high-demand link failures that did not disconnect demand or add over five minutes; not a complete edge-disjoint-path count.",
+        "longitude": 73.1347815,
+        "latitude": 22.289746599999997
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.1263903,
+          22.282917799999993
+        ]
+      },
+      "properties": {
+        "node_id": "6956336138",
+        "population_weight": 69.40396151768135,
+        "tested_candidate_disruptions": 120,
+        "candidate_failures_causing_unreachable": 3,
+        "candidate_failures_causing_over_5min_detour": 0,
+        "tested_failure_tolerance_share_pct": 97.5,
+        "interpretation": "Share of tested high-demand link failures that did not disconnect demand or add over five minutes; not a complete edge-disjoint-path count.",
+        "longitude": 73.1263903,
+        "latitude": 22.282917799999993
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.128939,
+          22.293316699999995
+        ]
+      },
+      "properties": {
+        "node_id": "12088983478",
+        "population_weight": 67.83262414581488,
+        "tested_candidate_disruptions": 120,
+        "candidate_failures_causing_unreachable": 3,
+        "candidate_failures_causing_over_5min_detour": 0,
+        "tested_failure_tolerance_share_pct": 97.5,
+        "interpretation": "Share of tested high-demand link failures that did not disconnect demand or add over five minutes; not a complete edge-disjoint-path count.",
+        "longitude": 73.128939,
+        "latitude": 22.293316699999995
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.1340477,
+          22.292977400000005
+        ]
+      },
+      "properties": {
+        "node_id": "12093286009",
+        "population_weight": 85.4611240224827,
+        "tested_candidate_disruptions": 120,
+        "candidate_failures_causing_unreachable": 1,
+        "candidate_failures_causing_over_5min_detour": 0,
+        "tested_failure_tolerance_share_pct": 99.16666666666667,
+        "interpretation": "Share of tested high-demand link failures that did not disconnect demand or add over five minutes; not a complete edge-disjoint-path count.",
+        "longitude": 73.1340477,
+        "latitude": 22.292977400000005
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.1346479,
+          22.290486199999997
+        ]
+      },
+      "properties": {
+        "node_id": "8527105016",
+        "population_weight": 75.77792732143038,
+        "tested_candidate_disruptions": 120,
+        "candidate_failures_causing_unreachable": 1,
+        "candidate_failures_causing_over_5min_detour": 0,
+        "tested_failure_tolerance_share_pct": 99.16666666666667,
+        "interpretation": "Share of tested high-demand link failures that did not disconnect demand or add over five minutes; not a complete edge-disjoint-path count.",
+        "longitude": 73.1346479,
+        "latitude": 22.290486199999997
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          73.1305516,
+          22.289902
+        ]
+      },
+      "properties": {
+        "node_id": "6956336114",
+        "population_weight": 63.21777002146661,
+        "tested_candidate_disruptions": 120,
+        "candidate_failures_causing_unreachable": 1,
+        "candidate_failures_causing_over_5min_detour": 0,
+        "tested_failure_tolerance_share_pct": 99.16666666666667,
+        "interpretation": "Share of tested high-demand link failures that did not disconnect demand or add over five minutes; not a complete edge-disjoint-path count.",
+        "longitude": 73.1305516,
+        "latitude": 22.289902
+      }
+    }
+  ]
+}
