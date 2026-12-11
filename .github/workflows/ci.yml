@@ -34,7 +34,7 @@ jobs:
           assert set(report["studies"]) == {"savar", "bhayli"}
           for study in report["studies"].values():
               assert study["graph"]["unique_osm_node_ids"] == study["inventory"]["graph_endpoint_node_count"]
-              assert study["graph"]["routable_road_features"] + study["graph"]["unknown_direction_features"] + study["graph"]["skipped_road_features"] == study["graph"]["road_features"]
+              assert study["graph"]["routable_road_features"] + study["graph"]["unknown_direction_features"] + study["graph"]["access_restricted_features"] + study["graph"]["skipped_road_features"] == study["graph"]["road_features"]
               assert study["graph"]["oneway_segment_counts"]["unknown"] == study["graph"]["unknown_direction_features"]
               assert study["graph"]["nodes_spread_over_1m"] == 0
               assert study["graph"]["invalid_geometry_features"] == 0
