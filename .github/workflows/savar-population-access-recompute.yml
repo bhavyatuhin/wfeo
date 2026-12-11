@@ -78,7 +78,7 @@ jobs:
           graph = metrics["road_graph"]
           assert metrics["analysis_revision"] == 6
           assert manifest["analysis_revision"] == 6
-          assert graph["unique_osm_node_ids"] == inventory["graph_endpoint_node_count"]
+          assert graph["unique_osm_node_ids"] == inventory["road_node_coordinate_audit"]["unique_graph_nodes"]
           assert graph["nodes_spread_over_1m"] == 0
           assert graph["oneway_segment_counts"]["unknown"] == graph["unknown_direction_features"]
           assert graph["routable_road_features"] + graph["unknown_direction_features"] + graph["access_restricted_features"] + graph["skipped_road_features"] == graph["road_features"]
