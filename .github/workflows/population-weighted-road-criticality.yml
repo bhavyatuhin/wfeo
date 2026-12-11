@@ -98,6 +98,15 @@ jobs:
               redundancy_geo = json.loads((root / f"{study_id}_population_redundancy.geojson").read_text(encoding="utf-8"))
               assert redundancy_geo["type"] == "FeatureCollection"
               assert len(redundancy_geo["features"]) <= 200
+              edge_redundancy = study["edge_disjoint_redundancy"]
+              assert edge_redundancy["population_origins_tested"] > 0
+              edge_geo = json.loads((root / f"{study_id}_population_edge_redundancy.geojson").read_text(encoding="utf-8"))
+              assert edge_geo["type"] == "FeatureCollection"
+              for feature in edge_geo["features"]:
+                  assert feature["geometry"]["type"] == "Point"
+                  assert feature["properties"]["route_redundancy_status"] == "single_edge_disjoint_route"
+              with (root / f"{study_id}_population_edge_redundancy.csv").open(encoding="utf-8") as stream:
+                  assert len(list(csv.DictReader(stream))) == edge_redundancy["population_origins_tested"]
               for feature in redundancy_geo["features"]:
                   assert feature["geometry"]["type"] == "Point"
                   assert feature["properties"]["tested_failure_tolerance_share_pct"] < 100
