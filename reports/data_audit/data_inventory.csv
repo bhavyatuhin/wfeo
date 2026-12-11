@@ -427,6 +427,7 @@ data/templates/dghs_facility_export_template.csv,other,.csv,False,,,105,e5ddb4f0
 data/templates/drainage_asset_register_template.csv,other,.csv,False,,,795,1522fa4eb15b54998a94d76714c3f71be34208e1a7cebe3fcdd2b4362803ded9,verified_non_lfs
 data/templates/flood_incident_observation_template.csv,other,.csv,False,,,676,140dbbe444d274159d86e120f06f3e8e573364af31ea5904a04ed62ee3846b9f,verified_non_lfs
 data/templates/flood_incident_template.csv,other,.csv,False,,,962,5a10cc2f10ee569b52da12d03423c9fcccf7f25c064128226eaf1800fd786c6d,verified_non_lfs
+data/templates/india_health_facility_registry_template.csv,other,.csv,False,,,128,7451b9bd54316e74f78d03506def9eda7ea4abaad36874e787b6f99088fa5162,verified_non_lfs
 data/templates/rainfall_observations_template.csv,other,.csv,False,,,274,ea71f861be56f93030caecfabaa6685e4ba7d09b850ac36294b80af3e12abead,verified_non_lfs
 data/templates/rainfall_station_metadata_template.csv,other,.csv,False,,,667,8f653f413cfe65a7a3acf4fd6134f5d7859c095f74977ee2d6e43f8ff8b6be70,verified_non_lfs
 data/templates/road_crossing_survey_template.csv,other,.csv,False,,,716,4cce5ce286af0eddb33f2d4a8f137483d55fb5fb0c7f7501ece4cde663f67073,verified_non_lfs
