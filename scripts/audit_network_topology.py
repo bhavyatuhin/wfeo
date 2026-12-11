@@ -25,7 +25,7 @@ BACKEND = ROOT / "backend"
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
-from app.network.disruption import (
+from app.network.disruption import (  # noqa: E402
     build_graph,
     facility_access_point,
     nearest_node,
