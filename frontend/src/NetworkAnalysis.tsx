@@ -6,7 +6,7 @@ import { DEPTH_SPEED_MODEL, shortestTimePath, shortestTravelTimes, speedAtStandi
 type Point = [number, number];
 type Feature = { type: string; properties: Record<string, unknown>; geometry: { type: string; coordinates: any } };
 type Collection = { type: string; features: Feature[] };
-export type Edge = { id: string; key: string; endpointKey: string; wayId: string; osmType: string; onewayTag: string; u: string; v: string; length: number; coords: Point[]; highway: string; name: string; speed: number; oneway: boolean };
+export type Edge = { id: string; key: string; endpointKey: string; wayId: string; osmType: string; onewayTag: string; u: string; v: string; length: number; coords: Point[]; highway: string; name: string; speed: number; oneway: boolean; directionalityUnknown?: boolean };
 type Facility = { id: string; name: string; category: string; point: Point; node: string; snapMetres: number };
 type Candidate = { key: string; endpointKey: string; wayId: string; label: string; exposure: number; highway: string; stable: boolean };
 export type FloodConditionPreset = 'baseline' | 'localized' | 'moderate' | 'high' | 'manual';
@@ -115,7 +115,7 @@ export function resolveRankedCandidateEdge(candidate: RankedCandidate, roads: Ed
   const endpointKey = candidate.u !== undefined && candidate.v !== undefined
     ? keyFor(candidate.u, candidate.v)
     : candidate.key;
-  const matches = roads.filter((edge) => edge.endpointKey === endpointKey &&
+  const matches = roads.filter((edge) => !edge.directionalityUnknown && edge.endpointKey === endpointKey &&
     (candidate.way_id === undefined || edge.wayId === String(candidate.way_id)) &&
     (candidate.name === undefined || !candidate.name || edge.name === candidate.name) &&
     (candidate.highway === undefined || edge.highway === candidate.highway) &&
@@ -129,13 +129,13 @@ export function resolveExposureRoadEdge(properties: Record<string, unknown>, roa
   const endpointKey = keyFor(u, v);
   const sourceId = properties.id === undefined || properties.id === null ? null : String(properties.id);
   const sourceType = properties.osm_type === undefined || properties.osm_type === null ? null : String(properties.osm_type);
-  let matches = roads.filter((edge) => edge.endpointKey === endpointKey &&
+  let matches = roads.filter((edge) => !edge.directionalityUnknown && edge.endpointKey === endpointKey &&
     (sourceId === null || edge.wayId === sourceId) &&
     (sourceType === null || edge.osmType === sourceType));
   if (matches.length !== 1 && sourceId === null) {
     const name = String(properties.name ?? '');
     const highway = String(properties.highway ?? '');
-    matches = roads.filter((edge) => edge.endpointKey === endpointKey &&
+    matches = roads.filter((edge) => !edge.directionalityUnknown && edge.endpointKey === endpointKey &&
       (!name || edge.name === name) && (!highway || edge.highway === highway));
   }
   return matches.length === 1 ? matches[0] : null;
@@ -147,9 +147,35 @@ function haversine(a: Point, b: Point) {
   const q = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[1])) * Math.cos(rad(b[1])) * Math.sin(dLon / 2) ** 2;
   return 6371000 * 2 * Math.atan2(Math.sqrt(q), Math.sqrt(1 - q));
 }
+export function parseMaxspeedKmh(value: unknown): number | null {
+  const values = Array.isArray(value) ? value : [value];
+  const parsedSpeeds: number[] = [];
+  for (const raw of values) {
+    if (typeof raw === 'number') {
+      if (Number.isFinite(raw) && raw > 0 && raw <= 200) parsedSpeeds.push(raw);
+      continue;
+    }
+    if (typeof raw !== 'string') continue;
+    for (const part of raw.split(/[;|]/)) {
+      const token = part.trim();
+      // Conditional limits need a time/weather context; do not treat them as unconditional.
+      if (!token || token.includes('@')) continue;
+      const match = token.match(/^(\d+(?:\.\d+)?)\s*(mph|mi\/h|km\/h|kph|kmh|knots?|kn|kt)?(?:\b|$)/i);
+      if (!match) continue;
+      let speed = Number(match[1]);
+      const unit = (match[2] ?? 'km/h').toLowerCase();
+      if (unit === 'mph' || unit === 'mi/h') speed *= 1.609344;
+      if (unit === 'kn' || unit === 'kt' || unit.startsWith('knot')) speed *= 1.852;
+      if (Number.isFinite(speed) && speed > 0 && speed <= 200) parsedSpeeds.push(speed);
+    }
+  }
+  // Multiple unconditional values are handled conservatively using the lowest valid limit.
+  return parsedSpeeds.length ? Math.min(...parsedSpeeds) : null;
+}
+
 function speedFor(highway: string, maxspeed: unknown) {
-  const parsed = Number(String(maxspeed ?? '').replace(/[^\d.]/g, ''));
-  if (Number.isFinite(parsed) && parsed > 0 && parsed < 130) return parsed;
+  const parsed = parseMaxspeedKmh(maxspeed);
+  if (parsed !== null) return parsed;
   const defaults: Record<string, number> = { motorway: 70, trunk: 50, primary: 40, secondary: 35, tertiary: 30, residential: 20, living_street: 10, service: 15, unclassified: 20 };
   return defaults[highway] ?? 20;
 }
@@ -157,12 +183,36 @@ type SnapInput = { id: string; point: Point };
 type SnappedPoint = { node: string; distance: number };
 type SnappedGraph = { adjacency: Map<string, Edge[]>; snapped: Map<string, SnappedPoint> };
 
-export function normalizeOsmRoadDirection(edge: Edge, onewayValue: unknown): Edge {
+export function normalizeOsmRoadDirection(
+  edge: Edge,
+  onewayValue: unknown,
+  junctionValue?: unknown,
+): Edge {
   const tag = String(onewayValue ?? '').trim().toLowerCase();
+  const recognizedTags = ['', 'no', '0', 'false', 'yes', '1', 'true', '-1'];
+  const directionalityUnknown = !recognizedTags.includes(tag);
   if (tag === '-1') {
-    return { ...edge, u: edge.v, v: edge.u, coords: [...edge.coords].reverse(), oneway: true };
+    return {
+      ...edge,
+      u: edge.v,
+      v: edge.u,
+      coords: [...edge.coords].reverse(),
+      oneway: true,
+      onewayTag: tag,
+      directionalityUnknown: false,
+    };
   }
-  return { ...edge, oneway: ['yes', '1', 'true'].includes(tag) };
+  const implicitRoundabout = !tag && String(junctionValue ?? '').trim().toLowerCase() === 'roundabout';
+  const oneway = ['yes', '1', 'true'].includes(tag) || implicitRoundabout;
+  return { ...edge, oneway, onewayTag: tag, directionalityUnknown };
+}
+
+function polylineLengthMeters(coordinates: Point[]): number {
+  let length = 0;
+  for (let index = 1; index < coordinates.length; index += 1) {
+    length += haversine(coordinates[index - 1], coordinates[index]);
+  }
+  return length;
 }
 
 export function parseRoadFeatures(features: Feature[]): Edge[] {
@@ -174,6 +224,13 @@ export function parseRoadFeatures(features: Feature[]): Edge[] {
     if (!u || !v || !Array.isArray(coordinates) || coordinates.length < 2 ||
         !coordinates.every((point) => Array.isArray(point) && point.length >= 2 &&
           Number.isFinite(Number(point[0])) && Number.isFinite(Number(point[1])))) return;
+    const geometryLength = polylineLengthMeters(coordinates as Point[]);
+    if (!Number.isFinite(geometryLength) || geometryLength <= 0) return;
+    const declaredLength = Number(properties.length);
+    const length = Number.isFinite(declaredLength) && declaredLength > 0
+      ? declaredLength
+      : geometryLength;
+    if (!Number.isFinite(length) || length <= 0) return;
     const endpointKey = keyFor(u, v);
     const wayId = String(properties.id ?? index);
     const osmType = String(properties.osm_type ?? 'way');
@@ -182,13 +239,13 @@ export function parseRoadFeatures(features: Feature[]): Edge[] {
     const edge = normalizeOsmRoadDirection({
       id: key,
       key, endpointKey, wayId, osmType, onewayTag: String(properties.oneway ?? '').trim().toLowerCase(), u, v,
-      length: Number(properties.length) || haversine(coordinates[0] as Point, coordinates[coordinates.length - 1] as Point),
+      length,
       coords: coordinates as Point[],
       highway,
       name: String(properties.name ?? highway + ' road'),
       speed: speedFor(highway, properties.maxspeed),
       oneway: false,
-    }, properties.oneway);
+    }, properties.oneway, properties.junction);
     edges.push(edge);
   });
   return edges;
@@ -278,17 +335,18 @@ function projectToSegment(point: Point, a: Point, b: Point) {
 }
 
 export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): SnappedGraph {
+  const routableRoads = roads.filter((edge) => !edge.directionalityUnknown);
   const snapped = new Map<string, SnappedPoint>();
   const assignments = new Map<string, { edge: Edge; along: number; coordinate: Point; distance: number }>();
   const lengths = new Map<Edge, number[]>();
-  for (const edge of roads) {
+  for (const edge of routableRoads) {
     const segmentLengths: number[] = [];
     for (let i = 1; i < edge.coords.length; i++) segmentLengths.push(haversine(edge.coords[i - 1], edge.coords[i]));
     lengths.set(edge, segmentLengths);
   }
   for (const input of snapPoints) {
     let best: { edge: Edge; along: number; coordinate: Point; distance: number } | null = null;
-    for (const edge of roads) {
+    for (const edge of routableRoads) {
       const segmentLengths = lengths.get(edge) ?? [];
       let traversed = 0;
       for (let i = 1; i < edge.coords.length; i++) {
@@ -309,7 +367,7 @@ export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): Snapp
   }
   const adjacency = new Map<string, Edge[]>();
   const addDirected = (edge: Edge) => { const list = adjacency.get(edge.u) ?? []; list.push(edge); adjacency.set(edge.u, list); };
-  for (const edge of roads) {
+  for (const edge of routableRoads) {
     const segmentLengths = lengths.get(edge) ?? [];
     const totalGeometryLength = segmentLengths.reduce((sum, value) => sum + value, 0);
     const splits = (pointsByEdge.get(edge) ?? []).sort((a, b) => a.along - b.along);
@@ -822,13 +880,16 @@ export default function NetworkAnalysis({ studyId, studyName }: Props) {
   }, [loading, error, roads, closures, depthByEdge, baseLine, routeLine, depthRouteLine, routedFacilities, origin]);
 
 
+  const unknownDirectionRoadCount = roads.filter((edge) => edge.directionalityUnknown).length;
+  const routableRoadCount = roads.length - unknownDirectionRoadCount;
+
   return (
     <section className="network-analysis" aria-label="Road network disruption analysis">
       <header className="network-head">
         <div><p className="ops-eyebrow">R-ACCESS / NETWORK ANALYSIS</p><h2>Disruption & essential-service access</h2><p>{studyName} · Browser-side graph analysis using committed OSM road and facility data</p></div>
-        <span className="network-status">{loading ? 'LOADING NETWORK' : error ? 'DATA ERROR' : roads.length.toLocaleString() + ' ROAD LINKS'}</span>
+        <span className="network-status">{loading ? 'LOADING NETWORK' : error ? 'DATA ERROR' : `${routableRoadCount.toLocaleString()} ROUTABLE LINKS${unknownDirectionRoadCount ? ` · ${unknownDirectionRoadCount.toLocaleString()} DIRECTION-UNKNOWN EXCLUDED` : ''}`}</span>
       </header>
-      <div className="network-disclaimer">SCENARIO MODEL · Road closures are hypothetical. Flow-corridor intersections indicate screening candidates, not confirmed floodwater or live road conditions. Estimated travel times use indicative road-class speeds, not measured traffic.</div>
+      <div className="network-disclaimer">SCENARIO MODEL · Road closures are hypothetical. Flow-corridor intersections indicate screening candidates, not confirmed floodwater or live road conditions. Estimated travel times use parseable OSM maxspeed tags or indicative road-class defaults, not measured traffic.</div>
       {loading && <div className="network-empty">Loading roads, facilities and terrain-derived exposure candidates…</div>}
       {error && <div className="network-error" role="alert">{error}</div>}
       {!loading && !error && <>
