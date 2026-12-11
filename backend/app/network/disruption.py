@@ -19,6 +19,8 @@ from pyproj import Transformer
 
 from app.network.scenarios import SCENARIOS
 
+MAX_NODE_ENDPOINT_SPREAD_M = 1.0
+
 
 def normalize_id(value: Any) -> str | None:
     if value is None or pd.isna(value):
@@ -128,7 +130,14 @@ def build_graph(
         else:
             x = float(pd.Series(xs).median())
             y = float(pd.Series(ys).median())
-        spread = max(math.hypot(px - x, py - y) for px, py in points)
+        spread = max(
+            (
+                math.hypot(first[0] - second[0], first[1] - second[1])
+                for index, first in enumerate(points)
+                for second in points[index + 1 :]
+            ),
+            default=0.0,
+        )
         graph.add_node(
             node_id,
             x=float(x),
@@ -137,7 +146,7 @@ def build_graph(
             coordinate_sample_count=len(points),
         )
         spreads.append(spread)
-        if spread > 1.0:
+        if spread > MAX_NODE_ENDPOINT_SPREAD_M:
             outliers.append(
                 {"node_id": node_id, "spread_m": float(spread), "sample_count": len(points)}
             )
@@ -148,13 +157,23 @@ def build_graph(
         (len(component) for component in nx.weakly_connected_components(graph)),
         reverse=True,
     )
+    strong_component_sizes = sorted(
+        (len(component) for component in nx.strongly_connected_components(graph)),
+        reverse=True,
+    )
     return graph, {
         "road_features": int(len(roads)),
         "nodes": graph.number_of_nodes(),
         "directed_edges": graph.number_of_edges(),
         "weakly_connected_components": len(weak_component_sizes),
         "largest_weak_component_nodes": weak_component_sizes[0] if weak_component_sizes else 0,
+        "strongly_connected_components": len(strong_component_sizes),
+        "largest_strong_component_nodes": (
+            strong_component_sizes[0] if strong_component_sizes else 0
+        ),
         "isolated_nodes": len(list(nx.isolates(graph))),
+        "zero_in_degree_nodes": sum(graph.in_degree(node) == 0 for node in graph),
+        "zero_out_degree_nodes": sum(graph.out_degree(node) == 0 for node in graph),
         "oneway_segment_counts": oneway_counts,
         "road_class_counts": dict(sorted(road_class_counts.items())),
         "duplicate_geometry_features": duplicate_geometry_features,
@@ -165,6 +184,18 @@ def build_graph(
         "maximum_node_coordinate_spread_m": max(spreads, default=0.0),
         "node_coordinate_outliers": outliers,
     }
+
+
+def validate_graph_topology(graph_quality: dict[str, Any]) -> None:
+    """Do not route through ambiguous reused OSM node identifiers."""
+    count = int(graph_quality.get("nodes_spread_over_1m", 0))
+    if count:
+        maximum = float(graph_quality.get("maximum_node_coordinate_spread_m", 0.0))
+        raise ValueError(
+            f"Refusing to route: {count} OSM node IDs have endpoint disagreement over "
+            f"{MAX_NODE_ENDPOINT_SPREAD_M:.1f} m (maximum {maximum:.3f} m). "
+            "Audit the road topology before recomputing routes."
+        )
 
 
 def nearest_node(point: Any, graph: nx.MultiDiGraph) -> tuple[str, float]:
@@ -189,6 +220,7 @@ def route_result(
         distance = float(nx.shortest_path_length(graph, source, target, weight="length_m"))
         uses_closed = False
         path_coordinates: list[tuple[float, float]] = []
+        maximum_endpoint_adjustment_m = 0.0
         for u, v in zip(path[:-1], path[1:], strict=False):
             options = graph.get_edge_data(u, v, default={})
             if not options:
@@ -207,7 +239,32 @@ def route_result(
                     ]
                 else:
                     segment_coordinates = []
+            if segment_coordinates and len(segment_coordinates) >= 2:
+                segment_coordinates = list(segment_coordinates)
+                source_node = graph.nodes[u]
+                target_node = graph.nodes[v]
+                if all(key in source_node and key in target_node for key in ("x", "y")):
+                    snapped_start = (float(source_node["x"]), float(source_node["y"]))
+                    snapped_end = (float(target_node["x"]), float(target_node["y"]))
+                    maximum_endpoint_adjustment_m = max(
+                        maximum_endpoint_adjustment_m,
+                        math.dist(segment_coordinates[0], snapped_start),
+                        math.dist(segment_coordinates[-1], snapped_end),
+                    )
+                    if maximum_endpoint_adjustment_m > MAX_NODE_ENDPOINT_SPREAD_M:
+                        raise ValueError(
+                            "Route geometry endpoint differs from its OSM graph node by "
+                            f"more than {MAX_NODE_ENDPOINT_SPREAD_M:.1f} m."
+                        )
+                    segment_coordinates[0] = snapped_start
+                    segment_coordinates[-1] = snapped_end
             if path_coordinates and segment_coordinates:
+                junction_gap = math.dist(path_coordinates[-1], segment_coordinates[0])
+                if junction_gap > 1e-6:
+                    raise ValueError(
+                        f"Route geometry is discontinuous at graph node {u}: "
+                        f"{junction_gap:.6f} m gap after endpoint snapping."
+                    )
                 path_coordinates.extend(segment_coordinates[1:])
             else:
                 path_coordinates.extend(segment_coordinates)
@@ -217,6 +274,7 @@ def route_result(
             "edge_count": max(0, len(path) - 1),
             "uses_closure_segment": uses_closed,
             "path_coordinates": path_coordinates,
+            "geometry_endpoint_adjustment_max_m": maximum_endpoint_adjustment_m,
         }
     except (nx.NetworkXNoPath, nx.NodeNotFound):
         return {
@@ -225,6 +283,7 @@ def route_result(
             "edge_count": None,
             "uses_closure_segment": None,
             "path_coordinates": [],
+            "geometry_endpoint_adjustment_max_m": None,
         }
 
 
@@ -306,6 +365,7 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
     graph, graph_quality = build_graph(
         roads_m, coordinate_method=config.get("node_coordinate_method", "median")
     )
+    validate_graph_topology(graph_quality)
 
     if config.get("origin_node_id"):
         origin_node = str(config["origin_node_id"])
@@ -490,6 +550,11 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
         (len(component) for component in nx.weakly_connected_components(graph_closed)),
         reverse=True,
     )
+    closed_strong_component_sizes = sorted(
+        (len(component) for component in nx.strongly_connected_components(graph_closed)),
+        reverse=True,
+    )
+    facility_snap_distances = [float(row["facility_snap_distance_m"]) for row in results]
     return {
         "scenario_id": scenario_id,
         "scenario_name": config["name"],
@@ -515,9 +580,32 @@ def run_scenario(scenario_id: str, *, data_dir: Path) -> dict[str, Any]:
             "largest_weak_component_nodes_after_closure": (
                 closed_weak_component_sizes[0] if closed_weak_component_sizes else 0
             ),
+            "strongly_connected_components_after_closure": len(closed_strong_component_sizes),
+            "largest_strong_component_nodes_after_closure": (
+                closed_strong_component_sizes[0] if closed_strong_component_sizes else 0
+            ),
             "isolated_nodes_after_closure": len(list(nx.isolates(graph_closed))),
+            "zero_in_degree_nodes_after_closure": sum(
+                graph_closed.in_degree(node) == 0 for node in graph_closed
+            ),
+            "zero_out_degree_nodes_after_closure": sum(
+                graph_closed.out_degree(node) == 0 for node in graph_closed
+            ),
         },
         "facility_count": len(results),
+        "facility_snap_summary": {
+            "count": len(facility_snap_distances),
+            "median_m": float(pd.Series(facility_snap_distances).median())
+            if facility_snap_distances
+            else None,
+            "p90_m": float(pd.Series(facility_snap_distances).quantile(0.9))
+            if facility_snap_distances
+            else None,
+            "maximum_m": max(facility_snap_distances) if facility_snap_distances else None,
+            "over_50m": sum(distance > 50 for distance in facility_snap_distances),
+            "over_100m": sum(distance > 100 for distance in facility_snap_distances),
+            "over_250m": sum(distance > 250 for distance in facility_snap_distances),
+        },
         "directions": {
             "origin_to_facility": _direction_summary(results, "origin_to_facility"),
             "facility_to_origin": _direction_summary(results, "facility_to_origin"),
