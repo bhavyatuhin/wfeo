@@ -2415,3 +2415,5 @@ input.select {
 .criticality-downloads a { color: var(--accent, #d7aa52); text-decoration: underline; text-underline-offset: 3px; }
 
 .criticality-origin { width: 10px !important; height: 10px !important; border-radius: 50%; background: #b42318; }
+
+.criticality-single-route { width: 10px !important; height: 10px !important; border-radius: 50%; background: #8b70d0; border: 1px solid #6846b5; }
