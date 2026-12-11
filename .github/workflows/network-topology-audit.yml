@@ -125,7 +125,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cross-study-road-network-topology-audit-v2
-          path: data/processed/network_topology_audit_v1/
+          path: data/processed/network_topology_audit_v2/
           if-no-files-found: error
           retention-days: 90
 
