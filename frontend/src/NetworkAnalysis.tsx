@@ -6,7 +6,7 @@ import { DEPTH_SPEED_MODEL, shortestTimePath, shortestTravelTimes, speedAtStandi
 type Point = [number, number];
 type Feature = { type: string; properties: Record<string, unknown>; geometry: { type: string; coordinates: any } };
 type Collection = { type: string; features: Feature[] };
-export type Edge = { id: string; key: string; endpointKey: string; wayId: string; osmType: string; onewayTag: string; u: string; v: string; length: number; coords: Point[]; highway: string; name: string; speed: number; oneway: boolean };
+export type Edge = { id: string; key: string; endpointKey: string; wayId: string; osmType: string; onewayTag: string; u: string; v: string; length: number; coords: Point[]; highway: string; name: string; speed: number; oneway: boolean; directionalityUnknown?: boolean };
 type Facility = { id: string; name: string; category: string; point: Point; node: string; snapMetres: number };
 type Candidate = { key: string; endpointKey: string; wayId: string; label: string; exposure: number; highway: string; stable: boolean };
 export type FloodConditionPreset = 'baseline' | 'localized' | 'moderate' | 'high' | 'manual';
@@ -147,9 +147,35 @@ function haversine(a: Point, b: Point) {
   const q = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[1])) * Math.cos(rad(b[1])) * Math.sin(dLon / 2) ** 2;
   return 6371000 * 2 * Math.atan2(Math.sqrt(q), Math.sqrt(1 - q));
 }
+export function parseMaxspeedKmh(value: unknown): number | null {
+  const values = Array.isArray(value) ? value : [value];
+  const parsedSpeeds: number[] = [];
+  for (const raw of values) {
+    if (typeof raw === 'number') {
+      if (Number.isFinite(raw) && raw > 0 && raw <= 200) parsedSpeeds.push(raw);
+      continue;
+    }
+    if (typeof raw !== 'string') continue;
+    for (const part of raw.split(/[;|]/)) {
+      const token = part.trim();
+      // Conditional limits need a time/weather context; do not treat them as unconditional.
+      if (!token || token.includes('@')) continue;
+      const match = token.match(/^(\d+(?:\.\d+)?)\s*(mph|mi\/h|km\/h|kph|kmh|knots?|kn|kt)?(?:\b|$)/i);
+      if (!match) continue;
+      let speed = Number(match[1]);
+      const unit = (match[2] ?? 'km/h').toLowerCase();
+      if (unit === 'mph' || unit === 'mi/h') speed *= 1.609344;
+      if (unit === 'kn' || unit === 'kt' || unit.startsWith('knot')) speed *= 1.852;
+      if (Number.isFinite(speed) && speed > 0 && speed <= 200) parsedSpeeds.push(speed);
+    }
+  }
+  // Multiple unconditional values are handled conservatively using the lowest valid limit.
+  return parsedSpeeds.length ? Math.min(...parsedSpeeds) : null;
+}
+
 function speedFor(highway: string, maxspeed: unknown) {
-  const parsed = Number(String(maxspeed ?? '').replace(/[^\d.]/g, ''));
-  if (Number.isFinite(parsed) && parsed > 0 && parsed < 130) return parsed;
+  const parsed = parseMaxspeedKmh(maxspeed);
+  if (parsed !== null) return parsed;
   const defaults: Record<string, number> = { motorway: 70, trunk: 50, primary: 40, secondary: 35, tertiary: 30, residential: 20, living_street: 10, service: 15, unclassified: 20 };
   return defaults[highway] ?? 20;
 }
