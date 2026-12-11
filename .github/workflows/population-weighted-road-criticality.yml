@@ -137,7 +137,11 @@ jobs:
                       )
                       if row["route_redundancy_status"] == "single_edge_disjoint_route":
                           assert len(witness) == 1
-                      elif row["edge_disjoint_paths_capped_at_2"] == "2" and row["minimum_cut_witness_is_exact"] == "True":
+                      elif (
+                          row["edge_disjoint_paths_capped_at_2"]
+                          and float(row["edge_disjoint_paths_capped_at_2"]) == 2
+                          and row["minimum_cut_witness_is_exact"].strip().lower() == "true"
+                      ):
                           assert len(witness) == 2
                       else:
                           assert witness is None
