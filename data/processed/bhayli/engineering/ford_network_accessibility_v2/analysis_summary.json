@@ -2,7 +2,7 @@
   "scenario_id": "bhayli_ford",
   "scenario_name": "Bhayli mapped-ford closure stress test",
   "study_id": "bhayli",
-  "generated_utc": "2026-12-11T08:23:35.591019+00:00",
+  "generated_utc": "2026-12-11T13:04:31.288663+00:00",
   "scenario_assumption": "Hypothetical removal of all directed edges carrying OSM way ID 929704234, tagged as a ford in the mapped road network. The mapped tag does not prove a flooded or hydraulically significant crossing.",
   "origin": {
     "node_id": "3750038385",
@@ -20,6 +20,10 @@
   },
   "graph": {
     "road_features": 23302,
+    "routable_road_features": 23302,
+    "unknown_direction_features": 0,
+    "access_restricted_features": 0,
+    "unique_osm_node_ids": 20749,
     "nodes": 20749,
     "directed_edges": 41828,
     "weakly_connected_components": 40,
@@ -32,7 +36,8 @@
     "oneway_segment_counts": {
       "forward": 4776,
       "reverse": 0,
-      "both": 18526
+      "both": 18526,
+      "unknown": 0
     },
     "road_class_counts": {
       "motorway": 71,
