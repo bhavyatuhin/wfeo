@@ -288,7 +288,7 @@ def baseline_metrics(demand, distances, paths, graph, population_total):
     }
 
 
-def evaluate_link(graph, key, demand, baseline_distances, penalty=60.0):
+def evaluate_link(graph, key, demand, baseline_distances, baseline_paths, penalty=60.0):
     scenario = graph.copy()
     remove = [(u, v, k) for u, v, k, d in scenario.edges(keys=True, data=True) if d.get("segment_key") == key]
     if not remove:
@@ -299,13 +299,25 @@ def evaluate_link(graph, key, demand, baseline_distances, penalty=60.0):
     new_unreachable = over1 = over5 = over10 = 0.0
     added_pm = 0.0
     weighted_time = 0.0
+    weighted_added_distance = 0.0
+    distance_over_100m = 0.0
+    comparable_distance_population = 0.0
     reachable_pop = within15 = within30 = within60 = 0.0
     node_results = {}
     for node, pop in demand.items():
         base, after = baseline_distances.get(node), distances.get(node)
+        added_distance = 0.0
         if after is not None:
             reachable_pop += pop
             weighted_time += pop * after
+            if base is not None and node in baseline_paths:
+                before_length = fastest_route_length(graph, baseline_paths[node])
+                after_length = fastest_route_length(scenario, paths[node])
+                added_distance = max(0.0, after_length - before_length)
+                weighted_added_distance += pop * added_distance
+                comparable_distance_population += pop
+                if added_distance > 100:
+                    distance_over_100m += pop
             if after <= 15:
                 within15 += pop
             if after <= 30:
@@ -330,6 +342,7 @@ def evaluate_link(graph, key, demand, baseline_distances, penalty=60.0):
         node_results[node] = {
             "newly_unreachable": bool(base is not None and after is None),
             "added_time_min": delta,
+            "added_fastest_route_distance_m": added_distance,
         }
     still_comparable = [n for n in demand if n in baseline_distances and n in distances]
     comparable_pop = sum(demand[n] for n in still_comparable)
@@ -343,6 +356,12 @@ def evaluate_link(graph, key, demand, baseline_distances, penalty=60.0):
         "population_with_added_time_over_5_min": over5,
         "population_with_added_time_over_10_min": over10,
         "population_weighted_mean_added_time_min_reachable_comparable": mean_added,
+        "population_weighted_mean_added_fastest_route_distance_m_reachable_comparable": (
+            weighted_added_distance / comparable_distance_population
+            if comparable_distance_population else None
+        ),
+        "population_with_fastest_route_distance_increase_over_100m": distance_over_100m,
+        "population_weighted_added_fastest_route_distance_m": weighted_added_distance,
         "population_weighted_mean_travel_time_min_reachable_only": weighted_time/reachable_pop if reachable_pop else None,
         "population_within_15_min": within15,
         "population_within_30_min": within30,
@@ -386,7 +405,7 @@ def run_study(study_id: str, cfg: dict[str, str]):
     }
     for key in candidate_keys:
         edge = next(data for _, _, _, data in graph.edges(keys=True, data=True) if data["segment_key"] == key)
-        impact, node_impacts = evaluate_link(graph, key, demand, base_dist)
+        impact, node_impacts = evaluate_link(graph, key, demand, base_dist, base_paths)
         for node, item in node_impacts.items():
             if node not in vulnerability:
                 continue
@@ -465,12 +484,12 @@ def run_study(study_id: str, cfg: dict[str, str]):
             if node in alt_graph:
                 alt_graph.nodes[node]["healthcare_source"] = True
         alt_demand, _ = aggregate_demand(cell_data["cells"], alt_graph)
-        alt_base, _ = routes_to_healthcare(alt_graph)
+        alt_base, alt_paths = routes_to_healthcare(alt_graph)
         alt_rows = []
         for key in [r["segment_key"] for r in rows[:SENSITIVITY_CANDIDATES]]:
             if not any(d.get("segment_key") == key for _,_,_,d in alt_graph.edges(keys=True, data=True)):
                 continue
-            impact, _ = evaluate_link(alt_graph, key, alt_demand, alt_base)
+            impact, _ = evaluate_link(alt_graph, key, alt_demand, alt_base, alt_paths)
             alt_rows.append({"segment_key": key, "score": impact["access_loss_population_minutes_penalty_60"]})
         alt_rows.sort(key=lambda r: (-r["score"], r["segment_key"]))
         speed_sensitivity.append({"default_speed_factor": factor, "evaluated_candidates": len(alt_rows), "top_10_segment_keys": [r["segment_key"] for r in alt_rows[:10]]})
