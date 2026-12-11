@@ -82,6 +82,14 @@ The machine-readable register is data/validation/independent_validation_sources.
 
 The official NRSC atlas is cumulative: it combines major flood/cyclone inundation mapped from multi-date satellite imagery acquired during 1998–2022. NRSC notes that mapped extent depends on satellite overpass availability, that some flash floods may be missed, and that permanent water and other land classes are excluded. It is not a ready-made 31 July 2019 Bhayli event polygon.
 
+
+
+### Census geography findings added 11 December 2026
+
+- BBS Population and Housing Census 2022 includes a Dhaka Division U01 union table with BBS geocodes and population totals for 12 Savar unions. BBS's official site lists the 2025 Union Statistics and Community Series products. A structured mirror of the U01 table was reviewed, but the official workbook and compatible union polygons have not yet been archived or joined. These are aggregate benchmarks only; the Savar project circle may lie within Savar Paurashava and cannot be compared directly with a rural union total.
+- Census of India 2011 PCA TV explicitly lists **Bhayli (OG) Ward No. 0026** under Vadodara Municipal Corporation, location code **24 486 03898 802596 0026** (rural MDDS code 519925). The downloadable PCA workbook contains population fields, but it has not been extracted and the ward polygon has not been acquired. This ward is not automatically equivalent to Bhayli TP-3/TP-4 or the project circle.
+- Survey of India Gujarat village boundaries therefore remain a candidate source only; the 2011 Census identifies Bhayli as an urban outgrowth ward, so a village polygon must not be assumed to match it.
+
 ## 3. Scientific pipeline audit
 
 | Pipeline element | Current evidence class | Audit finding |
