@@ -193,6 +193,7 @@ describe('road-segment snapping', () => {
     expect(network.snapped.get('same-1')?.node).toBe(network.snapped.get('same-2')?.node);
     expect(network.snapped.get('at-end')?.node).toBe('B');
     expect((network.adjacency.get('B') ?? []).every((candidate) => candidate.v !== 'B')).toBe(true);
+    expect([...network.adjacency.values()].flat().every((candidate) => candidate.length > 0)).toBe(true);
   });
 });
 
@@ -444,4 +445,12 @@ describe('road geometry length validation', () => {
     ]);
     expect(roads[0].speed).toBeCloseTo(48.28032, 5);
   });
+});
+
+
+it('does not add invalid or zero-length edges to the snapped graph', () => {
+  const invalid = { ...edge('A', 'B', 0, 'zero'), coords: [[0, 0], [0, 0]] };
+  const network = buildSnappedGraph([invalid], []);
+  expect(network.adjacency.size).toBe(0);
+  expect(network.snapped.size).toBe(0);
 });
