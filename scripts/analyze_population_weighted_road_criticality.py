@@ -152,8 +152,11 @@ def build_graph(roads_wgs84: gpd.GeoDataFrame, crs: str, factor: float = 1.0):
         speed_counts[source] += 1
         way_id = norm_id(row.get("id")) or str(index)
         key = f"{way_id}:{u}:{v}:{index}"
+        osm_type = norm_id(row.get("osm_type")) or "way"
+        frontend_edge_key = f"{osm_type}:{way_id}:{u}:{v}:{index}"
         attrs = {
-            "segment_key": key, "way_id": way_id, "u": u, "v": v,
+            "segment_key": key, "frontend_edge_key": frontend_edge_key,
+            "way_id": way_id, "u": u, "v": v,
             "length_m": length, "speed_kmh": speed,
             "speed_source": source, "time_min": length / (speed * 1000 / 60),
             "highway": str(row.get("highway") or "unspecified"),
@@ -385,7 +388,8 @@ def run_study(study_id: str, cfg: dict[str, str]):
             vulnerability[node]["unreachable"] += int(item["newly_unreachable"])
             vulnerability[node]["detour"] += int(not item["newly_unreachable"] and item["added_time_min"] > 5)
         row = {
-            "segment_key": key, "osm_way_id": edge["way_id"], "u": edge["u"], "v": edge["v"],
+            "segment_key": key, "frontend_edge_key": edge["frontend_edge_key"],
+            "osm_way_id": edge["way_id"], "u": edge["u"], "v": edge["v"],
             "name": edge["name"], "highway": edge["highway"], "direction": edge["direction"],
             "length_m": edge["length_m"], "assumed_speed_kmh": edge["speed_kmh"],
             "speed_source": edge["speed_source"],
