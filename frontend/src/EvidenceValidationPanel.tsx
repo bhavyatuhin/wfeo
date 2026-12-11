@@ -18,6 +18,12 @@ type StudyEvidence = {
   representative_location_anchors?: number;
   nearby_road_candidates?: number;
   confirmed_flooded_road_candidates?: number;
+  sentinel1_scene_count_intersecting_project_boundary?: number | null;
+  sentinel1_early_monsoon_report_window_scene_count?: number | null;
+  sentinel1_regional_rain_window_scene_count?: number | null;
+  sentinel1_regional_rain_date_acquisition_count?: number | null;
+  sentinel1_after_regional_rain_date_scene_count?: number | null;
+  sentinel1_first_after_regional_rain_date_days?: number | null;
   observed_flood_polygon_available: boolean;
   satellite_imagery_downloaded?: boolean;
   satellite_classification_available: boolean;
@@ -93,6 +99,13 @@ export default function EvidenceValidationPanel({ studyId }: { studyId: 'savar' 
               <li>{evidence.representative_location_anchors ?? 0} representative parcel anchors; not event GPS.</li>
               <li>{evidence.nearby_road_candidates ?? 0} nearby road candidates; {evidence.confirmed_flooded_road_candidates ?? 0} confirmed flooded roads.</li>
               <li>The 1 July 2019 publication date is not a discrete TP-3/TP-4 event date.</li>
+              {evidence.sentinel1_scene_count_intersecting_project_boundary != null && (
+                <>
+                  <li>{evidence.sentinel1_scene_count_intersecting_project_boundary} Sentinel-1 catalogue scenes intersect the study boundary across the report-context windows.</li>
+                  <li>{evidence.sentinel1_regional_rain_date_acquisition_count ?? 0} scenes were acquired on 31 July 2019, the regional rainfall reference date.</li>
+                  <li>{evidence.sentinel1_after_regional_rain_date_scene_count ?? 0} later scenes were found; the first is {evidence.sentinel1_first_after_regional_rain_date_days ?? '—'} days after that regional date. No imagery was classified.</li>
+                </>
+              )}
             </ul>
           )}
           <p className="network-method">No observed flood polygon, road-surface depth or verified road-passability record is available in this audit. Catalogue presence, media landmarks and terrain screening are not road-closure evidence.</p>
