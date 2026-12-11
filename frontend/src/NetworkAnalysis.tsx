@@ -335,7 +335,10 @@ function projectToSegment(point: Point, a: Point, b: Point) {
 }
 
 export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): SnappedGraph {
-  const routableRoads = roads.filter((edge) => !edge.directionalityUnknown);
+  const routableRoads = roads.filter((edge) =>
+    !edge.directionalityUnknown && Number.isFinite(edge.length) && edge.length > 0 &&
+    edge.coords.length >= 2 && polylineLengthMeters(edge.coords) > 0
+  );
   const snapped = new Map<string, SnappedPoint>();
   const assignments = new Map<string, { edge: Edge; along: number; coordinate: Point; distance: number }>();
   const lengths = new Map<Edge, number[]>();
@@ -395,6 +398,7 @@ export function buildSnappedGraph(roads: Edge[], snapPoints: SnapInput[]): Snapp
       }
       pieceCoords.push(to.coordinate);
       const piece: Edge = { ...edge, u: from.node, v: to.node, length: edge.length * fraction, coords: pieceCoords };
+      if (!Number.isFinite(piece.length) || piece.length <= 0) continue;
       addDirected(piece);
       if (!edge.oneway && from.node !== to.node) addDirected({ ...piece, u: to.node, v: from.node, coords: [...piece.coords].reverse() });
     }
