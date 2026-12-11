@@ -107,6 +107,7 @@ export default function CriticalityPanel({ studyId, onSelectLink }: { studyId: '
           <div><span>WITHIN 30 MINUTES</span><strong>{fmt(summary.baseline_access.population_within_30_min, 0)}</strong><small>Indicative free-flow assumptions</small></div>
           <div><span>HEALTHCARE FEATURES</span><strong>{summary.healthcare.mapped_osm_healthcare_features}</strong><small>{summary.healthcare.unique_snapped_healthcare_nodes} unique snapped nodes</small></div>
         </div>
+        <p className="network-muted">Coverage percentages use the population weight assigned to graph nodes as their denominator ({fmt(summary.demand.population_weight_on_routable_nodes, 0)}). Population weight without a matching graph node ({fmt(summary.demand.population_weight_not_on_graph_nodes, 0)}) is reported separately and is not treated as safely served. The 15/30/60-minute bands are screening thresholds, not official service standards.</p>
         <div className="criticality-downloads">
           <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_road_link_criticality.csv'} target="_blank" rel="noreferrer">Download ranked road-link CSV</a>
           <a href={RAW + 'data/processed/population_weighted_road_criticality_v1/' + studyId + '_population_redundancy.csv'} target="_blank" rel="noreferrer">Download population redundancy CSV</a>
