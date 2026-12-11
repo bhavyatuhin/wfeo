@@ -81,16 +81,21 @@ jobs:
               assert study["critical_links"] == sorted(
                   study["critical_links"],
                   key=lambda row: (
-                      -row["access_loss_population_minutes_penalty_60"],
+                      -row["criticality_score_0_100"],
                       -row["population_newly_unreachable"],
-                      -row["population_with_added_time_over_5_min"],
+                      -row["population_weight_with_only_one_edge_disjoint_route_depending_on_segment"],
+                      -row["access_loss_population_minutes_penalty_60"],
                       -row["baseline_path_load_population"],
                       row["segment_key"],
                   ),
               )
+              score = study["redundancy_aware_criticality_score"]
+              assert score["weights"].startswith("None.")
+              assert len(score["components"]) == 4
               for row in study["critical_links"]:
                   assert math.isfinite(row["access_loss_population_minutes_penalty_60"])
                   assert row["access_loss_population_minutes_penalty_60"] >= 0
+                  assert 0 <= row["criticality_score_0_100"] <= 100
                   assert row["criticality_rank"] >= 1
               geo = json.loads((root / f"{study_id}_critical_links.geojson").read_text(encoding="utf-8"))
               assert geo["type"] == "FeatureCollection"
@@ -100,20 +105,38 @@ jobs:
               assert len(redundancy_geo["features"]) <= 200
               edge_redundancy = study["edge_disjoint_redundancy"]
               assert edge_redundancy["population_origins_tested"] > 0
+              assert edge_redundancy["population_origin_node_coverage"].startswith("All baseline-reachable")
+              assert 0 <= edge_redundancy["population_weight_single_route_share_pct_of_tested"] <= 100
               edge_geo = json.loads((root / f"{study_id}_population_edge_redundancy.geojson").read_text(encoding="utf-8"))
               assert edge_geo["type"] == "FeatureCollection"
+              assert len(edge_geo["features"]) == edge_redundancy["single_edge_disjoint_route_origins"]
               for feature in edge_geo["features"]:
                   assert feature["geometry"]["type"] == "Point"
                   assert feature["properties"]["route_redundancy_status"] == "single_edge_disjoint_route"
+                  assert feature["properties"]["single_route_cut_segment_key"]
               with (root / f"{study_id}_population_edge_redundancy.csv").open(encoding="utf-8") as stream:
-                  assert len(list(csv.DictReader(stream))) == edge_redundancy["population_origins_tested"]
+                  edge_rows = list(csv.DictReader(stream))
+                  assert len(edge_rows) == edge_redundancy["population_origins_tested"]
+                  assert sum(float(row["population_weight"]) for row in edge_rows) == pytest.approx(
+                      edge_redundancy["population_weight_tested"], rel=1e-6
+                  )
+              with (root / f"{study_id}_population_edge_dependency_by_link.csv").open(encoding="utf-8") as stream:
+                  dependency_rows = list(csv.DictReader(stream))
+                  assert len(dependency_rows) == edge_redundancy["single_route_cut_physical_segment_count"]
+                  assert sum(float(row["population_weight_with_single_edge_cut"]) for row in dependency_rows) == pytest.approx(
+                      edge_redundancy["population_weight_assigned_to_single_segment_cuts"], rel=1e-6
+                  )
               for feature in redundancy_geo["features"]:
                   assert feature["geometry"]["type"] == "Point"
                   assert feature["properties"]["tested_failure_tolerance_share_pct"] < 100
                   assert len(feature["geometry"]["coordinates"]) == 2
               with (root / f"{study_id}_road_link_criticality.csv").open(encoding="utf-8") as stream:
                   assert len(list(csv.DictReader(stream))) == len(study["critical_links"])
-              for suffix in ("population_redundancy.csv", "population_access_baseline.csv"):
+              for suffix in (
+                  "population_redundancy.csv",
+                  "population_access_baseline.csv",
+                  "population_edge_dependency_by_link.csv",
+              ):
                   assert (root / f"{study_id}_{suffix}").stat().st_size > 50
           assert (root / "criticality_report.md").stat().st_size > 100
           print("Both case studies passed population-weighted criticality output validation.")
