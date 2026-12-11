@@ -1,18 +1,18 @@
 {
-  "generated_utc": "2026-12-11T13:22:51.502222+00:00",
-  "repository_commit": "156f6e3aa361b1306c630c115ca55e7e3a2b80cf",
-  "tracked_data_files": 434,
+  "generated_utc": "2026-12-11T13:41:11.165427+00:00",
+  "repository_commit": "674657840b1ee24870d0e5898da35030414ef1a1",
+  "tracked_data_files": 435,
   "files_by_area": {
     "boundaries": 3,
     "interim": 1,
-    "other": 19,
+    "other": 20,
     "processed": 382,
     "raw": 29
   },
   "git_lfs_tracked_files": 158,
   "status_counts": {
     "verified_lfs": 158,
-    "verified_non_lfs": 276
+    "verified_non_lfs": 277
   },
   "lfs_verified": 158,
   "lfs_not_hydrated": 0,
@@ -20,7 +20,7 @@
   "lfs_size_mismatches": 0,
   "lfs_metadata_missing": 0,
   "missing_from_worktree": 0,
-  "non_lfs_files_hashed": 276,
+  "non_lfs_files_hashed": 277,
   "exact_duplicate_groups": 19,
   "files_in_exact_duplicate_groups": 39,
   "exact_duplicates": [
@@ -38,6 +38,14 @@
       "paths": [
         "data/processed/bhayli/engineering/dem_mosaic_15km_v1/bhayli_dem_mosaic_30m_utm.tif",
         "data/processed/bhayli/engineering/drainage_catchment_15km_mosaic_v1/dem_utm_30m.tif"
+      ]
+    },
+    {
+      "sha256": "2fb6ad2633de0f59235fe90fdfe9c498d54975eda8a3fa736098f160c16cfdf0",
+      "size_bytes": 52105,
+      "paths": [
+        "data/manifests/worldpop_savar_2025_100m_population_access_v2.json",
+        "data/processed/savar/engineering/population_weighted_access_v2/worldpop_manifest.json"
       ]
     },
     {
@@ -143,14 +151,6 @@
       "paths": [
         "data/processed/population_weighted_road_criticality_v1/savar_population_redundancy.geojson",
         "data/processed/population_weighted_road_criticality_v2/savar_population_redundancy.geojson"
-      ]
-    },
-    {
-      "sha256": "ace6f52c3fb2c4cd951d63adca19ed175e63ddeb7ee66b00c778c2e6840d8eb7",
-      "size_bytes": 52105,
-      "paths": [
-        "data/manifests/worldpop_savar_2025_100m_population_access_v2.json",
-        "data/processed/savar/engineering/population_weighted_access_v2/worldpop_manifest.json"
       ]
     },
     {

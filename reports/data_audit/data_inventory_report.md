@@ -1,8 +1,8 @@
 # Data inventory and Git LFS integrity report
 
-- Generated (UTC): 2026-12-11T13:22:51.502222+00:00
-- Repository commit: 156f6e3aa361b1306c630c115ca55e7e3a2b80cf
-- Tracked data files: **434**
+- Generated (UTC): 2026-12-11T13:41:11.165427+00:00
+- Repository commit: 674657840b1ee24870d0e5898da35030414ef1a1
+- Tracked data files: **435**
 - Git LFS tracked files: **158**
 - LFS objects verified: **158**
 - LFS pointers not hydrated: **0**
@@ -17,7 +17,7 @@
 |---|---:|
 | boundaries | 3 |
 | interim | 1 |
-| other | 19 |
+| other | 20 |
 | processed | 382 |
 | raw | 29 |
 
@@ -26,7 +26,7 @@
 | Status | Files |
 |---|---:|
 | verified_lfs | 158 |
-| verified_non_lfs | 276 |
+| verified_non_lfs | 277 |
 
 ## Exact duplicate files
 
@@ -36,6 +36,9 @@
 - SHA-256 `265a5adac34acc0045e4ce770c5deaa6bebe10e39679e62523e8dbb53309cf31` (3679378 bytes):
   - `data/processed/bhayli/engineering/dem_mosaic_15km_v1/bhayli_dem_mosaic_30m_utm.tif`
   - `data/processed/bhayli/engineering/drainage_catchment_15km_mosaic_v1/dem_utm_30m.tif`
+- SHA-256 `2fb6ad2633de0f59235fe90fdfe9c498d54975eda8a3fa736098f160c16cfdf0` (52105 bytes):
+  - `data/manifests/worldpop_savar_2025_100m_population_access_v2.json`
+  - `data/processed/savar/engineering/population_weighted_access_v2/worldpop_manifest.json`
 - SHA-256 `4340199e3565742f2d3acde2a3a340638d508f55e53543871ceebaf86797d1fb` (242853 bytes):
   - `data/processed/population_weighted_road_criticality_v1/savar_population_access_baseline.csv`
   - `data/processed/population_weighted_road_criticality_v2/savar_population_access_baseline.csv`
@@ -76,9 +79,6 @@
 - SHA-256 `a91b0b496989ebd5471ce7b860a6536f851f75aa28840276867477b99e49577b` (116 bytes):
   - `data/processed/population_weighted_road_criticality_v1/savar_population_redundancy.geojson`
   - `data/processed/population_weighted_road_criticality_v2/savar_population_redundancy.geojson`
-- SHA-256 `ace6f52c3fb2c4cd951d63adca19ed175e63ddeb7ee66b00c778c2e6840d8eb7` (52105 bytes):
-  - `data/manifests/worldpop_savar_2025_100m_population_access_v2.json`
-  - `data/processed/savar/engineering/population_weighted_access_v2/worldpop_manifest.json`
 - SHA-256 `b38864cebbc5ec143cc8cabec3f3787df03daa8d195a203b0516e058a3f1a0f7` (51383 bytes):
   - `data/manifests/worldpop_bhayli_2025_100m.json`
   - `data/processed/bhayli/engineering/population_weighted_access_v1/worldpop_manifest.json`
