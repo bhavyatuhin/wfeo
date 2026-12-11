@@ -31,6 +31,8 @@ def test_oneway_direction_normalization():
     assert oneway_direction(None) == "both"
     assert oneway_direction("reversible") == "unknown"
     assert oneway_direction("alternating") == "unknown"
+    assert oneway_direction(None, "roundabout") == "forward"
+    assert oneway_direction("no", "roundabout") == "both"
 
 
 def test_savar_n5_graph_excludes_unknown_direction_roads():
