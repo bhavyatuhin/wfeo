@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "analysis_version": "independent-event-validation-audit-v1",
-  "generated_utc": "2026-12-11T12:42:28.308639+00:00",
+  "generated_utc": "2026-12-11T13:14:59.851764+00:00",
   "audit_status": "limited_independent_evidence; no local satellite flood classification",
   "studies": {
     "savar": {
@@ -86,8 +86,8 @@
       "bytes": 10885
     },
     "data/raw/bhayli/sentinel1_catalog_2019_context.json": {
-      "sha256": "85213c2eb36cf56bb8ff60200c9a97008ba45ffb786ed27ab3bcb29547d18596",
-      "bytes": 8503
+      "sha256": "58fc5a4d0a545aa0418694a451d84a1f50dd6c0b878c00bb5eaf3350b407436b",
+      "bytes": 8501
     }
   },
   "limitations": [
