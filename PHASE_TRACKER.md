@@ -187,3 +187,22 @@ These tasks replace the original single-Savar Phase 1 acquisition plan. The two 
 - Added explicit current data-source notes: BWDB SW69 is river-stage context only, not road depth. No local road depth/velocity/speed observations have been inserted.
 - Fixed the Leaflet map teardown race by disabling animated zoom for the analytical map and stopping map motion before removing panes. The main-branch browser CI had exposed a late zoom-transition callback after map teardown.
 - PR checks passed, but the post-merge main browser workflow reproduced a Leaflet `_leaflet_pos` teardown error in the operations map. The follow-up branch disables map transition animations and stops/removes map event handlers before teardown.
+
+
+## 2026-12-11 — Healthcare-access intervention optimisation v1 (in progress pending CI and artifact review)
+
+- [x] Reuse the committed Savar/Bhayli directed road, OSM healthcare and WorldPop cell datasets and the validated population-weighted criticality v2 outputs as the intervention baseline.
+- [x] Add independent hypothetical existing-link speed-improvement scenarios, limited to links whose speeds are road-class assumptions; explicit OSM maxspeed values remain fixed.
+- [x] Screen short candidate connectors between existing graph nodes; preserve node identities, do not auto-connect endpoints, and label straight-line links as hypothetical candidates requiring field/engineering verification.
+- [x] Recompute post-intervention directed access and one-/exactly-two-/at-least-three-edge-disjoint route distributions; distinguish newly reachable population from comparable travel-time savings.
+- [x] Compare each intervention against the same five highest-ranked individual critical-link disruption scenarios.
+- [x] Add cost-independent Pareto-front priorities without additive weights or invented costs/feasibility scores.
+- [x] Add connector speed, direction, length-threshold, existing-link speed-uplift and uniform population-weight sensitivity diagnostics.
+- [x] Add per-origin CSV, scenario/disruption CSVs, JSON summaries, intervention-priority/alternative-route/benefit-origin GeoJSON and reproducible validation script.
+- [x] Add regression tests for disconnected networks, directed one-way links, bottlenecks, alternative routes, route-count CSV interpretation, intervention benefit accounting and Pareto ranking.
+- [ ] Run the expanded workflow on the latest main baseline; resolve all lint/test/analysis/validator failures.
+- [ ] Inspect both study artifacts and verify candidate counts, route-class totals, origin-benefit distributions, disruption comparisons and geometry.
+- [ ] Complete frontend decision-support integration and browser E2E coverage.
+- [ ] Merge only after all backend/frontend/browser/data-artifact checks pass.
+
+Methodology and limitations: docs/HEALTHCARE_ACCESS_INTERVENTION_OPTIMISATION.md. This is a cost-independent modelled benefit screen, not a construction-ready project list or cost-benefit analysis.
