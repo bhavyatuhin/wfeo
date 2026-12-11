@@ -20,7 +20,10 @@ from analyze_population_weighted_road_criticality import (  # noqa: E402
 )
 
 
-def road(u, v, coords, *, oneway=None, junction=None, maxspeed=None, highway="residential", way_id=1):
+def road(
+    u, v, coords, *, oneway=None, junction=None, maxspeed=None,
+    highway="residential", way_id=1,
+):
     return {
         "id": way_id,
         "u": u,
@@ -115,7 +118,10 @@ def test_weighted_baseline_access_uses_population_weights_and_directed_paths():
 def test_single_link_removal_keeps_parallel_alternative_and_scores_detour():
     graph = nx.MultiDiGraph()
     graph.add_edge("a", "f", key="primary", segment_key="primary", time_min=5.0, length_m=100.0)
-    graph.add_edge("a", "f", key="alternative", segment_key="alternative", time_min=8.0, length_m=160.0)
+    graph.add_edge(
+        "a", "f", key="alternative", segment_key="alternative",
+        time_min=8.0, length_m=160.0,
+    )
     graph.add_node("f", healthcare_source=True)
     demand = {"a": 250.0}
     baseline, _ = routes_to_healthcare(graph)
