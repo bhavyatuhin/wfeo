@@ -16,6 +16,7 @@ from analyze_population_weighted_road_criticality import (  # noqa: E402
     direction_for,
     demand_with_snap_threshold,
     evaluate_link,
+    make_redundancy_geojson,
     parse_maxspeed_kmh,
     routes_to_healthcare,
 )
@@ -181,3 +182,28 @@ def test_missing_osm_name_and_road_class_do_not_become_nan_strings():
     assert edge["name"] == ""
     assert edge["highway"] == "unclassified"
     assert edge["speed_kmh"] == 25.0
+
+
+def test_redundancy_geojson_contains_only_origins_with_reduced_tolerance():
+    graph = nx.MultiDiGraph()
+    graph.add_node("n1", x=500000.0, y=2600000.0)
+    graph.add_node("n2", x=500100.0, y=2600100.0)
+    rows = [
+        {
+            "node_id": "n1",
+            "population_weight": 120.0,
+            "tested_failure_tolerance_share_pct": 25.0,
+        },
+        {
+            "node_id": "n2",
+            "population_weight": 240.0,
+            "tested_failure_tolerance_share_pct": 100.0,
+        },
+    ]
+    result = make_redundancy_geojson(graph, rows, "EPSG:32646")
+    assert len(result["features"]) == 1
+    feature = result["features"][0]
+    assert feature["geometry"]["type"] == "Point"
+    assert feature["properties"]["node_id"] == "n1"
+    assert feature["properties"]["tested_failure_tolerance_share_pct"] == 25.0
+    assert len(feature["geometry"]["coordinates"]) == 2
