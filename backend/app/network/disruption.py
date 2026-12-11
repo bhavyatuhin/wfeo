@@ -168,7 +168,9 @@ def build_graph(
         "weakly_connected_components": len(weak_component_sizes),
         "largest_weak_component_nodes": weak_component_sizes[0] if weak_component_sizes else 0,
         "strongly_connected_components": len(strong_component_sizes),
-        "largest_strong_component_nodes": strong_component_sizes[0] if strong_component_sizes else 0,
+        "largest_strong_component_nodes": (
+            strong_component_sizes[0] if strong_component_sizes else 0
+        ),
         "isolated_nodes": len(list(nx.isolates(graph))),
         "zero_in_degree_nodes": sum(graph.in_degree(node) == 0 for node in graph),
         "zero_out_degree_nodes": sum(graph.out_degree(node) == 0 for node in graph),
