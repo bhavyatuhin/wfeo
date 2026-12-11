@@ -108,6 +108,14 @@ def route_distribution_from_csv(
         statuses[node] = status
         weights[status] += as_float(row.get("population_weight"))
         counts[status] += 1
+    expected_reachable = {node for node in demand if node in distances}
+    if set(statuses) != expected_reachable:
+        missing = sorted(expected_reachable - set(statuses))[:5]
+        extra = sorted(set(statuses) - expected_reachable)[:5]
+        raise ValueError(
+            "Baseline route CSV must contain exactly the reachable demand nodes; "
+            f"missing={missing}, extra={extra}."
+        )
     unreachable = sum(pop for node, pop in demand.items() if node not in distances)
     counts["no_directed_route"] = sum(1 for node in demand if node not in distances)
     weights["no_directed_route"] = unreachable
