@@ -86,7 +86,14 @@ def route_distribution_from_csv(
     for row in rows:
         node = str(row["node_id"])
         status = row["route_redundancy_status"]
+        route_count = as_float(row.get("edge_disjoint_paths_capped_at_2"), default=-1.0)
+        if status == "single_edge_disjoint_route" and route_count != 1:
+            raise ValueError(f"CSV route class/count mismatch for origin {node}: {status}/{route_count}")
         if status == "two_or_more_edge_disjoint_routes":
+            if route_count != 2:
+                raise ValueError(
+                    f"CSV capped route count must be 2 for origin {node}; got {route_count}."
+                )
             exact = str(row.get("minimum_cut_witness_is_exact", "")).strip().lower() == "true"
             status = "exactly_two_edge_disjoint_routes" if exact else "at_least_three_edge_disjoint_routes"
         statuses[node] = status
