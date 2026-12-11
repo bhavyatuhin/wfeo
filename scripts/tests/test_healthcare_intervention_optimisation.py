@@ -276,3 +276,26 @@ def test_zero_benefit_scenario_is_not_promoted_to_a_pareto_tier():
     assert by_id["no-benefit"]["pareto_priority_tier"] is None
     assert by_id["no-benefit"]["benefit_status"] == "no_measurable_benefit_on_screened_metrics"
     assert scenarios[-1]["scenario_id"] == "no-benefit"
+
+
+def test_pareto_ranking_preserves_disruption_harm_tradeoffs():
+    common = {
+        "population_weight_newly_reachable": 0,
+        "population_weight_upgraded_from_one_to_two_or_more_routes": 0,
+        "population_weighted_time_saved_person_minutes_comparable_reachable_origins": 0,
+        "reduction_in_top_link_disruption_newly_unreachable_population": 0,
+    }
+    scenarios = [
+        {"scenario_id": "fast-access", "benefits": {
+            **common,
+            "population_weight_newly_reachable": 10,
+            "reduction_in_top_link_disruption_access_loss_person_minutes": -100,
+        }},
+        {"scenario_id": "resilience", "benefits": {
+            **common,
+            "population_weight_newly_reachable": 5,
+            "reduction_in_top_link_disruption_access_loss_person_minutes": 0,
+        }},
+    ]
+    pareto_priority(scenarios)
+    assert all(row["pareto_priority_tier"] == 1 for row in scenarios)
