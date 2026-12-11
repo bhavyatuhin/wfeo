@@ -18,6 +18,33 @@ jobs:
         working-directory: backend
       - run: uv run pytest ../scripts/tests -q
         working-directory: backend
+      - name: Lint and execute comparable road topology audit
+        working-directory: backend
+        run: |
+          uv run ruff check ../scripts/audit_network_topology.py ../scripts/tests/test_network_topology_audit.py
+          rm -rf ../data/processed/network_topology_audit_v1
+          uv run python ../scripts/audit_network_topology.py
+          uv run python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("../data/processed/network_topology_audit_v1")
+          report = json.loads((root / "network_topology_audit.json").read_text(encoding="utf-8"))
+          markdown = (root / "network_topology_audit.md").read_text(encoding="utf-8")
+          assert set(report["studies"]) == {"savar", "bhayli"}
+          for study in report["studies"].values():
+              assert study["graph"]["nodes"] == study["inventory"]["graph_endpoint_node_count"]
+              assert study["graph"]["nodes_spread_over_1m"] == 0
+              assert study["graph"]["invalid_geometry_features"] == 0
+              assert study["graph"]["zero_length_features"] == 0
+              assert study["graph"]["skipped_road_features"] == 0
+              assert study["facility_snapping"]["summary"]["features_with_nearest_graph_node"] == study["inventory"]["healthcare_feature_count"]
+              for pair in study["near_miss_endpoint_candidates"]["candidate_pairs"]:
+                  assert pair["review_only"] and not pair["auto_connected"]
+          assert report["legacy_savar_before_state"]["graph_quality"]["nodes_spread_over_1m"] >= 1
+          assert "Savar clipped-to-buffered comparison" in markdown
+          print("Comparable Savar/Bhayli topology audit generated and validated.")
+          PY
       - name: Smoke test the running HTTP API and committed study data
         working-directory: backend
         run: |
