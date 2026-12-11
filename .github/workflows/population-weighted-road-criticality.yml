@@ -58,7 +58,7 @@ jobs:
       - name: Generate reproducible population-weighted analysis
         working-directory: backend
         run: |
-          rm -rf ../data/processed/population_weighted_road_criticality_v1
+          rm -rf ../data/processed/population_weighted_road_criticality_v2
           uv run python ../scripts/analyze_population_weighted_road_criticality.py
       - name: Validate JSON, CSV and GeoJSON outputs
         working-directory: backend
@@ -69,7 +69,7 @@ jobs:
           import math
           from pathlib import Path
 
-          root = Path("../data/processed/population_weighted_road_criticality_v1")
+          root = Path("../data/processed/population_weighted_road_criticality_v2")
           cross = json.loads((root / "criticality_summary.json").read_text(encoding="utf-8"))
           assert set(cross["studies"]) == {"savar", "bhayli"}
           for study_id, study in cross["studies"].items():
@@ -147,7 +147,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: population-weighted-road-criticality-v1
-          path: data/processed/population_weighted_road_criticality_v1/
+          path: data/processed/population_weighted_road_criticality_v2/
           if-no-files-found: error
           retention-days: 90
       - name: Commit generated outputs on main only
@@ -156,7 +156,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f data/processed/population_weighted_road_criticality_v1
+          git add -f data/processed/population_weighted_road_criticality_v2
           git commit -m "data: add population-weighted road criticality results"
           for attempt in 1 2 3 4 5; do
             git fetch origin main
