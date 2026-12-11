@@ -33,7 +33,7 @@ WINDOWS = {
     },
     "vadodara_31_july_regional_rain_context": {
         "start": "2019-07-24T00:00:00Z",
-        "end": "2019-08-14T23:59:59Z",
+        "end": "2019-09-15T23:59:59Z",
         "anchor_type": "regional_rainfall_date_not_TP3_TP4_event_date",
         "anchor_date": "2019-07-31",
     },
