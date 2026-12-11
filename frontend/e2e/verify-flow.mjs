@@ -11,7 +11,7 @@ page.on('pageerror', (error) => pageErrors.push(error.stack ?? error.message));
 // Raster tiles are decorative for this workflow; skip them so the test exercises
 // the actual application/data flow without depending on a tile provider.
 await page.route(/https:\/\/[^/]*tile\.openstreetmap\.org\//, (route) => route.abort());
-await page.route(/raw\\.githubusercontent\\.com\\/bhavyatuhin\\/wfeo\\/main\\/data\\/processed\\/healthcare_intervention_optimisation_v1\\//, async (route) => {
+await page.route('**/data/processed/healthcare_intervention_optimisation_v1/**', async (route) => {
   const url = route.request().url();
   const studyId = url.includes('/savar_') ? 'savar' : 'bhayli';
   const summary = {
