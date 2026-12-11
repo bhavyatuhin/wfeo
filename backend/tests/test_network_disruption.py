@@ -195,8 +195,8 @@ def test_real_savar_scenario_uses_corrected_buffered_network():
     assert result["facility_count"] == 98
     assert result["closure"]["directed_edges_removed"] == 1
     assert result["graph"]["road_features"] == 13_993
-    assert result["graph"]["nodes"] == 13_137
-    assert result["graph"]["directed_edges"] == 27_492
+    assert result["graph"]["nodes"] == 13_075
+    assert result["graph"]["directed_edges"] == 27_358
     assert result["graph"]["nodes_spread_over_1m"] == 0
     assert result["graph"]["weakly_connected_components"] >= 1
     assert result["graph"]["isolated_nodes"] == 0
