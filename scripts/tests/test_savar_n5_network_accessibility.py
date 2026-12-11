@@ -73,6 +73,36 @@ def test_savar_n5_graph_excludes_unknown_direction_roads():
     assert summary["unique_osm_node_ids"] == 3
 
 
+def test_savar_n5_graph_excludes_private_motor_vehicle_access():
+    roads = gpd.GeoDataFrame(
+        [
+            {
+                "u": "a",
+                "v": "b",
+                "id": 10,
+                "oneway": "no",
+                "access": "private",
+                "highway": "service",
+                "geometry": LineString([(0, 0), (10, 0)]),
+            },
+            {
+                "u": "b",
+                "v": "c",
+                "id": 11,
+                "oneway": "yes",
+                "highway": "residential",
+                "geometry": LineString([(10, 0), (20, 0)]),
+            },
+        ],
+        crs="EPSG:32646",
+    )
+    graph, summary = build_graph(roads)
+    assert not graph.has_edge("a", "b")
+    assert graph.has_edge("b", "c")
+    assert summary["access_restricted_features"] == 1
+    assert summary["routable_road_features"] == 1
+
+
 def test_route_result_detects_target_segment_usage():
     graph = nx.MultiDiGraph()
     graph.add_edge("a", "b", length_m=10.0, segment_id="event")
