@@ -321,6 +321,8 @@ def near_miss_endpoint_audit(
 def audit_study(study_id: str, config: dict[str, str]) -> dict[str, Any]:
     paths = {key: ROOT / value for key, value in config.items()}
     for key, path in paths.items():
+        if key == "population_metrics":
+            continue
         if not path.is_file():
             raise FileNotFoundError(f"Missing {study_id} {key} input: {path}")
     inventory = json.loads(paths["inventory"].read_text(encoding="utf-8"))
