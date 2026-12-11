@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import csv
+import json
 import sys
 from pathlib import Path
 
@@ -7,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from reconcile_dghs_osm_facilities import (  # noqa: E402
     generate_match_candidates,
+    write_outputs,
 )
 
 
@@ -159,3 +162,60 @@ def test_registry_is_filtered_to_exact_target_admin_unit():
     assert summary["registry_rows_total"] == 2
     assert summary["registry_rows_in_target_admin_unit"] == 1
     assert {row["dghs_facility_id"] for row in rows} == {"DGHS-009"}
+
+
+
+def test_exact_registry_code_type_conflict_is_preserved_for_review():
+    rows, _summary = run(
+        [dghs("DGHS-011", "Savar Diagnostic Centre", "Consultancy & Diagnostic Center")],
+        [osm(11, "Savar Diagnostic Centre", "hospital", code="DGHS-011")],
+    )
+    assert rows[0]["match_method"] == "exact_registry_code_type_mismatch"
+    assert rows[0]["service_type_compatible"] is False
+    assert rows[0]["review_status"] == "manual_type_review_required"
+
+
+def test_exact_registry_code_admin_conflict_is_preserved_for_review():
+    rows, _summary = run(
+        [dghs("DGHS-012", "Savar General Hospital", "Private Hospital / Clinic")],
+        [
+            osm(
+                12,
+                "Savar General Hospital",
+                "hospital",
+                code="DGHS-012",
+                district="Gazipur",
+                upazila="Savar",
+            )
+        ],
+    )
+    assert rows[0]["match_method"] == "exact_registry_code"
+    assert rows[0]["osm_admin_match"] == "mismatch"
+    assert rows[0]["review_status"] == "exact_code_admin_mismatch_review_required"
+
+
+def test_csv_writer_handles_mixed_candidate_and_unmatched_rows(tmp_path: Path):
+    registry = [
+        dghs("DGHS-013", "Savar General Hospital", "Private Hospital / Clinic"),
+        dghs("DGHS-014", "No matching facility name", "Private Hospital / Clinic"),
+    ]
+    features = [osm(13, "Savar General Hospital", "hospital")]
+    rows, summary = run(registry, features)
+    registry_path = tmp_path / "dghs.csv"
+    osm_path = tmp_path / "osm.geojson"
+    registry_path.write_text("facility_id\nDGHS-013\n", encoding="utf-8")
+    osm_path.write_text(json.dumps({"type": "FeatureCollection", "features": features}), encoding="utf-8")
+    write_outputs(
+        rows,
+        summary,
+        registry_path=registry_path,
+        osm_path=osm_path,
+        output_dir=tmp_path / "out",
+    )
+    with (tmp_path / "out/dghs_osm_facility_match_candidates.csv").open(
+        encoding="utf-8", newline=""
+    ) as stream:
+        output_rows = list(csv.DictReader(stream))
+    assert len(output_rows) == 2
+    assert output_rows[0]["match_method"] == "exact_name_and_compatible_type"
+    assert output_rows[1]["match_method"] == "no_candidate"
