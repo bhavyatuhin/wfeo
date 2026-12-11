@@ -5,6 +5,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import networkx as nx
+from pyproj import Transformer
 from shapely.geometry import LineString
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -51,7 +52,14 @@ def test_near_miss_endpoints_are_review_only_and_never_connected():
     graph.add_edge("y", "x")
     before_edges = graph.number_of_edges()
 
-    result = near_miss_endpoint_audit(graph, roads, threshold_m=2.0)
+    result = near_miss_endpoint_audit(
+        graph,
+        roads,
+        threshold_m=2.0,
+        coordinate_transformer=Transformer.from_crs(
+            "EPSG:32646", "EPSG:4326", always_xy=True
+        ),
+    )
 
     assert result["candidate_pair_count"] >= 1
     assert all(item["review_only"] for item in result["candidate_pairs"])
@@ -59,6 +67,7 @@ def test_near_miss_endpoints_are_review_only_and_never_connected():
     assert any(
         {item["node_id_a"], item["node_id_b"]} == {"b", "x"}
         and item["distance_m"] == 0.5
+        and item["coordinates_wgs84"]["a"] is not None
         for item in result["candidate_pairs"]
     )
     assert graph.number_of_edges() == before_edges
