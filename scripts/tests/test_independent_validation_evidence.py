@@ -15,8 +15,8 @@ from audit_independent_validation_evidence import (  # noqa: E402
     build_audit,
     read_json,
     validate_bhayli_evidence,
-    validate_savar_evidence,
     validate_project_source_register,
+    validate_savar_evidence,
     validate_source_registry,
 )
 
@@ -194,4 +194,7 @@ def test_project_source_registry_rejects_missing_required_source():
         ]
     }
     errors = validate_project_source_register(registry)
-    assert any("missing required independent source: census_india_vadodara_2011" in e for e in errors)
+    assert any(
+        "missing required independent source: census_india_vadodara_2011" in error
+        for error in errors
+    )
