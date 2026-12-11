@@ -53,6 +53,24 @@ jobs:
         run: uv run python ../scripts/run_savar_n5_network_accessibility.py
         working-directory: backend
 
+      - name: Validate v4 directionality policy
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          summary = json.loads(Path("data/processed/savar/network_resilience/n5_event_accessibility_v4/analysis_summary.json").read_text())
+          assert summary["graph_unknown_direction_features"] == 67
+          assert summary["graph_access_restricted_features"] == 0
+          assert summary["graph_oneway_segment_counts"]["unknown"] == 67
+          assert summary["node_coordinate_quality"]["nodes_spread_over_1m"] == 0
+          print(json.dumps({
+              "graph_nodes": summary["graph_nodes"],
+              "directed_edges": summary["graph_directed_edges_before_closure"],
+              "unknown_direction_features": summary["graph_unknown_direction_features"],
+              "access_restricted_features": summary["graph_access_restricted_features"],
+          }, indent=2))
+          PY
+
       - name: Upload Savar analysis package
         if: always()
         uses: actions/upload-artifact@v4
