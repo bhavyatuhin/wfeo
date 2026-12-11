@@ -11,6 +11,7 @@ from app.network.disruption import (
     oneway_direction,
     route_result,
     run_scenario,
+    validate_graph_topology,
 )
 from app.network.scenarios import SCENARIOS
 
@@ -50,6 +51,8 @@ def test_build_graph_respects_oneway_and_reverse_only():
     assert quality["weakly_connected_components"] == 1
     assert quality["isolated_nodes"] == 0
     assert quality["oneway_segment_counts"] == {"forward": 1, "reverse": 1, "both": 0}
+    assert quality["strongly_connected_components"] == 3
+    assert quality["largest_strong_component_nodes"] == 1
 
 
 def test_route_result_and_closure_comparison():
@@ -90,6 +93,8 @@ def test_real_savar_scenario_uses_corrected_buffered_network():
     assert result["graph"]["nodes_spread_over_1m"] == 0
     assert result["graph"]["weakly_connected_components"] >= 1
     assert result["graph"]["isolated_nodes"] == 0
+    assert result["graph"]["strongly_connected_components"] >= result["graph"]["weakly_connected_components"]
+    assert result["facility_snap_summary"]["count"] == 98
     assert result["input_paths"]["roads"] == (
         "processed/savar/transport_network/savar_roads_buffer_2km.geojson"
     )
@@ -108,7 +113,8 @@ def test_real_bhayli_scenario_uses_validated_buffered_network():
     assert result["facility_count"] >= 12
     assert result["closure"]["physical_segments_removed"] >= 1
     assert result["graph"]["nodes_spread_over_1m"] == 0
-    assert result["graph"]["maximum_node_coordinate_spread_m"] < 1.0
+    assert result["graph"]["maximum_node_coordinate_spread_m"] <= 1.0
+    assert result["facility_snap_summary"]["count"] == result["facility_count"]
     for direction in ("origin_to_facility", "facility_to_origin"):
         summary = result["directions"][direction]
         assert summary["baseline_reachable"] >= 12
@@ -151,3 +157,80 @@ def test_build_graph_reports_disconnected_components_and_duplicate_geometry():
     assert quality["largest_weak_component_nodes"] == 2
     assert quality["duplicate_geometry_features"] == 1
     assert quality["oneway_segment_counts"]["forward"] == 3
+
+
+def test_build_graph_uses_pairwise_endpoint_spread_and_blocks_routing():
+    frame = gpd.GeoDataFrame(
+        [
+            {
+                "u": "shared",
+                "v": "a",
+                "id": 10,
+                "oneway": "yes",
+                "highway": "residential",
+                "geometry": LineString([(0, 0), (10, 0)]),
+            },
+            {
+                "u": "shared",
+                "v": "b",
+                "id": 11,
+                "oneway": "yes",
+                "highway": "service",
+                "geometry": LineString([(2, 0), (12, 0)]),
+            },
+        ],
+        crs="EPSG:32646",
+    )
+    _, quality = build_graph(frame)
+    assert quality["nodes_spread_over_1m"] == 1
+    assert quality["maximum_node_coordinate_spread_m"] == 2.0
+    try:
+        validate_graph_topology(quality)
+    except ValueError as error:
+        assert "Refusing to route" in str(error)
+    else:
+        raise AssertionError("Expected ambiguous OSM node identity to block routing")
+
+
+def test_route_geometry_snaps_small_endpoint_offsets_and_stays_continuous():
+    graph = nx.MultiDiGraph()
+    graph.add_node("a", x=0.0, y=0.0)
+    graph.add_node("b", x=10.0, y=0.0)
+    graph.add_node("c", x=20.0, y=0.0)
+    graph.add_edge(
+        "a",
+        "b",
+        length_m=10.0,
+        segment_key="one",
+        geometry_coords=[(0.0, 0.0), (10.0, 0.0)],
+    )
+    graph.add_edge(
+        "b",
+        "c",
+        length_m=10.0,
+        segment_key="two",
+        geometry_coords=[(10.5, 0.0), (20.0, 0.0)],
+    )
+    result = route_result(graph, "a", "c")
+    assert result["status"] == "reachable"
+    assert result["path_coordinates"] == [(0.0, 0.0), (10.0, 0.0), (20.0, 0.0)]
+    assert result["geometry_endpoint_adjustment_max_m"] == 0.5
+
+
+def test_route_geometry_rejects_large_endpoint_mismatch():
+    graph = nx.MultiDiGraph()
+    graph.add_node("a", x=0.0, y=0.0)
+    graph.add_node("b", x=10.0, y=0.0)
+    graph.add_edge(
+        "a",
+        "b",
+        length_m=10.0,
+        segment_key="one",
+        geometry_coords=[(0.0, 0.0), (12.0, 0.0)],
+    )
+    try:
+        route_result(graph, "a", "b")
+    except ValueError as error:
+        assert "more than 1.0 m" in str(error)
+    else:
+        raise AssertionError("Expected a large route geometry mismatch to fail")
