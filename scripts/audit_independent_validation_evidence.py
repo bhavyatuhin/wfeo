@@ -429,10 +429,8 @@ def write_outputs(root: Path = ROOT) -> dict[str, Any]:
 
 def savar_scene_line(study: dict[str, Any]) -> str:
     return (
-        (
-            f"{study['sentinel1_scene_count_intersecting_landmark']} scenes intersect "
-            "the landmark proxy, "
-        )
+        f"{study['sentinel1_scene_count_intersecting_landmark']} scenes intersect "
+        "the landmark proxy, "
         f"{study['sentinel1_event_date_acquisition_count']} on the reported date, and "
         f"{study['same_geometry_pre_post_pair_candidates']} same-geometry pre/post candidates "
         "(catalogue metadata only)."
