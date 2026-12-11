@@ -1,4 +1,4 @@
-# ruff: noqa: E501
+# ruff: noqa: E501, I001
 """Cost-independent intervention screening for population-weighted healthcare access.
 
 All connectors and speed improvements are hypothetical model scenarios. No proposed
