@@ -94,7 +94,7 @@ Per study, the generated package includes:
 - Per-origin intervention-benefit CSV.
 - Per-intervention, per-link disruption-comparison CSV.
 - Intervention-priority GeoJSON, containing hypothetical connector lines and existing-link speed-improvement priorities.
-- Modelled-alternative-route GeoJSON, containing alternative mapped-road path geometries that avoid the baseline fastest-path road segments where a connector upgrades a one-route origin.
+- Modelled-alternative-route GeoJSON, containing up to 20 population-heaviest upgraded one-route origins per connector, with alternative mapped-road path geometries that avoid each origin's baseline fastest-path road segments. This is a visual sample, not an exhaustive route export.
 - Intervention-benefit-origin GeoJSON, showing population origins whose route/time outcome improves.
 - A Markdown research report.
 
