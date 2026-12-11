@@ -260,7 +260,7 @@ For a credible drainage and road-resilience assessment, prioritise: (1) drain/cu
 A source discovery and evidence-precision audit is maintained in data/validation/independent_validation_sources.json and documented in docs/INDEPENDENT_VALIDATION_AUDIT.md.
 
 - Bangladesh BBS Population and Housing Census 2022 community/union series: official aggregate population benchmark; no local table downloaded or crosswalked to the project circle.
-- DGHS Facility Registry: public government facility list with administrative filters and type/ownership/status fields; no Savar extract or point coordinates acquired.
+- DGHS Facility Registry: public government facility list with administrative filters and type/ownership/status fields; the public report supports an Excel export, but no Savar extract or point coordinates have been acquired.
 - LGED public GIS: SAVAR selector and road, national-road, health-centre and community-clinic layers are visible; its user guide says shapefile download is not supported.
 - RHD digital mapping: official major-road network and road-asset information; no feature-level local export acquired.
 - Survey of India Gujarat village-boundary vector and Census India 2011 Vadodara PCA: official boundary/population leads; not yet acquired or reconciled to Bhayli TP-3/TP-4/project circle.
