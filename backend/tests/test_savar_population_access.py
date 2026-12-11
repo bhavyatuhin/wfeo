@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
 from pathlib import Path
 
 import geopandas as gpd
@@ -8,6 +9,9 @@ import networkx as nx
 from shapely.geometry import LineString, Point, box
 
 ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS_PATH = str(ROOT / "scripts")
+if SCRIPTS_PATH not in sys.path:
+    sys.path.insert(0, SCRIPTS_PATH)
 
 
 def load_script(name: str, relative_path: str):
