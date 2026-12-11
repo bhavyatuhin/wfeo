@@ -324,7 +324,8 @@ def audit_study(study_id: str, config: dict[str, str]) -> dict[str, Any]:
         if not path.is_file():
             raise FileNotFoundError(f"Missing {study_id} {key} input: {path}")
     inventory = json.loads(paths["inventory"].read_text(encoding="utf-8"))
-    population_metrics = json.loads(paths["population_metrics"].read_text(encoding="utf-8"))
+    population_metrics_path = paths["population_metrics"]
+    population_metrics = json.loads(population_metrics_path.read_text(encoding="utf-8"))
     roads = gpd.read_file(paths["roads"])
     facilities = gpd.read_file(paths["facilities"])
     if roads.crs is None or facilities.crs is None:
