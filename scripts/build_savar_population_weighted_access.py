@@ -33,6 +33,7 @@ OUTPUT_DIR = (
     ROOT / "data/processed/savar/engineering/population_weighted_access_v2"
 )
 MANIFEST_PATH = ROOT / "data/manifests/worldpop_savar_2025_100m_population_access_v2.json"
+PREVIOUS_MANIFEST_PATH = ROOT / "data/processed/savar/engineering/population_weighted_access_v1/worldpop_manifest.json"
 WORLDPOP_RASTER_ENDPOINT = "https://api.worldpop.org/v3/raster"
 WORLDPOP_YEAR = int(ANALYSIS_CONFIG["population_year"])
 WORLDPOP_RESOLUTION = str(ANALYSIS_CONFIG["population_resolution"])
@@ -643,7 +644,15 @@ def main() -> None:
         raise ValueError("Expected exactly one project-defined Savar study-area polygon.")
     boundary_feature = boundary_data["features"][0]
     boundary_geometry = boundary_feature["geometry"]
-    api_metadata = fetch_population_raster(boundary_geometry)
+    if POPULATION_PATH.is_file() and PREVIOUS_MANIFEST_PATH.is_file():
+        previous_manifest = json.loads(PREVIOUS_MANIFEST_PATH.read_text(encoding="utf-8"))
+        previous_raster_hash = previous_manifest.get("population_raster_sha256")
+        if previous_raster_hash and sha256_file(POPULATION_PATH) == previous_raster_hash:
+            api_metadata = previous_manifest["api"]
+        else:
+            api_metadata = fetch_population_raster(boundary_geometry)
+    else:
+        api_metadata = fetch_population_raster(boundary_geometry)
 
     boundary = gpd.read_file(BOUNDARY_PATH)
     roads = gpd.read_file(ROADS_PATH)
