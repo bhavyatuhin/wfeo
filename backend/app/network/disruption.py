@@ -19,6 +19,8 @@ from pyproj import Transformer
 
 from app.network.scenarios import SCENARIOS
 
+MAX_NODE_ENDPOINT_SPREAD_M = 1.0
+
 
 def normalize_id(value: Any) -> str | None:
     if value is None or pd.isna(value):
@@ -128,7 +130,14 @@ def build_graph(
         else:
             x = float(pd.Series(xs).median())
             y = float(pd.Series(ys).median())
-        spread = max(math.hypot(px - x, py - y) for px, py in points)
+        spread = max(
+            (
+                math.hypot(first[0] - second[0], first[1] - second[1])
+                for index, first in enumerate(points)
+                for second in points[index + 1 :]
+            ),
+            default=0.0,
+        )
         graph.add_node(
             node_id,
             x=float(x),
@@ -137,7 +146,7 @@ def build_graph(
             coordinate_sample_count=len(points),
         )
         spreads.append(spread)
-        if spread > 1.0:
+        if spread > MAX_NODE_ENDPOINT_SPREAD_M:
             outliers.append(
                 {"node_id": node_id, "spread_m": float(spread), "sample_count": len(points)}
             )
@@ -148,13 +157,21 @@ def build_graph(
         (len(component) for component in nx.weakly_connected_components(graph)),
         reverse=True,
     )
+    strong_component_sizes = sorted(
+        (len(component) for component in nx.strongly_connected_components(graph)),
+        reverse=True,
+    )
     return graph, {
         "road_features": int(len(roads)),
         "nodes": graph.number_of_nodes(),
         "directed_edges": graph.number_of_edges(),
         "weakly_connected_components": len(weak_component_sizes),
         "largest_weak_component_nodes": weak_component_sizes[0] if weak_component_sizes else 0,
+        "strongly_connected_components": len(strong_component_sizes),
+        "largest_strong_component_nodes": strong_component_sizes[0] if strong_component_sizes else 0,
         "isolated_nodes": len(list(nx.isolates(graph))),
+        "zero_in_degree_nodes": sum(graph.in_degree(node) == 0 for node in graph),
+        "zero_out_degree_nodes": sum(graph.out_degree(node) == 0 for node in graph),
         "oneway_segment_counts": oneway_counts,
         "road_class_counts": dict(sorted(road_class_counts.items())),
         "duplicate_geometry_features": duplicate_geometry_features,
@@ -165,6 +182,18 @@ def build_graph(
         "maximum_node_coordinate_spread_m": max(spreads, default=0.0),
         "node_coordinate_outliers": outliers,
     }
+
+
+def validate_graph_topology(graph_quality: dict[str, Any]) -> None:
+    """Do not route through ambiguous reused OSM node identifiers."""
+    count = int(graph_quality.get("nodes_spread_over_1m", 0))
+    if count:
+        maximum = float(graph_quality.get("maximum_node_coordinate_spread_m", 0.0))
+        raise ValueError(
+            f"Refusing to route: {count} OSM node IDs have endpoint disagreement over "
+            f"{MAX_NODE_ENDPOINT_SPREAD_M:.1f} m (maximum {maximum:.3f} m). "
+            "Audit the road topology before recomputing routes."
+        )
 
 
 def nearest_node(point: Any, graph: nx.MultiDiGraph) -> tuple[str, float]:
