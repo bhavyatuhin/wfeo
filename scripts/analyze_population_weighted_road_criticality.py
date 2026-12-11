@@ -719,6 +719,111 @@ def calculate_edge_disjoint_redundancy(
     }
     return summary, rows, geojson, link_dependency_rows
 
+def add_redundancy_aware_criticality_score(
+    rows: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Add a non-compensatory max-percentile score without arbitrary weights."""
+    if not rows:
+        return {
+            "method": "No candidate road links were available for scoring.",
+            "components": [],
+            "weights": "None.",
+        }
+    score_components = {
+        "access_loss_population_minutes_penalty_60": [
+            row["access_loss_population_minutes_penalty_60"] for row in rows
+        ],
+        "population_newly_unreachable": [
+            row["population_newly_unreachable"] for row in rows
+        ],
+        "population_weight_with_only_one_edge_disjoint_route_depending_on_segment": [
+            row["population_weight_with_only_one_edge_disjoint_route_depending_on_segment"]
+            for row in rows
+        ],
+        "baseline_path_load_population": [
+            row["baseline_path_load_population"] for row in rows
+        ],
+    }
+    for row in rows:
+        row["access_loss_only_rank"] = row["criticality_rank"]
+    for component, values in score_components.items():
+        percentiles = pd.Series(values).rank(method="average", pct=True).to_numpy() * 100
+        for row, percentile in zip(rows, percentiles, strict=True):
+            row[f"criticality_percentile_{component}"] = float(percentile)
+    for row in rows:
+        row["criticality_score_0_100"] = max(
+            row[f"criticality_percentile_{component}"] for component in score_components
+        )
+    component_orders = {
+        "access_loss_only": sorted(
+            rows,
+            key=lambda row: (
+                -row["access_loss_population_minutes_penalty_60"], row["segment_key"]
+            ),
+        ),
+        "single_route_dependency_only": sorted(
+            rows,
+            key=lambda row: (
+                -row["population_weight_with_only_one_edge_disjoint_route_depending_on_segment"],
+                row["segment_key"],
+            ),
+        ),
+        "newly_unreachable_only": sorted(
+            rows,
+            key=lambda row: (-row["population_newly_unreachable"], row["segment_key"]),
+        ),
+        "baseline_path_load_only": sorted(
+            rows,
+            key=lambda row: (-row["baseline_path_load_population"], row["segment_key"]),
+        ),
+    }
+    rows.sort(
+        key=lambda row: (
+            -row["criticality_score_0_100"],
+            -row["population_newly_unreachable"],
+            -row["population_weight_with_only_one_edge_disjoint_route_depending_on_segment"],
+            -row["access_loss_population_minutes_penalty_60"],
+            -row["baseline_path_load_population"],
+            row["segment_key"],
+        )
+    )
+    for rank, row in enumerate(rows, 1):
+        row["criticality_rank"] = rank
+    score_top10 = {row["segment_key"] for row in rows[:10]}
+    return {
+        "method": (
+            "Non-compensatory max-component percentile score: maximum empirical percentile "
+            "rank across access-loss person-minutes, newly unreachable population, population "
+            "whose single-link minimum cut is this segment, and deterministic baseline path load."
+        ),
+        "scale": "0-100 empirical percentile; larger means more critical on at least one component.",
+        "weights": (
+            "None. The maximum component percentile avoids arbitrary additive weights and "
+            "prevents a low component from compensating for a high one."
+        ),
+        "components": list(score_components),
+        "top_10_overlap_with_access_loss_only": len(
+            score_top10 & {row["segment_key"] for row in component_orders["access_loss_only"][:10]}
+        ),
+        "top_10_overlap_with_single_route_dependency_only": len(
+            score_top10
+            & {
+                row["segment_key"]
+                for row in component_orders["single_route_dependency_only"][:10]
+            }
+        ),
+        "top_10_overlap_with_newly_unreachable_only": len(
+            score_top10
+            & {row["segment_key"] for row in component_orders["newly_unreachable_only"][:10]}
+        ),
+        "top_10_overlap_with_baseline_path_load_only": len(
+            score_top10
+            & {row["segment_key"] for row in component_orders["baseline_path_load_only"][:10]}
+        ),
+        "component_percentiles_are_within_this_study_only": True,
+    }
+
+
 def run_study(study_id: str, cfg: dict[str, str]):
     files = {k: ROOT / v for k, v in cfg.items() if k != "crs"}
     roads = gpd.read_file(files["roads"])
@@ -821,93 +926,7 @@ def run_study(study_id: str, cfg: dict[str, str]):
         row["single_route_dependent_origin_nodes"] = dependency.get(
             "origin_node_count_with_single_edge_cut", 0
         )
-    access_loss_top10 = {
-        row["segment_key"]
-        for row in sorted(
-            rows,
-            key=lambda item: (
-                -item["access_loss_population_minutes_penalty_60"],
-                item["segment_key"],
-            ),
-        )[:10]
-    }
-    dependency_top10 = {
-        row["segment_key"]
-        for row in sorted(
-            rows,
-            key=lambda item: (
-                -item["population_weight_with_only_one_edge_disjoint_route_depending_on_segment"],
-                item["segment_key"],
-            ),
-        )[:10]
-    }
-    unreachable_top10 = {
-        row["segment_key"]
-        for row in sorted(
-            rows,
-            key=lambda item: (-item["population_newly_unreachable"], item["segment_key"]),
-        )[:10]
-    }
-    path_load_top10 = {
-        row["segment_key"]
-        for row in sorted(
-            rows,
-            key=lambda item: (-item["baseline_path_load_population"], item["segment_key"]),
-        )[:10]
-    }
-    for row in rows:
-        row["access_loss_only_rank"] = row["criticality_rank"]
-    score_components = {
-        "access_loss_population_minutes_penalty_60": [
-            row["access_loss_population_minutes_penalty_60"] for row in rows
-        ],
-        "population_newly_unreachable": [
-            row["population_newly_unreachable"] for row in rows
-        ],
-        "population_weight_with_only_one_edge_disjoint_route_depending_on_segment": [
-            row["population_weight_with_only_one_edge_disjoint_route_depending_on_segment"]
-            for row in rows
-        ],
-        "baseline_path_load_population": [
-            row["baseline_path_load_population"] for row in rows
-        ],
-    }
-    for component, values in score_components.items():
-        percentiles = pd.Series(values).rank(method="average", pct=True).to_numpy() * 100
-        for row, percentile in zip(rows, percentiles, strict=True):
-            row[f"criticality_percentile_{component}"] = float(percentile)
-    for row in rows:
-        row["criticality_score_0_100"] = max(
-            row[f"criticality_percentile_{component}"] for component in score_components
-        )
-    rows.sort(
-        key=lambda row: (
-            -row["criticality_score_0_100"],
-            -row["population_newly_unreachable"],
-            -row["population_weight_with_only_one_edge_disjoint_route_depending_on_segment"],
-            -row["access_loss_population_minutes_penalty_60"],
-            -row["baseline_path_load_population"],
-            row["segment_key"],
-        )
-    )
-    for rank, row in enumerate(rows, 1):
-        row["criticality_rank"] = rank
-    scored_top10 = {row["segment_key"] for row in rows[:10]}
-    criticality_score_summary = {
-        "method": (
-            "Non-compensatory max-component percentile score: maximum empirical percentile "
-            "rank across access-loss person-minutes, newly unreachable population, population "
-            "whose single-link minimum cut is this segment, and deterministic baseline path load."
-        ),
-        "scale": "0-100 empirical percentile; larger means more critical on at least one component.",
-        "weights": "None. The maximum component percentile avoids arbitrary additive weights and prevents a low component from compensating for a high one.",
-        "components": list(score_components),
-        "top_10_overlap_with_access_loss_only": len(scored_top10 & access_loss_top10),
-        "top_10_overlap_with_single_route_dependency_only": len(scored_top10 & dependency_top10),
-        "top_10_overlap_with_newly_unreachable_only": len(scored_top10 & unreachable_top10),
-        "top_10_overlap_with_baseline_path_load_only": len(scored_top10 & path_load_top10),
-        "component_percentiles_are_within_this_study_only": True,
-    }
+    criticality_score_summary = add_redundancy_aware_criticality_score(rows)
     penalty_top10 = {
         str(int(p)): [r["segment_key"] for r in sorted(rows, key=lambda x: (-x[f"access_loss_population_minutes_penalty_{int(p)}"], x["segment_key"]))[:10]]
         for p in PENALTIES_MIN
