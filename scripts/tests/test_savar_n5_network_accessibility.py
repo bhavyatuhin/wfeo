@@ -1,8 +1,11 @@
 from __future__ import annotations
 
-import networkx as nx
 import sys
 from pathlib import Path
+
+import networkx as nx
+import pandas as pd
+from shapely.geometry import Point, box
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -49,7 +52,6 @@ def test_closure_comparison_distinguishes_longer_and_unreachable():
     assert delta is None and pct is None
     assert effect == "newly_unreachable"
 
-from shapely.geometry import Point, box
 
 
 def test_polygon_facility_uses_representative_point():
@@ -63,7 +65,6 @@ def test_point_facility_location_is_preserved():
     point = Point(1, 2)
     assert facility_access_point(point).equals(point)
 
-import pandas as pd
 
 
 def test_event_date_is_not_rendered_as_midnight_timestamp():
