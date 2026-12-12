@@ -6,9 +6,9 @@ import argparse
 import csv
 import json
 import math
-from statistics import mean
 from datetime import datetime, timezone
 from pathlib import Path
+from statistics import mean
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +39,10 @@ def number(row: dict[str, str], field: str, positive: bool = False) -> float:
 
 def parse_utc(value: str) -> None:
     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    if parsed.tzinfo is None or parsed.utcoffset() != timezone.utc.utcoffset(parsed):
+    if (
+        parsed.tzinfo is None
+        or parsed.utcoffset() != timezone.utc.utcoffset(parsed)
+    ):
         raise ValueError("observed_at_utc must include a UTC timezone")
 
 
@@ -54,7 +57,10 @@ def audit_observations(path: Path) -> dict[str, Any]:
             "errors": [],
             "limitations": [
                 "No measured hardware observations have been supplied.",
-                "A software audit cannot establish sensor accuracy, power autonomy, radio coverage, or weather resistance.",
+                (
+                    "A software audit cannot establish sensor accuracy, power autonomy, "
+                    "radio coverage, or weather resistance."
+                ),
             ],
         }
 
@@ -195,8 +201,14 @@ def audit_observations(path: Path) -> dict[str, Any]:
 
     present = {r["test_type"] for r in records if r["status"] != "invalid"}
     missing_types = sorted(TEST_TYPES - present)
-    sensor = [r for r in records if r["test_type"] == "sensor_calibration" and r["status"] != "invalid"]
-    radio = [r for r in records if r["test_type"] == "radio_link" and r["status"] != "invalid"]
+    sensor = [
+        r for r in records
+        if r["test_type"] == "sensor_calibration" and r["status"] != "invalid"
+    ]
+    radio = [
+        r for r in records
+        if r["test_type"] == "radio_link" and r["status"] != "invalid"
+    ]
     power_modes = {r.get("operating_mode") for r in records if r["test_type"] == "power_mode"}
     triggers = {r.get("trigger_condition") for r in records if r["test_type"] == "fail_safe"}
     gaps = []
@@ -280,9 +292,18 @@ def audit_observations(path: Path) -> dict[str, Any]:
         "records": records,
         "errors": errors,
         "limitations": [
-            "A passing audit validates only submitted bench records against declared acceptance limits.",
-            "It does not certify installation safety, ingress protection, radio regulatory compliance or field reliability.",
-            "Acceptance limits must be justified before testing from the exact component revision and pilot requirements.",
+            (
+                "A passing audit validates only submitted bench records against "
+                "declared acceptance limits."
+            ),
+            (
+                "It does not certify installation safety, ingress protection, radio "
+                "regulatory compliance or field reliability."
+            ),
+            (
+                "Acceptance limits must be justified before testing from the exact "
+                "component revision and pilot requirements."
+            ),
             "Bench results are not evidence of performance during real floods.",
         ],
     }
