@@ -81,7 +81,8 @@ def audit_facilities(path: Path) -> dict[str, Any]:
             if raw:
                 try:
                     value = float(raw)
-                    if not -180 <= value <= 180:
+                    limit = 90 if field.endswith("latitude") else 180
+                    if not -limit <= value <= limit:
                         raise ValueError
                 except ValueError:
                     issues.append(f"{field} must be a valid coordinate when supplied")
@@ -101,6 +102,11 @@ def audit_facilities(path: Path) -> dict[str, Any]:
                 issues.append("confirmed_match requires two recognised independent evidence source types")
             if first_type == second_type:
                 issues.append("confirmed_match requires two distinct evidence source types")
+            if "field_visit" in {first_type, second_type}:
+                if not row.get("field_visit_date", "").strip():
+                    issues.append("field_visit evidence requires field_visit_date")
+                if not row.get("field_visit_evidence_path", "").strip():
+                    issues.append("field_visit evidence requires field_visit_evidence_path")
             if not row.get("verification_source_1", "").strip() or not row.get("verification_source_2", "").strip():
                 issues.append("confirmed_match requires two evidence references")
             if not row.get("match_method", "").strip():
@@ -129,8 +135,20 @@ def audit_facilities(path: Path) -> dict[str, Any]:
                 if not row.get("field_visit_evidence_path", "").strip():
                     issues.append("field visit date requires a linked field evidence path")
             if row.get("capacity_value", "").strip():
+                try:
+                    capacity = float(row["capacity_value"])
+                    if capacity < 0:
+                        raise ValueError
+                except ValueError:
+                    issues.append("capacity_value must be a non-negative number")
                 if not row.get("capacity_unit", "").strip() or not row.get("capacity_source", "").strip():
                     issues.append("capacity requires both unit and source")
+            if row.get("match_distance_m", "").strip():
+                try:
+                    if float(row["match_distance_m"]) < 0:
+                        raise ValueError
+                except ValueError:
+                    issues.append("match_distance_m must be a non-negative number")
             osm_key = f"{row.get('osm_type')}:{row.get('osm_id')}"
             registry_key = f"{row.get('registry_source')}:{row.get('registry_id')}"
             verified_osm.append(osm_key)
