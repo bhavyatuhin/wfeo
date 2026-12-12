@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Audit measured hardware bench-test records; never fabricate missing observations."""
+
 from __future__ import annotations
 
 import argparse
@@ -14,13 +15,31 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = ROOT / "data/validation/hardware_validation_observations.csv"
 REQUIRED_COLUMNS = {
-    "observation_id", "test_id", "device_id", "component_model", "hardware_revision",
-    "observed_at_utc", "test_type", "operating_mode", "reference_distance_cm",
-    "measured_distance_cm", "supply_voltage_v", "supply_current_ma",
-    "daily_mode_duration_seconds", "radio_distance_m", "packets_sent", "packets_received",
-    "expected_system_state", "observed_system_state", "trigger_condition",
-    "acceptance_limit", "acceptance_limit_unit", "acceptance_limit_source",
-    "calibration_reference_id", "operator", "raw_evidence_path",
+    "observation_id",
+    "test_id",
+    "device_id",
+    "component_model",
+    "hardware_revision",
+    "observed_at_utc",
+    "test_type",
+    "operating_mode",
+    "reference_distance_cm",
+    "measured_distance_cm",
+    "supply_voltage_v",
+    "supply_current_ma",
+    "daily_mode_duration_seconds",
+    "radio_distance_m",
+    "packets_sent",
+    "packets_received",
+    "expected_system_state",
+    "observed_system_state",
+    "trigger_condition",
+    "acceptance_limit",
+    "acceptance_limit_unit",
+    "acceptance_limit_source",
+    "calibration_reference_id",
+    "operator",
+    "raw_evidence_path",
 }
 TEST_TYPES = {"sensor_calibration", "power_mode", "radio_link", "fail_safe"}
 POWER_MODES = {"sleep", "measure", "transmit", "receive"}
@@ -88,8 +107,12 @@ def audit_observations(path: Path) -> dict[str, Any]:
         except ValueError as exc:
             record_errors.append(str(exc))
         for field in (
-            "test_id", "device_id", "component_model", "hardware_revision",
-            "operator", "raw_evidence_path",
+            "test_id",
+            "device_id",
+            "component_model",
+            "hardware_revision",
+            "operator",
+            "raw_evidence_path",
         ):
             if not row.get(field, "").strip():
                 record_errors.append(f"{field} is required")
@@ -119,13 +142,15 @@ def audit_observations(path: Path) -> dict[str, Any]:
                 signed_error = measured - reference
                 error = abs(signed_error)
                 sensor_signed_errors.append(signed_error)
-                result.update({
-                    "reference_distance_cm": reference,
-                    "measured_distance_cm": measured,
-                    "signed_error_cm": signed_error,
-                    "absolute_error_cm": error,
-                    "acceptance_limit_cm": limit,
-                })
+                result.update(
+                    {
+                        "reference_distance_cm": reference,
+                        "measured_distance_cm": measured,
+                        "signed_error_cm": signed_error,
+                        "absolute_error_cm": error,
+                        "acceptance_limit_cm": limit,
+                    }
+                )
                 result["status"] = "pass" if error <= limit else "fail"
                 if error > limit:
                     record_errors.append(
@@ -141,12 +166,14 @@ def audit_observations(path: Path) -> dict[str, Any]:
                 if mode not in POWER_MODES:
                     raise ValueError(f"operating_mode must be one of {sorted(POWER_MODES)}")
                 energy = voltage * current / 1000 * seconds / 3600
-                power_by_mode.setdefault(mode, []).append({
-                    "voltage_v": voltage,
-                    "current_ma": current,
-                    "daily_mode_duration_seconds": seconds,
-                    "energy_wh": energy,
-                })
+                power_by_mode.setdefault(mode, []).append(
+                    {
+                        "voltage_v": voltage,
+                        "current_ma": current,
+                        "daily_mode_duration_seconds": seconds,
+                        "energy_wh": energy,
+                    }
+                )
                 result.update({"operating_mode": mode, "estimated_daily_energy_wh": energy})
                 result["status"] = "measured"
             elif kind == "radio_link":
@@ -162,11 +189,13 @@ def audit_observations(path: Path) -> dict[str, Any]:
                     raise ValueError("radio acceptance_limit_source is required")
                 loss = 100 * (sent - received) / sent
                 radio_by_distance.setdefault(distance, []).append(loss)
-                result.update({
-                    "radio_distance_m": distance,
-                    "packet_loss_percent": loss,
-                    "acceptance_limit_percent": limit,
-                })
+                result.update(
+                    {
+                        "radio_distance_m": distance,
+                        "packet_loss_percent": loss,
+                        "acceptance_limit_percent": limit,
+                    }
+                )
                 result["status"] = "pass" if loss <= limit else "fail"
                 if loss > limit:
                     record_errors.append(f"packet loss {loss:.2f}% exceeds {limit:.2f}%")
@@ -180,11 +209,13 @@ def audit_observations(path: Path) -> dict[str, Any]:
                     raise ValueError("expected and observed system states are required")
                 if expected != "UNKNOWN":
                     raise ValueError("stale, outage and corrupt-input tests must expect UNKNOWN")
-                result.update({
-                    "trigger_condition": trigger,
-                    "expected_system_state": expected,
-                    "observed_system_state": observed,
-                })
+                result.update(
+                    {
+                        "trigger_condition": trigger,
+                        "expected_system_state": expected,
+                        "observed_system_state": observed,
+                    }
+                )
                 result["status"] = "pass" if expected == observed else "fail"
                 if expected != observed:
                     record_errors.append(
@@ -200,13 +231,9 @@ def audit_observations(path: Path) -> dict[str, Any]:
     present = {r["test_type"] for r in records if r["status"] != "invalid"}
     missing_types = sorted(TEST_TYPES - present)
     sensor = [
-        r for r in records
-        if r["test_type"] == "sensor_calibration" and r["status"] != "invalid"
+        r for r in records if r["test_type"] == "sensor_calibration" and r["status"] != "invalid"
     ]
-    radio = [
-        r for r in records
-        if r["test_type"] == "radio_link" and r["status"] != "invalid"
-    ]
+    radio = [r for r in records if r["test_type"] == "radio_link" and r["status"] != "invalid"]
     power_modes = {r.get("operating_mode") for r in records if r["test_type"] == "power_mode"}
     triggers = {r.get("trigger_condition") for r in records if r["test_type"] == "fail_safe"}
     gaps = []
@@ -250,7 +277,8 @@ def audit_observations(path: Path) -> dict[str, Any]:
         }
     total_daily_energy = (
         sum(item["mean_daily_energy_wh"] for item in power_metrics.values())
-        if power_metrics else None
+        if power_metrics
+        else None
     )
 
     radio_metrics = {
@@ -274,8 +302,7 @@ def audit_observations(path: Path) -> dict[str, Any]:
         "input": str(path),
         "observation_count": len(rows),
         "test_type_counts": {
-            kind: sum(row.get("test_type") == kind for row in rows)
-            for kind in sorted(TEST_TYPES)
+            kind: sum(row.get("test_type") == kind for row in rows) for kind in sorted(TEST_TYPES)
         },
         "completeness_gaps": gaps,
         "metrics": {
