@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "registry_generated_utc": "2026-12-11",
+  "registry_generated_utc": "2026-12-12",
   "interpretation": "Source discovery and availability register for independent validation. A portal being public or a source being official does not mean a local extract was acquired, spatially matched, complete, or validated. Statuses describe what was verified during this audit.",
   "evidence_classes": [
     "observed_field",
@@ -537,6 +537,34 @@
         "Union totals cannot be allocated to the project boundary without official compatible polygons and an explicit area/population crosswalk.",
         "The project study circle may not coincide with any single union."
       ]
+    },
+    {
+      "source_id": "dghs_savar_profile_10000083",
+      "name": "DGHS Facility Registry — Savar Upazila Health Complex single profile",
+      "provider": "Bangladesh Ministry of Health and Family Welfare / Directorate General of Health Services",
+      "url": "https://hrm.dghs.gov.bd/public/facility-registry/facilities/79/profile?tab=detailed-information",
+      "geography": [
+        "Savar",
+        "Bangladesh"
+      ],
+      "data_type": [
+        "official_facility_profile",
+        "facility_coordinates",
+        "administrative_identity"
+      ],
+      "status": "single_official_profile_record_captured_2026-12-12",
+      "independent_of_current_model": true,
+      "spatial_detail": "One official profile record (registry record 79; facility code 10000083) lists Savar Upazila Health Complex, type Upazila Health Complex, in Savar Upazila, Dhaka, with coordinates 23.839453015171 N, 90.247844476711 E. The profile was last updated 2026-12-09.",
+      "validation_use": "Candidate-level independent identity/location cross-check against OSM node 2332686519. The two listed points are approximately 87.68 m apart; candidate remains pending.",
+      "limitations": [
+        "Single profile only; no complete Savar Organization List export was acquired.",
+        "The OSM candidate is not a confirmed match; no second independent source or field visit is archived.",
+        "The profile is an agency record and its fields are not independently field checked.",
+        "No current operating status, public access, emergency capability or capacity is verified."
+      ],
+      "related_osm_feature": "node/2332686519",
+      "capture_path": "data/validation/dghs_savar_single_profile_record_20261212.csv",
+      "provenance_path": "data/validation/dghs_savar_single_profile_record_20261212.provenance.json"
     }
   ]
 }

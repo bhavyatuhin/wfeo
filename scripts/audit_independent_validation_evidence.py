@@ -488,7 +488,8 @@ def write_outputs(root: Path = ROOT) -> dict[str, Any]:
     ) as stream:
         fields = [
             "source_id", "name", "provider", "url", "report_url",
-            "detail_report_url", "aggregate_snapshot", "geography", "data_type",
+            "detail_report_url", "aggregate_snapshot", "capture_path",
+            "provenance_path", "related_osm_feature", "geography", "data_type",
             "status", "independent_of_current_model", "spatial_detail",
             "validation_use", "limitations",
         ]
