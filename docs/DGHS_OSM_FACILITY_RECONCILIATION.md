@@ -96,3 +96,8 @@ For **Sterling Cancer Hospital, Bhayli**, the operator's own Vadodara location/c
 For **Bhayli Primary Health Centre**, a secondary aggregator transcribes an ABDM HFR facility ID `IN2410002982`, NIN `4242877654`, and address Opp. Juni Bavari, Vadodara 391410, citing an HFR retrieval in November 2026 and the 7 October 2016 MoHFW All India Health Centres Directory. This is a valuable retrieval lead, not a primary-source confirmation: the official HFR record has not yet been retrieved, the legacy directory may be stale, and neither inspected source provides coordinates. The generic OSM PHC point remains pending.
 
 The facility register now preserves the secondary HFR identifier as explicitly unverified, the address lead, and the official Gujarat register search interface. No candidate is promoted to verified. No current opening, emergency response, staffing, public eligibility or capacity claim is made.
+
+
+## Evidence-independence safeguard — 12 December 2026
+
+The facility verification audit now records the issuing authority for each of the two corroborating sources. A proposed `confirmed_match` must cite two distinct issuing authorities; two separate pages or record types from one authority do not count as independent corroboration. This directly prevents the Savar DGHS profile and DGHS facility-head dashboard from being treated as two independent sources. Existing records have blank authority fields because they remain pending, and the current verified-match count remains zero.
