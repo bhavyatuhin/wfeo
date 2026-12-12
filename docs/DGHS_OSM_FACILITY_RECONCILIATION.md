@@ -77,3 +77,12 @@ As of 12 December 2026:
 - The detailed, complete Savar-filtered DGHS Organization List export is still not archived. The reconciliation tool has synthetic regression tests but has not been run against a complete real registry export.
 
 No facility is promoted to a verified OSM match by these source checks.
+
+## Remote Bhayli facility evidence update — 12 December 2026
+
+Remote-only source review identified two additional facility candidates in the existing Bhayli 2 km healthcare extract:
+
+1. **Sterling Cancer Hospital** — OSM node `7866013225` at 22.285062 N, 73.129788 E. The NABH accreditation document identifies Sterling Cancer Hospital at Plot 49, TP-3, Block 225, Bhayli, Vadodara, with certificate H-2020-0740 valid through 26 August 2027 and an accreditation scope that includes Emergency Medicine. A government-hosted HWBF Vadodara empanelment list independently repeats the facility name and Bhayli address, with stated validity through 13 October 2027. GAIL's public empanelled-provider directory also lists the same hospital in Village Bhayli. These sources materially strengthen the institution-identity candidate, but none supplies coordinates that establish the OSM point. The match remains **pending**. Accreditation/empanelment does not prove present opening, staffed emergency cover, 24/7 service, public eligibility or capacity.
+2. **Bhayali Primary Health Centre** — the National Health Mission Gujarat 24x7 PHC directory lists “Bhayali” under Chhani (Vadodara), entry 156. The buffered OSM extract contains a generic “Primary Health Centre” node (`7866013236`, 22.282026 N, 73.128396 E). The directory has no stable facility ID, address or coordinates; the spelling/admin-area association is not sufficient to prove that the generic OSM point is this PHC. Match remains **pending**. The directory's 24x7 designation is not a live operating-status observation.
+
+Both candidates are recorded in `data/validation/healthcare_facility_verification.csv` and the independent-source register. The facility audit must continue to report zero verified matches until the exact point/identity relationship meets the evidence rules. This is remote documentary corroboration, not a field visit.

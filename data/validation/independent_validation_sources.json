@@ -593,6 +593,117 @@
         "DGHS current Savar aggregate counts report 37 Community Clinics and nine Union Health Centers; the old administrative page reports 29 and eight respectively. Treat this as a source-definition/date discrepancy, not a resolved count.",
         "No facility coordinates, current operating status, public access, emergency capability or capacity are supplied."
       ]
+    },
+    {
+      "source_id": "nhm_gujarat_24x7_phc_bhayali",
+      "name": "National Health Mission — Gujarat 24x7 Primary Health Centre list",
+      "provider": "National Health Mission, Ministry of Health and Family Welfare, Government of India",
+      "url": "https://www.nhm.gov.in/images/pdf/nrhm-in-state/state-wise-information/gujarat/24x7-phc-gujarat-latest.pdf",
+      "geography": [
+        "Bhayli",
+        "Vadodara",
+        "Gujarat",
+        "India"
+      ],
+      "data_type": [
+        "official_primary_health_centre_directory",
+        "service_category_listing"
+      ],
+      "status": "official_directory_entry_reviewed_not_geocoded",
+      "independent_of_current_model": true,
+      "spatial_detail": "The directory lists 'Bhayali' as a 24x7 Primary Health Centre under Chhani (Vadodara), entry number 156. The published listing supplies no facility ID, address, coordinates, or version date in the extracted page.",
+      "validation_use": "Independent official name/type/admin-area evidence for a candidate PHC to compare against the generic OSM Primary Health Centre node in the Bhayli buffered extract.",
+      "limitations": [
+        "The source does not publish a stable facility identifier, address or coordinates for this entry.",
+        "The spelling is 'Bhayali'; identity with the project locality spelling 'Bhayli' is a candidate association, not a proven spatial match.",
+        "The OSM feature is generically named 'Primary Health Centre'; no exact-name or authoritative coordinate match is established.",
+        "The 24x7 directory designation is not a timestamped observation of current operation or present service availability.",
+        "No capacity, catchment, emergency capability or public-access status is established."
+      ],
+      "entry_reference": "Vadodara district / Chhani (Vadodara) / entry 156 / Bhayali",
+      "related_osm_feature": "node/7866013236"
+    },
+    {
+      "source_id": "nabh_sterling_cancer_hospital_bhayli",
+      "name": "NABH accreditation scope — Sterling Cancer Hospital, Bhayli",
+      "provider": "National Accreditation Board for Hospitals & Healthcare Providers, Quality Council of India",
+      "url": "https://portal.nabh.co/Documents/AccreditedList/Hospitals/H-2020-0740_5th%20Edition_Surveillance.pdf",
+      "geography": [
+        "Bhayli",
+        "Vadodara",
+        "Gujarat",
+        "India"
+      ],
+      "data_type": [
+        "hospital_identity",
+        "published_address",
+        "accreditation_scope"
+      ],
+      "status": "accreditation_document_reviewed_not_live_status",
+      "independent_of_current_model": true,
+      "spatial_detail": "Accreditation document identifies Sterling Cancer Hospital at Plot No. 49, TP-3, Block 225, opposite Radhe Shyam Avenue, behind Waves Club, Bhayli, Vadodara 390020. It records certificate H-2020-0740 / serial 016375, validity 2 November 2023 through 26 August 2027, and lists clinical service scopes including Emergency Medicine.",
+      "validation_use": "Independent institution-name, Bhayli address and accredited clinical-scope cross-check for the OSM node named Sterling Cancer Hospital (node 7866013225).",
+      "limitations": [
+        "Accreditation scope does not prove that a service is currently staffed, available 24/7, or accepting patients.",
+        "The source address does not provide a machine-readable coordinate; no distance to the OSM node is calculated.",
+        "Accreditation is not evidence of current bed count, capacity, public access, ambulance availability or flood-time operation.",
+        "Identity-to-OSM match remains pending until location evidence and review resolve the point association."
+      ],
+      "related_osm_feature": "node/7866013225"
+    },
+    {
+      "source_id": "hwbf_vadodara_empanelled_hospitals",
+      "name": "HWBF Vadodara empanelled hospital list",
+      "provider": "Government-hosted HWBF Vadodara empanelment document",
+      "url": "https://hwb.gov.in/sites/default/files/List%20of%20Empaneled%20Hospital%20at%20HWBF%28V%29.pdf",
+      "geography": [
+        "Bhayli",
+        "Vadodara",
+        "Gujarat",
+        "India"
+      ],
+      "data_type": [
+        "hospital_directory",
+        "published_address",
+        "empanelment_validity"
+      ],
+      "status": "government_hosted_directory_entry_reviewed",
+      "independent_of_current_model": true,
+      "spatial_detail": "The list identifies Sterling Cancer Hospital, Bhayali at Plot 49, TP 3, Block 225, opposite Radheshyam Avenue, behind Waves Club, Vadodara, Bhayli, Gujarat 391410, with empanelment validity stated through 13 October 2027.",
+      "validation_use": "Separate government-hosted directory corroboration of the named hospital and Bhayli address, to be compared with the OSM Sterling Cancer Hospital point.",
+      "limitations": [
+        "Empanelment does not establish current opening, real-time service availability, public eligibility, or emergency capability.",
+        "Postal-code/address formatting differs from the NABH document and should be reconciled rather than silently normalized.",
+        "No coordinates are published in the extracted directory entry.",
+        "OSM-to-directory identity remains a pending candidate, not a verified spatial match."
+      ],
+      "related_osm_feature": "node/7866013225"
+    },
+    {
+      "source_id": "gail_vadodara_empanelled_hospital_directory",
+      "name": "GAIL empanelled hospital directory — Sterling Cancer Hospital",
+      "provider": "GAIL (India) Limited",
+      "url": "https://gailebank.gail.co.in/Empanelled_Hospital/report.aspx",
+      "geography": [
+        "Bhayli",
+        "Vadodara",
+        "Gujarat",
+        "India"
+      ],
+      "data_type": [
+        "hospital_directory",
+        "facility_address"
+      ],
+      "status": "public_directory_entry_reviewed",
+      "independent_of_current_model": true,
+      "spatial_detail": "The public GAIL empanelled-hospital directory lists Sterling Cancer Hospital as a division of Sterling Addlife India Pvt. Ltd., behind Waves Club, Village Bhayli, Vadodara 391410.",
+      "validation_use": "Additional independently maintained directory corroboration for the Sterling Cancer Hospital identity and Bhayli locality.",
+      "limitations": [
+        "An empanelled-provider listing is not proof of current operation or current availability of any clinical service.",
+        "No coordinates or OSM feature identifier are supplied by the directory.",
+        "Directory inclusion does not establish public eligibility or service capacity."
+      ],
+      "related_osm_feature": "node/7866013225"
     }
   ]
 }

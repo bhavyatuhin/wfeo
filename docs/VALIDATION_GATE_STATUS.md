@@ -30,13 +30,16 @@ The CI-generated hardware report is a readiness audit, not a hardware test. Synt
 
 ## 3. Healthcare-facility verification
 
-**Status: incomplete — one pending Savar candidate, zero verified matches.**
+**Status: incomplete — one pending Savar candidate and two pending Bhayli candidates, zero verified matches.**
 
 - DGHS profile record 79 / facility code 10000083 identifies Savar Upazila Health Complex and provides a coordinate.
 - The separate DGHS facility-head dashboard corroborates the institution name within the same health authority; it is not an independent-agency or field-location confirmation.
 - The OSM node candidate is approximately 87.68 m from the DGHS coordinate. The match remains 'pending'.
 - The older Savar Upazila administration page reports 29 community clinics and 8 union health/family-planning centres. The DGHS aggregate reports 37 Community Clinics and 9 Union Health Centers. The historical page and DGHS categories may differ in date and definition; neither is silently treated as ground truth.
 - The full filtered DGHS Savar Organization List export is not archived.
+- Remote Bhayli checks added a Sterling Cancer Hospital candidate (OSM node 7866013225) supported by NABH accreditation, a government-hosted HWBF empanelment list and GAIL's directory; the published address corroborates identity but does not geolocate the OSM point.
+- The NHM Gujarat 24x7 PHC directory lists Bhayali under Chhani (Vadodara); a generic OSM Primary Health Centre node (7866013236) is a candidate only because the directory supplies no facility ID, address or coordinates.
+- Both Bhayli records remain pending; the facility audit still counts zero verified matches.
 - Bhayli's official facility registry export and facility-level crosswalk remain unacquired; no facility-level match is claimed there.
 
 **Gate to promote:** archive the complete official facility inventory and provenance; reconcile candidate names/types/administrative units and coordinates; resolve the 87.68 m offset against the actual entrance/location; obtain a distinct corroborating source or authorised field confirmation; have a second reviewer record the decision. Keep current operating status, public access, emergency capability and capacity as separate attributes with their own current evidence.

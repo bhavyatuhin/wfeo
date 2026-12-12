@@ -35,3 +35,8 @@ data/processed/population_weighted_road_criticality_v2/*.csv -filter -diff -merg
 
 # Intervention optimisation CSV outputs are small, directly downloadable review data.
 data/processed/healthcare_intervention_optimisation_v1/*.csv -filter -diff -merge text
+
+# Small validation/evidence CSVs are versioned review tables, not large LFS assets.
+data/validation/bhayli_census_2011_ward_crosswalk.csv -filter -diff -merge text
+data/validation/dghs_savar_single_profile_record_20261212.csv -filter -diff -merge text
+data/validation/healthcare_facility_verification.csv -filter -diff -merge text
