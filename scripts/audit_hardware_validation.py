@@ -6,6 +6,7 @@ import argparse
 import csv
 import json
 import math
+from statistics import mean
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -72,6 +73,9 @@ def audit_observations(path: Path) -> dict[str, Any]:
         errors.append("duplicate observation_id values: " + ", ".join(duplicates))
 
     records: list[dict[str, Any]] = []
+    sensor_signed_errors: list[float] = []
+    power_by_mode: dict[str, list[dict[str, float]]] = {}
+    radio_by_distance: dict[float, list[float]] = {}
     for line, row in enumerate(rows, start=2):
         prefix = f"line {line} ({row.get('observation_id') or 'no id'})"
         record_errors: list[str] = []
@@ -108,10 +112,13 @@ def audit_observations(path: Path) -> dict[str, Any]:
                     raise ValueError("sensor acceptance_limit_source is required")
                 if not row.get("calibration_reference_id", "").strip():
                     raise ValueError("calibration_reference_id is required")
-                error = abs(measured - reference)
+                signed_error = measured - reference
+                error = abs(signed_error)
+                sensor_signed_errors.append(signed_error)
                 result.update({
                     "reference_distance_cm": reference,
                     "measured_distance_cm": measured,
+                    "signed_error_cm": signed_error,
                     "absolute_error_cm": error,
                     "acceptance_limit_cm": limit,
                 })
@@ -130,6 +137,12 @@ def audit_observations(path: Path) -> dict[str, Any]:
                 if mode not in POWER_MODES:
                     raise ValueError(f"operating_mode must be one of {sorted(POWER_MODES)}")
                 energy = voltage * current / 1000 * seconds / 3600
+                power_by_mode.setdefault(mode, []).append({
+                    "voltage_v": voltage,
+                    "current_ma": current,
+                    "daily_mode_duration_seconds": seconds,
+                    "energy_wh": energy,
+                })
                 result.update({"operating_mode": mode, "estimated_daily_energy_wh": energy})
                 result["status"] = "measured"
             elif kind == "radio_link":
@@ -144,6 +157,7 @@ def audit_observations(path: Path) -> dict[str, Any]:
                 if not row.get("acceptance_limit_source", "").strip():
                     raise ValueError("radio acceptance_limit_source is required")
                 loss = 100 * (sent - received) / sent
+                radio_by_distance.setdefault(distance, []).append(loss)
                 result.update({
                     "radio_distance_m": distance,
                     "packet_loss_percent": loss,
@@ -202,6 +216,47 @@ def audit_observations(path: Path) -> dict[str, Any]:
     failed = any(r["status"] == "fail" for r in records)
     invalid = any(r["status"] == "invalid" for r in records)
     status = "fail" if failed or invalid or errors else ("incomplete" if gaps else "pass")
+
+    absolute_errors = sorted(abs(value) for value in sensor_signed_errors)
+    sensor_metrics = None
+    if sensor_signed_errors:
+        count = len(sensor_signed_errors)
+        sensor_metrics = {
+            "observation_count": count,
+            "bias_cm": mean(sensor_signed_errors),
+            "mae_cm": mean(absolute_errors),
+            "rmse_cm": math.sqrt(mean(value * value for value in sensor_signed_errors)),
+            "p95_absolute_error_cm": absolute_errors[math.ceil(0.95 * count) - 1],
+            "maximum_absolute_error_cm": max(absolute_errors),
+        }
+
+    power_metrics = {}
+    for mode, measurements in sorted(power_by_mode.items()):
+        power_metrics[mode] = {
+            "replicate_count": len(measurements),
+            "mean_voltage_v": mean(item["voltage_v"] for item in measurements),
+            "mean_current_ma": mean(item["current_ma"] for item in measurements),
+            "mean_daily_energy_wh": mean(item["energy_wh"] for item in measurements),
+        }
+    total_daily_energy = (
+        sum(item["mean_daily_energy_wh"] for item in power_metrics.values())
+        if power_metrics else None
+    )
+
+    radio_metrics = {
+        str(distance): {
+            "test_count": len(losses),
+            "mean_packet_loss_percent": mean(losses),
+            "maximum_packet_loss_percent": max(losses),
+        }
+        for distance, losses in sorted(radio_by_distance.items())
+    }
+    fail_safe_records = [r for r in records if r["test_type"] == "fail_safe"]
+    fail_safe_metrics = {
+        "scenario_count": len(fail_safe_records),
+        "passed_count": sum(r["status"] == "pass" for r in fail_safe_records),
+        "failed_count": sum(r["status"] == "fail" for r in fail_safe_records),
+    }
     return {
         "schema_version": 1,
         "audit_type": "hardware_bench_validation",
@@ -213,6 +268,15 @@ def audit_observations(path: Path) -> dict[str, Any]:
             for kind in sorted(TEST_TYPES)
         },
         "completeness_gaps": gaps,
+        "metrics": {
+            "sensor_calibration": sensor_metrics,
+            "power_budget": {
+                "by_mode": power_metrics,
+                "estimated_total_daily_energy_wh": total_daily_energy,
+            },
+            "radio_link": {"by_distance_m": radio_metrics},
+            "fail_safe": fail_safe_metrics,
+        },
         "records": records,
         "errors": errors,
         "limitations": [
