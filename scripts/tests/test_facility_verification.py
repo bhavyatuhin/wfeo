@@ -29,8 +29,10 @@ FIELDS = [
     "match_decision",
     "verification_source_1",
     "verification_source_1_type",
+    "verification_source_1_authority",
     "verification_source_2",
     "verification_source_2_type",
+    "verification_source_2_authority",
     "field_visit_date",
     "field_visit_evidence_path",
     "observed_operating_status",
@@ -80,8 +82,10 @@ def verified_row(**values: str) -> dict[str, str]:
         match_decision="confirmed_match",
         verification_source_1="https://health.gov.example/record/1",
         verification_source_1_type="official_registry",
+        verification_source_1_authority="District Health Authority",
         verification_source_2="evidence/site-confirmation-1.pdf",
         verification_source_2_type="field_visit",
+        verification_source_2_authority="Independent field reviewer",
         field_visit_date="2026-12-11",
         field_visit_evidence_path="evidence/site-confirmation-1.pdf",
         observed_operating_status="unknown",
@@ -116,6 +120,21 @@ def test_valid_record_requires_two_independent_source_types(tmp_path: Path):
     result = audit_facilities(path)
     assert result["status"] == "pass"
     assert result["verified_match_count"] == 1
+
+
+def test_two_records_from_same_authority_are_not_independent(tmp_path: Path):
+    path = tmp_path / "facilities.csv"
+    row = verified_row(
+        verification_source_2="https://health.gov.example/dashboard/1",
+        verification_source_2_type="health_authority_record",
+        verification_source_2_authority="District Health Authority",
+        field_visit_date="",
+        field_visit_evidence_path="",
+    )
+    write_rows(path, [row])
+    result = audit_facilities(path)
+    assert result["status"] == "fail"
+    assert any("two distinct issuing authorities" in error for error in result["errors"])
 
 
 def test_duplicate_registry_match_is_rejected(tmp_path: Path):
