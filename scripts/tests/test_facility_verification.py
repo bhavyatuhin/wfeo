@@ -100,3 +100,14 @@ def test_current_operating_status_requires_timestamp(tmp_path: Path):
     result = audit_facilities(path)
     assert result["status"] == "fail"
     assert any("operating_status_observed_at_utc" in error for error in result["errors"])
+
+
+def test_archived_savar_candidate_is_not_promoted_to_verified(tmp_path: Path):
+    repository_root = Path(__file__).resolve().parents[2]
+    candidate_file = (
+        repository_root / "data/validation/healthcare_facility_verification.csv"
+    )
+    result = audit_facilities(candidate_file)
+    assert result["status"] == "incomplete"
+    assert result["record_count"] == 1
+    assert result["verified_match_count"] == 0
