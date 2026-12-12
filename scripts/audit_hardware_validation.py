@@ -348,12 +348,17 @@ def main() -> None:
     args.output.write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    print(json.dumps({
-        "status": report["status"],
-        "observation_count": report["observation_count"],
-        "completeness_gaps": report.get("completeness_gaps", []),
-        "errors": report["errors"],
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "status": report["status"],
+                "observation_count": report["observation_count"],
+                "completeness_gaps": report.get("completeness_gaps", []),
+                "errors": report["errors"],
+            },
+            indent=2,
+        )
+    )
     if report["status"] == "fail":
         raise SystemExit(2)
 
