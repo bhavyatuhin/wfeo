@@ -99,7 +99,7 @@ def build_independent_arcs(
             continue
         u, v = norm_id(row.get("u")), norm_id(row.get("v"))
         length = float(geom.length)
-        if not u or not v or u == v or not math.isfinite(length) or length <= 0:
+        if not u or not v or not math.isfinite(length) or length <= 0:
             counts["skipped"] += 1
             continue
         if not access_is_routable(row):
