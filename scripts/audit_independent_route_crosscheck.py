@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 from collections import defaultdict
@@ -190,7 +191,8 @@ def run_crosscheck(
     routes_path = results_dir / "healthcare_route_closure_comparison.csv"
     if not summary_path.is_file() or not routes_path.is_file():
         raise FileNotFoundError(
-            "Run scripts/run_savar_n5_network_accessibility.py first to generate the v4 route package."
+            "Run scripts/run_savar_n5_network_accessibility.py first to generate "
+            "the v4 route package."
         )
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     routes = pd.read_csv(routes_path, dtype={"facility_node": str, "facility_id": str})
@@ -208,7 +210,9 @@ def run_crosscheck(
             f"primary graph count {summary['graph_directed_edges_before_closure']}."
         )
     if len(baseline_arcs) - len(closure_arcs) != int(summary["directed_edges_removed"]):
-        raise AssertionError("Independent closure removed-arc count disagrees with primary analysis.")
+        raise AssertionError(
+            "Independent closure removed-arc count disagrees with primary analysis."
+        )
     if counts.get("removed_arcs", 0) != int(summary["directed_edges_removed"]):
         raise AssertionError("Target segment identity or direction differs from primary analysis.")
 
@@ -265,12 +269,18 @@ def run_crosscheck(
         "audit_type": "independent_shortest_path_solver_crosscheck",
         "status": "pass" if not mismatches else "fail",
         "primary_solver": "NetworkX MultiDiGraph shortest_path / shortest_path_length",
-        "independent_solver": "SciPy sparse.csgraph.dijkstra on independently rebuilt directed adjacency",
+        "independent_solver": (
+            "SciPy sparse.csgraph.dijkstra on independently rebuilt directed adjacency"
+        ),
         "study_id": "savar",
         "scenario": "single matched N5 physical OSM segment removed hypothetically",
         "primary_analysis_version": "n5_event_accessibility_v4",
-        "road_source": str(roads_path.relative_to(ROOT)) if roads_path.is_relative_to(ROOT) else str(roads_path),
-        "road_source_sha256": __import__("hashlib").sha256(roads_path.read_bytes()).hexdigest(),
+        "road_source": (
+            str(roads_path.relative_to(ROOT))
+            if roads_path.is_relative_to(ROOT)
+            else str(roads_path)
+        ),
+        "road_source_sha256": hashlib.sha256(roads_path.read_bytes()).hexdigest(),
         "graph_nodes": len(node_ids),
         "primary_graph_nodes": int(summary["graph_nodes"]),
         "independent_directed_arcs": len(baseline_arcs),
@@ -284,9 +294,18 @@ def run_crosscheck(
         "tolerance": {"absolute_m": ABS_TOLERANCE_M, "relative": REL_TOLERANCE},
         "arc_build_diagnostics": counts,
         "limitations": [
-            "This independently checks shortest-path computation against the same OSM road/facility inputs and the same chosen event/facility snap nodes.",
-            "The OSM source, access/direction interpretation, event landmark proxy, facility inventory, and node snapping are not independently ground-truthed.",
-            "Agreement does not validate flood occurrence, water depth, passability, facility operation, or emergency response time.",
+            (
+                "This independently checks shortest-path computation against the same "
+                "OSM road/facility inputs and chosen event/facility snap nodes."
+            ),
+            (
+                "The OSM source, access/direction interpretation, event landmark proxy, "
+                "facility inventory, and node snapping are not independently ground-truthed."
+            ),
+            (
+                "Agreement does not validate flood occurrence, water depth, passability, "
+                "facility operation, or emergency response time."
+            ),
             "The scenario remains a hypothetical removal of one mapped road segment.",
         ],
     }
@@ -303,7 +322,8 @@ def run_crosscheck(
         writer.writerows(checks)
     if mismatches:
         raise AssertionError(
-            f"Independent solver disagrees with the primary analysis on {len(mismatches)} route comparisons."
+            "Independent solver disagrees with the primary analysis on "
+            f"{len(mismatches)} route comparisons."
         )
     return report
 
