@@ -257,7 +257,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--facilities", type=Path, default=DEFAULT_INPUT)
     parser.add_argument(
-        "--output", type=Path,
+        "--output",
+        type=Path,
         default=ROOT / "reports/facility_verification_audit/facility_verification_audit.json",
     )
     args = parser.parse_args()
