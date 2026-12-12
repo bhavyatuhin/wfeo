@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "source": "Bangladesh Ministry of Health and Family Welfare / Directorate General of Health Services Facility Registry",
+  "source_url": "https://hrm.dghs.gov.bd/public/facility-registry/facilities/79/profile?tab=detailed-information",
+  "source_record_id": "79",
+  "facility_code": "10000083",
+  "retrieved_date": "2026-12-12",
+  "profile_last_updated": "2026-12-09",
+  "capture_method": "Manual transcription of the public official facility profile; this is not a bulk registry export.",
+  "captured_fields": [
+    "facility name",
+    "facility code",
+    "facility type",
+    "district",
+    "upazila",
+    "union",
+    "latitude",
+    "longitude"
+  ],
+  "output_file": "data/validation/dghs_savar_single_profile_record_20261212.csv",
+  "limitations": [
+    "Only one official facility profile was captured; this is not the full Savar Organization List.",
+    "The official record has not been field checked.",
+    "A matching OSM point is a candidate only; coordinate separation is 87.68 m.",
+    "Operating status, public access, emergency service, capacity and current availability are not independently verified."
+  ]
+}
