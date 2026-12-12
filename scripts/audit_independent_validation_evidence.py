@@ -489,9 +489,9 @@ def write_outputs(root: Path = ROOT) -> dict[str, Any]:
         fields = [
             "source_id", "name", "provider", "url", "report_url",
             "detail_report_url", "aggregate_snapshot", "capture_path",
-            "provenance_path", "related_osm_feature", "geography", "data_type",
-            "status", "independent_of_current_model", "spatial_detail",
-            "validation_use", "limitations",
+            "provenance_path", "related_osm_feature", "related_source_urls",
+            "geography", "data_type", "status", "independent_of_current_model",
+            "spatial_detail", "validation_use", "limitations",
         ]
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
@@ -502,6 +502,9 @@ def write_outputs(root: Path = ROOT) -> dict[str, Any]:
                     source.get("aggregate_snapshot", {}), sort_keys=True
                 ),
                 "geography": ";".join(source["geography"]),
+                "related_source_urls": ";".join(
+                    source.get("related_source_urls", [])
+                ),
                 "data_type": ";".join(source["data_type"]),
                 "limitations": " | ".join(source["limitations"]),
             })
