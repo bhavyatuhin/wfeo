@@ -1,6 +1,6 @@
 # Independent evidence validation audit
 
-Generated: 2026-12-11T15:18:49.738751+00:00
+Generated: 2026-12-12T07:20:41.242662+00:00
 
 **Status:** limited_independent_evidence; no local satellite flood classification.
 
@@ -46,6 +46,7 @@ Generated: 2026-12-11T15:18:49.738751+00:00
 | UNOSAT Sentinel-1 Flood AI Monitoring Dashboard Bangladesh, 27 August 2024 | product_verified_not_event_matched_or_acquired | Different event; not a substitute for Savar October 2023 evidence. |
 | ASF Sentinel-1 GRD catalogue for Bhayli 2019 report contexts | catalogue_acquired_imagery_not_downloaded | Archive availability screening only. The TP-3/TP-4 article has no discrete event date; the 31 July date is regional context, not a confirmed local road event. The first later scene is 31 days after that regional date, too late to assume transient waterlogging was present. |
 | BBS Population and Housing Census 2022 — U01 Dhaka Division union households and population by age group | structured_mirror_reviewed_not_archived_locally | Potential independent population benchmark for the 12 rural unions after joining the exact BBS geocodes to compatible boundaries; not a direct benchmark for the project circle. |
+| DGHS Facility Registry — Savar Upazila Health Complex single profile | single_official_profile_record_captured_2026-12-12 | Candidate-level independent identity/location cross-check against OSM node 2332686519. The two listed points are approximately 87.68 m apart; candidate remains pending. |
 
 ## Limitations
 
