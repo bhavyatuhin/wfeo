@@ -97,7 +97,7 @@ jobs:
       - name: Install browser automation runtime
         run: |
           npm install --no-save --no-package-lock playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
         working-directory: frontend
       - name: Run real-browser end-to-end workflow against committed study data
         working-directory: frontend

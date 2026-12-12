@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The DGHS Savar organization-summary report provides upazila-wide type counts but no individual coordinates or IDs. This workflow is designed for the detailed DGHS Organization List export once it is acquired. It generates conservative candidate pairs between DGHS records and the committed OSM facility extract.
+The DGHS Savar organization-summary report provides upazila-wide type counts but no individual coordinates or IDs. One coordinate-bearing DGHS profile is archived for Savar Upazila Health Complex (facility code 10000083), alongside a separate DGHS facility-head dashboard entry. These corroborate the named institution within the same health authority; they do not independently confirm the OSM point. A historical Savar Upazila administration page reports different aggregate counts (29 community clinics and 8 union health/family-planning centres) from the DGHS aggregate (37 and 9 respectively). The older page is context only, not a current inventory. This workflow remains designed for the complete filtered DGHS Organization List export and conservative candidate generation against OSM.
 
 It does **not** automatically accept matches.
 
@@ -68,4 +68,12 @@ No status means “verified”. A person must inspect the original DGHS record, 
 
 ## Current acquisition status
 
-As of 11 December 2026, the DGHS Savar aggregate summary has been archived, but the detailed Savar-filtered Organization List export has not. The reconciliation tool has synthetic regression tests and is not yet run against real DGHS facility records. No individual DGHS-to-OSM match is claimed.
+As of 12 December 2026:
+- The DGHS Savar aggregate summary is archived (259 records across 13 registry categories; categories include non-clinical and ancillary facilities).
+- One coordinate-bearing official DGHS profile is archived for Savar Upazila Health Complex (facility code 10000083; profile last updated 9 December 2026).
+- A separate DGHS facility-head dashboard lists the same named institution, but remains within the same health authority and does not verify the mapped entrance/location.
+- The Savar Upazila administration's older static page reports 29 community clinics and 8 union health/family-planning centres, compared with DGHS aggregate counts of 37 Community Clinics and 9 Union Health Centers. The page is historical and category definitions may differ; no count is selected as ground truth.
+- The one OSM candidate is 87.68 m from the DGHS profile coordinate and remains pending. No field location check or second independent agency source is archived.
+- The detailed, complete Savar-filtered DGHS Organization List export is still not archived. The reconciliation tool has synthetic regression tests but has not been run against a complete real registry export.
+
+No facility is promoted to a verified OSM match by these source checks.
