@@ -50,6 +50,8 @@ def verified_row(**values: str) -> dict[str, str]:
         verification_source_1_type="official_registry",
         verification_source_2="evidence/site-confirmation-1.pdf",
         verification_source_2_type="field_visit",
+        field_visit_date="2026-12-11",
+        field_visit_evidence_path="evidence/site-confirmation-1.pdf",
         observed_operating_status="unknown", public_access_status="unknown",
         service_type_verified="true", reviewer="reviewer-1",
         reviewed_at_utc="2026-12-12T08:00:00Z",
