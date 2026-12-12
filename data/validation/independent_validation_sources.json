@@ -704,6 +704,97 @@
         "Directory inclusion does not establish public eligibility or service capacity."
       ],
       "related_osm_feature": "node/7866013225"
+    },
+    {
+      "source_id": "gujarat_clinical_establishments_register",
+      "name": "Gujarat Clinical Establishments registration portal — approved establishment search",
+      "provider": "Health and Family Welfare Department, Government of Gujarat",
+      "url": "https://clinicalestablishment.gipl.in/Home/GetHealthEstablishmentDetail",
+      "related_source_urls": [
+        "https://healthestablishment.gipl.in/"
+      ],
+      "geography": [
+        "Vadodara",
+        "Gujarat",
+        "India"
+      ],
+      "data_type": [
+        "clinical_establishment_register",
+        "approved_establishment_search"
+      ],
+      "status": "official_search_interface_verified_local_extract_not_acquired",
+      "independent_of_current_model": true,
+      "spatial_detail": "Official approved-establishment page exposes district filtering and columns for name, address, GCERA registration number, establishment type and registration validity dates. The publicly indexed page returned an empty table before a district filter was selected; no Vadodara filtered result set or downloadable extract was acquired in this audit.",
+      "validation_use": "Primary state-level register to query Vadodara establishments, especially Sterling Cancer Hospital and other Bhayli clinics/hospitals. Registration number, address, type and validity can be reconciled with OSM and other registries.",
+      "limitations": [
+        "No Vadodara filtered result rows were retrieved; portal interface discovery is not a facility record.",
+        "No export, stable record identifier or coordinates were archived.",
+        "Registration/approval does not establish real-time opening, staffed services, public eligibility, emergency availability or capacity.",
+        "The portal homepage states the state Act applies to clinical establishments; completeness and current record status still require an acquired filtered extract."
+      ]
+    },
+    {
+      "source_id": "sterling_hospitals_bhayli_operator_directory",
+      "name": "Sterling Hospitals official Bhayli facility listing",
+      "provider": "Sterling Addlife India Private Limited",
+      "url": "https://www.sterlinghospitals.com/vadodara",
+      "related_source_urls": [
+        "https://www.sterlinghospitals.com/contact-us",
+        "https://www.sterlinghospitals.com/specialities/emergency"
+      ],
+      "geography": [
+        "Bhayli",
+        "Vadodara",
+        "Gujarat",
+        "India"
+      ],
+      "data_type": [
+        "provider_published_facility_identity",
+        "facility_address",
+        "provider_service_description"
+      ],
+      "status": "operator_published_address_and_listing_reviewed",
+      "independent_of_current_model": true,
+      "spatial_detail": "Operator's public Vadodara location page lists Sterling Hospitals, Bhayli at Plot 49, TP 3, Block 225, opposite Radheshyam Avenue, behind Waves Club, Bhayli, Vadodara 391410, and describes the site as cancer care/multispeciality. The operator contact page lists the same address and a Bhayli contact number.",
+      "validation_use": "First-party operator cross-check of the named Bhayli site and address against NABH and HWBF documentary records. It supports facility identity/address but does not geocode the OSM node.",
+      "limitations": [
+        "This is a provider self-published source, not independent regulator evidence.",
+        "No coordinates are published in the extracted page and the OSM point remains unverified.",
+        "Service descriptions and emergency contact presentation do not prove real-time staffing, availability, response times or current operational status.",
+        "No capacity or public-access status is established."
+      ]
+    },
+    {
+      "source_id": "bhayli_phc_abdm_hfr_secondary_lead",
+      "name": "Bhayli Primary Health Centre — secondary transcription of ABDM HFR and legacy MoHFW directory",
+      "provider": "HospitalDoor (secondary aggregator citing ABDM HFR and MoHFW All India Health Centres Directory)",
+      "url": "https://hospitaldoor.in/f/aihc-43677",
+      "related_source_urls": [
+        "https://facility.abdm.gov.in/",
+        "https://www.india.gov.in/category/health-wellness/subcategory/health-care-promotion-/details/information-on-health-facility-registry-hfr"
+      ],
+      "geography": [
+        "Bhayli",
+        "Vadodara",
+        "Gujarat",
+        "India"
+      ],
+      "data_type": [
+        "secondary_registry_transcription",
+        "facility_id_lead",
+        "legacy_health_centre_directory"
+      ],
+      "status": "secondary_lead_not_verified_against_primary_registry",
+      "independent_of_current_model": false,
+      "spatial_detail": "The secondary page reports Bhayli Government Primary Health Centre, address opposite Juni Bavari, Vadodara 391410, ABDM HFR facility ID IN2410002982 and NIN 4242877654. It attributes the facility details to the ABDM HFR (fetched November 2026) and the All India Health Centres Directory dated 7 October 2016. No direct HFR record page or coordinates were obtained.",
+      "validation_use": "Search key and address lead for a direct primary-registry retrieval and reconciliation with the generic OSM Primary Health Centre node 7866013236. Do not treat this secondary transcription as a verified registry extract.",
+      "limitations": [
+        "The HFR ID, NIN and address are transcribed by a secondary site and have not been independently retrieved from the official HFR portal.",
+        "The cited MoHFW health-centre directory is dated 7 October 2016; it may be stale.",
+        "No coordinates are supplied; no spatial match to OSM can be made.",
+        "The page explicitly does not record current hours, emergency care or bed capacity; none is inferred.",
+        "The reported HFR registration does not prove present operation, staffing, service availability or public access."
+      ]
     }
   ]
 }

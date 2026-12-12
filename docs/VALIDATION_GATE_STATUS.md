@@ -37,6 +37,9 @@ The CI-generated hardware report is a readiness audit, not a hardware test. Synt
 - The OSM node candidate is approximately 87.68 m from the DGHS coordinate. The match remains 'pending'.
 - The older Savar Upazila administration page reports 29 community clinics and 8 union health/family-planning centres. The DGHS aggregate reports 37 Community Clinics and 9 Union Health Centers. The historical page and DGHS categories may differ in date and definition; neither is silently treated as ground truth.
 - The full filtered DGHS Savar Organization List export is not archived.
+- Gujarat's official Clinical Establishments approved-establishment search interface has been identified; the Vadodara-filtered result set/export has not yet been acquired.
+- Sterling's operator-published Bhayli location page repeats the address already seen in NABH/HWBF records; this is first-party corroboration only and still does not geolocate the OSM point.
+- A secondary transcription reports Bhayli PHC ABDM HFR ID IN2410002982 / NIN 4242877654 and address Opp. Juni Bavari. These identifiers are leads only until retrieved from the primary HFR registry; no coordinates are available.
 - Remote Bhayli checks added a Sterling Cancer Hospital candidate (OSM node 7866013225) supported by NABH accreditation, a government-hosted HWBF empanelment list and GAIL's directory; the published address corroborates identity but does not geolocate the OSM point.
 - The NHM Gujarat 24x7 PHC directory lists Bhayali under Chhani (Vadodara); a generic OSM Primary Health Centre node (7866013236) is a candidate only because the directory supplies no facility ID, address or coordinates.
 - Both Bhayli records remain pending; the facility audit still counts zero verified matches.
