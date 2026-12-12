@@ -12,7 +12,7 @@ FIELDS = [
     "observation_id", "test_id", "device_id", "component_model", "hardware_revision",
     "firmware_commit", "observed_at_utc", "test_type", "operating_mode", "trial_number",
     "reference_distance_cm", "measured_distance_cm", "supply_voltage_v", "supply_current_ma",
-    "daily_mode_duration_seconds", "packets_sent", "packets_received", "rssi_dbm", "snr_db",
+    "daily_mode_duration_seconds", "radio_distance_m", "packets_sent", "packets_received", "rssi_dbm", "snr_db",
     "expected_system_state", "observed_system_state", "trigger_condition", "acceptance_limit",
     "acceptance_limit_unit", "acceptance_limit_source", "calibration_reference_id",
     "ambient_temperature_c", "relative_humidity_pct", "operator", "raw_evidence_path", "notes",
@@ -72,7 +72,7 @@ def test_power_energy_uses_measured_voltage_current_and_daily_duration(tmp_path:
 def test_radio_packet_loss_and_fail_safe_state_are_checked(tmp_path: Path):
     path = tmp_path / "observations.csv"
     write_rows(path, [
-        make_row(test_type="radio_link", packets_sent="100", packets_received="90",
+        make_row(test_type="radio_link", radio_distance_m="100", packets_sent="100", packets_received="90",
                  acceptance_limit="5", acceptance_limit_unit="%",
                  acceptance_limit_source="pilot requirement"),
         make_row(observation_id="obs-2", test_type="fail_safe",
