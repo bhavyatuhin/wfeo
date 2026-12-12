@@ -555,16 +555,44 @@
       "status": "single_official_profile_record_captured_2026-12-12",
       "independent_of_current_model": true,
       "spatial_detail": "One official profile record (registry record 79; facility code 10000083) lists Savar Upazila Health Complex, type Upazila Health Complex, in Savar Upazila, Dhaka, with coordinates 23.839453015171 N, 90.247844476711 E. The profile was last updated 2026-12-09.",
-      "validation_use": "Candidate-level independent identity/location cross-check against OSM node 2332686519. The two listed points are approximately 87.68 m apart; candidate remains pending.",
+      "validation_use": "Candidate-level identity/location cross-check against OSM node 2332686519. DGHS facility-head dashboard independently corroborates the named facility within the same health authority; the OSM-to-registry point separation is approximately 87.68 m and the match remains pending.",
       "limitations": [
-        "Single profile only; no complete Savar Organization List export was acquired.",
-        "The OSM candidate is not a confirmed match; no second independent source or field visit is archived.",
-        "The profile is an agency record and its fields are not independently field checked.",
-        "No current operating status, public access, emergency capability or capacity is verified."
+        "Single coordinate-bearing profile only; no complete Savar Organization List export was acquired.",
+        "A separate DGHS facility-head dashboard corroborates the facility name but is not a second independent agency or field-location check.",
+        "The OSM candidate is not a confirmed match; the 87.68 m coordinate offset remains unresolved.",
+        "No current operating status, public access, emergency capability or capacity is independently verified."
       ],
       "related_osm_feature": "node/2332686519",
       "capture_path": "data/validation/dghs_savar_single_profile_record_20261212.csv",
-      "provenance_path": "data/validation/dghs_savar_single_profile_record_20261212.provenance.json"
+      "provenance_path": "data/validation/dghs_savar_single_profile_record_20261212.provenance.json",
+      "related_source_urls": [
+        "https://dashboard.dghs.gov.bd/dghs_website/facilityHeadContactInformation.php"
+      ]
+    },
+    {
+      "source_id": "savar_upazila_gov_facility_directory",
+      "name": "Savar Upazila official administrative area page — historical facility counts",
+      "provider": "Government of Bangladesh, Savar Upazila administration",
+      "url": "https://savar.dhaka.gov.bd/pages/static-pages/6995a0c935ce18e1c078bdc8",
+      "geography": [
+        "Savar",
+        "Dhaka",
+        "Bangladesh"
+      ],
+      "data_type": [
+        "administrative_facility_counts",
+        "health_facility_inventory_context"
+      ],
+      "status": "official_admin_page_historical_count_context_not_current_inventory",
+      "independent_of_current_model": true,
+      "spatial_detail": "Static administrative page reports one Upazila Health Complex, two sub-health centres, 29 community clinics, eight union health and family planning centres, 75 private clinics and three private medical colleges; page is approximately nine years old.",
+      "validation_use": "Historical administrative cross-check for registry category coverage and inventory completeness only; it cannot identify or geolocate individual facilities.",
+      "limitations": [
+        "The page is old and is not a current facility register.",
+        "Its categories do not map one-to-one to DGHS registry types.",
+        "DGHS current Savar aggregate counts report 37 Community Clinics and nine Union Health Centers; the old administrative page reports 29 and eight respectively. Treat this as a source-definition/date discrepancy, not a resolved count.",
+        "No facility coordinates, current operating status, public access, emergency capability or capacity are supplied."
+      ]
     }
   ]
 }
