@@ -6,7 +6,6 @@ from pathlib import Path
 import geopandas as gpd
 import pytest
 from shapely.geometry import LineString
-from scipy.sparse import csr_matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
