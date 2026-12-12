@@ -39,10 +39,8 @@ def number(row: dict[str, str], field: str, positive: bool = False) -> float:
 
 def parse_utc(value: str) -> None:
     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    if (
-        parsed.tzinfo is None
-        or parsed.utcoffset() != timezone.utc.utcoffset(parsed)
-    ):
+    offset = parsed.utcoffset()
+    if offset is None or offset.total_seconds() != 0:
         raise ValueError("observed_at_utc must include a UTC timezone")
 
 
