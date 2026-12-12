@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Fail-closed audit of independent healthcare-facility identity and status verification."""
+
 from __future__ import annotations
 
 import argparse
@@ -13,19 +14,38 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = ROOT / "data/validation/healthcare_facility_verification.csv"
 DECISIONS = {"pending", "confirmed_match", "ambiguous", "unmatched", "rejected"}
 SOURCE_TYPES = {
-    "official_registry", "official_facility_page", "field_visit",
-    "official_phone_confirmation", "municipal_record", "health_authority_record",
+    "official_registry",
+    "official_facility_page",
+    "field_visit",
+    "official_phone_confirmation",
+    "municipal_record",
+    "health_authority_record",
 }
 OPERATING = {"observed_open", "observed_closed", "unknown"}
 PUBLIC_ACCESS = {"public", "restricted", "unknown"}
 REQUIRED = {
-    "record_id", "study_id", "osm_type", "osm_id", "osm_name", "osm_category",
-    "registry_source", "registry_id", "registry_name", "registry_type",
-    "match_method", "match_decision", "verification_source_1",
-    "verification_source_1_type", "verification_source_2",
-    "verification_source_2_type", "observed_operating_status",
-    "public_access_status", "service_type_verified", "reviewer",
-    "reviewed_at_utc", "limitations",
+    "record_id",
+    "study_id",
+    "osm_type",
+    "osm_id",
+    "osm_name",
+    "osm_category",
+    "registry_source",
+    "registry_id",
+    "registry_name",
+    "registry_type",
+    "match_method",
+    "match_decision",
+    "verification_source_1",
+    "verification_source_1_type",
+    "verification_source_2",
+    "verification_source_2_type",
+    "observed_operating_status",
+    "public_access_status",
+    "service_type_verified",
+    "reviewer",
+    "reviewed_at_utc",
+    "limitations",
 }
 
 
@@ -33,9 +53,7 @@ def parse_utc(value: str, field: str) -> None:
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError as exc:
-        raise ValueError(
-            f"{field} must be a valid ISO 8601 UTC timestamp"
-        ) from exc
+        raise ValueError(f"{field} must be a valid ISO 8601 UTC timestamp") from exc
     offset = parsed.utcoffset()
     if offset is None or offset.total_seconds() != 0:
         raise ValueError(f"{field} must include a UTC timezone")
@@ -97,9 +115,8 @@ def audit_facilities(path: Path) -> dict[str, Any]:
                     issues.append(f"{field} must be a valid coordinate when supplied")
         if bool(row.get("osm_latitude", "").strip()) != bool(row.get("osm_longitude", "").strip()):
             issues.append("OSM latitude and longitude must be supplied together")
-        if (
-            bool(row.get("registry_latitude", "").strip())
-            != bool(row.get("registry_longitude", "").strip())
+        if bool(row.get("registry_latitude", "").strip()) != bool(
+            row.get("registry_longitude", "").strip()
         ):
             issues.append("registry latitude and longitude must be supplied together")
 
@@ -110,10 +127,7 @@ def audit_facilities(path: Path) -> dict[str, Any]:
                 issues.append("confirmed_match requires registry name and service type")
             first_type = row.get("verification_source_1_type", "").strip()
             second_type = row.get("verification_source_2_type", "").strip()
-            if (
-                first_type not in SOURCE_TYPES
-                or second_type not in SOURCE_TYPES
-            ):
+            if first_type not in SOURCE_TYPES or second_type not in SOURCE_TYPES:
                 issues.append(
                     "confirmed_match requires two recognised independent evidence source types"
                 )
@@ -183,13 +197,15 @@ def audit_facilities(path: Path) -> dict[str, Any]:
                 issues.append(f"{decision} records require explicit limitations")
 
         errors.extend(f"{prefix}: {issue}" for issue in issues)
-        audited.append({
-            "record_id": row.get("record_id", ""),
-            "study_id": row.get("study_id", ""),
-            "match_decision": decision,
-            "status": "invalid" if issues else "recorded",
-            "errors": issues,
-        })
+        audited.append(
+            {
+                "record_id": row.get("record_id", ""),
+                "study_id": row.get("study_id", ""),
+                "match_decision": decision,
+                "status": "invalid" if issues else "recorded",
+                "errors": issues,
+            }
+        )
 
     for label, values in (("OSM feature", verified_osm), ("registry record", verified_registry)):
         duplicates = sorted({value for value in values if values.count(value) > 1})
@@ -250,12 +266,17 @@ def main() -> None:
     args.output.write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    print(json.dumps({
-        "status": report["status"],
-        "record_count": report["record_count"],
-        "verified_match_count": report["verified_match_count"],
-        "errors": report["errors"],
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "status": report["status"],
+                "record_count": report["record_count"],
+                "verified_match_count": report["verified_match_count"],
+                "errors": report["errors"],
+            },
+            indent=2,
+        )
+    )
     if report["status"] == "fail":
         raise SystemExit(2)
 
