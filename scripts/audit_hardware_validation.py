@@ -6,7 +6,7 @@ import argparse
 import csv
 import json
 import math
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 from statistics import mean
 from typing import Any
