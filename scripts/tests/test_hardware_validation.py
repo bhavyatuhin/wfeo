@@ -54,7 +54,7 @@ def test_sensor_error_is_compared_to_predeclared_limit(tmp_path: Path):
     )])
     result = audit_observations(path)
     assert result["status"] == "fail"
-    assert result["records"][0]["absolute_error_cm"] == 1.2
+    assert round(result["records"][0]["absolute_error_cm"], 6) == 1.2
 
 
 def test_power_energy_uses_measured_voltage_current_and_daily_duration(tmp_path: Path):
