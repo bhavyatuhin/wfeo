@@ -65,3 +65,8 @@ The CI-generated hardware report is a readiness audit, not a hardware test. Synt
 - Hardware audit: 'scripts/audit_hardware_validation.py'
 
 The repository can enforce evidence quality and calculate metrics, but it cannot perform a physical field visit, independently observe a facility, or bench-test hardware remotely.
+
+
+### Evidence independence rule — 12 December 2026
+
+A confirmed facility-to-OSM match must cite two evidence sources issued by **different authorities**, not merely two pages, dashboards or record types from the same organisation. The facility evidence CSV therefore records the issuing authority for each source separately. The audit fails a proposed confirmation when either authority is missing or both authority names are identical (case-insensitive). This prevents, for example, a DGHS profile and a second DGHS dashboard entry from being counted as independent corroboration. Existing candidates remain pending; this change does not promote any facility.
