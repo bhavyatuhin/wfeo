@@ -41,7 +41,7 @@ Fill data/templates/hardware_validation_observations_template.csv with one row p
 
     uv run --project backend python scripts/audit_hardware_validation.py
 
-The audit computes sensor absolute error, radio packet loss and measured mode energy. It requires all four test types, at least 30 paired sensor readings, three radio-distance records, all four power modes and three fail-safe triggers before returning pass. A pass means the submitted bench record meets its declared limits; it is not field certification.
+The audit computes signed sensor bias, MAE, RMSE, 95th-percentile and maximum absolute error; per-mode daily energy and total daily Wh; packet loss by test distance; and fail-safe scenario counts. It requires all four test types, at least 30 paired sensor readings across three reference distances, three radio-distance records, all four power modes and three fail-safe triggers before returning pass. A pass means the submitted bench record meets its declared limits; it is not field certification.
 
 ## Source specifications to verify against exact purchased revisions
 
