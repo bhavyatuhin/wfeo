@@ -4,7 +4,8 @@
 
 ## Current evidence gap
 
-- Savar has an archived DGHS upazila aggregate type-count snapshot (259 records across 13 types), but the detailed Savar-filtered DGHS Organization List export is not archived. Aggregate counts cannot identify or locate individual facilities.
+- Savar has an archived DGHS upazila aggregate type-count snapshot (259 records across 13 types), one coordinate-bearing DGHS profile for Savar Upazila Health Complex, and a second DGHS facility-head dashboard entry for the same institution. These are same-authority corroboration, not an independent field-location check. The OSM point is 87.68 m from the profile coordinate and remains pending. The detailed Savar-filtered DGHS Organization List export is not archived.
+- A historical Savar Upazila administration page reports 29 community clinics and 8 union health/family-planning centres, while DGHS aggregate counts report 37 Community Clinics and 9 Union Health Centers. The old page is context only; category/date differences are unresolved.
 - Bhayli has an official Census ward identity crosswalk, but that is not a healthcare-facility registry. The official facility registry export has not been acquired and no facility-level matches are claimed.
 - OSM facilities remain discovery features. Names, tags and representative points do not prove facility identity, public access, an entrance, current operation, emergency capability or capacity.
 
