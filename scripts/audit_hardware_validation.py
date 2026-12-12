@@ -16,7 +16,7 @@ REQUIRED_COLUMNS = {
     "observation_id", "test_id", "device_id", "component_model", "hardware_revision",
     "observed_at_utc", "test_type", "operating_mode", "reference_distance_cm",
     "measured_distance_cm", "supply_voltage_v", "supply_current_ma",
-    "daily_mode_duration_seconds", "packets_sent", "packets_received",
+    "daily_mode_duration_seconds", "radio_distance_m", "packets_sent", "packets_received",
     "expected_system_state", "observed_system_state", "trigger_condition",
     "acceptance_limit", "acceptance_limit_unit", "acceptance_limit_source",
     "calibration_reference_id", "operator", "raw_evidence_path",
@@ -133,12 +133,17 @@ def audit_observations(path: Path) -> dict[str, Any]:
                 limit = number(row, "acceptance_limit")
                 if not 0 <= received <= sent:
                     raise ValueError("packets received must be between zero and packets sent")
+                distance = number(row, "radio_distance_m", positive=True)
                 if not 0 <= limit <= 100 or row.get("acceptance_limit_unit", "").strip() != "%":
                     raise ValueError("radio acceptance limit must be between 0 and 100 percent")
                 if not row.get("acceptance_limit_source", "").strip():
                     raise ValueError("radio acceptance_limit_source is required")
                 loss = 100 * (sent - received) / sent
-                result.update({"packet_loss_percent": loss, "acceptance_limit_percent": limit})
+                result.update({
+                    "radio_distance_m": distance,
+                    "packet_loss_percent": loss,
+                    "acceptance_limit_percent": limit,
+                })
                 result["status"] = "pass" if loss <= limit else "fail"
                 if loss > limit:
                     record_errors.append(f"packet loss {loss:.2f}% exceeds {limit:.2f}%")
@@ -150,6 +155,8 @@ def audit_observations(path: Path) -> dict[str, Any]:
                     raise ValueError(f"trigger must be one of {sorted(FAIL_SAFE_TRIGGERS)}")
                 if not expected or not observed:
                     raise ValueError("expected and observed system states are required")
+                if expected != "UNKNOWN":
+                    raise ValueError("stale, outage and corrupt-input tests must expect UNKNOWN")
                 result.update({
                     "trigger_condition": trigger,
                     "expected_system_state": expected,
@@ -176,10 +183,10 @@ def audit_observations(path: Path) -> dict[str, Any]:
     gaps = []
     if len(sensor) < 30:
         gaps.append(f"sensor calibration requires 30 paired observations; found {len(sensor)}")
-    if len({r["test_id"] for r in sensor}) < 1:
-        gaps.append("sensor calibration test ID is missing")
-    if len(radio) < 3:
-        gaps.append(f"radio testing requires at least three distance records; found {len(radio)}")
+    if len({r.get("reference_distance_cm") for r in sensor}) < 3:
+        gaps.append("sensor calibration must cover at least three distinct reference distances")
+    if len({r.get("radio_distance_m") for r in radio}) < 3:
+        gaps.append("radio testing requires at least three distinct distance records")
     if not POWER_MODES.issubset(power_modes):
         gaps.append("power tests must cover sleep, measure, transmit and receive")
     if not FAIL_SAFE_TRIGGERS.issubset(triggers):
