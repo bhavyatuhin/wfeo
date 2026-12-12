@@ -1,6 +1,6 @@
 # Independent evidence validation audit
 
-Generated: 2026-12-12T07:42:39.049344+00:00
+Generated: 2026-12-12T08:00:37.943099+00:00
 
 **Status:** limited_independent_evidence; no local satellite flood classification.
 
@@ -48,6 +48,10 @@ Generated: 2026-12-12T07:42:39.049344+00:00
 | BBS Population and Housing Census 2022 — U01 Dhaka Division union households and population by age group | structured_mirror_reviewed_not_archived_locally | Potential independent population benchmark for the 12 rural unions after joining the exact BBS geocodes to compatible boundaries; not a direct benchmark for the project circle. |
 | DGHS Facility Registry — Savar Upazila Health Complex single profile | single_official_profile_record_captured_2026-12-12 | Candidate-level identity/location cross-check against OSM node 2332686519. DGHS facility-head dashboard independently corroborates the named facility within the same health authority; the OSM-to-registry point separation is approximately 87.68 m and the match remains pending. |
 | Savar Upazila official administrative area page — historical facility counts | official_admin_page_historical_count_context_not_current_inventory | Historical administrative cross-check for registry category coverage and inventory completeness only; it cannot identify or geolocate individual facilities. |
+| National Health Mission — Gujarat 24x7 Primary Health Centre list | official_directory_entry_reviewed_not_geocoded | Independent official name/type/admin-area evidence for a candidate PHC to compare against the generic OSM Primary Health Centre node in the Bhayli buffered extract. |
+| NABH accreditation scope — Sterling Cancer Hospital, Bhayli | accreditation_document_reviewed_not_live_status | Independent institution-name, Bhayli address and accredited clinical-scope cross-check for the OSM node named Sterling Cancer Hospital (node 7866013225). |
+| HWBF Vadodara empanelled hospital list | government_hosted_directory_entry_reviewed | Separate government-hosted directory corroboration of the named hospital and Bhayli address, to be compared with the OSM Sterling Cancer Hospital point. |
+| GAIL empanelled hospital directory — Sterling Cancer Hospital | public_directory_entry_reviewed | Additional independently maintained directory corroboration for the Sterling Cancer Hospital identity and Bhayli locality. |
 
 ## Limitations
 
