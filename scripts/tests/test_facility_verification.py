@@ -9,16 +9,41 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from audit_facility_verification import audit_facilities  # noqa: E402
 
 FIELDS = [
-    "record_id", "study_id", "osm_type", "osm_id", "osm_name", "osm_category",
-    "osm_latitude", "osm_longitude", "registry_source", "registry_id",
-    "registry_name", "registry_type", "registry_status", "registry_latitude",
-    "registry_longitude", "match_method", "match_distance_m", "match_decision",
-    "verification_source_1", "verification_source_1_type", "verification_source_2",
-    "verification_source_2_type", "field_visit_date", "field_visit_evidence_path",
-    "observed_operating_status", "operating_status_observed_at_utc",
-    "public_access_status", "service_type_verified", "capacity_value",
-    "capacity_unit", "capacity_source", "reviewer", "reviewed_at_utc",
-    "limitations", "notes",
+    "record_id",
+    "study_id",
+    "osm_type",
+    "osm_id",
+    "osm_name",
+    "osm_category",
+    "osm_latitude",
+    "osm_longitude",
+    "registry_source",
+    "registry_id",
+    "registry_name",
+    "registry_type",
+    "registry_status",
+    "registry_latitude",
+    "registry_longitude",
+    "match_method",
+    "match_distance_m",
+    "match_decision",
+    "verification_source_1",
+    "verification_source_1_type",
+    "verification_source_2",
+    "verification_source_2_type",
+    "field_visit_date",
+    "field_visit_evidence_path",
+    "observed_operating_status",
+    "operating_status_observed_at_utc",
+    "public_access_status",
+    "service_type_verified",
+    "capacity_value",
+    "capacity_unit",
+    "capacity_source",
+    "reviewer",
+    "reviewed_at_utc",
+    "limitations",
+    "notes",
 ]
 
 
@@ -31,19 +56,26 @@ def write_rows(path: Path, rows: list[dict[str, str]]) -> None:
 
 def base_row(**values: str) -> dict[str, str]:
     row = {field: "" for field in FIELDS}
-    row.update({
-        "record_id": "facility-1", "study_id": "savar", "osm_type": "way",
-        "osm_id": "123", "match_decision": "pending",
-        "limitations": "Awaiting official registry record.",
-    })
+    row.update(
+        {
+            "record_id": "facility-1",
+            "study_id": "savar",
+            "osm_type": "way",
+            "osm_id": "123",
+            "match_decision": "pending",
+            "limitations": "Awaiting official registry record.",
+        }
+    )
     row.update(values)
     return row
 
 
 def verified_row(**values: str) -> dict[str, str]:
     row = base_row(
-        registry_source="DGHS", registry_id="DGHS-001",
-        registry_name="Example Health Centre", registry_type="community clinic",
+        registry_source="DGHS",
+        registry_id="DGHS-001",
+        registry_name="Example Health Centre",
+        registry_type="community clinic",
         match_method="exact registry identifier and locality",
         match_decision="confirmed_match",
         verification_source_1="https://health.gov.example/record/1",
@@ -52,8 +84,10 @@ def verified_row(**values: str) -> dict[str, str]:
         verification_source_2_type="field_visit",
         field_visit_date="2026-12-11",
         field_visit_evidence_path="evidence/site-confirmation-1.pdf",
-        observed_operating_status="unknown", public_access_status="unknown",
-        service_type_verified="true", reviewer="reviewer-1",
+        observed_operating_status="unknown",
+        public_access_status="unknown",
+        service_type_verified="true",
+        reviewer="reviewer-1",
         reviewed_at_utc="2026-12-12T08:00:00Z",
         limitations="Capacity and current operating status not verified.",
     )
@@ -104,9 +138,7 @@ def test_current_operating_status_requires_timestamp(tmp_path: Path):
 
 def test_archived_savar_candidate_is_not_promoted_to_verified(tmp_path: Path):
     repository_root = Path(__file__).resolve().parents[2]
-    candidate_file = (
-        repository_root / "data/validation/healthcare_facility_verification.csv"
-    )
+    candidate_file = repository_root / "data/validation/healthcare_facility_verification.csv"
     result = audit_facilities(candidate_file)
     assert result["status"] == "incomplete"
     assert result["record_count"] == 1
