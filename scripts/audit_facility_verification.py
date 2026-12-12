@@ -38,8 +38,10 @@ REQUIRED = {
     "match_decision",
     "verification_source_1",
     "verification_source_1_type",
+    "verification_source_1_authority",
     "verification_source_2",
     "verification_source_2_type",
+    "verification_source_2_authority",
     "observed_operating_status",
     "public_access_status",
     "service_type_verified",
@@ -133,6 +135,15 @@ def audit_facilities(path: Path) -> dict[str, Any]:
                 )
             if first_type == second_type:
                 issues.append("confirmed_match requires two distinct evidence source types")
+            first_authority = row.get("verification_source_1_authority", "").strip().casefold()
+            second_authority = row.get("verification_source_2_authority", "").strip().casefold()
+            if not first_authority or not second_authority:
+                issues.append("confirmed_match requires the issuing authority for both evidence sources")
+            elif first_authority == second_authority:
+                issues.append(
+                    "confirmed_match requires evidence from two distinct issuing authorities; "
+                    "two pages or record types from one authority are not independent"
+                )
             if "field_visit" in {first_type, second_type}:
                 if not row.get("field_visit_date", "").strip():
                     issues.append("field_visit evidence requires field_visit_date")
