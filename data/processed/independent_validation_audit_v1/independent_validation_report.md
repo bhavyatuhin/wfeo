@@ -1,6 +1,6 @@
 # Independent evidence validation audit
 
-Generated: 2026-12-12T08:00:37.943099+00:00
+Generated: 2026-12-12T09:40:23.184849+00:00
 
 **Status:** limited_independent_evidence; no local satellite flood classification.
 
@@ -52,6 +52,9 @@ Generated: 2026-12-12T08:00:37.943099+00:00
 | NABH accreditation scope — Sterling Cancer Hospital, Bhayli | accreditation_document_reviewed_not_live_status | Independent institution-name, Bhayli address and accredited clinical-scope cross-check for the OSM node named Sterling Cancer Hospital (node 7866013225). |
 | HWBF Vadodara empanelled hospital list | government_hosted_directory_entry_reviewed | Separate government-hosted directory corroboration of the named hospital and Bhayli address, to be compared with the OSM Sterling Cancer Hospital point. |
 | GAIL empanelled hospital directory — Sterling Cancer Hospital | public_directory_entry_reviewed | Additional independently maintained directory corroboration for the Sterling Cancer Hospital identity and Bhayli locality. |
+| Gujarat Clinical Establishments registration portal — approved establishment search | official_search_interface_verified_local_extract_not_acquired | Primary state-level register to query Vadodara establishments, especially Sterling Cancer Hospital and other Bhayli clinics/hospitals. Registration number, address, type and validity can be reconciled with OSM and other registries. |
+| Sterling Hospitals official Bhayli facility listing | operator_published_address_and_listing_reviewed | First-party operator cross-check of the named Bhayli site and address against NABH and HWBF documentary records. It supports facility identity/address but does not geocode the OSM node. |
+| Bhayli Primary Health Centre — secondary transcription of ABDM HFR and legacy MoHFW directory | secondary_lead_not_verified_against_primary_registry | Search key and address lead for a direct primary-registry retrieval and reconciliation with the generic OSM Primary Health Centre node 7866013236. Do not treat this secondary transcription as a verified registry extract. |
 
 ## Limitations
 
