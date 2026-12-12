@@ -109,7 +109,12 @@ def audit_observations(path: Path) -> dict[str, Any]:
                 if not row.get("calibration_reference_id", "").strip():
                     raise ValueError("calibration_reference_id is required")
                 error = abs(measured - reference)
-                result.update({"absolute_error_cm": error, "acceptance_limit_cm": limit})
+                result.update({
+                    "reference_distance_cm": reference,
+                    "measured_distance_cm": measured,
+                    "absolute_error_cm": error,
+                    "acceptance_limit_cm": limit,
+                })
                 result["status"] = "pass" if error <= limit else "fail"
                 if error > limit:
                     record_errors.append(
