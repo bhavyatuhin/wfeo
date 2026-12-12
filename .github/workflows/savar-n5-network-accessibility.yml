@@ -45,8 +45,10 @@ jobs:
         run: uv sync --locked
         working-directory: backend
 
-      - name: Test routing logic
-        run: uv run pytest ../scripts/tests/test_savar_n5_network_accessibility.py -q
+      - name: Test primary and independent routing logic
+        run: |
+          uv run ruff check ../scripts/audit_independent_route_crosscheck.py ../scripts/tests/test_independent_route_crosscheck.py
+          uv run pytest ../scripts/tests/test_savar_n5_network_accessibility.py ../scripts/tests/test_independent_route_crosscheck.py -q
         working-directory: backend
 
       - name: Prepare versioned Savar output directory
@@ -54,6 +56,10 @@ jobs:
 
       - name: Run Savar N5 disruption analysis
         run: uv run python ../scripts/run_savar_n5_network_accessibility.py
+        working-directory: backend
+
+      - name: Independently recompute all Savar N5 routes with SciPy
+        run: uv run python ../scripts/audit_independent_route_crosscheck.py
         working-directory: backend
 
       - name: Validate v4 directionality policy
