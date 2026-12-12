@@ -95,3 +95,69 @@ def test_utc_timestamp_and_duplicate_ids_are_enforced(tmp_path: Path):
     assert result["status"] == "fail"
     assert any("duplicate observation_id" in error for error in result["errors"])
     assert any("UTC timezone" in error for error in result["errors"])
+
+
+def test_complete_bench_dataset_reports_aggregate_metrics(tmp_path: Path):
+    path = tmp_path / "observations.csv"
+    rows = []
+    for index in range(30):
+        reference = (50, 100, 150)[index % 3]
+        rows.append(make_row(
+            observation_id=f"sensor-{index}",
+            test_id="sensor-calibration",
+            test_type="sensor_calibration",
+            reference_distance_cm=str(reference),
+            measured_distance_cm=str(reference + 0.5),
+            acceptance_limit="1",
+            acceptance_limit_unit="cm",
+            acceptance_limit_source="predeclared component requirement",
+            calibration_reference_id="reference-01",
+        ))
+    for mode in ("sleep", "measure", "transmit", "receive"):
+        rows.append(make_row(
+            observation_id=f"power-{mode}",
+            test_id=f"power-{mode}",
+            test_type="power_mode",
+            operating_mode=mode,
+            supply_voltage_v="3.3",
+            supply_current_ma="10",
+            daily_mode_duration_seconds="21600",
+        ))
+    for distance in (50, 100, 150):
+        rows.append(make_row(
+            observation_id=f"radio-{distance}",
+            test_id=f"radio-{distance}",
+            test_type="radio_link",
+            radio_distance_m=str(distance),
+            packets_sent="100",
+            packets_received="98",
+            acceptance_limit="5",
+            acceptance_limit_unit="%",
+            acceptance_limit_source="predeclared pilot requirement",
+        ))
+    for trigger in ("stale_reading", "feed_outage", "corrupt_payload"):
+        rows.append(make_row(
+            observation_id=f"failsafe-{trigger}",
+            test_id=f"failsafe-{trigger}",
+            test_type="fail_safe",
+            expected_system_state="UNKNOWN",
+            observed_system_state="UNKNOWN",
+            trigger_condition=trigger,
+        ))
+
+    write_rows(path, rows)
+    result = audit_observations(path)
+
+    assert result["status"] == "pass"
+    sensor = result["metrics"]["sensor_calibration"]
+    assert sensor["observation_count"] == 30
+    assert sensor["bias_cm"] == 0.5
+    assert sensor["mae_cm"] == 0.5
+    assert sensor["rmse_cm"] == 0.5
+    assert sensor["p95_absolute_error_cm"] == 0.5
+    assert sensor["maximum_absolute_error_cm"] == 0.5
+    assert round(
+        result["metrics"]["power_budget"]["estimated_total_daily_energy_wh"], 6
+    ) == 0.792
+    assert len(result["metrics"]["radio_link"]["by_distance_m"]) == 3
+    assert result["metrics"]["fail_safe"]["passed_count"] == 3
